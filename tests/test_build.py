@@ -217,7 +217,7 @@ def test_parse_gcc_and_ld_messages(tmp_path):
     ld = parse_line("/w/main.c:20: undefined reference to `missing_fn'")
     assert ld.severity == "error" and ld.line == 20 and "missing_fn" in ld.message
     new_ld = parse_line("/w/main.c:2:(.text.main+0x2): undefined reference to `missing_fn'")
-    assert (new_ld.severity, new_ld.file, new_ld.line) == ("error", "/w/main.c", 2)
+    assert (new_ld.severity, new_ld.file, new_ld.line) == ("error", os.path.normpath("/w/main.c"), 2)
     generic = parse_line("arm-none-eabi-ld: region `FLASH' overflowed by 120 bytes")
     assert generic is not None and generic.severity == "error"
     assert parse_line("Compiling main.c") is None

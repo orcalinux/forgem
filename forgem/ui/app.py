@@ -53,7 +53,29 @@ def _prepare_demo(window) -> None:
     window.start_build(False)  # shows the real result (e.g. toolchain missing) in the Build panel
 
 
+def qt_binding_leaks_none() -> bool:
+    """True for a Qt binding that drops a reference to ``None`` on every call to a method that
+    returns nothing (PySide6 6.12.0 on Python < 3.12).  ``None`` then reaches a zero count and
+    the interpreter aborts within minutes.  From Python 3.12 ``None`` is immortal, so it can't."""
+    if sys.version_info >= (3, 12):
+        return False
+    from PySide6.QtCore import QObject
+    probe = QObject()
+    before = sys.getrefcount(None)
+    for _ in range(64):
+        probe.setObjectName("probe")
+    return sys.getrefcount(None) - before <= -32
+
+
 def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
+    if qt_binding_leaks_none():
+        import PySide6
+        sys.stderr.write(
+            f"ForgeM can't start: PySide6 {PySide6.__version__} has a known defect on Python "
+            f"{sys.version_info.major}.{sys.version_info.minor} that crashes the interpreter after "
+            "a few minutes.\nInstall an earlier release:  pip install \"PySide6>=6.5,<6.12\"\n"
+            "or run ForgeM on Python 3.12 or newer.\n")
+        return 1
     from forgem.ui import themes
     from forgem.ui.icons import icon
     from forgem.ui.main_window import MainWindow

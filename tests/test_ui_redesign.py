@@ -258,3 +258,11 @@ def test_interface_font_reaches_every_widget_class(app):
     family = design.ui_family()
     for cls in themes.THEMED_FONT_CLASSES:
         assert QApplication.font(cls).family() == family, cls
+
+
+def test_qt_binding_keeps_none_alive():
+    """PySide6 6.12.0 on Python < 3.12 drops a reference to None on every call to a method that
+    returns nothing; the interpreter aborts within minutes.  pyproject excludes it there and
+    the GUI refuses to start on it with a clear message; this guards the test environment too."""
+    from forgem.ui.app import qt_binding_leaks_none
+    assert not qt_binding_leaks_none()

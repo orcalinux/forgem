@@ -33,6 +33,10 @@
 - Package metadata: OS classifiers, Python 3.10–3.13, project URLs; the fonts ship in the wheel.
 - GitHub Actions CI on Ubuntu, macOS and Windows.
 
+### Fixed
+- **Crash on Python 3.10 and 3.11 with PySide6 6.12.0.** That release drops a reference to `None` on every call to a Qt method that returns nothing, so the interpreter aborts after a few minutes of use. Python 3.12+ is immune. ForgeM now requires `PySide6<6.12` on Python < 3.12, and the GUI refuses to start on an affected install with a message saying how to fix it.
+- Tests that assumed `/` path separators or unquoted OpenOCD paths now pass on Windows.
+
 ### Docs
 - New `README.md`; the full user guide moves to `docs/GUIDE.md`.
 - `DESIGN.md` rewritten for Ember; new `CONTRIBUTING.md`.

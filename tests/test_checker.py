@@ -228,7 +228,7 @@ def test_find_projects_skips_build_and_hidden(tmp_path):
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text("{}")
     found = [os.path.relpath(p, tmp_path) for p in checker.find_projects([str(tmp_path)])]
-    assert found == ["a/a.forgem", "c/d/e.uvprojx"]
+    assert found == [os.path.join("a", "a.forgem"), os.path.join("c", "d", "e.uvprojx")]
     assert checker.find_projects([str(tmp_path / "a" / "a.forgem"), str(tmp_path / "a")]) == \
         [str(tmp_path / "a" / "a.forgem")]
 

@@ -24,7 +24,8 @@ def test_openocd_program_verify_reset(tmp_path):
     p = project(tmp_path)
     argv = flasher.flash_command(p, TC)
     assert argv[:5] == ["/usr/bin/openocd", "-f", "interface/cmsis-dap.cfg", "-f", "target/stm32f4x.cfg"]
-    assert argv[-2:] == ["-c", f"program {p.elf_path()} verify reset exit"]
+    # OpenOCD reads the path as Tcl: one with backslashes (Windows) or spaces is braced
+    assert argv[-2:] == ["-c", f"program {flasher._tcl_quote(p.elf_path())} verify reset exit"]
 
 
 def test_openocd_options(tmp_path):
