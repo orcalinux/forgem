@@ -291,7 +291,11 @@ class StartPage(QWidget):
         left = QVBoxLayout()
         h = QLabel("Get started")
         h.setObjectName("sectionTitle")
-        left.addWidget(h)
+        lh = QHBoxLayout()                    # same row height as "Recent projects" and its search box
+        lh.addWidget(h)
+        lh.addStretch(1)
+        self._left_head = h
+        left.addLayout(lh)
         left.addLayout(grid)
         left.addStretch(1)
 
@@ -300,6 +304,7 @@ class StartPage(QWidget):
         self.search.textChanged.connect(self._filter)
         self.search.setObjectName("searchBox")
         self.search.setMinimumWidth(260)
+        h.setMinimumHeight(self.search.sizeHint().height())
         self.search.setToolTip("Type part of a project name, chip or folder to filter the list")
         rh = QHBoxLayout()
         r_title = QLabel("Recent projects")

@@ -13,5 +13,5 @@ used (and unit-tested) without Qt:
 * ``forgem.cli``       - the ``forgem`` command-line entry point.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 APP_NAME = "ForgeM"

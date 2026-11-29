@@ -53,6 +53,17 @@ class SimulatorError(Exception):
     pass
 
 
+def _require_linux_x64(what: str) -> None:
+    """The one-click downloads are the Linux x86-64 builds; elsewhere the user installs the tool."""
+    import platform
+    import sys
+    if not sys.platform.startswith("linux") or platform.machine().lower() not in ("x86_64", "amd64"):
+        raise SimulatorError(
+            f"The one-click {what} download is only available on Linux x86-64. Install {what} for your "
+            f"system (macOS: Homebrew; Windows: the official installer), put it on PATH or set its path "
+            f"in Tools > Settings, and ForgeM will find it.")
+
+
 def port_free(port: int) -> bool:
     """True when nothing listens on ``port`` (checked the way the servers bind: all interfaces)."""
     import socket
@@ -376,6 +387,7 @@ def install_renode(version: str = RENODE_VERSION, progress=None, status=None) ->
     ``progress(done, total)`` follows the download (raise from it to cancel);
     ``status(text)`` names each stage.
     """
+    _require_linux_x64("Renode")
     from forgem.packs.cmsis_pack import download
 
     status = status or (lambda _t: None)
@@ -431,6 +443,7 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
     Returns the path of ``qemu-system-arm``.  ``progress``/``status`` as for
     :func:`install_renode`.
     """
+    _require_linux_x64("QEMU")
     from forgem.packs.cmsis_pack import download
 
     status = status or (lambda _t: None)

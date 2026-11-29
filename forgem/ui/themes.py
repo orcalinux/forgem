@@ -19,6 +19,7 @@ import os
 import tempfile
 from dataclasses import dataclass
 
+from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle, QStyleFactory
 
@@ -124,6 +125,53 @@ def resolve(name: str) -> str:
     return name if name in THEMES else "dark"
 
 
+#: Widget classes a desktop theme (GTK, the XDG portal, Windows, macOS) can give a font of its
+#: own.  Qt keeps those per-class fonts ahead of the application font, so without this
+#: labels, buttons and menus kept the system "Sans" while only lists used Inter.
+THEMED_FONT_CLASSES = (
+    "QLabel", "QPushButton", "QToolButton", "QCheckBox", "QRadioButton", "QMenu", "QMenuBar", "QMenuItem",
+    "QHeaderView", "QStatusBar", "QTipLabel", "QMessageBox", "QDockWidgetTitle", "QAbstractItemView",
+    "QListView", "QComboMenuItem", "QComboLineEdit", "QTabBar", "QGroupBox", "QLineEdit", "QComboBox",
+    "QAbstractSpinBox",
+)
+
+
+def apply_ui_font(app: QApplication) -> QFont:
+    """The interface font on the application and on every class a desktop theme may override."""
+    font = QFont(design.ui_family())
+    font.setPointSizeF(TYPE["body"])
+    font.setHintingPreference(QFont.PreferNoHinting)
+    font.setStyleStrategy(QFont.PreferAntialias)
+    app.setFont(font)
+    for cls in THEMED_FONT_CLASSES:
+        app.setFont(font, cls)
+    _FontKeeper.install(app)
+    return font
+
+
+class _FontKeeper(QObject):
+    """Puts the interface font back when the desktop theme changes under a running app
+    (Qt then refills its per-class fonts from the platform theme)."""
+
+    _instance: "_FontKeeper | None" = None
+
+    @classmethod
+    def install(cls, app: QApplication) -> None:
+        if cls._instance is None:
+            cls._instance = cls(app)
+            app.installEventFilter(cls._instance)
+        cls._instance._busy = False
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if obj is QApplication.instance() and event.type() == QEvent.ThemeChange and not self._busy:
+            self._busy = True
+            try:
+                QTimer.singleShot(0, lambda: apply_ui_font(QApplication.instance()))
+            finally:
+                self._busy = False
+        return False
+
+
 def apply_theme(app: QApplication, name: str) -> Theme:
     """Apply a theme ("dark", "light" or "system") to the whole application."""
     global _current, _choice
@@ -133,11 +181,8 @@ def apply_theme(app: QApplication, name: str) -> Theme:
     p = t.p
     if not isinstance(app.style(), ForgeStyle):
         app.setStyle(forge_style())
-    font = QFont(design.ui_family())
-    font.setPointSizeF(TYPE["body"])
-    font.setHintingPreference(QFont.PreferNoHinting)
-    font.setStyleStrategy(QFont.PreferAntialias)
-    app.setFont(font)
+    design.register_fonts()                 # bundled Inter + JetBrains Mono: same look on every OS
+    apply_ui_font(app)                      # first, so the style sheet's metrics see the right font
     pal = QPalette()
     roles = {
         QPalette.Window: p.panel, QPalette.WindowText: p.text, QPalette.Base: p.editor,
@@ -155,6 +200,7 @@ def apply_theme(app: QApplication, name: str) -> Theme:
     pal.setColor(QPalette.Inactive, QPalette.Highlight, QColor(p.selected_inactive))
     app.setPalette(pal)
     app.setStyleSheet(style_sheet(t))
+    apply_ui_font(app)                      # again: a new style sheet reloads the desktop's per-class fonts
     from forgem.ui.widgets import install_dialog_polisher
     install_dialog_polisher(app)            # dialogs and spin boxes get their geometry rules
     icons.set_palette(t)
@@ -176,6 +222,7 @@ def control_metrics() -> dict[str, int]:
         "control_h": max(SIZE["control_h"], text_h + 2 * pad_v + 2),        # ~28-30 px
         "row_h": max(SIZE["row_h"], text_h + 8),
         "tab_h": max(SIZE["tab_h"], text_h + 18),
+        "header_h": max(SIZE["dock_header_h"], text_h + 16),                # dock headers and tab strips
     }
 
 
@@ -320,26 +367,40 @@ def style_sheet(t: Theme) -> str:
 
     Selectors are targeted: each rule names the widget (and object name) it is
     for, so child widgets and sub-controls don't inherit borders or radii.
+
+    Surfaces, darkest to lightest in the dark theme: ``chrome`` (menu bar, tool bar,
+    status bar, the seams between regions) < ``panel`` (docks) < ``editor`` (the code)
+    < ``elevated`` (menus, popups).  Regions meet at a 1 px ``divider``; only things that
+    stand alone (inputs, buttons, menus, popups) get a border and rounded corners.
     """
     p = t.p
     g = glyphs(t)
     r_sm, r_md, r_lg = RADIUS["sm"], RADIUS["md"], RADIUS["lg"]
     mono = design.qss_family(design.code_family(), design.CODE_FONTS)
-    btn_hover = mix(p.elevated, p.text, 0.06)
-    input_hover = mix(p.border, p.text, 0.18)
-    handle = mix(p.panel, p.text, 0.18 if t.dark else 0.22)
-    handle_hover = mix(p.panel, p.text, 0.32)
-    accent_soft = alpha(p.accent, 0.16)
+    btn_bg = p.elevated if t.dark else p.input
+    btn_hover = mix(btn_bg, p.text, 0.06)
+    btn_pressed = mix(btn_bg, p.text, 0.11)
+    input_hover = mix(p.border, p.text, 0.16)
+    handle = mix(p.panel, p.text, 0.16 if t.dark else 0.2)
+    handle_hover = mix(p.panel, p.text, 0.3)
+    accent_soft = alpha(p.accent, 0.14 if t.dark else 0.11)
+    accent_softer = alpha(p.accent, 0.20 if t.dark else 0.16)
     danger_soft = alpha(p.error, 0.16)
     danger_strong = alpha(p.error, 0.28)
+    raised = mix(p.chrome, p.text, 0.075 if t.dark else 0.06)          # the tool bar's primary action
+    raised_hover = mix(p.chrome, p.text, 0.115 if t.dark else 0.09)
+    raised_pressed = mix(p.chrome, p.text, 0.15 if t.dark else 0.12)
     m = control_metrics()
     ctl_inner = m["control_h"] - 2 * m["pad_v"] - 2          # QSS min-height is the content box
     btn_inner = m["control_h"] - 2 * (m["pad_v"] + 1) - 2
+    head = m["header_h"]
+    tab = m["tab_h"]
+    tb_btn = SIZE["toolbar_h"] - 12                           # tool bar buttons: 28 px in a 40 px bar
     return f"""
     /* ---------------------------------------------------------------- base */
     QMainWindow {{ background: {p.chrome}; }}
     QDialog {{ background: {p.panel}; }}
-    QMainWindow::separator {{ background: {p.divider}; width: {SIZE['splitter']}px; height: {SIZE['splitter']}px; }}
+    QMainWindow::separator {{ background: {p.divider}; width: 1px; height: 1px; }}
     QMainWindow::separator:hover {{ background: {p.accent}; }}
     QSplitter::handle {{ background: {p.divider}; }}
     QSplitter::handle:horizontal {{ width: 1px; }}
@@ -355,7 +416,9 @@ def style_sheet(t: Theme) -> str:
     QLabel[state="warning"] {{ color: {p.warning}; }}
     QLabel[state="error"] {{ color: {p.error}; }}
 
-    /* ---------------------------------------------------------------- docks */
+    /* ---------------------------------------------------------------- docks
+       A panel that stands alone or floats has a DockHeader (widgets.DockHeader): its name and
+       two quiet buttons.  Tabbed panels use the tab strip as their header. */
     QDockWidget {{ color: {p.text_secondary}; titlebar-close-icon: url({g['dock_close']});
                    titlebar-normal-icon: url({g['dock_float']}); }}
     QDockWidget::title {{ background: {p.panel}; padding: {SPACE['sm']}px {SPACE['lg']}px; text-align: left;
@@ -365,84 +428,116 @@ def style_sheet(t: Theme) -> str:
     QDockWidget::float-button:hover {{ background: {p.hover}; }}
     QDockWidget::close-button:hover {{ background: {danger_soft}; }}
     QDockWidget::close-button:pressed {{ background: {danger_strong}; }}
-    QDockWidget::float-button:pressed {{ background: {p.pressed}; }}
     QDockWidget > QWidget {{ background: {p.panel}; }}
+    QWidget#dockHeader {{ background: {p.panel}; border-bottom: 1px solid {p.divider};
+                          min-height: {head - 1}px; max-height: {head - 1}px; }}
+    QLabel#dockTitle {{ color: {p.text_secondary}; font-size: {TYPE['small']}pt; font-weight: 600;
+                        padding-left: {SPACE['xs']}px; }}
+    QToolButton#dockButton, QToolButton#dockClose {{ background: transparent; border: none;
+        border-radius: {r_sm}px; padding: 0; margin: 0; min-width: 22px; max-width: 22px;
+        min-height: 22px; max-height: 22px; }}
+    QToolButton#dockButton:hover {{ background: {p.hover}; }}
+    QToolButton#dockButton:pressed {{ background: {p.pressed}; }}
+    QToolButton#dockClose:hover {{ background: {danger_soft}; }}
+    QToolButton#dockClose:pressed {{ background: {danger_strong}; }}
 
-    /* ------------------------------------------------- panel tabs (docks, bottom panel, dialogs)
-       A shared strip; the active tab has an accent underline.  No boxes. */
+    /* ------------------------------------------------- panel tabs (dock groups, bottom panel, dialogs)
+       Text on a shared strip; the active tab has a 2 px accent underline that sits on the strip's
+       divider.  Hover only brightens the text: no boxes, nothing moves. */
     QTabWidget::pane {{ border: none; border-top: 1px solid {p.divider}; background: {p.panel}; }}
     QTabWidget::tab-bar {{ left: {SPACE['xs']}px; }}
     QTabBar {{ qproperty-drawBase: 0; background: {p.panel}; }}
-    QMainWindow > QTabBar {{ background: {p.panel}; border-top: 1px solid {p.divider}; }}
     QTabBar::tab {{ background: transparent; color: {p.text_secondary}; padding: {SPACE['sm']}px {SPACE['lg']}px;
                     margin: 0; border: none; border-bottom: 2px solid transparent; min-height: 16px; }}
     QTabBar::tab:hover {{ color: {p.text}; }}
     QTabBar::tab:selected {{ color: {p.text}; border-bottom-color: {p.accent}; }}
-    QTabBar::tab:!selected:hover {{ border-bottom-color: {p.border}; }}
     QTabBar::tab:disabled {{ color: {p.text_muted}; }}
     QTabBar::scroller {{ width: 22px; }}
     QTabBar QToolButton {{ background: {p.panel}; border: none; border-radius: {r_sm}px; }}
     QTabBar QToolButton:hover {{ background: {p.hover}; }}
+    QTabBar::tear {{ width: 0; border: none; }}
+    /* the strips Qt makes for tabbed docks: the same height as the editor's tab strip, so the
+       lines under the three top strips (left, centre, right) run as one */
+    QMainWindow > QTabBar {{ background: {p.panel}; border-bottom: 1px solid {p.divider};
+                             font-weight: 500; }}
+    QMainWindow > QTabBar::tab {{ padding: 0 {SPACE['md'] + 1}px; height: {head - 2}px; margin: 0 1px; }}
+    QMainWindow > QTabBar::tab:first {{ margin-left: {SPACE['sm']}px; }}
 
-    /* editor tabs: a strip of inset tabs.  Hover is a rounded surface inside the tab (it never touches
-       neighbours); the active tab takes the editor's surface, and ModernTabBar paints its accent line.
-       Every state has the same margins and padding, so nothing moves. */
-    QTabBar#editorTabs {{ background: {p.panel}; border-bottom: 1px solid {p.divider}; }}
-    QTabBar#editorTabs::tab {{ background: transparent; color: {p.text_secondary};
-                               padding: 0 {SPACE['xs']}px 0 {SPACE['lg']}px; height: {m['tab_h'] - 6}px;
-                               margin: 5px 1px 0 1px; border: none;
-                               border-top-left-radius: {r_md}px; border-top-right-radius: {r_md}px;
-                               min-width: 72px; max-width: 240px; }}
-    QTabBar#editorTabs::tab:hover {{ background: {p.hover}; color: {p.text}; }}
+    /* editor tabs: painted by tabs.ModernTabBar (surfaces, accent line, icon, text).  These rules
+       give the geometry and the picture Qt uses while a tab is dragged. */
+    QTabBar#editorTabs {{ background: {p.panel}; border: none; }}
+    QTabBar#editorTabs::tab {{ background: {p.panel}; color: {p.text_secondary}; border: none;
+                               padding: 0 {SPACE['sm']}px 0 {SPACE['lg']}px; height: {tab}px; margin: 0;
+                               min-width: 72px; max-width: 260px; }}
     QTabBar#editorTabs::tab:selected {{ background: {p.editor}; color: {p.text}; }}
     QTabBar#editorTabs QToolButton {{ background: {p.panel}; }}
-    QToolButton#tabListButton {{ background: transparent; border-radius: {r_sm}px; margin: 5px 6px 0 6px;
+    QToolButton#tabListButton {{ background: transparent; border-radius: {r_sm}px; margin: 0 {SPACE['sm']}px;
                                  padding: 3px; }}
     QToolButton#tabListButton:hover {{ background: {p.hover}; }}
     QToolButton#tabListButton:pressed {{ background: {p.pressed}; }}
     QToolButton#tabListButton::menu-indicator {{ image: none; width: 0; }}
+    QTabWidget#editorTabWidget::pane {{ border: none; }}   /* the tab strip draws the line itself */
+    QWidget#tabCorner {{ background: {p.panel}; border-bottom: 1px solid {p.divider}; }}
     QTabWidget::right-corner {{ background: {p.panel}; }}
 
     /* --------------------------------------------------------------- tool bar
-       Buttons are flat until hovered; the hover surface has its own inset (margin) so it never
-       touches a neighbour or a separator.  Labels are medium weight, not bold. */
+       A 40 px chrome band.  Buttons are flat until hovered; the hover surface is inset (margin) so
+       it never touches a neighbour or a separator.  Groups are separated by space and a short
+       divider; execution control is one segmented strip (QFrame#execStrip). */
     QToolBar {{ background: {p.chrome}; border: none; border-bottom: 1px solid {p.divider};
-                spacing: 0; padding: {SPACE['xs']}px {SPACE['md']}px; }}
-    QToolBar::separator {{ background: {p.divider}; width: 1px; margin: {SPACE['sm'] + 1}px {SPACE['sm']}px; }}
+                spacing: 2px; padding: 0 {SPACE['md']}px; min-height: {SIZE['toolbar_h'] - 1}px; }}
+    QToolBar::separator {{ background: {p.divider}; width: 1px; margin: 11px {SPACE['md']}px; }}
     QToolBar::handle {{ width: 0; image: none; }}
     QToolButton {{ background: transparent; color: {p.text}; border: none; border-radius: {r_md}px;
-                   padding: {SPACE['xs'] + 1}px {SPACE['sm'] + 1}px; }}
-    QToolBar QToolButton {{ margin: 0 1px; }}
+                   padding: {SPACE['xs']}px {SPACE['sm']}px; }}
+    QToolBar QToolButton {{ margin: 0; padding: 0 {SPACE['sm']}px; min-height: {tb_btn}px;
+                            max-height: {tb_btn}px; min-width: {tb_btn - 2 * SPACE['sm']}px; }}
     QToolButton:hover {{ background: {p.hover}; }}
     QToolButton:pressed {{ background: {p.pressed}; }}
     QToolButton:checked {{ background: {accent_soft}; color: {p.accent}; }}
     QToolButton:disabled {{ color: {p.text_muted}; }}
     QToolButton:focus {{ background: {p.hover}; }}
-    QToolButton[primary="true"] {{ color: {p.text}; font-weight: 500; padding-right: {SPACE['md'] + 2}px; }}
-    QToolButton[primary="true"]:disabled {{ color: {p.text_muted}; }}
-    QToolButton[state="active"] {{ background: {accent_soft}; color: {p.accent}; }}
+    QToolBar QToolButton[labelled="true"] {{ font-weight: 500; padding: 0 {SPACE['md'] + 2}px 0 {SPACE['md']}px; }}
+    QToolBar QToolButton[primary="true"] {{ background: {raised}; color: {p.text}; }}
+    QToolBar QToolButton[primary="true"]:hover {{ background: {raised_hover}; }}
+    QToolBar QToolButton[primary="true"]:pressed {{ background: {raised_pressed}; }}
+    QToolBar QToolButton[primary="true"]:disabled {{ background: transparent; color: {p.text_muted}; }}
+    QToolBar QToolButton[state="active"] {{ background: {danger_soft}; color: {p.text}; }}
+    QToolBar QToolButton[state="active"]:hover {{ background: {danger_strong}; }}
+    QFrame#execStrip {{ background: {p.panel}; border: 1px solid {p.divider}; border-radius: {r_md + 1}px; }}
+    QFrame#execStrip QToolButton {{ min-width: 26px; max-width: 26px; min-height: 26px; max-height: 26px;
+                                   padding: 0; margin: 0; border-radius: {r_sm + 1}px; }}
+    QWidget#toolbarRight {{ background: transparent; }}
+    QLabel#toolbarCaption {{ color: {p.text_muted}; font-size: {TYPE['small']}pt; padding-right: 2px; }}
+    QComboBox#targetCombo {{ background: transparent; border-color: transparent; font-weight: 500;
+                             padding-left: {SPACE['md']}px; padding-right: 2px; }}
+    QComboBox#targetCombo::drop-down {{ width: 20px; }}
+    QComboBox#targetCombo:hover {{ background: {p.hover}; border-color: transparent; }}
+    QComboBox#targetCombo:on, QComboBox#targetCombo:focus {{ border-color: {p.border}; }}
+    QComboBox#targetCombo:disabled {{ background: transparent; border-color: transparent; }}
     QToolButton[popupMode="1"], QToolButton[popupMode="2"] {{ padding-right: 18px; }}
     QToolButton::menu-indicator {{ image: url({g['down']}); subcontrol-origin: padding;
                                    subcontrol-position: right center; width: 12px; height: 12px; right: 3px; }}
     QToolButton::menu-button {{ border: none; width: 16px; }}
 
     /* ------------------------------------------------------------------ menus
-       One flat surface; items are inset selection surfaces.  A 28 px gutter on the left holds the
+       One flat surface; items are inset selection surfaces.  A 30 px gutter on the left holds the
        icon or the check (centred in it), shortcuts align on the right. */
-    QMenuBar {{ background: {p.chrome}; color: {p.text}; padding: {SPACE['xxs']}px {SPACE['xs']}px;
+    QMenuBar {{ background: {p.chrome}; color: {p.text_secondary}; padding: {SPACE['xs']}px {SPACE['sm']}px 0 {SPACE['sm']}px;
                 border: none; }}
-    QMenuBar::item {{ background: transparent; padding: {SPACE['xs']}px {SPACE['md']}px; border-radius: {r_sm}px; }}
-    QMenuBar::item:selected {{ background: {p.hover}; }}
-    QMenuBar::item:pressed {{ background: {p.pressed}; }}
+    QMenuBar::item {{ background: transparent; padding: {SPACE['xs']}px {SPACE['md'] + 1}px;
+                      border-radius: {r_sm + 1}px; }}
+    QMenuBar::item:selected {{ background: {p.hover}; color: {p.text}; }}
+    QMenuBar::item:pressed {{ background: {p.pressed}; color: {p.text}; }}
     QMenu {{ background: {p.elevated}; color: {p.text}; border: 1px solid {p.border}; border-radius: {r_lg}px;
              padding: {SPACE['xs']}px; }}
     QMenu::item {{ background: transparent; padding: {SPACE['sm'] - 1}px {SPACE['xxl']}px {SPACE['sm'] - 1}px 30px;
-                   border-radius: {r_sm}px; margin: 0; }}
-    QMenu::item:selected {{ background: {p.selected}; }}
+                   border-radius: {r_sm + 1}px; margin: 0; }}
+    QMenu::item:selected {{ background: {p.hover if t.dark else p.pressed}; }}
     QMenu::item:disabled {{ color: {p.text_muted}; }}
     QMenu::icon {{ padding-left: 8px; }}
     QMenu::separator {{ height: 1px; background: {p.divider}; margin: {SPACE['xs']}px {SPACE['sm']}px; }}
-    QMenu::indicator {{ width: 16px; height: 16px; padding-left: 7px; background: transparent; }}
+    QMenu::indicator {{ width: 16px; height: 16px; padding-left: 4px; background: transparent; }}
     QMenu::indicator:checked {{ image: url({g['menu_check']}); }}
     QMenu::indicator:checked:disabled {{ image: url({g['menu_check_disabled']}); }}
     QMenu::indicator:unchecked {{ image: none; }}
@@ -453,19 +548,22 @@ def style_sheet(t: Theme) -> str:
     /* ---------------------------------------------------------------- buttons
        Variants: neutral (default look), primary (property primary=true: the dialog's main action),
        flat, danger (property variant=danger: destructive), icon-only (QToolButton). */
-    QPushButton {{ background: {p.elevated}; color: {p.text}; border: 1px solid {p.border}; border-radius: {r_md}px;
-                   padding: {m['pad_v'] + 1}px {SPACE['lg'] + 4}px; min-height: {btn_inner}px; min-width: 64px; }}
+    QPushButton {{ background: {btn_bg}; color: {p.text}; border: 1px solid {p.border}; border-radius: {r_md}px;
+                   padding: {m['pad_v'] + 1}px {SPACE['lg'] + 2}px; min-height: {btn_inner}px; min-width: 64px;
+                   font-weight: 500; }}
     QPushButton:hover {{ background: {btn_hover}; border-color: {input_hover}; }}
-    QPushButton:pressed {{ background: {p.pressed}; }}
+    QPushButton:pressed {{ background: {btn_pressed}; }}
     QPushButton:focus {{ border-color: {p.focus}; }}
-    QPushButton:checked {{ background: {accent_soft}; border-color: {p.accent}; color: {p.accent}; }}
+    QPushButton:checked {{ background: {accent_soft}; border-color: {p.accent}; color: {p.text}; }}
     QPushButton#primary, QPushButton[primary="true"] {{
         background: {p.accent}; color: {p.text_on_accent}; border-color: {p.accent}; font-weight: 600; }}
     QPushButton#primary:hover, QPushButton[primary="true"]:hover {{
         background: {p.accent_hover}; border-color: {p.accent_hover}; }}
+    QPushButton#primary:pressed, QPushButton[primary="true"]:pressed {{
+        background: {mix(p.accent, p.text_on_accent, 0.12)}; }}
     QPushButton#primary:focus, QPushButton[primary="true"]:focus {{ border-color: {p.text}; }}
     QPushButton[variant="danger"] {{ color: {p.error}; }}
-    QPushButton[variant="danger"]:hover {{ background: {danger_soft}; border-color: {p.error}; }}
+    QPushButton[variant="danger"]:hover {{ background: {danger_soft}; border-color: {alpha(p.error, 0.6)}; }}
     QPushButton[variant="danger"]:pressed {{ background: {danger_strong}; }}
     QPushButton:disabled, QPushButton#primary:disabled, QPushButton[primary="true"]:disabled {{
         background: {p.panel}; color: {p.text_muted}; border-color: {p.divider}; }}
@@ -473,8 +571,12 @@ def style_sheet(t: Theme) -> str:
         padding-right: {SPACE['md'] + 2}px; }}
     QPushButton[flat="true"], QPushButton:flat {{ background: transparent; border-color: transparent; }}
     QPushButton[flat="true"]:hover, QPushButton:flat:hover {{ background: {p.hover}; }}
+    QPushButton[flat="true"]:pressed, QPushButton:flat:pressed {{ background: {p.pressed}; }}
     QPushButton[flat="true"]:focus {{ border-color: {p.focus}; }}
     QPushButton[danger="true"] {{ color: {p.error}; }}
+    QPushButton[link="true"] {{ background: transparent; border: none; color: {p.accent}; padding: 0;
+                                min-width: 0; min-height: 0; font-weight: 500; }}
+    QPushButton[link="true"]:hover {{ color: {p.accent_hover}; text-decoration: underline; }}
 
     /* ----------------------------------------------------------------- inputs
        Height and padding come from the font (control_metrics): text never touches the border,
@@ -482,7 +584,7 @@ def style_sheet(t: Theme) -> str:
     QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit#input, QTextEdit#input {{
         background: {p.input}; color: {p.text}; border: 1px solid {p.border}; border-radius: {r_md}px;
         padding: {m['pad_v']}px {m['pad_h']}px; min-height: {ctl_inner}px;
-        selection-background-color: {p.selected}; selection-color: {p.text}; }}
+        selection-background-color: {accent_softer}; selection-color: {p.text}; }}
     QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover {{ border-color: {input_hover}; }}
     QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QComboBox:on,
     QPlainTextEdit#input:focus {{ border-color: {p.focus}; }}
@@ -497,38 +599,37 @@ def style_sheet(t: Theme) -> str:
     QComboBox::drop-down {{ subcontrol-origin: border; subcontrol-position: top right; width: 26px;
                             border: none; background: transparent; border-top-right-radius: {r_md}px;
                             border-bottom-right-radius: {r_md}px; }}
-    QComboBox::drop-down:hover {{ background: {p.hover}; }}
     QComboBox::down-arrow {{ image: url({g['down']}); width: 14px; height: 14px; }}
     QComboBox::down-arrow:hover, QComboBox::down-arrow:on {{ image: url({g['down_hover']}); }}
     QComboBox::down-arrow:disabled {{ image: url({g['down_disabled']}); }}
     QComboBox QAbstractItemView {{ background: {p.elevated}; color: {p.text}; border: 1px solid {p.border};
                                    border-radius: {r_md}px; padding: {SPACE['xs']}px; outline: 0;
-                                   selection-background-color: {p.selected}; selection-color: {p.text}; }}
+                                   selection-background-color: {p.hover}; selection-color: {p.text}; }}
     QComboBox QAbstractItemView::item {{ min-height: {m['row_h']}px; padding: 0 {m['pad_h'] - 2}px;
                                          border-radius: {r_sm}px; }}
     QComboBox QAbstractItemView::item:hover {{ background: {p.hover}; }}
-    QComboBox QAbstractItemView::item:selected {{ background: {p.selected}; }}
+    QComboBox QAbstractItemView::item:selected {{ background: {p.pressed if t.dark else p.hover}; }}
 
-    /* spin boxes: two stacked 22 px buttons inside the field, chevrons centred, own hover/pressed.
+    /* spin boxes: two stacked buttons inside the field, chevrons centred, own hover/pressed.
        The value is edited by an inner QLineEdit: it must not get the text-field box itself, only
        the field's left padding, so the number never touches the border. */
-    QSpinBox, QDoubleSpinBox {{ padding-right: 28px; }}
+    QSpinBox, QDoubleSpinBox {{ padding-right: 26px; }}
     QAbstractSpinBox > QLineEdit {{ border: none; background: transparent; margin: 0; min-height: 0;
         border-radius: 0; padding: 0; }}
     QComboBox > QLineEdit {{ border: none; background: transparent; padding: 0; margin: 0; min-height: 0;
         border-radius: 0; }}
     QSpinBox::up-button, QDoubleSpinBox::up-button {{ subcontrol-origin: border; subcontrol-position: top right;
-        width: 22px; border: none; background: transparent; margin: 3px 3px 0 0;
+        width: 20px; border: none; background: transparent; margin: 3px 3px 0 0;
         border-top-right-radius: {r_sm}px; }}
     QSpinBox::down-button, QDoubleSpinBox::down-button {{ subcontrol-origin: border;
-        subcontrol-position: bottom right; width: 22px; border: none; background: transparent;
+        subcontrol-position: bottom right; width: 20px; border: none; background: transparent;
         margin: 0 3px 3px 0; border-bottom-right-radius: {r_sm}px; }}
     QSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::up-button:hover,
     QDoubleSpinBox::down-button:hover {{ background: {p.hover}; }}
     QSpinBox::up-button:pressed, QSpinBox::down-button:pressed, QDoubleSpinBox::up-button:pressed,
     QDoubleSpinBox::down-button:pressed {{ background: {p.pressed}; }}
-    QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url({g['up']}); width: 12px; height: 12px; }}
-    QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url({g['down']}); width: 12px; height: 12px; }}
+    QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url({g['up']}); width: 11px; height: 11px; }}
+    QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url({g['down']}); width: 11px; height: 11px; }}
     QSpinBox::up-arrow:hover, QDoubleSpinBox::up-arrow:hover {{ image: url({g['up_hover']}); }}
     QSpinBox::down-arrow:hover, QDoubleSpinBox::down-arrow:hover {{ image: url({g['down_hover']}); }}
     QSpinBox::up-arrow:disabled, QSpinBox::up-arrow:off, QDoubleSpinBox::up-arrow:disabled,
@@ -592,19 +693,18 @@ def style_sheet(t: Theme) -> str:
     QTreeView::branch:open:has-children:!has-siblings,
     QTreeView::branch:open:has-children:has-siblings {{ image: url({g['branch_open']}); }}
     QHeaderView {{ background: {p.panel}; border: none; }}
-    QHeaderView::section {{ background: {p.panel}; color: {p.text_secondary}; border: none;
+    QHeaderView::section {{ background: {p.panel}; color: {p.text_muted}; border: none;
                             border-bottom: 1px solid {p.divider}; padding: {SPACE['xs']}px {SPACE['sm']}px;
-                            font-size: {TYPE['small']}pt; font-weight: 600; }}
-    QHeaderView::section:hover {{ color: {p.text}; }}
+                            font-size: {TYPE['small']}pt; font-weight: 500; }}
+    QHeaderView::section:hover {{ color: {p.text_secondary}; }}
     QTableCornerButton::section {{ background: {p.panel}; border: none; }}
-    /* the project tree and the editor-side data views use the panel / editor surfaces */
     QTreeView#projectTree {{ background: {p.panel}; }}
     /* inline cell editors fill the cell exactly: no radius, no extra padding, no jump */
     QAbstractItemView QLineEdit#cellEditor, QAbstractItemView QLineEdit {{ border-radius: 0; padding: 0 4px;
         min-height: 0; border: 1px solid {p.focus}; background: {p.input}; }}
 
     QPlainTextEdit, QTextEdit, QTextBrowser {{ border: none; background: {p.editor}; color: {p.text};
-        selection-background-color: {p.selected}; selection-color: {p.text}; }}
+        selection-background-color: {accent_softer}; selection-color: {p.text}; }}
 
     /* ------------------------------------------------------------- scrollbars */
     QScrollBar:vertical {{ background: transparent; width: {SIZE['scrollbar']}px; margin: 0; }}
@@ -627,15 +727,16 @@ def style_sheet(t: Theme) -> str:
 
     /* ------------------------------------------------------------- status bar */
     QStatusBar {{ background: {p.chrome}; color: {p.text_secondary}; border-top: 1px solid {p.divider};
-                  font-size: {TYPE['small']}pt; min-height: 24px; }}
+                  font-size: {TYPE['small']}pt; min-height: {SIZE['statusbar_h'] - 1}px;
+                  max-height: {SIZE['statusbar_h'] - 1}px; }}
     QStatusBar::item {{ border: none; }}
     QStatusBar QLabel {{ color: {p.text_secondary}; padding: 0 {SPACE['sm']}px; }}
-    QStatusBar QLabel#targetLabel {{ color: {p.text}; font-weight: 600; }}
+    QStatusBar QLabel#targetLabel {{ color: {p.text}; font-weight: 500; }}
     QStatusBar QLabel[state="ok"] {{ color: {p.success}; }}
     QStatusBar QLabel[state="warning"] {{ color: {p.warning}; }}
     QStatusBar QLabel[state="error"] {{ color: {p.error}; }}
     QStatusBar QLabel[state="active"] {{ color: {p.accent}; }}
-    QStatusBar QFrame#statusSep {{ background: {p.divider}; max-width: 1px; min-width: 1px; margin: 5px 2px; }}
+    QStatusBar QFrame#statusSep {{ background: {p.divider}; max-width: 1px; min-width: 1px; margin: 6px 2px; }}
 
     /* --------------------------------------------------------- transient popups */
     QToolTip {{ background: {p.elevated}; color: {p.text}; border: 1px solid {p.border}; border-radius: {r_md}px;
@@ -647,7 +748,7 @@ def style_sheet(t: Theme) -> str:
     QListWidget#completionList {{ background: transparent; border: none; padding: {SPACE['xs']}px; }}
     QListWidget#completionList::item {{ padding: 0 {SPACE['sm']}px; min-height: 22px; border-radius: {r_sm}px; }}
     QListWidget#completionList::item:hover {{ background: {p.hover}; }}
-    QListWidget#completionList::item:selected {{ background: {p.selected}; }}
+    QListWidget#completionList::item:selected {{ background: {p.pressed if t.dark else p.selected}; }}
     QLabel#completionDetails {{ background: transparent; color: {p.text_secondary};
                                 border-top: 1px solid {p.divider}; padding: {SPACE['sm']}px {SPACE['md']}px; }}
 
@@ -660,12 +761,20 @@ def style_sheet(t: Theme) -> str:
     /* ------------------------------------------------------- compact panel bars */
     QWidget#panelBar {{ background: {p.panel}; border-bottom: 1px solid {p.divider}; }}
     QWidget#panelBar QLineEdit, QWidget#panelBar QComboBox, QWidget#panelBar QSpinBox,
-    QWidget#panelBar QPushButton {{ min-height: {SIZE['control_h_sm'] - 10}px; padding-top: 2px;
-                                    padding-bottom: 2px; }}
+    QWidget#panelBar QDoubleSpinBox, QWidget#panelBar QPushButton {{ min-height: {SIZE['control_h_sm'] - 8}px;
+        padding-top: 2px; padding-bottom: 2px; }}
+    QWidget#panelBar QToolButton {{ padding: 3px; border-radius: {r_sm + 1}px; }}
+
+    /* build panel header */
+    QWidget#buildHeader {{ background: {p.panel}; border-bottom: 1px solid {p.divider}; }}
+    QLabel#buildSummary {{ color: {p.text}; }}
+    QLabel#buildSummary[state="ok"] {{ color: {p.text}; }}
+    QLabel#buildSummary[state="error"] {{ color: {p.error}; }}
+    QLabel#buildFacts {{ color: {p.text_secondary}; font-family: {mono}; font-size: {TYPE['small']}pt; }}
 
     /* --------------------------------------------------------------- start page */
     QWidget#startPage, QWidget#startCanvas, QScrollArea#startScroll {{ background: {p.editor}; }}
-    QLabel#bannerTitle {{ font-size: {TYPE['display']}pt; font-weight: 700; color: {p.text}; }}
+    QLabel#bannerTitle {{ font-size: {TYPE['display']}pt; font-weight: 600; color: {p.text}; }}
     QLabel#bannerSub {{ color: {p.text_secondary}; font-size: {TYPE['body'] + 1}pt; }}
     QLabel#bannerChip, QLabel#chip {{ background: {accent_soft}; color: {p.accent}; border-radius: {r_sm}px;
                                        padding: 1px {SPACE['sm']}px; font-size: {TYPE['small']}pt; font-weight: 600; }}
@@ -674,7 +783,7 @@ def style_sheet(t: Theme) -> str:
     QFrame#pillOk QLabel {{ color: {p.text}; font-weight: 500; }}
     QFrame#pillMissing QLabel {{ color: {p.text_secondary}; font-weight: 500; }}
     QFrame#pillOk:hover, QFrame#pillMissing:hover {{ border-color: {p.border}; background: {p.hover}; }}
-    QLabel#sectionTitle {{ font-size: {TYPE['heading'] - 2}pt; font-weight: 600; color: {p.text};
+    QLabel#sectionTitle {{ font-size: {TYPE['small']}pt; font-weight: 600; color: {p.text_secondary};
                            padding: {SPACE['xxs']}px 0 {SPACE['sm']}px 0; }}
     QFrame#actionCard, QFrame#recentCard {{ background: {p.panel}; border: 1px solid {p.divider};
                                             border-radius: {r_lg}px; }}
@@ -690,18 +799,20 @@ def style_sheet(t: Theme) -> str:
 
     /* --------------------------------------------------------------- RTOS view */
     QFrame#rtosCard {{ background: {p.panel}; border: none; border-bottom: 1px solid {p.divider}; }}
-    QLabel#rtosTick {{ font-size: {TYPE['display'] - 4}pt; font-weight: 600; color: {p.text};
+    QLabel#rtosTick {{ font-size: {TYPE['display'] - 6}pt; font-weight: 500; color: {p.text};
                        font-family: {mono}; }}
-    QLabel#rtosCaption {{ color: {p.text_muted}; font-size: {TYPE['caption']}pt; font-weight: 700; }}
+    QLabel#rtosCaption {{ color: {p.text_muted}; font-size: {TYPE['caption']}pt; font-weight: 600; }}
     QLabel#rtosFact {{ color: {p.text}; }}
     QLabel#rtosHint {{ color: {p.text_secondary}; }}
 
     /* ----------------------------------------------------------- about dialog */
     QDialog#aboutDialog {{ background: {p.panel}; }}
-    QLabel#aboutName {{ font-size: {TYPE['display'] - 4}pt; font-weight: 700; color: {p.text}; }}
+    QLabel#aboutName {{ font-size: {TYPE['display'] - 4}pt; font-weight: 600; color: {p.text}; }}
     QLabel#aboutVersion {{ color: {p.text_secondary}; font-family: {mono}; font-size: {TYPE['small']}pt; }}
+    QLabel#aboutTagline {{ color: {p.text_secondary}; }}
     QLabel#aboutBody {{ color: {p.text}; }}
     QFrame#aboutFacts {{ background: {p.editor}; border: 1px solid {p.divider}; border-radius: {r_lg}px; }}
     QFrame#aboutFacts QLabel {{ color: {p.text_secondary}; }}
     QFrame#aboutFacts QLabel[role="value"] {{ color: {p.text}; font-family: {mono}; font-size: {TYPE['small']}pt; }}
+    QFrame#dialogFooter {{ background: {p.chrome}; border-top: 1px solid {p.divider}; }}
     """

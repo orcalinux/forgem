@@ -2,14 +2,17 @@
 
 Layout (every panel is a ``QDockWidget`` and can be moved, tabbed or hidden)::
 
-    +-----------+-------------------------------+---------------+
-    | Project   |                               | Watch / Stack |
-    | Registers |      editor tabs (centre)     |---------------|
-    |           |                               | Memory /      |
-    |           |                               | Peripherals   |
-    +-----------+-------------------------------+---------------+
-    |        Build  |  Output  |  Debug Console  (bottom)       |
-    +-----------------------------------------------------------+
+    +-----------+-------------------------------+--------------------------+
+    | Project   |                               | Watch / Call Stack / RTOS|
+    |           |      editor tabs (centre)     |--------------------------|
+    |           |                               | Registers / Peripherals /|
+    |           |                               | Memory                   |
+    +-----------+-------------------------------+--------------------------+
+    |  Build  |  Output  |  Debug Console  |  Logic Analyzer   (bottom)     |
+    +-----------------------------------------------------------------------+
+
+Tab groups show their tab strip on top; a panel on its own shows a
+:class:`~forgem.ui.widgets.DockHeader` instead (``_sync_dock_headers``).
 
 The window owns the open :class:`~forgem.core.project.Project`, runs builds
 in a worker thread (:class:`BuildWorker`), runs the flashing tool with a
@@ -94,7 +97,7 @@ class CheckWorker(QThread):
 
 
 #: Bump when the dock layout changes so an old saved layout is ignored.
-LAYOUT_VERSION = 3
+LAYOUT_VERSION = 4
 
 
 class MainWindow(QMainWindow):
@@ -182,10 +185,15 @@ class MainWindow(QMainWindow):
 
     # ================================================================ layout
     def _dock(self, key: str, title: str, widget: QWidget, area) -> QDockWidget:
+        from forgem.ui.widgets import DockHeader
         d = QDockWidget(title, self)
         d.setObjectName(f"dock_{key}")
         d.setWidget(widget)
         d.setFeatures(QDockWidget.DockWidgetMovable | QDockWidget.DockWidgetFloatable | QDockWidget.DockWidgetClosable)
+        d.header = DockHeader(d)
+        d.setTitleBarWidget(d.header)
+        for sig in (d.topLevelChanged, d.dockLocationChanged, d.visibilityChanged):
+            sig.connect(self._schedule_header_sync)
         self.addDockWidget(area, d)
         self.docks[key] = d
         return d
@@ -193,15 +201,53 @@ class MainWindow(QMainWindow):
     #: The canonical workspace: (area, tab groups in that area; the first of each group is in front).
     #: Two groups in one area stack vertically.  Reset Layout to Default rebuilds exactly this.
     DEFAULT_LAYOUT = [
-        ("left", [["project", "registers"]]),
+        ("left", [["project"]]),
         ("bottom", [["build", "output", "console", "analyzer"]]),
-        ("right", [["watch", "stack", "rtos"], ["peripherals", "memory"]]),
+        ("right", [["watch", "stack", "rtos"], ["registers", "peripherals", "memory"]]),
     ]
+
+    def _schedule_header_sync(self, *_args) -> None:
+        if not getattr(self, "_header_sync_pending", False):
+            self._header_sync_pending = True
+            QTimer.singleShot(0, self._sync_dock_headers)
+
+    def _sync_dock_headers(self) -> None:
+        """A panel in a tab group uses the tab strip as its header; one on its own (or floating)
+        shows its DockHeader.  Also gives every dock tab strip its context menu."""
+        self._header_sync_pending = False
+        for d in self.docks.values():
+            others = [o for o in self.tabifiedDockWidgets(d) if o.toggleViewAction().isChecked()]
+            tabbed = bool(others) and not d.isFloating()
+            want = d.header.empty() if tabbed else d.header
+            if d.titleBarWidget() is not want:
+                d.setTitleBarWidget(want)
+                want.show()
+        from PySide6.QtWidgets import QTabBar
+        for tb in self.findChildren(QTabBar, options=Qt.FindDirectChildrenOnly):
+            if not tb.property("_forgem_dock_tabs"):
+                tb.setProperty("_forgem_dock_tabs", True)
+                tb.setContextMenuPolicy(Qt.CustomContextMenu)
+                tb.customContextMenuRequested.connect(lambda pos, tb=tb: self._dock_tab_menu(tb, pos))
+                tb.setElideMode(Qt.ElideRight)
+                tb.setExpanding(False)
+
+    def _dock_tab_menu(self, bar, pos) -> None:
+        i = bar.tabAt(pos)
+        dock = next((d for d in self.docks.values() if i >= 0 and d.windowTitle() == bar.tabText(i)), None)
+        if dock is None:
+            return
+        menu = QMenu(self)
+        menu.addAction(icon("float"), "Float", lambda: dock.setFloating(True))
+        menu.addAction(icon("close"), f"Close {dock.windowTitle()}", dock.close)
+        menu.addSeparator()
+        menu.addAction(self.a_reset_layout)
+        menu.exec(bar.mapToGlobal(pos))
 
     def _make_docks(self) -> None:
         L, R, B = Qt.LeftDockWidgetArea, Qt.RightDockWidgetArea, Qt.BottomDockWidgetArea
+        self.setTabPosition(Qt.AllDockWidgetAreas, QTabWidget.North)
         self._dock("project", "Project", self.project_tree, L)
-        self._dock("registers", "Registers", self.registers, L)
+        self._dock("registers", "Registers", self.registers, R)
         self._dock("build", "Build", self.build_panel, B)
         self._dock("output", "Output", self.output, B)
         self._dock("console", "Debug Console", self.console, B)
@@ -238,6 +284,7 @@ class MainWindow(QMainWindow):
         self.setCorner(Qt.BottomRightCorner, Qt.RightDockWidgetArea)
         self._raise_default_tabs()
         self._apply_dock_sizes()
+        self._schedule_header_sync()
 
     def _raise_default_tabs(self) -> None:
         for _area, groups in self.DEFAULT_LAYOUT:
@@ -294,9 +341,9 @@ class MainWindow(QMainWindow):
     def _apply_dock_sizes(self) -> None:
         """Give the side and bottom panels sensible starting sizes."""
         d = self.docks
-        self.resizeDocks([d["project"], d["watch"]], [270, 360], Qt.Horizontal)
-        self.resizeDocks([d["build"]], [230], Qt.Vertical)
-        self.resizeDocks([d["watch"], d["peripherals"]], [280, 480], Qt.Vertical)
+        self.resizeDocks([d["project"], d["watch"]], [260, 400], Qt.Horizontal)
+        self.resizeDocks([d["build"]], [240], Qt.Vertical)
+        self.resizeDocks([d["watch"], d["registers"]], [300, 460], Qt.Vertical)
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -451,22 +498,30 @@ class MainWindow(QMainWindow):
         m.addAction(self.a_about)
 
     def _make_toolbars(self) -> None:
-        """One tool bar in groups: files | build | board | debug & simulate | execution control.
+        """One 40 px tool bar in groups, left to right:
 
-        The main actions keep a short label next to the icon; the rest are icon-only
-        with a tooltip that names them and their shortcut."""
-        from forgem.ui.design import SIZE
+        files (New, Open, Save) | build (Build, Rebuild All, Clean) | Flash |
+        Start Debug, Simulate | execution control as one segmented strip | ... | Target
+
+        Build, Flash and Start Debug keep a short label next to the icon; Start Debug is the
+        bar's one primary action (a soft accent surface).  Everything else is icon-only with
+        a tooltip naming the action and its shortcut.  The execution strip (Run, Halt, the
+        steps, Reset) is dimmed until a debug session is running."""
+        from forgem.ui.design import SIZE, SPACE
+        from PySide6.QtGui import QFont, QFontMetrics
+        from PySide6.QtWidgets import QComboBox, QSizePolicy, QStyle, QStyleOptionComboBox, QToolButton
         tb = QToolBar("Main")
         tb.setObjectName("tb_main")
         tb.setMovable(False)
         tb.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
         tb.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        self.a_download.setIconText("Flash")
+        self.a_debug.setIconText("Start Debug")
         groups = [
             [(self.a_new, False), (self.a_open, False), (self.a_save, False)],
-            [(self.a_build, True), (self.a_rebuild, False)],
+            [(self.a_build, True), (self.a_rebuild, False), (self.a_clean, False)],
             [(self.a_download, True)],
-            [(self.a_debug, True), (self.a_simulate, True)],
-            [(a, False) for a in self.exec_actions],
+            [(self.a_debug, True), (self.a_simulate, False)],
         ]
         for i, group in enumerate(groups):
             if i:
@@ -474,11 +529,74 @@ class MainWindow(QMainWindow):
             for a, labelled in group:
                 tb.addAction(a)
                 btn = tb.widgetForAction(a)
+                btn.setCursor(Qt.PointingHandCursor)
                 if labelled:
                     btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-                    btn.setProperty("primary", True)
+                    btn.setProperty("labelled", True)
+        tb.widgetForAction(self.a_debug).setProperty("primary", True)
+        tb.addSeparator()
+        # execution control: one segmented strip that reads as a single instrument
+        strip = QFrame()
+        strip.setObjectName("execStrip")
+        strip_lay = QHBoxLayout(strip)
+        strip_lay.setContentsMargins(2, 2, 2, 2)
+        strip_lay.setSpacing(1)
+        self.exec_buttons = []
+        for a in self.exec_actions:
+            b = QToolButton()
+            b.setDefaultAction(a)
+            b.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
+            b.setAutoRaise(True)
+            b.setFocusPolicy(Qt.TabFocus)
+            strip_lay.addWidget(b)
+            self.exec_buttons.append(b)
+        tb.addWidget(strip)
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        tb.addWidget(spacer)
+        # the active target, moved here from the Project panel: it decides what Build, Flash
+        # and Debug use, so it sits with them
+        right = QWidget()
+        right.setObjectName("toolbarRight")
+        right.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        rlay = QHBoxLayout(right)
+        rlay.setContentsMargins(0, 0, 0, 0)
+        rlay.setSpacing(2)
+        cap = QLabel("Target")
+        cap.setObjectName("toolbarCaption")
+        combo: QComboBox = self.project_tree.target_combo
+        combo.setObjectName("targetCombo")
+        combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+
+        def fit_target(*_args) -> None:
+            # Qt's AdjustToContents adds the native style's arrow room on top of the style
+            # sheet padding; size it from the longest target name instead.
+            f = QFont(combo.font())
+            f.setWeight(QFont.Medium)
+            fm = QFontMetrics(f)
+            longest = max((fm.horizontalAdvance(combo.itemText(i)) for i in range(combo.count())), default=40)
+            opt = QStyleOptionComboBox()
+            combo.initStyleOption(opt)
+            field = combo.style().subControlRect(QStyle.CC_ComboBox, opt, QStyle.SC_ComboBoxEditField, combo)
+            chrome = combo.width() - field.width() if field.width() > 0 else SPACE["md"] + 40
+            combo.setFixedWidth(longest + chrome + SPACE["xs"])
+
+        combo.model().rowsInserted.connect(fit_target)
+        combo.model().modelReset.connect(fit_target)
+        combo.ensurePolished()
+        fit_target()
+        self._fit_target_combo = fit_target
+        combo.setCursor(Qt.PointingHandCursor)
+        cap.setBuddy(combo)
+        rlay.addWidget(cap)
+        rlay.addWidget(combo)
+        self.toolbar_target = tb.addWidget(right)          # its QAction controls visibility
         self.addToolBar(tb)
         self.toolbar = tb
+
+    def _show_cursor_position(self, line: int, col: int) -> None:
+        self.st_cursor.setText(f"Ln {line}, Col {col}")
+        self.st_cursor_sep.show()
 
     def _make_statusbar(self) -> None:
         """Left: debugger state, project › target, device.  Right: tools, cursor position."""
@@ -504,7 +622,9 @@ class MainWindow(QMainWindow):
         sb.addWidget(self.st_target)
         sb.addWidget(self.st_device)
         sb.addPermanentWidget(self.st_tools)
-        sb.addPermanentWidget(sep())
+        self.st_cursor_sep = sep()
+        self.st_cursor_sep.hide()                 # shown with the first cursor position
+        sb.addPermanentWidget(self.st_cursor_sep)
         sb.addPermanentWidget(self.st_cursor)
         self._update_tool_status()
 
@@ -563,7 +683,7 @@ class MainWindow(QMainWindow):
         self.project_tree.targetChanged.connect(lambda _n: self._project_loaded_ui())
         self.project_tree.optionsRequested.connect(self.project_options)
         self.build_panel.locationActivated.connect(self._jump_to)
-        self.editors.cursorMoved.connect(lambda l, c: self.st_cursor.setText(f"Ln {l}, Col {c}"))
+        self.editors.cursorMoved.connect(self._show_cursor_position)
         self.editors.breakpointToggled.connect(self._breakpoint_toggled)
         self.stack.frameActivated.connect(self._frame_selected)
         self.console.commandEntered.connect(self._console_command)
@@ -596,6 +716,9 @@ class MainWindow(QMainWindow):
         for a in (self.a_step_over, self.a_step_into, self.a_step_out):
             a.setEnabled(state == "stopped")
         self.a_reset_target.setEnabled(state in ("stopped", "running"))
+        if hasattr(self, "toolbar_target"):
+            self.toolbar_target.setVisible(has)
+            self.project_tree.target_combo.setEnabled(has and not building and not debugging)
         for a in (self.a_build, self.a_rebuild, self.a_download, self.a_check, self.a_check_board):
             if debugging:
                 a.setEnabled(False)
@@ -695,8 +818,7 @@ class MainWindow(QMainWindow):
             for k, d in self.docks.items():
                 d.setVisible(self._dock_visibility.get(k, True) if hasattr(self, "_dock_visibility") else True)
             # tabbed groups: bring the usual first tabs to the front
-            for k in ("project", "build", "watch", "peripherals"):
-                self.docks[k].raise_()
+            self._raise_default_tabs()
             if not getattr(self, "_layout_restored", False):
                 self._layout_restored = True
                 saved = self.settings.window_state
@@ -711,6 +833,7 @@ class MainWindow(QMainWindow):
                     self._rescue_offscreen_docks()
                     if not any(d.isVisible() for d in self.docks.values()):
                         self.reset_layout()    # nothing would be reachable: give the default back
+            self._schedule_header_sync()
 
     def _layout_state(self) -> str:
         return bytes(self.saveState(LAYOUT_VERSION).toBase64()).decode()
@@ -1148,6 +1271,7 @@ class MainWindow(QMainWindow):
         self._update_tool_status()
         self.editors.retheme()
         self.project_tree.refresh()
+        self._fit_target_combo()
         self.setWindowIcon(icon("app"))
         # Widgets that colour items in code (not through the style sheet) recolour themselves.
         for w in [*self.debug_views, self.analyzer, self.rtos_graphs, self.build_panel, self.output,

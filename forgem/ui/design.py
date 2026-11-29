@@ -16,6 +16,7 @@ interaction states, how to add a component).
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 # --------------------------------------------------------------------------- geometry
@@ -31,9 +32,12 @@ SIZE = {
     "control_h": 28,        # buttons, inputs, combo boxes
     "control_h_sm": 24,     # compact controls inside panels (analyzer, filters)
     "row_h": 24,            # tree/table rows
-    "tab_h": 34,            # editor tabs
-    "panel_tab_h": 30,      # dock / bottom-panel tabs
-    "toolbar_icon": 18,
+    "tab_h": 35,            # editor tab strip (dock headers and tab strips match it)
+    "panel_tab_h": 35,      # dock / bottom-panel tab strips
+    "dock_header_h": 35,    # title row of a panel that stands alone
+    "toolbar_h": 40,
+    "statusbar_h": 24,
+    "toolbar_icon": 16,
     "panel_icon": 16,
     "menu_icon": 16,
     "close_button": 18,
@@ -55,9 +59,9 @@ TYPE = {
 }
 WEIGHT = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 
-#: Preferred families, first one installed wins.  None are bundled: Inter (OFL),
-#: JetBrains Mono (OFL) and the others are common on Linux desktops, and the last
-#: entries are always present.
+#: Preferred families, first one installed wins.  Inter and JetBrains Mono (both OFL) are
+#: bundled in ``assets/fonts`` and registered by :func:`register_fonts`, so ForgeM looks the
+#: same on Linux, Windows and macOS; the rest are fallbacks.
 UI_FONTS = ["Inter", "Inter Variable", "Noto Sans", "Cantarell", "Segoe UI", "SF Pro Text",
             "Helvetica Neue", "Ubuntu", "DejaVu Sans", "Arial", "sans-serif"]
 CODE_FONTS = ["JetBrains Mono", "Cascadia Code", "Cascadia Mono", "Source Code Pro", "Fira Code",
@@ -67,7 +71,8 @@ CODE_FONTS = ["JetBrains Mono", "Cascadia Code", "Cascadia Mono", "Source Code P
 def _first_installed(candidates: list[str]) -> str:
     try:
         from PySide6.QtGui import QFontDatabase
-        have = {f.lower() for f in QFontDatabase.families()}
+        # A family installed twice (system + bundled) is listed with its foundry: "JetBrains Mono [JB]".
+        have = {f.split(" [")[0].lower() for f in QFontDatabase.families()}
     except Exception:                       # no QGuiApplication yet
         return candidates[0]
     for c in candidates:
@@ -77,6 +82,29 @@ def _first_installed(candidates: list[str]) -> str:
 
 
 _cache: dict[str, str] = {}
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "fonts")
+_registered: list[str] = []
+
+
+def register_fonts() -> list[str]:
+    """Register the bundled fonts with Qt once (needs a QGuiApplication). Returns their families."""
+    if _registered:
+        return _registered
+    try:
+        from PySide6.QtGui import QFontDatabase, QGuiApplication
+    except ImportError:
+        return _registered
+    if QGuiApplication.instance() is None:
+        return _registered
+    for name in sorted(os.listdir(FONT_DIR)) if os.path.isdir(FONT_DIR) else []:
+        if name.lower().endswith((".ttf", ".otf")):
+            fid = QFontDatabase.addApplicationFont(os.path.join(FONT_DIR, name))
+            if fid >= 0:
+                for fam in QFontDatabase.applicationFontFamilies(fid):
+                    if fam not in _registered:
+                        _registered.append(fam)
+    _cache.clear()
+    return _registered
 
 
 def ui_family() -> str:
@@ -166,43 +194,46 @@ class Palette:
 
 
 DARK_PALETTE = Palette(
-    editor="#101318", panel="#161B22", chrome="#13171E", elevated="#202631", input="#0F1216",
-    alt_row="#191F27",
-    text="#E6EDF3", text_secondary="#8B98A8", text_muted="#687586", text_on_accent="#0B1220",
-    border="#303844", divider="#232A34",
-    accent="#699BFF", accent_hover="#88B0FF", hover="#1D232C", pressed="#28303C",
-    selected="#253449", selected_inactive="#1F2733", focus="#699BFF",
-    success="#3FB950", warning="#D29922", error="#F85149", info="#58A6FF",
+    # Graphite surfaces with almost no hue; the editor is the lightest region so it reads as
+    # the centre of the window, chrome (menu, tool bar, status bar) is the darkest frame.
+    editor="#1B1C1F", panel="#17181A", chrome="#121315", elevated="#232427", input="#131416",
+    alt_row="#1A1B1E",
+    text="#E6E4E1", text_secondary="#A3A09B", text_muted="#86837E", text_on_accent="#1A120C",
+    border="#303136", divider="#25262A",
+    # Ember: a desaturated forge copper, used sparingly (active tab line, focus, primary action).
+    accent="#E0915A", accent_hover="#EBA373", hover="#202124", pressed="#2A2B2F",
+    selected="#322B25", selected_inactive="#26272A", focus="#E0915A",
+    success="#5CC27E", warning="#DDB045", error="#F2665C", info="#6CA9F0",
     brand="#F08A24",
-    gutter_fg="#5D6878", gutter_fg_active="#AEB9C6", current_line="#151A21", exec_line="#2B2A17",
-    exec_marker="#E5C07B", breakpoint="#F85149", search_match="#3A4A2A", bracket_match="#2C3B55",
-    indent_guide="#1E242D",
-    keyword="#C792EA", type="#6CC4E8", preproc="#F2A3B8", string="#A8D58B", number="#F2C177",
-    comment="#7A8699", function="#82AAFF", register="#5FD3E0", directive="#C792EA", label="#F2C177",
-    series=("#6CB6FF", "#F2A3B8", "#A8D58B", "#F2C177", "#C792EA", "#5FD3E0", "#FF9E7A", "#8BD5C0",
-            "#B8C4FF", "#E6C384"),
-    state_running="#3FB950", state_ready="#58A6FF", state_blocked="#D29922", state_suspended="#B392F0",
-    state_deleted="#687586", changed="#F2C177",
+    gutter_fg="#67655F", gutter_fg_active="#BAB7B1", current_line="#1F2023", exec_line="#2F2B1B",
+    exec_marker="#E6B96F", breakpoint="#F2665C", search_match="#43392A", bracket_match="#34373E",
+    indent_guide="#242528",
+    keyword="#C8A2EC", type="#7CC6C2", preproc="#EBA3A3", string="#AACB8A", number="#E8BA72",
+    comment="#8D8A84", function="#8FB6EC", register="#7CC6C2", directive="#C8A2EC", label="#E8BA72",
+    series=("#7CB4F0", "#EBA3A3", "#AACB8A", "#E8BA72", "#C8A2EC", "#7CC6C2", "#F0A27A", "#94D4BE",
+            "#B6C0F4", "#DCC58C"),
+    state_running="#5CC27E", state_ready="#6CA9F0", state_blocked="#DDB045", state_suspended="#B89AE8",
+    state_deleted="#86837E", changed="#F0B45E",
 )
 
 LIGHT_PALETTE = Palette(
-    editor="#FFFFFF", panel="#F6F7F9", chrome="#EEF0F3", elevated="#FFFFFF", input="#FFFFFF",
-    alt_row="#F9FAFB",
-    text="#1F2328", text_secondary="#57606A", text_muted="#818B98", text_on_accent="#FFFFFF",
-    border="#D0D7DE", divider="#E1E5EA",
-    accent="#1F62DA", accent_hover="#1A55C0", hover="#EAEEF2", pressed="#DDE3EA",
-    selected="#DBE7FD", selected_inactive="#E8ECF1", focus="#1F62DA",
-    success="#1A7F37", warning="#9A6700", error="#CF222E", info="#0969DA",
+    editor="#FFFFFF", panel="#F7F7F5", chrome="#EFEFEC", elevated="#FFFFFF", input="#FFFFFF",
+    alt_row="#FAFAF8",
+    text="#1D1C1A", text_secondary="#5D5A55", text_muted="#7E7A74", text_on_accent="#FFFFFF",
+    border="#D6D4CF", divider="#E5E3DF",
+    accent="#B0521C", accent_hover="#994515", hover="#EDECE9", pressed="#E3E1DD",
+    selected="#F5E2D4", selected_inactive="#EBEAE7", focus="#B0521C",
+    success="#1A7F37", warning="#8F6000", error="#C8242F", info="#0B65CF",
     brand="#D9731A",
-    gutter_fg="#8A939E", gutter_fg_active="#3B434C", current_line="#F5F8FC", exec_line="#FFF5C2",
-    exec_marker="#B08800", breakpoint="#CF222E", search_match="#FFF0A8", bracket_match="#D8E6FF",
-    indent_guide="#EEF0F3",
-    keyword="#8250DF", type="#0550AE", preproc="#BF3989", string="#116329", number="#953800",
-    comment="#636C76", function="#0A3069", register="#0969DA", directive="#8250DF", label="#953800",
-    series=("#0969DA", "#BF3989", "#1A7F37", "#9A6700", "#8250DF", "#0B7B8B", "#C24E00", "#2E8B6E",
+    gutter_fg="#8E8A84", gutter_fg_active="#3B3935", current_line="#FAF8F5", exec_line="#FFF3C4",
+    exec_marker="#A57E00", breakpoint="#C8242F", search_match="#FCE5AC", bracket_match="#EADFD3",
+    indent_guide="#EEEDEA",
+    keyword="#7F48C9", type="#0B6E79", preproc="#AE3473", string="#2F6E1A", number="#A0450C",
+    comment="#69665F", function="#1F4FA0", register="#0B6E79", directive="#7F48C9", label="#A0450C",
+    series=("#0B65CF", "#AE3473", "#1A7F37", "#8F6000", "#7F48C9", "#0B7B8B", "#C24E00", "#2E8B6E",
             "#4D5FD6", "#8A6D1F"),
-    state_running="#1A7F37", state_ready="#0969DA", state_blocked="#9A6700", state_suspended="#8250DF",
-    state_deleted="#818B98", changed="#B35900",
+    state_running="#1A7F37", state_ready="#0B65CF", state_blocked="#8F6000", state_suspended="#7F48C9",
+    state_deleted="#7E7A74", changed="#B35900",
 )
 
 

@@ -462,7 +462,7 @@ def _p_file_other(p):
 
 # ===================================================================== API
 #: Icon sizes by role (logical pixels); real pixels follow the screen's scale.
-SIZES = {"menu": 16, "panel": 16, "toolbar": 18, "dialog": 24, "card": 28, "logo": 64}
+SIZES = {"menu": 16, "panel": 16, "toolbar": 16, "dialog": 24, "card": 28, "logo": 64}
 
 
 class VectorIconEngine(QIconEngine):
@@ -632,12 +632,14 @@ def _p_float(p):
 
 # ===================================================================== Lucide
 # Action icons come from Lucide (ISC licence, bundled in forgem/ui/assets/lucide with its
-# LICENSE): one family, 24-unit grid, round caps.  They are drawn with a 1.75 stroke (a
-# touch lighter than Lucide's 2, for a dense IDE) and recoloured per theme and state.
+# LICENSE): one family, 24-unit grid, round caps.  They are drawn with a 1.8 stroke (a
+# touch lighter than Lucide's 2, so 16 px icons stay crisp in a dense IDE) and recoloured
+# per theme and state.  Colour is used only where it means something: Run is green, Stop
+# red, status icons take their status colour; everything else follows the text colour.
 # Hand-drawn painters remain only for what Lucide doesn't have: the ForgeM logo, the
 # breakpoint dot and the file-type tags.
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "lucide")
-STROKE_SVG = 1.75
+STROKE_SVG = 1.8
 
 #: ForgeM name -> (Lucide file, colour role or None for the outline colour, filled shape)
 LUCIDE = {
@@ -645,10 +647,10 @@ LUCIDE = {
     "project": ("circuit-board", None, False), "save": ("save", None, False), "save_all": ("save-all", None, False),
     "import": ("import", None, False), "find": ("search", None, False), "settings": ("settings", None, False),
     "pack": ("package", None, False), "chip": ("cpu", None, False),
-    "build": ("hammer", None, False), "rebuild": ("refresh-cw", None, False), "clean": ("brush-cleaning", None, False),
-    "download": ("download", None, False),
-    "debug": ("bug-play", "success", False), "simulate": ("monitor-play", None, False),
-    "run": ("play", "success", True), "play": ("play", None, True), "halt": ("pause", "warning", True),
+    "build": ("hammer", None, False), "rebuild": ("refresh-cw", None, False), "clean": ("trash-2", None, False),
+    "download": ("hard-drive-download", None, False), "download_file": ("download", None, False),
+    "debug": ("bug-play", "accent", False), "simulate": ("monitor-play", None, False),
+    "run": ("play", "success", True), "play": ("play", None, True), "halt": ("pause", None, True),
     "stop": ("square", "error", True), "square": ("square", None, True),
     "step_over": ("redo-dot", None, False), "step_into": ("arrow-down-to-dot", None, False),
     "step_out": ("arrow-up-from-dot", None, False), "reset": ("rotate-ccw", None, False),
@@ -663,6 +665,8 @@ LUCIDE = {
     "expand_all": ("chevrons-up-down", None, False), "collapse_all": ("chevrons-down-up", None, False),
     "float": ("picture-in-picture-2", None, False), "dock": ("panel-bottom", None, False),
     "layout_reset": ("layout-template", None, False), "file_code": ("file-code", None, False),
+    "more": ("ellipsis", None, False), "panel_right": ("panel-right", None, False),
+    "bug": ("bug", None, False), "flash": ("zap", None, False), "target": ("circle-dot", None, False),
 }
 _SVG_CACHE: dict[str, str] = {}
 

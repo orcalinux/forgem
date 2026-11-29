@@ -3,6 +3,8 @@
 import hashlib
 import io
 import os
+import platform
+import sys
 import tarfile
 
 import pytest
@@ -12,6 +14,10 @@ from forgem.core import flasher, simulator
 from forgem.core.elfinfo import parse_elf
 from forgem.core.project import DebugSettings, Project, Target
 from forgem.core.toolchain import Toolchain
+
+linux_x64_only = pytest.mark.skipif(
+    not (sys.platform.startswith("linux") and platform.machine().lower() in ("x86_64", "amd64")),
+    reason="the one-click simulator downloads are Linux x86-64 builds")
 
 
 def elf_at(flash: int, ram: int, sp_offset: int = 0x5000, hard_float=False, ram_size=0x100):
@@ -146,6 +152,7 @@ def _fake_qemu_tarball() -> bytes:
     return buf.getvalue()
 
 
+@linux_x64_only
 def test_install_qemu_checks_sha(monkeypatch):
     from forgem.packs import cmsis_pack
     blob = _fake_qemu_tarball()
@@ -168,6 +175,7 @@ def test_install_qemu_checks_sha(monkeypatch):
     assert not os.path.exists(os.path.join(simulator.tools_dir(), "qemu-arm", "9.9.8-1"))
 
 
+@linux_x64_only
 def test_incomplete_renode_is_not_used_and_is_replaced(monkeypatch):
     """An interrupted install (program but no platform files) is ignored and reinstalled."""
     broken = os.path.join(simulator.tools_dir(), "renode", "1.17.1")

@@ -53,14 +53,12 @@ class ProjectTree(QWidget):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.project: Project | None = None
+        # The active-target picker belongs to this panel's logic, but the main window shows it
+        # in the tool bar next to Build / Flash / Debug (MainWindow._make_toolbars).
         self.target_combo = QComboBox()
         self.target_combo.setToolTip("<b>Active target</b><br>The build configuration used by Build, Download "
                                      "and Debug (e.g. Debug or Release). Each has its own options.")
         self.target_combo.currentTextChanged.connect(self._target_selected)
-        top = QHBoxLayout()
-        top.setContentsMargins(6, 4, 6, 2)
-        top.addWidget(QLabel("Target:"))
-        top.addWidget(self.target_combo, 1)
         from forgem.ui.widgets import InspectorTree
         self.tree = InspectorTree()
         self.tree.setObjectName("projectTree")
@@ -78,7 +76,6 @@ class ProjectTree(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        lay.addLayout(top)
         lay.addWidget(self.tree, 1)
 
     # ------------------------------------------------------------ refresh

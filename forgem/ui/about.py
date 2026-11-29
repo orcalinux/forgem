@@ -13,6 +13,9 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFrame, QGridLayout, Q
 from forgem import __version__
 from forgem.ui.icons import icon
 
+#: Where the code lives.
+SOURCE_URL = "https://github.com/orcalinux/forgem"
+
 #: What ForgeM uses, as stated in the README - no claims beyond that.
 FACTS = [
     ("License", "MIT (open source)"),
@@ -78,6 +81,14 @@ class AboutDialog(QDialog):
             val.setTextInteractionFlags(Qt.TextSelectableByMouse)
             grid.addWidget(key, row, 0, Qt.AlignLeft | Qt.AlignTop)
             grid.addWidget(val, row, 1)
+        from forgem.ui import themes
+        link = QLabel(f'<a href="{SOURCE_URL}" style="color:{themes.current().p.accent}; text-decoration:none">'
+                      f'{SOURCE_URL.removeprefix("https://")}</a>')
+        link.setObjectName("aboutSource")
+        link.setOpenExternalLinks(True)
+        link.setToolTip("Open the project page: source, issues and releases")
+        grid.addWidget(QLabel("Source"), len(FACTS), 0, Qt.AlignLeft | Qt.AlignTop)
+        grid.addWidget(link, len(FACTS), 1)
         grid.setColumnStretch(1, 1)
 
         self.details = QLabel(version_text())

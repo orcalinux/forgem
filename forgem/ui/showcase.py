@@ -78,26 +78,61 @@ class Showcase(QWidget):
         style_button_box(about_box)
         put("DIALOG BUTTONS", box, about_box)
 
-        # tool bar with the real icons
+        # tool bar built like the IDE's: icon-only actions, labelled key actions, one primary
+        from forgem.ui.design import SIZE
         tb = QToolBar()
-        tb.setIconSize(QSize(18, 18))
+        tb.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
         for name, text in (("new", "New"), ("open", "Open"), ("save", "Save")):
             tb.addAction(icons.icon(name), text)
         tb.addSeparator()
-        for name, text, labelled in (("build", "Build", True), ("rebuild", "Rebuild All", False),
-                                     ("download", "Download to Board", True)):
+        labelled = {}
+        for name, text, lab in (("build", "Build", True), ("rebuild", "Rebuild All", False), ("clean", "Clean", False),
+                                ("download", "Flash", True), ("debug", "Start Debug", True),
+                                ("simulate", "Simulate", False)):
+            if name in ("download", "debug"):
+                tb.addSeparator()
             a = tb.addAction(icons.icon(name), text)
-            if labelled:
-                b = tb.widgetForAction(a)
+            b = tb.widgetForAction(a)
+            if lab:
                 b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-                b.setProperty("primary", True)
+                b.setProperty("labelled", True)
+            labelled[name] = b
+        labelled["debug"].setProperty("primary", True)
         tb.addSeparator()
+        strip = QFrame()
+        strip.setObjectName("execStrip")
+        sl = QHBoxLayout(strip)
+        sl.setContentsMargins(2, 2, 2, 2)
+        sl.setSpacing(1)
         for name in ("run", "halt", "step_over", "step_into", "step_out", "reset"):
-            tb.addAction(icons.icon(name), name)
-        _hover(tb.widgetForAction(tb.actions()[4]))
-        dis = tb.addAction(icons.icon("stop"), "Stop")
-        dis.setEnabled(False)
+            b = QToolButton()
+            b.setIcon(icons.icon(name))
+            b.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
+            b.setAutoRaise(True)
+            sl.addWidget(b)
+        tb.addWidget(strip)
         put("TOOL BAR", tb)
+        hov = _hover(QToolButton())
+        hov.setIcon(icons.icon("build"))
+        hov.setText("Build")
+        hov.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        hov.setProperty("labelled", True)
+        prs = QToolButton()
+        prs.setIcon(icons.icon("build"))
+        prs.setText("Build")
+        prs.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        prs.setProperty("labelled", True)
+        prs.setDown(True)
+        reb = _hover(QToolButton())
+        reb.setIcon(icons.icon("rebuild"))
+        dis = QToolButton()
+        dis.setIcon(icons.icon("stop"))
+        dis.setEnabled(False)
+        state_bar = QToolBar()
+        state_bar.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
+        for b in (hov, prs, reb, dis):
+            state_bar.addWidget(b)
+        put("TOOL STATES", state_bar)
 
         icon_btns = []
         for name in ("clear", "export", "settings", "find", "refresh", "close"):
@@ -173,6 +208,9 @@ class Showcase(QWidget):
             tabs.addTab(QFrame(), icons.file_icon(n), n)
         tabs.tabBar().set_modified(2, True)
         tabs.tabBar().hovered = 1
+        close_btn = tabs.tabBar().tabButton(1, tabs.tabBar().ButtonPosition.RightSide)
+        if close_btn is not None:
+            _hover(close_btn)            # the red close state, on the hovered tab
         tabs.setFixedHeight(80)
         tabs.setMinimumWidth(520)
         put("EDITOR TABS", tabs)
@@ -188,6 +226,19 @@ class Showcase(QWidget):
         tree.setFixedSize(420, 130)
         self.tree = tree
         put("INSPECTOR", tree)
+
+        # a stand-alone panel's header (the real DockHeader on a real dock)
+        from PySide6.QtWidgets import QDockWidget
+        from forgem.ui.widgets import DockHeader
+        dock = QDockWidget("Project")
+        dock.setTitleBarWidget(DockHeader(dock))
+        dock.setWidget(QFrame())
+        dock.setFixedSize(300, 70)
+        put("PANEL HEADER", dock)
+
+        link = QPushButton("github.com/orcalinux/forgem")
+        link.setProperty("link", True)
+        put("LINK", link)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 20, 24, 20)
@@ -217,13 +268,41 @@ class Showcase(QWidget):
         return m.grab()
 
 
+def _shots(app, folder: str) -> int:
+    """Both themes, one picture each plus the menu, for comparing before a change ships."""
+    from forgem.ui import themes
+    os.makedirs(folder, exist_ok=True)
+    for theme in ("dark", "light"):
+        themes.apply_theme(app, theme)
+        w = Showcase()
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setWidget(w)
+        area.resize(1280, 900)
+        area.show()
+        w.tree.setFocus()
+        for _ in range(20):
+            app.processEvents()
+        out = os.path.join(os.path.abspath(folder), f"showcase-{theme}.png")
+        area.grab().save(out)
+        w.menu_picture().save(os.path.join(os.path.abspath(folder), f"showcase-{theme}-menu.png"))
+        print(f"saved {out}")
+        area.close()
+        area.deleteLater()
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="ForgeM component showcase (developers)")
     ap.add_argument("--theme", default="dark", choices=["dark", "light", "system"])
     ap.add_argument("--screenshot", default="", help="save a picture here and quit")
+    ap.add_argument("--shots", default="", help="save showcase-<theme>.png and showcase-<theme>-menu.png "
+                                                "in this folder for both themes, then quit")
     args = ap.parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1])
     from forgem.ui import themes
+    if args.shots:
+        return _shots(app, args.shots)
     themes.apply_theme(app, args.theme)
     w = Showcase()
     area = QScrollArea()

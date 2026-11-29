@@ -4,23 +4,38 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forgem"
-version = "0.3.0"
-description = "ForgeM - an open-source desktop IDE for ARM Cortex-M microcontrollers (GCC, GDB, OpenOCD, pyOCD)"
+version = "0.4.0"
+description = "ForgeM - an open-source, cross-platform desktop IDE for Arm Cortex-M microcontrollers (GCC, GDB, OpenOCD, pyOCD)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "ForgeM contributors" }]
-keywords = ["arm", "cortex-m", "embedded", "ide", "gcc", "gdb", "openocd", "pyocd", "cmsis", "svd"]
+keywords = ["arm", "cortex-m", "embedded", "ide", "gcc", "gdb", "openocd", "pyocd", "cmsis", "svd", "keil", "uvprojx"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
     "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
     "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Developers",
     "Topic :: Software Development :: Embedded Systems",
     "Topic :: Software Development :: Integrated Development Environments (IDE)",
 ]
 # Only the GUI needs Qt; `forgem build|flash|import` run with the standard library alone.
 dependencies = ["PySide6>=6.5"]
+
+[project.urls]
+Homepage = "https://github.com/orcalinux/forgem"
+Source = "https://github.com/orcalinux/forgem"
+Issues = "https://github.com/orcalinux/forgem/issues"
+Changelog = "https://github.com/orcalinux/forgem/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
@@ -33,7 +48,8 @@ forgem = "forgem.cli:main"
 include = ["forgem*"]
 
 [tool.setuptools.package-data]
-forgem = ["data/*.svd", "ui/assets/lucide/*.svg", "ui/assets/lucide/LICENSE", "ui/assets/lucide/README.md"]
+forgem = ["data/*.svd", "ui/assets/lucide/*.svg", "ui/assets/lucide/LICENSE", "ui/assets/lucide/README.md",
+          "ui/assets/fonts/*.ttf", "ui/assets/fonts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

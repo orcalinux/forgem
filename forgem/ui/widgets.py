@@ -47,6 +47,113 @@ def set_state(widget: QWidget, name: str, value) -> None:
     widget.update()
 
 
+class ElidedLabel(QLabel):
+    """A one-line label that ends in "…" when it is too narrow, and never widens its panel.
+
+    Plain QLabel reports its whole text as the minimum width, so one long summary line
+    can force a dock (and the window) to be wider than the screen.  This label asks
+    for no minimum width and shows the full text as its tooltip when it is cut."""
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        self.setTextFormat(Qt.PlainText)
+
+    def minimumSizeHint(self) -> QSize:
+        return QSize(0, super().minimumSizeHint().height())
+
+    def sizeHint(self) -> QSize:
+        return QSize(self.fontMetrics().horizontalAdvance(self.text()) + 2, super().sizeHint().height())
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        rect = self.contentsRect()
+        p.setPen(self.palette().color(self.foregroundRole()))
+        p.setFont(self.font())
+        text = self.fontMetrics().elidedText(self.text(), Qt.ElideRight, rect.width())
+        p.drawText(rect, int(self.alignment() | Qt.AlignVCenter), text)
+
+
+def danger_button(name: str, tip: str):
+    """An icon-only button whose icon turns red with its red-tinted hover (close controls)."""
+    from PySide6.QtWidgets import QToolButton
+    from forgem.ui.icons import icon
+
+    class DangerButton(QToolButton):
+        def enterEvent(self, event) -> None:  # noqa: N802
+            from forgem.ui import themes
+            self.setIcon(icon(name, themes.current().p.error))
+            super().enterEvent(event)
+
+        def leaveEvent(self, event) -> None:  # noqa: N802
+            self.setIcon(icon(name))
+            super().leaveEvent(event)
+
+    b = DangerButton()
+    b.setIcon(icon(name))
+    b.setToolTip(tip)
+    b.setAutoRaise(True)
+    b.setFocusPolicy(Qt.NoFocus)
+    return b
+
+
+class DockHeader(QWidget):
+    """The title row of a panel that stands alone or floats: its name, then Float and Close.
+
+    Panels in a tab group don't show it (the tab strip is their header): the main window
+    swaps it for :meth:`empty` whenever the arrangement changes (``_sync_dock_headers``).
+    The header is a real title bar: dragging it moves the panel, double-clicking floats it.
+    """
+
+    def __init__(self, dock) -> None:
+        super().__init__(dock)
+        from PySide6.QtWidgets import QHBoxLayout, QToolButton
+        from forgem.ui.icons import icon
+        self.dock = dock
+        self.setObjectName("dockHeader")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        from forgem.ui.themes import control_metrics
+        self.setFixedHeight(control_metrics()["header_h"])     # lines up with the tab strips
+        self.title = QLabel(dock.windowTitle())
+        self.title.setObjectName("dockTitle")
+        self.float_button = QToolButton()
+        self.float_button.setObjectName("dockButton")
+        self.float_button.setIcon(icon("float"))
+        self.float_button.setAutoRaise(True)
+        self.float_button.setFocusPolicy(Qt.NoFocus)
+        self.float_button.setToolTip("Float this panel in its own window (double-click the header to dock it again)")
+        self.float_button.clicked.connect(lambda: dock.setFloating(not dock.isFloating()))
+        self.close_button = danger_button("close", "Close this panel (View menu brings it back)")
+        self.close_button.setObjectName("dockClose")
+        self.close_button.clicked.connect(dock.close)
+        for b in (self.float_button, self.close_button):
+            b.setIconSize(QSize(14, 14))
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(8, 0, 6, 0)
+        lay.setSpacing(2)
+        lay.addWidget(self.title, 1)
+        lay.addWidget(self.float_button)
+        lay.addWidget(self.close_button)
+        dock.windowTitleChanged.connect(self.title.setText)
+        self._empty = QWidget(dock)
+        self._empty.setFixedHeight(0)
+        self._empty.setObjectName("dockHeaderEmpty")
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        # QDockWidget sizes its title bar from sizeHint(), not from the fixed height
+        return QSize(super().sizeHint().width(), self.minimumHeight())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return QSize(0, self.minimumHeight())
+
+    def empty(self) -> QWidget:
+        """A zero-height title bar for when the panel sits in a tab group."""
+        return self._empty
+
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802
+        self.dock.setFloating(not self.dock.isFloating())
+        event.accept()
+
+
 def row_height(font, extra: int | None = None) -> int:
     """Row height from the font, not a fixed pixel count: text height plus even padding."""
     from forgem.ui.design import SPACE

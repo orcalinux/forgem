@@ -98,7 +98,12 @@ class OutputPanel(QWidget):
 
 
 class BuildPanel(QWidget):
-    """Raw build log next to a parsed list of errors and warnings.
+    """The build result: one header line, then the log.
+
+    The header holds a status icon, the summary ("Build succeeded in 0.4 s"), the
+    image sizes in the code font and a "Problems" toggle.  The parsed list of errors
+    and warnings sits above the log only when there is something in it, so a clean
+    build gives the whole panel to the log.
 
     Double-clicking a message (or a log line with ``file:line``) emits
     :attr:`locationActivated` so the editor jumps there.
@@ -108,14 +113,33 @@ class BuildPanel(QWidget):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
+        from forgem.ui.widgets import ElidedLabel, flat_tree
         self.cwd = ""
-        self.summary = QLabel("No build yet")
-        self.summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.summary.setWordWrap(True)          # a long summary wraps instead of widening the window
-        self.summary.setMinimumWidth(0)
+        header = QWidget()
+        header.setObjectName("buildHeader")
+        header.setAttribute(Qt.WA_StyledBackground, True)
+        self.status_icon = QLabel()
+        self.status_icon.setFixedSize(16, 16)
+        self.summary = ElidedLabel("No build yet")
+        self.summary.setObjectName("buildSummary")
+        self.facts = ElidedLabel()
+        self.facts.setObjectName("buildFacts")
+        self.problems_button = QToolButton()
+        self.problems_button.setObjectName("problemsToggle")
+        self.problems_button.setCheckable(True)
+        self.problems_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.problems_button.setToolTip("Show or hide the list of errors and warnings")
+        self.problems_button.toggled.connect(self._show_problems)
+        self.problems_button.hide()
+        top = QHBoxLayout(header)
+        top.setContentsMargins(12, 6, 8, 6)
+        top.setSpacing(8)
+        top.addWidget(self.status_icon, 0, Qt.AlignVCenter)
+        top.addWidget(self.summary, 0, Qt.AlignVCenter)
+        top.addWidget(self.facts, 1, Qt.AlignVCenter)
+        top.addWidget(self.problems_button, 0, Qt.AlignVCenter)
         self.log = LogView()
         self.log.lineClicked.connect(self._log_clicked)
-        from forgem.ui.widgets import flat_tree
         self.problems = flat_tree(["", "Message", "File", "Line"])
         self.problems.setRootIsDecorated(False)
         self._summary: tuple[str, bool] | None = None
@@ -126,25 +150,28 @@ class BuildPanel(QWidget):
         hdr.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.problems.itemActivated.connect(self._problem_activated)
         self.problems.itemDoubleClicked.connect(self._problem_activated)
-        split = QSplitter(Qt.Horizontal)
-        split.addWidget(self.problems)
-        split.addWidget(self.log)
-        split.setSizes([500, 500])
-        split.setHandleWidth(1)
-        top = QHBoxLayout()
-        top.setContentsMargins(10, 5, 10, 5)
-        top.addWidget(self.summary, 1)
+        self.problems.hide()
+        self.split = QSplitter(Qt.Vertical)
+        self.split.addWidget(self.problems)
+        self.split.addWidget(self.log)
+        self.split.setChildrenCollapsible(False)
+        self.split.setHandleWidth(1)
+        self.split.setStretchFactor(0, 2)
+        self.split.setStretchFactor(1, 3)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        lay.addLayout(top)
-        lay.addWidget(split, 1)
+        lay.addWidget(header)
+        lay.addWidget(self.split, 1)
 
     def start(self, title: str, cwd: str) -> None:
         self.cwd = cwd
         self.log.clear()
         self.problems.clear()
+        self._update_problems_button()
         self.summary.setText(title)
+        self.facts.setText("")
+        self.status_icon.clear()
         from forgem.ui.widgets import set_state
         set_state(self.summary, "state", "")
 
@@ -165,11 +192,36 @@ class BuildPanel(QWidget):
             item.setToolTip(2, d.file)
             item.setData(0, Qt.UserRole, (d.file, d.line, d.column))
             self.problems.addTopLevelItem(item)
+        self._update_problems_button()
+        if self.problems.topLevelItemCount():
+            self.problems_button.setChecked(True)
+
+    def _update_problems_button(self) -> None:
+        n = self.problems.topLevelItemCount()
+        errors = sum(1 for i in range(n) if self.problems.topLevelItem(i).text(0) == "✖")
+        from forgem.ui.icons import icon
+        self.problems_button.setText(f"Problems  {n}")
+        self.problems_button.setIcon(icon("error" if errors else "warning"))
+        self.problems_button.setVisible(n > 0)
+        if not n:
+            self.problems_button.setChecked(False)
+            self.problems.hide()
+
+    def _show_problems(self, show: bool) -> None:
+        self.problems.setVisible(show and self.problems.topLevelItemCount() > 0)
 
     def set_summary(self, text: str, ok: bool) -> None:
+        """``text`` is the builder's one-line summary: "result | sizes" (the sizes part is optional)."""
         self._summary = (text, ok)
-        self.summary.setText(text)
+        head, _sep, rest = text.partition("|")
+        self.summary.setText(head.strip())
+        import re
+        self.facts.setText(re.sub(r"\s{2,}", "   ", rest.strip()))
+        self.facts.setToolTip(rest.strip())
+        self.summary.setToolTip(text)
+        from forgem.ui.icons import render
         from forgem.ui.widgets import set_state
+        self.status_icon.setPixmap(render("ok" if ok else "error", 16, scale=self.devicePixelRatioF()))
         set_state(self.summary, "state", "ok" if ok else "error")
         f = self.summary.font()
         f.setWeight(QFont.DemiBold)
@@ -181,6 +233,9 @@ class BuildPanel(QWidget):
         for i in range(self.problems.topLevelItemCount()):
             it = self.problems.topLevelItem(i)
             it.setForeground(0, QColor(t.error if it.text(0) == "✖" else t.warning))
+        self._update_problems_button()
+        if self._summary:
+            self.set_summary(*self._summary)
 
     def _problem_activated(self, item: QTreeWidgetItem, _col: int = 0) -> None:
         file, line, col = item.data(0, Qt.UserRole)

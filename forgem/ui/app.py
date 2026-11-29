@@ -72,6 +72,7 @@ def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
         # Never touch the person's real settings/recent list during a check.
         os.environ.setdefault("FORGEM_CONFIG_DIR", tempfile.mkdtemp(prefix="forgem-cfg-"))
         settings = Settings()
+        settings.theme = os.environ.get("FORGEM_THEME", settings.theme)   # capture either theme
     themes.apply_theme(app, settings.theme)
     from forgem.ui import transient
     transient.manager()                   # closes hover cards on minimize / app switch / Escape

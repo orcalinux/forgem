@@ -60,6 +60,8 @@ def _executable_copy(src: str, dest: str) -> None:
 @pytest.fixture
 def fake_bin(tmp_path):
     """Folder holding the fake tools."""
+    if os.name == "nt":
+        pytest.skip("the fake tools are POSIX shell wrappers")
     bin_dir = tmp_path / "fakebin"
     bin_dir.mkdir()
     for name in FAKE_TOOLS:

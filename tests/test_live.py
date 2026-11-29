@@ -322,7 +322,8 @@ def test_logic_analyzer_with_fake_session(app, target, tmp_path):
         la.remove_signal("g_count.0")
         assert la.list.topLevelItemCount() == 1
         hub.set_session(None)
-        assert not hub.available and "Start debugging" in la.status.text()
+        assert not hub.available and "Start debugging" in la.scope.empty_text   # said once, on the plot
+        assert not la.footer.isVisibleTo(la)
     finally:
         srv.close()
         la.close()

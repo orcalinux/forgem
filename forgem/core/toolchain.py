@@ -5,8 +5,11 @@ Search order for each tool:
 1. an explicit path from :class:`~forgem.core.settings.Settings`
    (``toolchain_dir``, ``gdb_path``, ``openocd_path``, ``pyocd_path``);
 2. the ``PATH``;
-3. well-known install folders (``/opt/*arm*/bin``, xPack folders,
-   ``~/.local/bin``...).
+3. well-known install folders for the platform: ``/opt/*arm*/bin`` and xPack
+   folders on Linux, ``/Applications/ArmGNUToolchain`` and Homebrew on macOS,
+   ``Program Files\\Arm GNU Toolchain`` and xPack folders on Windows.
+
+On Windows a tool name is also tried with ``.exe``.
 
 :func:`detect` returns a :class:`Toolchain` whose attributes are absolute
 paths (or ``""`` when a tool was not found), so the rest of the code never
@@ -24,20 +27,60 @@ from dataclasses import dataclass, field
 from forgem.core.settings import Settings
 
 
-def _candidate_dirs() -> list[str]:
-    """Common places where Arm GNU toolchains end up on Linux."""
+def candidate_patterns(platform: str | None = None, env: dict | None = None) -> list[str]:
+    """Glob patterns of the folders where Arm toolchains, OpenOCD and friends usually land."""
+    import sys
+    plat = platform or sys.platform
+    env = os.environ if env is None else env
     home = os.path.expanduser("~")
-    patterns = [
-        "/opt/*arm*/bin", "/opt/*/arm-none-eabi/bin", "/opt/gcc-arm*/bin",
-        "/usr/local/*arm*/bin", f"{home}/.local/bin",
-        f"{home}/.local/xPacks/@xpack-dev-tools/*/*/.content/bin",
-        f"{home}/opt/*arm*/bin", f"{home}/.platformio/packages/toolchain-gccarmnoneeabi/bin",
-        f"{home}/.platformio/packages/tool-openocd/bin",
+    common = [
+        os.path.join(home, ".platformio", "packages", "toolchain-gccarmnoneeabi", "bin"),
+        os.path.join(home, ".platformio", "packages", "tool-openocd", "bin"),
     ]
+    if plat.startswith("win"):
+        roots = [env.get("ProgramFiles", r"C:\Program Files"), env.get("ProgramFiles(x86)", r"C:\Program Files (x86)")]
+        appdata = env.get("APPDATA") or os.path.join(home, "AppData", "Roaming")
+        local = env.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
+        pats = []
+        for r in roots:
+            pats += [os.path.join(r, "Arm GNU Toolchain arm-none-eabi", "*", "bin"),
+                     os.path.join(r, "Arm", "GNU Toolchain mingw-w64-*-arm-none-eabi", "bin"),
+                     os.path.join(r, "GNU Arm Embedded Toolchain", "*", "bin"),
+                     os.path.join(r, "xPacks", "*", "*", "bin"),
+                     os.path.join(r, "OpenOCD*", "bin")]
+        pats += [os.path.join(appdata, "xPacks", "@xpack-dev-tools", "*", "*", ".content", "bin"),
+                 os.path.join(local, "xPacks", "@xpack-dev-tools", "*", "*", ".content", "bin"),
+                 r"C:\msys64\mingw64\bin", r"C:\msys64\usr\bin"]
+        return pats + common
+    if plat == "darwin":
+        return ["/Applications/ArmGNUToolchain/*/arm-none-eabi/bin", "/opt/homebrew/bin", "/usr/local/bin",
+                "/opt/homebrew/opt/*arm*/bin", "/usr/local/opt/*arm*/bin",
+                f"{home}/Library/xPacks/@xpack-dev-tools/*/*/.content/bin",
+                f"{home}/.local/xPacks/@xpack-dev-tools/*/*/.content/bin"] + common
+    return ["/opt/*arm*/bin", "/opt/*/arm-none-eabi/bin", "/opt/gcc-arm*/bin",
+            "/usr/local/*arm*/bin", f"{home}/.local/bin",
+            f"{home}/.local/xPacks/@xpack-dev-tools/*/*/.content/bin",
+            f"{home}/opt/*arm*/bin"] + common
+
+
+def _candidate_dirs() -> list[str]:
+    """Existing folders from :func:`candidate_patterns`, newest version first."""
     dirs: list[str] = []
-    for pat in patterns:
-        dirs.extend(sorted(glob.glob(pat), reverse=True))  # newest version first
+    for pat in candidate_patterns():
+        dirs.extend(sorted(glob.glob(pat), reverse=True))
     return [d for d in dirs if os.path.isdir(d)]
+
+
+def _executable_in(folder: str, name: str) -> str:
+    """``folder/name`` (or ``name.exe`` on Windows) when it is a runnable file, else ``""``."""
+    names = [name]
+    if os.name == "nt" and not name.lower().endswith(".exe"):
+        names.insert(0, name + ".exe")
+    for n in names:
+        p = os.path.join(folder, n)
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return ""
 
 
 def find_tool(names: list[str], explicit: str = "", extra_dirs: list[str] | None = None) -> str:
@@ -51,8 +94,8 @@ def find_tool(names: list[str], explicit: str = "", extra_dirs: list[str] | None
             return found
     for d in extra_dirs or []:
         for n in names:
-            p = os.path.join(d, n)
-            if os.path.isfile(p) and os.access(p, os.X_OK):
+            p = _executable_in(d, n)
+            if p:
                 return p
     for n in names:
         found = shutil.which(n)
@@ -60,8 +103,8 @@ def find_tool(names: list[str], explicit: str = "", extra_dirs: list[str] | None
             return found
     for d in _candidate_dirs():
         for n in names:
-            p = os.path.join(d, n)
-            if os.path.isfile(p) and os.access(p, os.X_OK):
+            p = _executable_in(d, n)
+            if p:
                 return p
     return ""
 
@@ -118,7 +161,8 @@ def detect(settings: Settings | None = None) -> Toolchain:
     if not tc.gcc:
         tc.problems.append(
             f"{pre}gcc was not found. Install the Arm GNU Toolchain "
-            "(e.g. 'sudo apt install gcc-arm-none-eabi') or set its folder in Settings.")
+            "(Linux: 'sudo apt install gcc-arm-none-eabi'; macOS: 'brew install --cask gcc-arm-embedded'; "
+            "Windows: the installer from developer.arm.com) or set its folder in Settings.")
     if not tc.gdb:
         tc.problems.append("No GDB for Arm found (arm-none-eabi-gdb or gdb-multiarch).")
     if not tc.openocd and not tc.pyocd:

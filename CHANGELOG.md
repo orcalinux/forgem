@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.4.0 — the Ember redesign, and ForgeM on Linux, macOS and Windows
+
+### Changed: the interface
+- **New visual language, "Ember":** a warm graphite workspace with one copper accent, replacing the blue-grey palette.
+  - The editor is the lightest surface; tool bar, panels and status bar step down around it.
+  - Regions are separated by 1 px dividers instead of borders around every panel.
+  - Both themes meet the contrast checks in `tests/test_ui_design.py`. See `DESIGN.md`.
+- **Bundled fonts:** Inter for the interface and JetBrains Mono for code and technical values (SIL OFL, licences in `forgem/ui/assets/fonts/`). The IDE looks the same on every platform.
+- **Interface font bug fixed:** desktop themes kept their own fonts for labels, buttons and menus, so most of the interface was the system "Sans" and only lists used the interface font. `themes.apply_ui_font()` now sets it per class, and keeps it after a style-sheet or desktop-theme change.
+- **Tool bar redesigned:** one 40 px bar in groups (files · Build, Rebuild All, Clean · Flash · Start Debug, Simulate · execution strip · Target).
+  - Only Build, Flash and Start Debug carry labels; Start Debug is the single primary action.
+  - Run, Halt, the steps and Reset form one segmented strip, dimmed until a session runs.
+  - The Target selector moves onto the tool bar and is sized to its longest name.
+- **Icons:** Clean is now a bin (Lucide `trash-2`), Flash a drive-download, Start Debug is drawn in the accent colour, Halt is neutral. Stroke is 1.8 for crisper 16 px icons.
+- **Editor tabs are painted by ForgeM** (`ModernTabBar`): fixed geometry, an accent line on the active tab, an inset hover surface that never touches a neighbour, and an independent red close-button hover. Tabs never change width.
+- **Panel headers:** a panel on its own shows a compact `DockHeader` (name, Float, Close); a panel in a tab group uses its tab strip. Editor tabs, panel tabs and headers are all 35 px and end on one line.
+- **Default workspace:** the right side holds two stacked groups, Watch / Call Stack / RTOS over Registers / Peripherals / Memory (`LAYOUT_VERSION` 4, so older saved layouts are replaced once).
+- **Build panel** has its own header with a Problems toggle; long summaries elide instead of widening the window. The main window's minimum width dropped from about 1670 px to about 1190 px.
+- **Memory panel:** the address field uses the code font and fits `0x20000000`; the size suffix reads " B"; Read is a compact button.
+- **Logic Analyzer:** the "unavailable" message appears once, on the plot; the signal list stretches the Signal column and has no horizontal scroll bar.
+- **Menus:** checkable, icon and plain items now start their text at the same x.
+- **Start page and status bar:** "Get started" lines up with "Recent projects"; the cursor separator stays hidden until there is a cursor.
+- **About** links to the source repository.
+- **Component showcase** builds its tool bar, tabs and dock header from production code, forces hover and pressed states, and can write screenshots: `python -m forgem.ui.showcase --shots DIR`.
+
+### Added: cross-platform support
+- Settings live in the platform's own place: `%APPDATA%\ForgeM` on Windows, `~/Library/Application Support/ForgeM` on macOS, `$XDG_CONFIG_HOME/forgem` on Linux. `FORGEM_CONFIG_DIR` overrides it.
+- Tool discovery searches the usual install locations on each platform (Arm GNU Toolchain, xPack, Homebrew, Program Files) and finds `.exe` files on Windows.
+- The one-click QEMU and Renode installers say clearly that they are for Linux x86-64; elsewhere, ForgeM points to the official installers.
+- `FORGEM_THEME=dark|light` opens the IDE in a theme without changing saved settings (for screenshots).
+- Package metadata: OS classifiers, Python 3.10–3.13, project URLs; the fonts ship in the wheel.
+- GitHub Actions CI on Ubuntu, macOS and Windows.
+
+### Docs
+- New `README.md`; the full user guide moves to `docs/GUIDE.md`.
+- `DESIGN.md` rewritten for Ember; new `CONTRIBUTING.md`.
+
+### Tests
+`tests/test_ui_redesign.py` covers dock headers, tool bar groups and the Target combo, fonts and per-class fonts, menu text alignment, the Problems toggle, tab geometry, showcase screenshots, config directories, per-platform tool patterns and the simulator-install guard. Tests that need a POSIX shell or Linux x86-64 skip elsewhere.
+
 ## 0.3.0 — component polish and workspace reset
 
 ### Added

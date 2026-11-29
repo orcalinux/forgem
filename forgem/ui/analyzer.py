@@ -445,6 +445,12 @@ class LogicAnalyzer(QWidget):
         self.list.customContextMenuRequested.connect(self._menu)
         self.list.setToolTip("Right-click a signal to change how it is shown or to remove it")
         self.list.setMaximumWidth(380)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)   # columns squeeze; values elide
+        hdr = self.list.header()
+        hdr.setStretchLastSection(False)
+        hdr.setSectionResizeMode(0, hdr.ResizeMode.Stretch)
+        for col in (1, 2, 3):
+            hdr.setSectionResizeMode(col, hdr.ResizeMode.ResizeToContents)
         self.list.setMinimumWidth(120)
         self.scope = ScopeView()
         split = QSplitter()
@@ -452,9 +458,10 @@ class LogicAnalyzer(QWidget):
         split.addWidget(self.list)
         split.addWidget(self.scope)
         split.setStretchFactor(1, 1)
-        split.setSizes([210, 1000])
+        split.setSizes([260, 1000])
         split.setCollapsible(0, True)
-        foot = QHBoxLayout()
+        self.footer = QWidget()
+        foot = QHBoxLayout(self.footer)
         foot.setContentsMargins(10, 3, 10, 4)
         foot.addWidget(self.status)
         lay = QVBoxLayout(self)
@@ -462,7 +469,7 @@ class LogicAnalyzer(QWidget):
         lay.setSpacing(0)
         lay.addWidget(bar)
         lay.addWidget(split, 1)
-        lay.addLayout(foot)
+        lay.addWidget(self.footer)
         self.timer = QTimer(self)
         self.timer.setInterval(40)
         self.timer.timeout.connect(self._tick)
@@ -573,7 +580,12 @@ class LogicAnalyzer(QWidget):
         path, _ = QFileDialog.getSaveFileName(self, "Export samples", "analyzer.csv", "CSV (*.csv)")
         if path:
             n = self.hub.sampler.export_csv(path)
-            self.status.setText(f"{n} samples written to {path}")
+            self._say(f"{n} samples written to {path}")
+
+    def _say(self, text: str) -> None:
+        """The one-line status under the plot; the line goes away when there is nothing to say."""
+        self.status.setText(text)
+        self.footer.setVisible(bool(text))
 
     def _update_state(self) -> None:
         on = "analyzer" in self.hub.users and self.hub.running
@@ -588,11 +600,11 @@ class LogicAnalyzer(QWidget):
             self.timer.stop()
             self._tick()
         if not self.hub.available:
-            self.status.setText(self.hub.why_unavailable())
+            self._say("")          # the plot's empty state already says why
             self.scope.empty_title = "Not connected"
             self.scope.empty_text = self.hub.why_unavailable()
         elif not on:
-            self.status.setText(f"Ready - live reading through {self.hub.channel[0]} (port {self.hub.channel[1]}).")
+            self._say(f"Ready - live reading through {self.hub.channel[0]} (port {self.hub.channel[1]}).")
         if self.hub.sampler is not None:
             for s in self.signals:     # a new session: keep the same signals
                 if not any(t.signal.label == s.label for t in self.hub.sampler.traces):
@@ -617,10 +629,10 @@ class LogicAnalyzer(QWidget):
         if smp and smp.running:
             note = " · simulated time runs faster than real time" if self.hub.channel[0] in ("qemu", "renode") \
                 else ""
-            self.status.setText(f"● Live via {smp.backend or self.hub.channel[0]} · {smp.actual_rate:.0f} "
+            self._say(f"● Live via {smp.backend or self.hub.channel[0]} · {smp.actual_rate:.0f} "
                                 f"samples/s · {smp.samples:,} samples{note}")
         if smp and smp.error:
-            self.status.setText(f"Stopped: {smp.error}")
+            self._say(f"Stopped: {smp.error}")
 
 
 # ============================================================== RTOS graphs

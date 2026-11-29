@@ -13,12 +13,31 @@ import os
 from dataclasses import asdict, dataclass, field, fields
 
 
+def default_config_dir(platform: str | None = None, env: dict | None = None) -> str:
+    """The platform's usual place for application settings.
+
+    * Windows: ``%APPDATA%\\ForgeM``
+    * macOS: ``~/Library/Application Support/ForgeM``
+    * Linux and other Unix: ``$XDG_CONFIG_HOME/forgem`` (``~/.config/forgem``)
+    """
+    import sys
+    plat = platform or sys.platform
+    env = os.environ if env is None else env
+    home = os.path.expanduser("~")
+    if plat.startswith("win"):
+        root = env.get("APPDATA") or os.path.join(home, "AppData", "Roaming")
+        return os.path.join(root, "ForgeM")
+    if plat == "darwin":
+        return os.path.join(home, "Library", "Application Support", "ForgeM")
+    xdg = env.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+    return os.path.join(xdg, "forgem")
+
+
 def config_dir() -> str:
-    """Folder for ForgeM's settings, packs and user devices (created on demand)."""
-    base = os.environ.get("FORGEM_CONFIG_DIR")
-    if not base:
-        xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-        base = os.path.join(xdg, "forgem")
+    """Folder for ForgeM's settings, packs and user devices (created on demand).
+
+    ``FORGEM_CONFIG_DIR`` overrides the platform default on every system."""
+    base = os.environ.get("FORGEM_CONFIG_DIR") or default_config_dir()
     os.makedirs(base, exist_ok=True)
     return base
 
