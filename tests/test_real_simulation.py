@@ -1,0 +1,381 @@
+"""Real code in the real simulators (Renode / QEMU) with the real GCC and GDB.
+
+Skipped unless the tools are there. They are looked for in, in order:
+``$FORGEM_TEST_RENODE`` / ``$FORGEM_TEST_QEMU`` / ``$FORGEM_TEST_PACKS`` (a
+folder holding ``ARM/CMSIS-FreeRTOS/<version>``), ForgeM's own tool and pack
+folders under ``~/.config/forgem`` (``forgem tools install``, ``forgem packs
+install``) and the PATH.
+
+The programs are written for these tests:
+
+* the FreeRTOS example on STM32F103 (Renode), STM32F407 (Renode) and nRF52832
+  (QEMU and Renode): every task must be in its expected state;
+* a UART "hello" and a GPIO blinker for the simulated STM32F103 - its USART1
+  and GPIOC registers are modelled by Renode;
+* a program that faults on purpose and one that fails an assert - the checker
+  must say so;
+* a GUI debug session in the simulator that halts and reads the RTOS view.
+"""
+
+from __future__ import annotations
+
+import glob
+import os
+import shutil
+import time
+
+import pytest
+
+from forgem.core import builder, checker
+from forgem.core.settings import Settings
+from forgem.core.templates import create_project
+from forgem.core.toolchain import detect
+
+_HOME_CFG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
+                         "forgem")
+
+
+def _first(*candidates: str) -> str:
+    for c in candidates:
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    return ""
+
+
+def _complete_renode(exe: str) -> bool:
+    from forgem.core.simulator import renode_complete
+    return bool(exe) and renode_complete(os.path.dirname(os.path.realpath(exe)))
+
+
+RENODE = _first(*[c for c in [os.environ.get("FORGEM_TEST_RENODE", ""),
+                              *sorted(glob.glob(os.path.join(_HOME_CFG, "tools", "renode", "*", "renode")),
+                                      reverse=True),
+                              shutil.which("renode") or ""] if _complete_renode(c)])
+QEMU = _first(os.environ.get("FORGEM_TEST_QEMU", ""),
+              *sorted(glob.glob(os.path.join(_HOME_CFG, "tools", "qemu-arm", "*", "bin", "qemu-system-arm")),
+                      reverse=True),
+              shutil.which("qemu-system-arm") or "")
+PACKS = os.environ.get("FORGEM_TEST_PACKS") or os.path.join(_HOME_CFG, "packs")
+HAS_FREERTOS = bool(glob.glob(os.path.join(PACKS, "ARM", "CMSIS-FreeRTOS", "*", "Source", "tasks.c")))
+BASE_TC = detect(Settings())
+HAS_GCC_GDB = BASE_TC.can_build and bool(BASE_TC.gdb)
+
+needs_renode = pytest.mark.skipif(not (RENODE and HAS_GCC_GDB), reason="Renode, Arm GCC or GDB not installed")
+needs_qemu = pytest.mark.skipif(not (QEMU and HAS_GCC_GDB), reason="QEMU, Arm GCC or GDB not installed")
+needs_rtos = pytest.mark.skipif(not HAS_FREERTOS, reason="ARM.CMSIS-FreeRTOS pack not installed")
+
+
+@pytest.fixture
+def packs(isolated_config):
+    """Make the installed packs visible inside the test's private config folder."""
+    if os.path.isdir(PACKS):
+        os.symlink(PACKS, isolated_config / "packs")
+    return isolated_config
+
+
+def toolchain(renode=True, qemu=True):
+    return detect(Settings(renode_path=RENODE if renode else "/nonexistent", qemu_path=QEMU if qemu else "/nonexistent"))
+
+
+def statuses(rep):
+    return {c.name: c for t in rep.targets for c in t.checks}
+
+
+def run_check(project, tc, tmp_path, run_ms=1500):
+    rep = checker.check_project(project.path, tc, str(tmp_path / "work"), simulate=True, run_ms=run_ms)
+    return rep, statuses(rep)
+
+
+def write_main(project, text):
+    with open(project.abspath("src/main.c"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+# ------------------------------------------------------------ FreeRTOS
+EXPECTED = {"IDLE": "Running", "Tmr Svc": "Blocked", "Consumer": "Blocked", "Producer": "Blocked",
+            "Blink": "Blocked", "Sleeper": "Suspended"}
+
+
+def _check_rtos(c):
+    assert c["Reaches main()"].status == "pass", c["Reaches main()"].detail
+    assert c["Runs without faults"].status == "pass", c["Runs without faults"].detail
+    rt = c["FreeRTOS"]
+    assert rt.status == "pass", rt.detail
+    for name, state in EXPECTED.items():
+        assert f"{name}:{state}" in rt.detail or (name in ("IDLE", "Blink", "Producer", "Consumer")
+                                                 and f"{name}:" in rt.detail), (name, rt.detail)
+    assert "Sleeper:Suspended" in rt.detail and "Consumer:Blocked" in rt.detail
+
+
+@needs_renode
+@needs_rtos
+@pytest.mark.parametrize("device", ["STM32F103C8", "STM32F407VG", "nRF52832"])
+def test_freertos_example_on_renode(tmp_path, packs, device):
+    p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+    rep, c = run_check(p, toolchain(qemu=False), tmp_path)
+    assert c["Reaches main()"].detail.startswith("on renode:")
+    _check_rtos(c)
+
+
+@needs_qemu
+@needs_rtos
+@pytest.mark.parametrize("device", ["STM32F103C8", "nRF52832"])
+def test_freertos_example_on_qemu(tmp_path, packs, device):
+    p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+    rep, c = run_check(p, toolchain(renode=False), tmp_path)
+    assert "netduino2" in c["Reaches main()"].detail or "mps2-an386" in c["Reaches main()"].detail
+    _check_rtos(c)
+
+
+# -------------------------------------------------- STM32F103 peripherals
+UART_HELLO = r"""
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t *)(a))
+#define RCC_APB2ENR REG(0x40021018u)
+#define USART1_SR   REG(0x40013800u)
+#define USART1_DR   REG(0x40013804u)
+#define USART1_BRR  REG(0x40013808u)
+#define USART1_CR1  REG(0x4001380Cu)
+
+static void put(char c) { while (!(USART1_SR & (1u << 7))) { } USART1_DR = (uint32_t)c; }
+
+volatile uint32_t g_sent;
+
+int main(void)
+{
+    RCC_APB2ENR |= (1u << 14) | (1u << 2);   /* USART1 + GPIOA clocks */
+    USART1_BRR = 0x341;                       /* 9600 baud at 8 MHz */
+    USART1_CR1 = (1u << 13) | (1u << 3);      /* UE | TE */
+    for (const char *s = "hello from ForgeM\n"; *s; s++) { put(*s); g_sent++; }
+    for (;;) { }
+}
+"""
+
+GPIO_BLINK = r"""
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t *)(a))
+#define RCC_APB2ENR REG(0x40021018u)
+#define GPIOC_CRH   REG(0x40011004u)
+#define GPIOC_ODR   REG(0x4001100Cu)
+
+volatile uint32_t g_toggles;
+
+int main(void)
+{
+    RCC_APB2ENR |= (1u << 4);                          /* GPIOC clock */
+    GPIOC_CRH = (GPIOC_CRH & ~(0xFu << 20)) | (0x2u << 20); /* PC13 push-pull output */
+    for (;;) {
+        GPIOC_ODR ^= (1u << 13);
+        g_toggles++;
+        for (volatile int i = 0; i < 20000; i++) { }
+    }
+}
+"""
+
+
+@needs_renode
+def test_uart_hello_on_simulated_stm32f103(tmp_path):
+    p = create_project(str(tmp_path / "p"), "uart", "STM32F103C8", with_release=False)
+    write_main(p, UART_HELLO)
+    rep, c = run_check(p, toolchain(qemu=False), tmp_path, run_ms=800)
+    assert c["Reaches main()"].status == "pass"
+    out = c.get("Serial output (usart1)")
+    assert out is not None and "hello from ForgeM" in out.detail, checker.render_text([rep])
+    assert "idling in an endless loop" in c["Runs without faults"].detail
+
+
+@needs_renode
+def test_gpio_blink_on_simulated_stm32f103(tmp_path):
+    """Read the simulated GPIOC output register twice: the program really toggles PC13."""
+    from forgem.core.simulator import plan_simulation
+    from forgem.debug.gdb_controller import GdbProcess
+    import re
+    import subprocess
+
+    p = create_project(str(tmp_path / "p"), "blink", "STM32F103C8", with_release=False)
+    write_main(p, GPIO_BLINK)
+    tc = toolchain(qemu=False)
+    assert builder.build(p, tc, lambda k, t: None).success
+    port = checker._free_port()
+    plan = plan_simulation(p, p.target(), tc, port)
+    proc = subprocess.Popen(plan.argv, cwd=plan.workdir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        deadline = time.monotonic() + 60
+        for line in proc.stdout:
+            if re.search(plan.ready_pattern, line) or time.monotonic() > deadline:
+                break
+        with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", p.elf_path()]) as g:
+            g.ctl.setup()
+            assert not g.call(f"-target-select remote 127.0.0.1:{port}", 30).is_error
+            seen = set()
+            toggles = []
+            for _ in range(4):
+                g.ctl.exec_continue()
+                time.sleep(0.4)
+                g.ctl.exec_interrupt()
+                g.wait_for_stop(20)
+                odr = int(g.call('-data-evaluate-expression "*(unsigned int *)0x4001100C"').results["value"])
+                seen.add(odr & (1 << 13))
+                toggles.append(int(g.call('-data-evaluate-expression "g_toggles"').results["value"]))
+            assert toggles == sorted(toggles) and toggles[-1] > toggles[0] > 0
+            crh = int(g.call('-data-evaluate-expression "*(unsigned int *)0x40011004"').results["value"])
+            assert (crh >> 20) & 0xF == 0x2      # the pin mode really landed in the GPIO model
+
+            # The Logic Analyzer path: sample the pin and the counter while the CPU keeps running.
+            from forgem.core.elfinfo import read_elf
+            from forgem.debug import live
+            elf = read_elf(p.elf_path())
+            g.ctl.exec_continue()
+            smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=400)
+            smp.add(live.resolve_signal("0x4001100C.13", elf))
+            smp.add(live.resolve_signal("g_toggles", elf))
+            smp.start()
+            time.sleep(1.5)
+            smp.stop()
+            assert not smp.error, smp.error
+            _t, pin = smp.snapshot("0x4001100C.13")
+            _t, count = smp.snapshot("g_toggles")
+            assert len(pin) > 50 and set(pin) == {0.0, 1.0}
+            assert count[-1] > count[0]
+    finally:
+        proc.terminate()
+        proc.wait(10)
+
+
+# ------------------------------------------------------ failures found
+FAULT = r"""
+int main(void)
+{
+    __asm volatile ("udf #0");   /* undefined instruction: UsageFault -> HardFault on every Cortex-M */
+    for (;;) { }
+}
+"""
+
+UNMAPPED = r"""
+#include <stdint.h>
+int main(void)
+{
+    *(volatile uint32_t *)0x5FFF0000u = 1;   /* nothing lives there on an STM32F103 */
+    for (;;) { }
+}
+"""
+
+ASSERT = r"""
+#define my_assert(x) do { if (!(x)) { for (;;) { } } } while (0)
+volatile int g_value = 41;
+int main(void)
+{
+    my_assert(g_value == 42);   /* fails on purpose */
+    for (;;) { }
+}
+"""
+
+
+def _sim_tc():
+    return toolchain() if RENODE else toolchain(renode=False)
+
+
+@pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+def test_fault_is_reported(tmp_path):
+    p = create_project(str(tmp_path / "p"), "fault", "STM32F103C8", with_release=False)
+    write_main(p, FAULT)
+    rep, c = run_check(p, _sim_tc(), tmp_path, run_ms=600)
+    assert c["Reaches main()"].status == "pass"
+    run = c["Runs without faults"]
+    assert run.status == "fail" and ("HardFault" in run.detail or "Default_Handler" in run.detail
+                                     or "Fault" in run.detail), run.detail
+
+
+@needs_renode
+def test_access_to_missing_memory_is_reported(tmp_path):
+    """Renode does not fault on such writes (it logs them); the checker turns the log into a warning."""
+    p = create_project(str(tmp_path / "p"), "unmapped", "STM32F103C8", with_release=False)
+    write_main(p, UNMAPPED)
+    rep, c = run_check(p, toolchain(qemu=False), tmp_path, run_ms=600)
+    mem = c.get("Memory accesses")
+    assert mem is not None and mem.status == "warn" and "0x5FFF0000" in mem.detail.upper().replace("0X", "0x"), \
+        checker.render_text([rep])
+
+
+@pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+def test_failed_assert_is_reported(tmp_path):
+    p = create_project(str(tmp_path / "p"), "assert", "STM32F103C8", with_release=False)
+    write_main(p, ASSERT)
+    rep, c = run_check(p, _sim_tc(), tmp_path, run_ms=600)
+    run = c["Runs without faults"]
+    assert run.status == "fail" and "failed check" in run.detail and "my_assert" in run.detail, run.detail
+
+
+# --------------------------------------------------------- GUI session
+@needs_rtos
+@pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
+    pytest.importorskip("PySide6")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from forgem.ui.debug_session import DebugSession
+    from forgem.ui.debug_views import RtosView
+
+    app = QApplication.instance() or QApplication([])
+    p = create_project(str(tmp_path / "p"), "rtos", "STM32F103C8", example="freertos", with_release=False,
+                       probe="simulator")
+    tc = _sim_tc()
+    assert builder.build(p, tc, lambda k, t: None).success
+    s = DebugSession(p, p.target(), tc, Settings())
+    view = RtosView()
+    view.set_session(s)
+    stops, msgs = [], []
+    s.stopped.connect(stops.append)
+    s.message.connect(lambda t, k: msgs.append(t))
+
+    def spin(cond, secs):
+        end = time.monotonic() + secs
+        while not cond() and time.monotonic() < end:
+            app.processEvents()
+            time.sleep(0.01)
+        return cond()
+
+    try:
+        def at_main():
+            return any((st.get("frame") or {}).get("func") == "main" for st in stops)
+
+        assert s.start([])
+        # (simulators also report a stop at the reset handler when GDB connects)
+        assert spin(at_main, 90), msgs
+        assert spin(lambda: s.state == "stopped", 10)
+        n = len(stops)
+        s.run()
+        assert spin(lambda: s.state == "running", 10)
+        # Live graphs while it runs: values and the running task are read without stopping the CPU.
+        from forgem.core.elfinfo import read_elf
+        from forgem.debug import live
+        elf = read_elf(p.elf_path())
+        chan = s.live_channel()
+        assert chan, "no live channel for the simulator"
+        smp = live.Sampler(lambda: live.connect(*chan), rate_hz=300)
+        smp.add(live.resolve_signal("g_consumed", elf))
+        rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value)
+        smp.extra_reads.append(rt)
+        smp.start()
+        # CPU share is statistical (tasks run for microseconds): sample until a task other than
+        # IDLE has been caught running, rather than for a fixed time that a busy machine can miss.
+        spin(lambda: len(rt.cpu_share()) >= 2 and len(smp.snapshot("g_consumed")[1]) > 50, 8)
+        smp.stop()
+        assert not smp.error, smp.error
+        _t, consumed = smp.snapshot("g_consumed")
+        assert len(consumed) > 50 and consumed[-1] > consumed[0]
+        share = rt.cpu_share()
+        assert "IDLE" in share and len(share) >= 2, share
+        assert rt.switches > 0 and rt.tick_rate() > 0
+        s.halt()
+        assert spin(lambda: len(stops) > n and s.state == "stopped", 20)
+        view.refresh()
+        assert spin(lambda: view.snapshot is not None, 60)
+        snap = view.snapshot
+        assert snap.running and snap.tick > 0
+        assert snap.task("Sleeper").state == "Suspended" and snap.task("Consumer").state == "Blocked"
+        assert view.tree.topLevelItemCount() == len(snap.tasks) >= 6
+        assert view.tick_label.text().replace(",", "") == str(snap.tick)
+    finally:
+        s.stop()

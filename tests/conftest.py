@@ -1,0 +1,100 @@
+"""Shared test fixtures.
+
+Nothing here needs hardware or a real toolchain:
+
+* every test gets its own empty ForgeM config folder (``FORGEM_CONFIG_DIR``),
+  so the person's real settings, packs and devices are never touched;
+* ``fake_toolchain`` puts copies of ``fixtures/fake_tool.py`` named
+  ``arm-none-eabi-gcc``, ``...-objcopy``, ``...-size``, ``openocd`` and
+  ``pyocd`` into a temporary ``bin`` folder and returns a matching
+  :class:`~forgem.core.toolchain.Toolchain`;
+* ``fake_gdb`` is the path of the scripted GDB/MI stand-in.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import stat
+import sys
+
+import pytest
+
+APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIXTURES = os.path.join(APP_DIR, "tests", "fixtures")
+if APP_DIR not in sys.path:
+    sys.path.insert(0, APP_DIR)
+
+from forgem.core.toolchain import Toolchain  # noqa: E402
+
+FAKE_TOOLS = ["arm-none-eabi-gcc", "arm-none-eabi-g++", "arm-none-eabi-objcopy",
+              "arm-none-eabi-size", "openocd", "pyocd"]
+
+
+@pytest.fixture(autouse=True)
+def isolated_config(tmp_path, monkeypatch):
+    """A private, empty config folder for every test."""
+    cfg = tmp_path / "forgem-config"
+    cfg.mkdir()
+    monkeypatch.setenv("FORGEM_CONFIG_DIR", str(cfg))
+    return cfg
+
+
+def _executable_copy(src: str, dest: str) -> None:
+    """Make ``dest`` a runnable tool that executes ``src`` with *this* Python.
+
+    A tiny shell wrapper is used instead of a ``#!`` line because the Python
+    path may contain spaces, which a shebang cannot handle.  The script copy
+    keeps the tool's name, so ``fake_tool.py`` can tell which tool it plays.
+    """
+    impl_dir = os.path.join(os.path.dirname(dest), ".impl")
+    os.makedirs(impl_dir, exist_ok=True)
+    impl = os.path.join(impl_dir, os.path.basename(dest))
+    shutil.copyfile(src, impl)
+    q = lambda s: "'" + s.replace("'", "'\\''") + "'"  # noqa: E731
+    with open(dest, "w", encoding="utf-8") as fh:
+        fh.write(f"#!/bin/sh\nexec {q(sys.executable)} {q(impl)} \"$@\"\n")
+    os.chmod(dest, os.stat(dest).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+@pytest.fixture
+def fake_bin(tmp_path):
+    """Folder holding the fake tools."""
+    bin_dir = tmp_path / "fakebin"
+    bin_dir.mkdir()
+    for name in FAKE_TOOLS:
+        _executable_copy(os.path.join(FIXTURES, "fake_tool.py"), str(bin_dir / name))
+    _executable_copy(os.path.join(FIXTURES, "fake_gdb.py"), str(bin_dir / "arm-none-eabi-gdb"))
+    return bin_dir
+
+
+@pytest.fixture
+def tool_log(tmp_path, monkeypatch):
+    """File the fake tools append their command lines to (one JSON list per line)."""
+    log = tmp_path / "tool-log.jsonl"
+    monkeypatch.setenv("FAKE_TOOL_LOG", str(log))
+    return log
+
+
+@pytest.fixture
+def fake_toolchain(fake_bin, tool_log):
+    d = str(fake_bin)
+    return Toolchain(
+        gcc=os.path.join(d, "arm-none-eabi-gcc"), gxx=os.path.join(d, "arm-none-eabi-g++"),
+        objcopy=os.path.join(d, "arm-none-eabi-objcopy"), size=os.path.join(d, "arm-none-eabi-size"),
+        gdb=os.path.join(d, "arm-none-eabi-gdb"), openocd=os.path.join(d, "openocd"),
+        pyocd=os.path.join(d, "pyocd"),
+    )
+
+
+@pytest.fixture
+def fake_gdb(fake_bin):
+    return str(fake_bin / "arm-none-eabi-gdb")
+
+
+def read_log(log) -> list[list[str]]:
+    import json
+    if not os.path.exists(log):
+        return []
+    with open(log, encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]

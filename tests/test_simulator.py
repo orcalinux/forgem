@@ -1,0 +1,200 @@
+"""Simulator planning (board choice, QEMU/Renode command lines, installers) - no simulator needed."""
+
+import hashlib
+import io
+import os
+import tarfile
+
+import pytest
+from elfmaker import SHF_ALLOC, SHF_EXEC, SHF_WRITE, Sec, make_elf, vectors
+
+from forgem.core import flasher, simulator
+from forgem.core.elfinfo import parse_elf
+from forgem.core.project import DebugSettings, Project, Target
+from forgem.core.toolchain import Toolchain
+
+
+def elf_at(flash: int, ram: int, sp_offset: int = 0x5000, hard_float=False, ram_size=0x100):
+    return parse_elf(make_elf([
+        Sec(".isr_vector", flash, vectors(ram + sp_offset, flash + 0x41)),
+        Sec(".text", flash + 0x40, b"\x70\x47" * 16, flags=SHF_ALLOC | SHF_EXEC),
+        Sec(".bss", ram, nobits_size=ram_size, flags=SHF_ALLOC | SHF_WRITE),
+    ], {"main": flash + 0x41}, hard_float=hard_float))
+
+
+@pytest.mark.parametrize("flash,cpu,hard,expected", [
+    (0x08000000, "cortex-m3", False, "netduino2"),
+    (0x08000000, "cortex-m0plus", False, "netduino2"),
+    (0x08000000, "cortex-m4", True, "netduinoplus2"),
+    (0x00000000, "cortex-m3", False, "mps2-an385"),
+    (0x00000000, "cortex-m4", True, "mps2-an386"),
+    (0x00000000, "cortex-m7", True, "mps2-an500"),
+])
+def test_choose_machine(flash, cpu, hard, expected):
+    m, why = simulator.choose_machine(elf_at(flash, 0x20000000), cpu, hard)
+    assert m is not None and m.name == expected, why
+
+
+def test_choose_machine_refusals():
+    m, why = simulator.choose_machine(elf_at(0x10000000, 0x20000000), "cortex-m0plus", False)  # RP2040 layout
+    assert m is None and "0x10000000" in why
+    m, why = simulator.choose_machine(elf_at(0x08000000, 0x20000000, sp_offset=0x40000), "cortex-m3", False)
+    assert m is None and "stack top" in why  # 256 KiB of RAM wanted, the boards have 128 KiB
+    m, why = simulator.choose_machine(elf_at(0x08000000, 0x20000000), "cortex-m55", False)
+    assert m is None and "cortex-m55" in why
+
+
+def test_qemu_command(tmp_path):
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
+    argv, m = simulator.qemu_command("/bin/qemu", str(elf), "cortex-m3", False, 4321, prio_bits=4)
+    assert m.name == "netduino2"
+    assert argv[:3] == ["/bin/qemu", "-global", "armv7m_nvic.num-prio-bits=4"]
+    assert argv[argv.index("-gdb") + 1] == "tcp:127.0.0.1:4321" and "-S" in argv
+    assert argv[-2:] == ["-kernel", str(elf)]
+    argv, _ = simulator.qemu_command("/bin/qemu", str(elf), "cortex-m0plus", False, 1, prio_bits=2)
+    assert "-global" not in argv  # Armv6-M: fixed priority bits
+    with pytest.raises(simulator.SimulatorError, match="not found"):
+        simulator.qemu_command("", str(elf), "cortex-m3", False)
+    with pytest.raises(simulator.SimulatorError, match="build the project first"):
+        simulator.qemu_command("/bin/qemu", str(tmp_path / "none.elf"), "cortex-m3", False)
+    with pytest.raises(simulator.SimulatorError, match="unknown simulated board"):
+        simulator.qemu_command("/bin/qemu", str(elf), "cortex-m3", False, machine="nope")
+
+
+@pytest.fixture
+def fake_renode(tmp_path):
+    root = tmp_path / "renode"
+    (root / "platforms" / "cpus").mkdir(parents=True)
+    for f in ("stm32f103.repl", "stm32f4.repl", "nrf52840.repl"):
+        (root / "platforms" / "cpus" / f).write_text("// stock platform\n")
+    exe = root / "renode"
+    exe.write_text("#!/bin/sh\n")
+    exe.chmod(0o755)
+    return str(exe)
+
+
+def test_renode_platform_for(fake_renode):
+    assert simulator.renode_platform_for("STM32F103C8", fake_renode).name == "renode:stm32f103"
+    assert simulator.renode_platform_for("STM32F407VG", fake_renode).name == "renode:stm32f4"
+    assert simulator.renode_platform_for("nRF52832", fake_renode).name == "renode:nrf52840"
+    assert simulator.renode_platform_for("LPC1768", fake_renode) is None
+
+
+def test_renode_plan_files(fake_renode, tmp_path):
+    elf = tmp_path / "with space" / "fw.elf"
+    elf.parent.mkdir()
+    elf.write_bytes(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
+    plan = simulator.renode_plan(fake_renode, str(elf), simulator.RENODE_PLATFORMS[0], 3399, prio_bits=4)
+    assert plan.backend == "renode" and plan.argv[0] == fake_renode and plan.argv[-1].endswith("forgem.resc")
+    assert " " not in plan.workdir and os.path.isfile(os.path.join(plan.workdir, "firmware.elf"))
+    script = open(plan.argv[-1]).read()
+    assert "cpu VectorTableOffset 0x8000000" in script and "machine StartGdbServer 3399 true" in script
+    assert "sysbus.usart1 CreateFileBackend" in script
+    board = open(os.path.join(plan.workdir, "forgem_board.repl")).read()
+    assert 'using "' in board and "stm32f103.repl" in board
+    assert "priorityMask: 0xf0" in board          # 4 priority bits
+    assert "rcc: Python.PythonPeripheral @ sysbus 0x40021000" in board
+    assert set(plan.serial_logs) == {"usart1", "usart2", "usart3"}
+
+
+def _project(tmp_path, device, probe="simulator", machine=""):
+    t = Target(name="Debug", device=device, cpu="cortex-m3",
+               debug=DebugSettings(probe=probe, sim_machine=machine))
+    p = Project(name="fw", targets=[t])
+    p.path = str(tmp_path / "fw.forgem")
+    os.makedirs(p.output_dir(t), exist_ok=True)
+    with open(p.elf_path(t), "wb") as fh:
+        fh.write(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
+    return p, t
+
+
+def test_plan_simulation_prefers_renode_for_modelled_chips(tmp_path, fake_renode):
+    p, t = _project(tmp_path, "STM32F103C8")
+    tc = Toolchain(qemu="/bin/qemu", renode=fake_renode)
+    assert simulator.plan_simulation(p, t, tc).board == "renode:stm32f103"
+    os.makedirs(tmp_path / "b")
+    p2, t2 = _project(tmp_path / "b", "LPC1768")
+    plan = simulator.plan_simulation(p2, t2, Toolchain(qemu="/bin/qemu", renode=fake_renode))
+    assert plan.backend == "qemu"                   # no Renode model: QEMU core simulation
+    t.debug.sim_machine = "netduino2"
+    assert simulator.plan_simulation(p, t, tc).board == "netduino2"
+    assert simulator.plan_simulation(p, t, Toolchain(qemu="/bin/qemu")).backend == "qemu"
+    t.debug.sim_machine = "renode:stm32f4"
+    with pytest.raises(simulator.SimulatorError, match="Renode was not found"):
+        simulator.plan_simulation(p, t, Toolchain(qemu="/bin/qemu"))
+
+
+def test_flasher_and_simulator_probe(tmp_path, fake_renode):
+    p, t = _project(tmp_path, "STM32F103C8")
+    tc = Toolchain(openocd="/bin/openocd", qemu="/bin/qemu", renode=fake_renode)
+    for fn in (flasher.flash_command, flasher.erase_command, flasher.reset_command):
+        with pytest.raises(flasher.FlashError, match="simulator"):
+            fn(p, tc, t)
+    assert flasher.gdbserver_command(p, tc, t)[0] == fake_renode
+    t.debug.probe = "qemu"  # older name still works
+    assert flasher.gdbserver_command(p, Toolchain(qemu="/bin/qemu"), t)[0] == "/bin/qemu"
+
+
+def _fake_qemu_tarball() -> bytes:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        data = b"#!/bin/sh\necho QEMU emulator version 9.2.4\n"
+        info = tarfile.TarInfo("xpack-qemu-arm-9.9.9-1/bin/qemu-system-arm")
+        info.size, info.mode = len(data), 0o755
+        tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+def test_install_qemu_checks_sha(monkeypatch):
+    from forgem.packs import cmsis_pack
+    blob = _fake_qemu_tarball()
+    good = hashlib.sha256(blob).hexdigest()
+    answers = {".sha": f"{good}  xpack.tar.gz\n".encode(), "": blob}
+
+    def fake_download(url, dest, progress=None, timeout=60):
+        with open(dest, "wb") as fh:
+            fh.write(answers[".sha"] if url.endswith(".sha") else answers[""])
+        return dest
+
+    monkeypatch.setattr(cmsis_pack, "download", fake_download)
+    exe = simulator.install_qemu("9.9.9-1")
+    assert os.path.isfile(exe) and os.access(exe, os.X_OK)
+    assert simulator.managed_qemu_dirs()[0] == os.path.dirname(exe)
+    assert simulator.install_qemu("9.9.9-1") == exe          # already there: no download
+    answers[".sha"] = b"0" * 64 + b"  x\n"
+    with pytest.raises(simulator.SimulatorError, match="SHA-256"):
+        simulator.install_qemu("9.9.8-1")
+    assert not os.path.exists(os.path.join(simulator.tools_dir(), "qemu-arm", "9.9.8-1"))
+
+
+def test_incomplete_renode_is_not_used_and_is_replaced(monkeypatch):
+    """An interrupted install (program but no platform files) is ignored and reinstalled."""
+    broken = os.path.join(simulator.tools_dir(), "renode", "1.17.1")
+    os.makedirs(broken)
+    with open(os.path.join(broken, "renode"), "w") as fh:
+        fh.write("#!/bin/sh\n")
+    assert simulator.managed_renode_dirs() == []
+
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for name, data in (("renode_1.17.1-portable/renode", b"#!/bin/sh\n"),
+                           ("renode_1.17.1-portable/platforms/cpus/stm32f103.repl", b"// cpu\n")):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), 0o755
+            tf.addfile(info, io.BytesIO(data))
+    from forgem.packs import cmsis_pack
+
+    def fake_download(url, dest, progress=None, timeout=60):
+        with open(dest, "wb") as fh:
+            fh.write(buf.getvalue())
+        if progress:
+            progress(len(buf.getvalue()), len(buf.getvalue()))
+        return dest
+
+    monkeypatch.setattr(cmsis_pack, "download", fake_download)
+    stages = []
+    exe = simulator.install_renode("1.17.1", status=stages.append)
+    assert "Removing an incomplete earlier install" in stages and "Unpacking" in stages
+    assert simulator.renode_complete(os.path.dirname(exe))
+    assert simulator.managed_renode_dirs() == [os.path.dirname(exe)]

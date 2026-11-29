@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!-- Hand-written test input with the same element layout as a user's .uvprojx file. -->
+<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="project_projx.xsd">
+  <SchemaVersion>2.1</SchemaVersion>
+  <Header>### test project</Header>
+  <Targets>
+    <Target>
+      <TargetName>Demo Debug</TargetName>
+      <ToolsetNumber>0x4</ToolsetNumber>
+      <ToolsetName>ARM-ADS</ToolsetName>
+      <TargetOption>
+        <TargetCommonOption>
+          <Device>STM32F103C8</Device>
+          <Vendor>STMicroelectronics</Vendor>
+          <Cpu>IRAM(0x20000000,0x00005000) IROM(0x08000000,0x00010000) CPUTYPE("Cortex-M3") CLOCK(12000000) ELITTLE</Cpu>
+          <SFDFile>$$Device:STM32F103C8$SVD\STM32F103xx.svd</SFDFile>
+          <OutputName>demo_fw</OutputName>
+        </TargetCommonOption>
+        <TargetArmAds>
+          <Cads>
+            <Optim>1</Optim>
+            <uC99>1</uC99>
+            <VariousControls>
+              <MiscControls>--split_sections --cpu_slack</MiscControls>
+              <Define>USE_HAL_DRIVER,STM32F103xB</Define>
+              <IncludePath>..\Demo\Inc;.\Inc;..\Drivers\CMSIS\Include</IncludePath>
+            </VariousControls>
+          </Cads>
+          <Aads>
+            <VariousControls>
+              <MiscControls></MiscControls>
+              <Define>ASM_DEF</Define>
+              <IncludePath></IncludePath>
+            </VariousControls>
+          </Aads>
+          <LDads>
+            <umfTarg>0</umfTarg>
+            <ScatterFile>.\Objects\demo.sct</ScatterFile>
+            <Misc>--keep=foo</Misc>
+          </LDads>
+        </TargetArmAds>
+      </TargetOption>
+      <Groups>
+        <Group>
+          <GroupName>Application</GroupName>
+          <Files>
+            <File>
+              <FileName>main.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\main.c</FilePath>
+            </File>
+            <File>
+              <FileName>util.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\Src\util.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Startup</GroupName>
+          <Files>
+            <File>
+              <FileName>startup_demo.s</FileName>
+              <FileType>2</FileType>
+              <FilePath>.\Startup\startup_demo.s</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Libs</GroupName>
+          <Files>
+            <File>
+              <FileName>vendor.lib</FileName>
+              <FileType>4</FileType>
+              <FilePath>.\Libs\vendor.lib</FilePath>
+            </File>
+          </Files>
+        </Group>
+      </Groups>
+    </Target>
+    <Target>
+      <TargetName>Demo Release</TargetName>
+      <TargetOption>
+        <TargetCommonOption>
+          <Device>STM32F103C8</Device>
+          <Vendor>STMicroelectronics</Vendor>
+          <Cpu>IRAM(0x20000000,0x00005000) IROM(0x08000000,0x00010000) CPUTYPE("Cortex-M3")</Cpu>
+        </TargetCommonOption>
+        <TargetArmAds>
+          <Cads>
+            <Optim>7</Optim>
+            <VariousControls>
+              <Define>USE_HAL_DRIVER STM32F103xB NDEBUG</Define>
+              <IncludePath>.\Inc</IncludePath>
+            </VariousControls>
+          </Cads>
+          <LDads><umfTarg>1</umfTarg></LDads>
+        </TargetArmAds>
+      </TargetOption>
+      <Groups>
+        <Group>
+          <GroupName>Application</GroupName>
+          <Files>
+            <File>
+              <FileName>main.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\main.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+      </Groups>
+    </Target>
+  </Targets>
+</Project>

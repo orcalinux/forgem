@@ -1,0 +1,116 @@
+"""Start the ForgeM desktop application.
+
+``run_gui(project, screenshot)`` creates the ``QApplication``, applies the
+theme and shows :class:`~forgem.ui.main_window.MainWindow`.
+
+With ``screenshot`` set (``forgem --screenshot out.png``) the window opens
+*without taking focus*, a demo project is created in a temporary folder and
+opened, about 120 frames are drawn, the window's picture is saved as PNG and
+the program exits.  This is used to check the UI automatically.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import QApplication
+
+from forgem import APP_NAME
+from forgem.core.settings import Settings
+
+DEMO_SVD = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "demo_device.svd")
+
+
+def _prepare_demo(window) -> None:
+    """Create and open a small demo project (used by --screenshot)."""
+    from forgem.core.templates import create_project
+
+    folder = tempfile.mkdtemp(prefix="forgem-demo-")
+    proj = create_project(os.path.join(folder, "blinky"), "blinky", "STM32F407VG")
+    proj.target().debug.svd_file = DEMO_SVD
+    proj.save()
+    window.open_project(proj.path)
+    main_c = proj.abspath("src/main.c")
+    ed = window.editors.open_file(main_c)
+    if ed:
+        text = ed.toPlainText().splitlines()
+        marked = next((i + 1 for i, ln in enumerate(text) if "breakpoint here" in ln), 0)
+        if marked:
+            ed.toggle_breakpoint(marked)
+            ed.go_to_line(marked - 6, focus=False)
+    window.editors.open_file(proj.abspath(proj.groups[0].files[0]))
+    window.editors.tabs.setCurrentIndex(0)
+    window.watch.set_watches(["g_ticks", "g_seconds"])
+    # expand one peripheral so the panel shows its registers and fields
+    tree = window.peripherals.tree
+    for i in range(tree.topLevelItemCount()):
+        if tree.topLevelItem(i).text(0) == "TIMER0":
+            tree.topLevelItem(i).setExpanded(True)
+            tree.topLevelItem(i).child(0).setExpanded(True)
+    window.start_build(False)  # shows the real result (e.g. toolchain missing) in the Build panel
+
+
+def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
+    from forgem.ui import themes
+    from forgem.ui.icons import icon
+    from forgem.ui.main_window import MainWindow
+
+    if QApplication.instance() is None:
+        # Fractional scales (125 %, 150 %) are used as they are instead of being rounded, so
+        # text and the vector icons stay sharp and sized as the desktop asks.
+        from PySide6.QtGui import QGuiApplication
+        QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName("ForgeM")
+    app.setDesktopFileName("forgem")
+    settings = Settings.load()
+    if screenshot:
+        # Never touch the person's real settings/recent list during a check.
+        os.environ.setdefault("FORGEM_CONFIG_DIR", tempfile.mkdtemp(prefix="forgem-cfg-"))
+        settings = Settings()
+    themes.apply_theme(app, settings.theme)
+    from forgem.ui import transient
+    transient.manager()                   # closes hover cards on minimize / app switch / Escape
+    from forgem.ui.widgets import install_dialog_polisher
+    install_dialog_polisher(app)          # same spacing and alignment in every dialog
+    app.setWindowIcon(icon("app"))
+    win = MainWindow(settings)
+
+    if screenshot:
+        win.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        win.setWindowFlag(Qt.WindowDoesNotAcceptFocus, True)
+        if sys.platform.startswith("win"):
+            win.setWindowFlag(Qt.WindowStaysOnBottomHint, True)
+        win.resize(1440, 900)
+        win.show()
+        _prepare_demo(win)
+        frames = {"n": 0}
+
+        def tick() -> None:
+            frames["n"] += 1
+            win.update()
+            win.repaint()
+            if frames["n"] >= 120:
+                timer.stop()
+                out = os.path.abspath(screenshot)
+                os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+                ok = win.grab().save(out, "PNG")
+                print(f"screenshot {'saved to' if ok else 'FAILED for'} {out}", flush=True)
+                win.settings.save = lambda: None  # type: ignore[method-assign]
+                app.exit(0 if ok else 1)
+
+        timer = QTimer()
+        timer.timeout.connect(tick)
+        timer.start(16)
+        return app.exec()
+
+    win.show()
+    if project:
+        win.open_project(os.path.abspath(project))
+    elif settings.recent_projects and os.path.isfile(settings.recent_projects[0]):
+        win.open_project(settings.recent_projects[0])
+    return app.exec()

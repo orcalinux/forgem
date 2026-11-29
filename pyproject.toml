@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forgem"
+version = "0.3.0"
+description = "ForgeM - an open-source desktop IDE for ARM Cortex-M microcontrollers (GCC, GDB, OpenOCD, pyOCD)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "ForgeM contributors" }]
+keywords = ["arm", "cortex-m", "embedded", "ide", "gcc", "gdb", "openocd", "pyocd", "cmsis", "svd"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: X11 Applications :: Qt",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: Software Development :: Integrated Development Environments (IDE)",
+]
+# Only the GUI needs Qt; `forgem build|flash|import` run with the standard library alone.
+dependencies = ["PySide6>=6.5"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+pyocd = ["pyocd>=0.36"]
+
+[project.scripts]
+forgem = "forgem.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["forgem*"]
+
+[tool.setuptools.package-data]
+forgem = ["data/*.svd", "ui/assets/lucide/*.svg", "ui/assets/lucide/LICENSE", "ui/assets/lucide/README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

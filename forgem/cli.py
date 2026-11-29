@@ -1,0 +1,422 @@
+"""The ``forgem`` command.
+
+Usage::
+
+    forgem                         open the IDE
+    forgem gui [project.forgem]    open the IDE (optionally with a project)
+    forgem build  <project> [-t TARGET] [--rebuild] [--clean] [-j N] [-v] [--makefile FILE]
+    forgem flash  <project> [-t TARGET] [--erase] [--no-verify] [--no-reset] [--probe openocd|pyocd]
+    forgem import <file.uvprojx> [-o out.forgem]
+    forgem check  <paths...> [--strict] [--on-board] [--report FILE.md|.json] [-t TARGET]
+    forgem packs  list | install <Vendor.Name[.version] | URL | file.pack>...
+    forgem new    <folder> --device NAME [--name NAME] [--probe openocd|pyocd|simulator]
+                  [--example blinky|freertos] [--fetch-packs]
+    forgem simulate <project> [--run-ms N]     build and run it in the simulator
+    forgem tools  list | install [renode] [qemu]
+    forgem devices                 list known devices
+    forgem toolchain               show which tools were found
+
+Exit status is 0 on success, 1 on build/flash failure, 2 on usage errors.
+Everything except ``gui`` works without Qt installed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+from forgem import __version__
+
+
+def _print(kind: str, text: str) -> None:
+    stream = sys.stderr if kind == "error" else sys.stdout
+    prefix = {"cmd": "  ", "error": "error: ", "ok": "", "info": "", "out": "    "}.get(kind, "")
+    print(prefix + text, file=stream, flush=True)
+
+
+def _find_project(path: str) -> str:
+    """Accept a .forgem file or a folder containing exactly one."""
+    if os.path.isdir(path):
+        found = [f for f in os.listdir(path) if f.endswith(".forgem")]
+        if len(found) != 1:
+            raise SystemExit(f"error: {path} contains {len(found)} .forgem files; name one explicitly")
+        return os.path.join(path, found[0])
+    return path
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    from forgem.core import builder
+    from forgem.core.project import Project, ProjectError
+    from forgem.core.settings import Settings
+    from forgem.core.toolchain import detect
+
+    try:
+        project = Project.load(_find_project(args.project))
+    except ProjectError as exc:
+        _print("error", str(exc))
+        return 2
+    settings = Settings.load()
+    tc = detect(settings)
+    if args.makefile:
+        text = builder.generate_makefile(project, tc, args.target)
+        with open(args.makefile, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        _print("ok", f"Makefile written to {args.makefile}")
+        return 0
+    if args.clean:
+        removed = builder.clean(project, args.target)
+        _print("ok", "Removed " + (", ".join(removed) if removed else "nothing"))
+        return 0
+    if not tc.can_build:
+        for p in tc.problems:
+            _print("error", p)
+        return 1
+    result = builder.build(project, tc, _print, args.target, rebuild=args.rebuild,
+                           jobs=args.jobs or settings.parallel_jobs, verbose=args.verbose)
+    return 0 if result.success else 1
+
+
+def cmd_flash(args: argparse.Namespace) -> int:
+    from forgem.core import flasher
+    from forgem.core.project import Project, ProjectError
+    from forgem.core.settings import Settings
+    from forgem.core.toolchain import detect
+
+    try:
+        project = Project.load(_find_project(args.project))
+        target = project.target(args.target)
+    except ProjectError as exc:
+        _print("error", str(exc))
+        return 2
+    if args.probe:
+        target.debug.probe = args.probe
+    settings = Settings.load()
+    tc = detect(settings)
+    image = args.image or project.elf_path(target)
+    if not os.path.isfile(image):
+        _print("error", f"{image} does not exist - build the project first")
+        return 1
+    try:
+        argv = flasher.flash_command(project, tc, target, settings, image=image,
+                                     erase_chip=True if args.erase else None,
+                                     verify=False if args.no_verify else None,
+                                     reset=False if args.no_reset else None)
+    except flasher.FlashError as exc:
+        _print("error", str(exc))
+        return 1
+    code = flasher.run_command(argv, lambda s: _print("out", s), cwd=project.directory)
+    _print("ok" if code == 0 else "error", "Download finished" if code == 0 else f"Download failed (exit code {code})")
+    return 0 if code == 0 else 1
+
+
+def cmd_import(args: argparse.Namespace) -> int:
+    from forgem.importers.uvprojx import import_uvprojx
+
+    if args.fetch_packs:
+        fetch_missing_packs([args.file])
+    try:
+        result = import_uvprojx(args.file, args.output)
+    except (OSError, ValueError) as exc:
+        _print("error", str(exc))
+        return 1
+    p = result.project
+    _print("ok", f"Created {p.path}: {len(p.targets)} target(s), {len(p.all_files())} file(s)")
+    for w in result.warnings:
+        _print("info", "warning: " + w)
+    return 0
+
+
+def _progress_printer(label: str):
+    state = {"last": -1}
+
+    def progress(done: int, total: int) -> None:
+        pct = int(100 * done / total) if total else -1
+        if pct // 10 != state["last"] // 10:
+            state["last"] = pct
+            print(f"  {label}: {pct}%" if pct >= 0 else f"  {label}: {done // 1024} KiB", flush=True)
+
+    return progress
+
+
+def fetch_missing_packs(paths: list[str]) -> int:
+    """Install every pack the .uvprojx files under ``paths`` need and don't have yet."""
+    from forgem.core.checker import find_projects
+    from forgem.importers.uvprojx import required_packs
+    from forgem.packs.components import fetch_and_install, find_installed_pack
+
+    wanted = {}
+    for p in find_projects(paths):
+        if p.endswith(".uvprojx"):
+            for ref in required_packs(p):
+                wanted.setdefault((ref.vendor, ref.name), ref)
+    failures = 0
+    for ref in wanted.values():
+        if find_installed_pack(ref):
+            continue
+        _print("info", f"Installing pack {ref.full_name} from {ref.download_url}")
+        try:
+            info = fetch_and_install(ref, _progress_printer(ref.full_name))
+            _print("ok", f"Installed {info.full_name} ({len(info.devices)} device(s))")
+        except (OSError, ValueError) as exc:
+            failures += 1
+            _print("error", f"could not install {ref.full_name}: {exc}")
+    return failures
+
+
+def cmd_packs(args: argparse.Namespace) -> int:
+    """List installed packs, or install packs by name, URL or .pack file."""
+    from forgem.packs import cmsis_pack
+    from forgem.packs.components import PackRef, fetch_and_install, parse_pack_spec
+
+    if args.action == "list":
+        rows = cmsis_pack.installed_packs()
+        for vendor, name, ver, folder in rows:
+            print(f"{vendor}.{name}.{ver:<12} {folder}")
+        if not rows:
+            print("no packs installed (folder: " + cmsis_pack.packs_dir() + ")")
+        return 0
+    if not args.specs:
+        _print("error", "name at least one pack: Vendor.Name[.version], a URL or a .pack file")
+        return 2
+    code = 0
+    for spec in args.specs:
+        try:
+            if os.path.isfile(spec):
+                info = cmsis_pack.install_pack(spec)
+            elif spec.startswith(("http://", "https://")):
+                fname = spec.rstrip("/").rsplit("/", 1)[-1]
+                ref = parse_pack_spec(fname)
+                base = spec[: -len(fname)]
+                info = fetch_and_install(PackRef(ref.vendor, ref.name, ref.version, base), _progress_printer(fname))
+            else:
+                info = fetch_and_install(parse_pack_spec(spec), _progress_printer(spec))
+            _print("ok", f"Installed {info.full_name} ({len(info.devices)} device(s))")
+        except (OSError, ValueError) as exc:
+            _print("error", f"{spec}: {exc}")
+            code = 1
+    return code
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Build and verify every project found under the given paths (see core/checker.py)."""
+    import tempfile
+
+    from forgem.core import checker
+    from forgem.core.settings import Settings
+    from forgem.core.toolchain import detect
+
+    settings = Settings.load()
+    tc = detect(settings)
+    if args.fetch_packs:
+        fetch_missing_packs(args.paths)
+    work = os.path.abspath(args.work) if args.work else tempfile.mkdtemp(prefix="forgem-check-")
+    quiet = args.quiet
+
+    def emit(kind: str, text: str) -> None:
+        if kind in ("error", "info") or (not quiet and kind in ("cmd", "ok")) or (args.verbose and kind == "out"):
+            _print("error" if kind == "error" else "info", text)
+
+    reports = checker.check_many(args.paths, tc, work, emit, targets=args.target or None, strict=args.strict,
+                                 on_board=args.on_board, settings=settings, jobs=args.jobs,
+                                 simulate=args.simulate, run_ms=args.run_ms)
+    print()
+    print(checker.render_text(reports))
+    print(f"\nWork folder (build output): {work}")
+    if args.report:
+        text = checker.render_json(reports) if args.report.endswith(".json") else checker.render_markdown(reports)
+        with open(args.report, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print(f"Report written to {args.report}")
+    if not reports:
+        return 2
+    return 1 if any(r.status == checker.FAIL for r in reports) else 0
+
+
+def cmd_new(args: argparse.Namespace) -> int:
+    from forgem.core.templates import FREERTOS_PACK, create_project, find_freertos_pack
+
+    name = args.name or os.path.basename(os.path.abspath(args.folder))
+    if args.example == "freertos" and args.fetch_packs and not find_freertos_pack():
+        from forgem.packs.components import PackRef, fetch_and_install
+        _print("info", "Installing pack ARM.CMSIS-FreeRTOS")
+        try:
+            fetch_and_install(PackRef(*FREERTOS_PACK), _progress_printer("ARM.CMSIS-FreeRTOS"))
+        except (OSError, ValueError) as exc:
+            _print("error", f"could not install the FreeRTOS pack: {exc}")
+            return 1
+    try:
+        proj = create_project(args.folder, name, args.device, probe=args.probe, example=args.example)
+    except ValueError as exc:
+        _print("error", str(exc))
+        return 2
+    _print("ok", f"Created {proj.path}")
+    return 0
+
+
+def cmd_simulate(args: argparse.Namespace) -> int:
+    """Build one project and run it in the simulator (same as check --simulate)."""
+    args.paths = [args.project]
+    args.simulate = True
+    args.on_board = False
+    args.strict = False
+    args.fetch_packs = False
+    args.report = None
+    args.quiet = False
+    args.verbose = False
+    args.jobs = 0
+    return cmd_check(args)
+
+
+def cmd_tools(args: argparse.Namespace) -> int:
+    """Show or install the external programs ForgeM can use."""
+    from forgem.core import simulator
+    from forgem.core.toolchain import detect
+
+    if args.action == "list":
+        tc = detect()
+        for name, path in tc.summary():
+            print(f"{name:<8} {path}")
+        print("\nSimulator: " + ("Renode (whole chip) " + tc.renode if tc.renode else "Renode not installed") +
+              "; " + ("QEMU " + tc.qemu if tc.qemu else "QEMU not installed"))
+        return 0
+    code = 0
+    for tool in args.tools or ["renode", "qemu"]:
+        try:
+            if tool == "qemu":
+                path = simulator.install_qemu(progress=_progress_printer("xPack QEMU Arm"))
+            elif tool == "renode":
+                path = simulator.install_renode(progress=_progress_printer("Renode"))
+            else:
+                _print("error", f"unknown tool '{tool}' (qemu or renode)")
+                code = 2
+                continue
+            _print("ok", f"{tool} installed: {path}")
+        except (OSError, ValueError, simulator.SimulatorError) as exc:
+            _print("error", f"{tool}: {exc}")
+            code = 1
+    return code
+
+
+def cmd_devices(_args: argparse.Namespace) -> int:
+    from forgem.core.devices import all_devices
+
+    for d in all_devices().values():
+        print(f"{d.name:<16} {d.core:<11} flash {d.flash.size // 1024:>5} KiB @0x{d.flash.start:08X}  "
+              f"RAM {d.ram.size // 1024:>4} KiB @0x{d.ram.start:08X}  {d.vendor}")
+    return 0
+
+
+def cmd_toolchain(_args: argparse.Namespace) -> int:
+    from forgem.core.toolchain import detect
+
+    tc = detect()
+    for name, path in tc.summary():
+        print(f"{name:<8} {path}")
+    for p in tc.problems:
+        print("note: " + p)
+    return 0
+
+
+def cmd_gui(args: argparse.Namespace) -> int:
+    from forgem.ui.app import run_gui
+
+    return run_gui(project=getattr(args, "project", None), screenshot=getattr(args, "screenshot", None))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="forgem", description="ForgeM - open-source IDE for ARM Cortex-M")
+    ap.add_argument("--version", action="version", version=f"ForgeM {__version__}")
+    ap.add_argument("--screenshot", metavar="PNG", help="open the IDE, save a picture of the window and exit")
+    sub = ap.add_subparsers(dest="command")
+
+    p = sub.add_parser("gui", help="open the IDE")
+    p.add_argument("project", nargs="?")
+    p.set_defaults(func=cmd_gui)
+
+    p = sub.add_parser("build", help="build a project")
+    p.add_argument("project")
+    p.add_argument("-t", "--target")
+    p.add_argument("--rebuild", action="store_true", help="clean, then build everything")
+    p.add_argument("--clean", action="store_true", help="only delete the build output")
+    p.add_argument("-j", "--jobs", type=int, default=0)
+    p.add_argument("-v", "--verbose", action="store_true", help="print full command lines")
+    p.add_argument("--makefile", metavar="FILE", help="write an equivalent Makefile instead of building")
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("flash", help="download the built image to the board")
+    p.add_argument("project")
+    p.add_argument("-t", "--target")
+    p.add_argument("--image", help="file to program (default: the target's .elf)")
+    p.add_argument("--probe", choices=["openocd", "pyocd"])
+    p.add_argument("--erase", action="store_true", help="erase the whole chip first")
+    p.add_argument("--no-verify", action="store_true")
+    p.add_argument("--no-reset", action="store_true")
+    p.set_defaults(func=cmd_flash)
+
+    p = sub.add_parser("import", help="convert a .uvprojx project")
+    p.add_argument("file")
+    p.add_argument("-o", "--output")
+    p.add_argument("--fetch-packs", action="store_true",
+                   help="download and install the CMSIS packs the project's components come from")
+    p.set_defaults(func=cmd_import)
+
+    p = sub.add_parser("packs", help="list or install CMSIS packs")
+    p.add_argument("action", choices=["list", "install"])
+    p.add_argument("specs", nargs="*", help="Vendor.Name[.version], a pack URL, or a .pack file")
+    p.set_defaults(func=cmd_packs)
+
+    p = sub.add_parser("check", help="build and verify projects (.forgem/.uvprojx files or folders of them)")
+    p.add_argument("paths", nargs="+", help="project files, or folders searched for them")
+    p.add_argument("-t", "--target", action="append", help="only this target (repeatable)")
+    p.add_argument("--strict", action="store_true", help="treat compiler warnings as failures")
+    p.add_argument("--on-board", action="store_true",
+                   help="also program the connected board and debug-run to main (needs hardware)")
+    p.add_argument("--fetch-packs", action="store_true",
+                   help="first download the CMSIS packs that imported projects need")
+    p.add_argument("--simulate", action="store_true",
+                   help="also run each firmware in the simulator (Renode/QEMU): reach main, no faults, RTOS state")
+    p.add_argument("--run-ms", type=int, default=1500, help="how long to let it run in the simulator")
+    p.add_argument("--work", metavar="DIR", help="folder for build output (default: a new temp folder)")
+    p.add_argument("--report", metavar="FILE", help="write a report (.md, or .json for machine-readable)")
+    p.add_argument("-j", "--jobs", type=int, default=0)
+    p.add_argument("-q", "--quiet", action="store_true", help="only print the summary")
+    p.add_argument("-v", "--verbose", action="store_true", help="also print compiler output")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("new", help="create a project from templates")
+    p.add_argument("folder")
+    p.add_argument("--device", required=True)
+    p.add_argument("--name")
+    p.add_argument("--probe", choices=["openocd", "pyocd", "simulator"], default="openocd")
+    p.add_argument("--example", choices=["blinky", "freertos"], default="blinky",
+                   help="starting program (freertos copies the kernel from the ARM.CMSIS-FreeRTOS pack)")
+    p.add_argument("--fetch-packs", action="store_true", help="download the FreeRTOS pack if needed")
+    p.set_defaults(func=cmd_new)
+
+    p = sub.add_parser("simulate", help="build a project and run it in the simulator")
+    p.add_argument("project")
+    p.add_argument("-t", "--target", action="append")
+    p.add_argument("--run-ms", type=int, default=2000)
+    p.add_argument("--work", metavar="DIR")
+    p.set_defaults(func=cmd_simulate)
+
+    p = sub.add_parser("tools", help="list or install helper programs (simulators)")
+    p.add_argument("action", choices=["list", "install"])
+    p.add_argument("tools", nargs="*", help="renode and/or qemu (default: both)")
+    p.set_defaults(func=cmd_tools)
+
+    sub.add_parser("devices", help="list known devices").set_defaults(func=cmd_devices)
+    sub.add_parser("toolchain", help="show detected tools").set_defaults(func=cmd_toolchain)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if not getattr(args, "func", None):
+        return cmd_gui(args)
+    return int(args.func(args) or 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
