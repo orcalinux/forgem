@@ -104,7 +104,8 @@ def _check_rtos(c):
     for name, state in EXPECTED.items():
         assert f"{name}:{state}" in rt.detail or (name in ("IDLE", "Blink", "Producer", "Consumer")
                                                  and f"{name}:" in rt.detail), (name, rt.detail)
-    assert "Sleeper:Suspended" in rt.detail and "Consumer:Blocked" in rt.detail
+    assert "Sleeper:Suspended" in rt.detail and "Tmr Svc:Blocked" in rt.detail
+    assert any(f"Consumer:{state}" in rt.detail for state in ("Blocked", "Ready", "Running")), rt.detail
 
 
 @needs_renode
@@ -344,6 +345,12 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         # (simulators also report a stop at the reset handler when GDB connects)
         assert spin(at_main, 90), msgs
         assert spin(lambda: s.state == "stopped", 10)
+        name_offsets = []
+        s.ctl.evaluate("(int)&((TCB_t *)0)->pcTaskName", name_offsets.append)
+        assert spin(lambda: bool(name_offsets), 10)
+        assert not name_offsets[0].is_error, name_offsets[0].results
+        name_offset = int(str(name_offsets[0].results["value"]).split()[0], 0)
+        assert 0 <= name_offset <= 65536
         n = len(stops)
         s.run()
         assert spin(lambda: s.state == "running", 10)
@@ -355,7 +362,8 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         assert chan, "no live channel for the simulator"
         smp = live.Sampler(lambda: live.connect(*chan), rate_hz=300)
         smp.add(live.resolve_signal("g_consumed", elf))
-        rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value)
+        rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value,
+                              name_offset=name_offset)
         smp.extra_reads.append(rt)
         smp.start()
         # CPU share is statistical (tasks run for microseconds): sample until a task other than

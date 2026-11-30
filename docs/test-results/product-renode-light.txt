@@ -1,0 +1,4 @@
+Live Renode samples: 43
+<repo>/docs/screenshots/product/after/debug-live-light.png
+<repo>/docs/screenshots/product/after/debug-halted-light.png
+<repo>/docs/screenshots/product/after/memory-live-light.png

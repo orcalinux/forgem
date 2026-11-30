@@ -53,8 +53,8 @@ forgem = "forgem.cli:main"
 include = ["forgem*"]
 
 [tool.setuptools.package-data]
-forgem = ["data/*.svd", "ui/assets/lucide/*.svg", "ui/assets/lucide/LICENSE", "ui/assets/lucide/README.md",
-          "ui/assets/fonts/*.ttf", "ui/assets/fonts/*.txt"]
+forgem = ["data/*.svd", "help/licenses.md", "help/mit.txt", "ui/assets/lucide/*.svg", "ui/assets/lucide/LICENSE", "ui/assets/lucide/README.md",
+          "ui/assets/fonts/*.ttf", "ui/assets/fonts/*.txt", "ui/assets/brand/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -62,17 +62,26 @@ class Settings:
     openocd_scripts_dir: str = ""
     #: ``"system"`` (follow the desktop), ``"dark"`` or ``"light"``.
     theme: str = "dark"
+    #: Size of the whole interface in percent (applied when ForgeM starts).
+    ui_scale: int = 100
     #: Main window size/position and panel layout (Qt's saveGeometry/saveState, base64).
     window_geometry: str = ""
     window_state: str = ""
     editor_font_family: str = "Monospace"
     editor_font_size: int = 11
+    #: Temporary editor zoom as a percentage of the configured font size.
+    editor_zoom: int = 100
+    #: Wrap long lines at the editor width (View > Word Wrap).
+    editor_word_wrap: bool = False
+    #: Show spaces and tabs as faint marks (View > Show Whitespace).
+    editor_show_whitespace: bool = False
     tab_width: int = 4
     #: Save open editors automatically before building.
     save_before_build: bool = True
     #: Number of parallel compile jobs (0 = number of CPUs).
     parallel_jobs: int = 0
     recent_projects: list[str] = field(default_factory=list)
+    shortcuts: dict[str, str] = field(default_factory=dict)
     #: Public CMSIS-Pack index used by the pack manager.
     pack_index_url: str = "https://www.keil.com/pack/index.pidx"
 

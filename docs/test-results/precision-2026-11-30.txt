@@ -1,0 +1,57 @@
+ForgeM global precision pass — 2026-11-30
+
+Python: Python 3.13.5
+Platform: Linux 6.12.116+deb13-amd64 x86_64
+QT_QPA_PLATFORM=offscreen
+
+Added tests:
+  tests/test_debugger_variables.py  34 (33 unit/UI + 1 real GCC/GDB/QEMU)
+  tests/test_ui_precision.py        19
+
+Focused re-run after the final RTOS hint wording change:
+  tests/test_debugger_variables.py tests/test_ui_precision.py tests/test_examples_ui.py
+  -> 64 passed in 3.11s
+
+Full suite: 606 passed (Python 3.13, QT_QPA_PLATFORM=offscreen)
+
+Real debugger scenario: build with arm-none-eabi-gcc -Og -g3, run on QEMU netduino2 with a GDB server,
+drive through gdb-multiarch MI and the production WatchView. Arguments (value, scale), locals
+ (box, alias), struct children (id/flags/counter), Watch and frame switching were read from real GDB.
+Not verified: physical probe/board, pyOCD side channel, SWV/ITM/ETM trace.
+
+Second precision pass (same day)
+--------------------------------
+Fixes: Memory bar clipping (FittedLineEdit), analyzer Clear/Export during acquisition,
+variable group notes spanning the row, read globals kept across frame changes, RTOS facts
+wrapping / dock width, default dock split, Peripherals header rows, analyzer placeholder
+variants (AdaptiveLineEdit).
+
+Test functions now: tests/test_ui_precision.py 26, tests/test_debugger_variables.py 39
+(parametrised cases counted separately by pytest).
+
+Full suite, Python 3.10.22 + PySide6 6.11.3 (/tmp venv, QT_QPA_PLATFORM=offscreen):
+  666 passed in 534.09s
+
+Full suite, Python 3.13.5 (.venv, QT_QPA_PLATFORM=offscreen):
+  665 passed, 1 failed in 509.03s
+  The failure was tests/test_docs_site.py::test_real_help_rendering_and_interactions
+  ("Timed out waiting for rendered content"). It ran while scripts/build-docs.sh was
+  cleaning and rebuilding documentation-site/ in the same tree. Re-run alone:
+  tests/test_docs_site.py -> 8 passed in 40.37s (includes the real WebEngine check,
+  349 DOM/navigation checks).
+
+Docs: scripts/build-docs.sh (mkdocs --strict) -> built, 0 warnings.
+
+Exploratory renders (Xvfb, real application): shots/precision-r2/
+  dark/ light/ 1280x720/ 1366x768/ 1920x1080/ scale150/ (QT_SCALE_FACTOR=1.5)
+  Defect found: analyzer signal placeholder cut to "Add signal: g_cou..." at 150 %; fixed.
+
+Package rebuilt after the second pass: dist/forgem_0.4.0_all.deb
+  SHA256 9fe252b94721cf075eee6715378b829872fa419c889af1c527cf39966f9f35af
+Clean-container verification (scripts/test-deb.sh), both amd64, both EXIT=0:
+  debian:13      APT install, offline launch, CLI, GCC build/rebuild/clean, About, Settings,
+                 context Help, 349/349 installed Help checks, upgrade to 0.4.0+qa1, purge kept
+                 user settings and projects. Lintian: 0 errors, 6 W duplicate-font-file
+                 (JetBrains Mono bundled for the offline docs and editor; intentional).
+  ubuntu:26.04   same checks, 349/349 Help checks, upgrade + purge passed; 0 lintian errors.
+  Reports: shots/pkg-debian13/, shots/pkg-ubuntu2604/ (git-ignored build output).

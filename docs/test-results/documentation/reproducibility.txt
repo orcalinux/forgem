@@ -1,0 +1,11 @@
+Final package (2026-11-30, after the reading-position fix and wrapped doc commands).
+Two independent builds from the same tree: dist/ and a separate output directory.
+
+5555965acf4e1ba5d971e36ce033de5cd180d152386d1f08b59ac76770c6d939  dist/forgem_0.4.0_all.deb
+5555965acf4e1ba5d971e36ce033de5cd180d152386d1f08b59ac76770c6d939  /tmp/forgem-repro2/forgem_0.4.0_all.deb
+dist/forgem_0.4.0_all.deb 5886164 bytes
+5555965acf4e1ba5d971e36ce033de5cd180d152386d1f08b59ac76770c6d939  forgem_0.4.0_all.deb
+
+Superseded builds, each also byte-identical across two builds:
+  a63de9bea57ab1b49d72e2afedd64aa4a74b1971cd0c198e3d903627004a1544 (before HELP-READING fix)
+  494fb0238fab852b4606846ce0ad5de0a5a9f6d796f6222e0cd37cabc3a2ca3d (fix, before wrapped commands)

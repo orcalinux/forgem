@@ -1,0 +1,4 @@
+Live Renode samples: 39
+<repo>/docs/screenshots/product/after/debug-live-dark.png
+<repo>/docs/screenshots/product/after/debug-halted-dark.png
+<repo>/docs/screenshots/product/after/memory-live-dark.png

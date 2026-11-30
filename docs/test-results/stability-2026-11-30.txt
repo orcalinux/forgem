@@ -1,0 +1,47 @@
+ForgeM — rendering stability and current-context variables, 2026-11-30
+Environment: Linux x86_64, Xvfb/X11 (no compositor), isolated FORGEM_CONFIG_DIR. No commit or push.
+
+Automated suites (full, after all changes)
+  Python 3.13 / PySide6 6.12.0 (.venv), QT_QPA_PLATFORM=offscreen ...... 688 passed, 0 skipped
+  Python 3.10 / PySide6 6.11.3, QT_QPA_PLATFORM=offscreen ............... 688 passed, 0 skipped
+    The first 3.10 run crashed (SIGSEGV). Causes and fixes:
+      - widgets.restyle_combo_popups scanned QApplication.allWidgets() on theme change and wrapped
+        a widget being destroyed -> replaced by a registry of popup containers.
+      - scripts/verify_render_stability.py used an application-wide Python event filter, which
+        wrapped QtQuick internals (Help) -> recorder now installed per captured window.
+  test_product_foundation::test_about_diagnostics_omit_paths_and_close_workers now waits (bounded
+  2 s, event loop) for killed probes to exit, because closing About no longer blocks; the
+  assertion that no probe survives is unchanged.
+
+Intermediate-frame verification (scripts/verify_render_stability.py, native X11 grabs every 16 ms)
+  py3.13 dark  1224 samples, 0 failures, page background #15161b
+  py3.13 light 1219 samples, 0 failures, page background #ffffff
+  py3.10 dark  1223 samples, 0 failures
+  py3.10 light 1217 samples, 0 failures
+  Scenes: About x2, Settings, New Project, New File, Project Options, Pack Manager, Simulators,
+  Firmware Analysis, confirmation, floating inspector, Help cold open + 4 navigations, restore from
+  minimized, back, forward, anchor, missing page (themed 404), refused navigation outside the docs,
+  theme switch, close and reopen.
+  All 10 dialog Show events are prepared before exposure. Black samples occur only before the window's first paint
+  (paint_seen=false, ~65 ms on cold Help open): a capture limit, not compositor evidence.
+
+Help (scripts/verify_help.py): 349/349 checks, dev tree; evidence grabs now wait until the reader is uncovered.
+Docs: scripts/build-docs.sh (mkdocs --strict) passed.
+
+Debugger, real tools
+  QEMU + GDB (gdb-multiarch) + arm-none-eabi-gcc, work():18: Arguments value, scale; Locals calls,
+  acc, box (members id, flags, counter), alias; Autos with local/argument/global scopes; caller
+  main():24 shows global/static Autos and empty Locals. Dark, light, 1280x720 and QT_SCALE_FACTOR=1.5.
+  Renode 1.17.1 FreeRTOS example, main.c:71: s_queue in Autos and Globals as static, value 0x0;
+  Locals empty. Dark and light.
+  test_real_gdb_fills_the_inspector (real GCC/GDB/QEMU) asserts the s_queue case: ran, passed.
+
+Package
+  scripts/build-deb.sh -> dist/forgem_0.4.0_all.deb (SHA256 55323a49642f346add2577124ba9eab1f92eb1282f14887e6a7cdedef9f8f6c5)
+  scripts/test-deb.sh debian:13    -> install, offline launch, CLI, Help 349/349, upgrade, purge; lintian 0 errors
+  scripts/test-deb.sh ubuntu:26.04 -> same; lintian 0 errors
+
+Not verified here
+  Wayland, a real compositor, physical high-DPI or multiple monitors, physical probe/board, pyOCD,
+  SWV/ITM/ETM, ARM64, macOS/Windows. Cross-view request deduplication does not exist (only within
+  the Variables view); other views rely on per-view generations over the single MI pipe.

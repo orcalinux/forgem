@@ -92,6 +92,41 @@ def _norm_path(p: str) -> str:
     return p
 
 
+#: ``<anything>/PACK/<Vendor>/<Name>/<Version>/<file>`` - a file inside the Keil pack
+#: installation, often stored as an absolute Windows path (``C:/Keil_v5/ARM/PACK/...``).
+_KEIL_PACK_FILE = re.compile(r"^(?:[A-Za-z]:)?/(?:[^/]+/)*?PACK/([^/]+)/([^/]+)/([^/]+)/(.+)$", re.IGNORECASE)
+
+#: ``FreeRTOS/portable/RVDS/ARM_CM3/port.c`` - a port written for Arm Compiler 5/6 (armcc intrinsics,
+#: ``__asm`` functions); GCC needs the matching ``portable/GCC/<core>`` port.
+_ARMCC_RTOS_PORT = re.compile(r"(?:^|/)portable/(RVDS|Keil|ARMClang)/([^/]+)/port\.c$", re.IGNORECASE)
+
+
+def map_keil_pack_path(p: str, notes: list[str] | None = None) -> str | None:
+    """Map a path inside a Keil ``PACK`` folder onto ForgeM's own pack folder.
+
+    The same version is used when installed; otherwise the newest installed version of
+    that pack (with a note), otherwise where the exact version will be after
+    ``forgem packs install``.  Returns None for paths that are not pack files."""
+    m = _KEIL_PACK_FILE.match(_norm_path(p))
+    if not m:
+        return None
+    from forgem.packs.cmsis_pack import packs_dir
+    vendor, name, version, rest = m.groups()
+    base = os.path.join(packs_dir(), vendor, name)
+    exact = os.path.join(base, version)
+    if not os.path.isdir(exact) and os.path.isdir(base):
+        versions = sorted((v for v in os.listdir(base) if os.path.isdir(os.path.join(base, v))),
+                          key=lambda v: [int(x) if x.isdigit() else x for x in re.split(r"[.-]", v)])
+        if versions:
+            if notes is not None:
+                note = (f"{vendor}.{name} {version} is not installed; files from it use the installed "
+                        f"version {versions[-1]}.")
+                if note not in notes:
+                    notes.append(note)
+            exact = os.path.join(base, versions[-1])
+    return os.path.normpath(os.path.join(exact, *rest.split("/")))
+
+
 def parse_cpu_string(cpu: str) -> dict:
     """Pull IROM/IRAM/CPUTYPE/FPU out of the ``Cpu`` string."""
     info: dict = {"irom": [], "iram": [], "core": "", "fpu": "none", "clock": 0}
@@ -286,7 +321,9 @@ def import_uvprojx(path: str, out_path: str | None = None, generate_files: bool 
     def rel_to_project(p: str) -> str:
         """Paths in the uvprojx are relative to its folder; re-base them."""
         p = _norm_path(p)
-        absolute = p if os.path.isabs(p) else os.path.normpath(os.path.join(src_dir, p))
+        absolute = map_keil_pack_path(p, warnings)
+        if absolute is None:
+            absolute = p if os.path.isabs(p) else os.path.normpath(os.path.join(src_dir, p))
         return proj.relpath(absolute)
 
     # Groups/files: uVision stores them per target; we merge (first target wins order)
@@ -308,6 +345,14 @@ def import_uvprojx(path: str, out_path: str | None = None, generate_files: bool 
                                     "rebuild the library with GCC or replace it.")
                 if ftype == "asm" and is_arm_syntax_asm(proj.abspath(rel)) and rel not in asm_startups:
                     asm_startups.append(rel)
+                port = _ARMCC_RTOS_PORT.search(rel.replace("\\", "/"))
+                if port:
+                    note = (f"{rel} is the FreeRTOS port for Arm Compiler ({port.group(1)}); GCC cannot build "
+                            f"it. Replace it with portable/GCC/{port.group(2)}/port.c and portmacro.h from the "
+                            "same FreeRTOS release as the project's kernel sources, and update the include "
+                            "path.")
+                    if note not in warnings:
+                        warnings.append(note)
 
     # Run-Time Environment: config files the IDE copied into the project's RTE
     # folder (startup, system file, RTE_Device.h, FreeRTOSConfig.h...) are not
@@ -482,9 +527,13 @@ def _apply_rte(proj: Project, tgt: Target, device: Device | None, rte: RteInfo,
     for d, targets in rte_header_dirs:
         if _applies(targets, tname):
             incs.append(d)
+    # RTE_Components.h: MDK 5.2x+ writes it per target (RTE/_<target>); MDK 5.1x put one
+    # file straight into RTE/.
     rte_target_dir = rel_to_project("RTE/_" + re.sub(r"[^A-Za-z0-9]", "_", tname))
     if os.path.isdir(proj.abspath(rte_target_dir)):
-        incs.append(rte_target_dir)          # RTE_Components.h lives here
+        incs.append(rte_target_dir)
+    elif os.path.isfile(proj.abspath(rel_to_project("RTE/RTE_Components.h"))):
+        incs.append(rel_to_project("RTE"))
 
     ctx = gcc_context(device, core=device.core if device else "")
     pack_sources: list[str] = []
@@ -511,10 +560,17 @@ def _apply_rte(proj: Project, tgt: Target, device: Device | None, rte: RteInfo,
         tgt.defines = list(dict.fromkeys(tgt.defines + ["_RTE_"]))
     tgt.include_paths = list(dict.fromkeys(incs))
     if pack_sources:
+        # uVision also lists some component sources in the project's own groups (often as an
+        # absolute C:/Keil_v5/ARM/PACK/... path, remapped above): compile each file once.
+        present = {os.path.normcase(proj.abspath(f)) for g in proj.groups for f in g.files}
         grp = proj.group("RTE (from packs)", create=True)
         for src in pack_sources:
-            if src not in grp.files:
+            key = os.path.normcase(os.path.normpath(src))
+            if key not in present:
+                present.add(key)
                 grp.files.append(src)       # absolute: they stay inside the installed pack
+        if not grp.files:
+            proj.groups.remove(grp)
 
     # A copied RTE source that needs a header from a pack that isn't installed
     # (e.g. system_stm32f10x.c needs stm32f10x.h) is left out instead of failing.

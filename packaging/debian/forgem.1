@@ -1,0 +1,58 @@
+.TH FORGEM 1 "2026-11-30" "ForgeM 0.4.0" "User Commands"
+.SH NAME
+forgem \- desktop IDE and command-line tools for Arm Cortex-M firmware
+.SH SYNOPSIS
+.B forgem
+.RI [ command " " options ]
+.SH DESCRIPTION
+ForgeM edits, builds, imports, flashes and debugs supported embedded projects.
+Invoking it without a command starts the desktop IDE.
+.SH COMMANDS
+.TP
+.B gui [project]
+Open the desktop application.
+.TP
+.B build project
+Build a project. Use --rebuild to clean first or --clean to remove build output.
+.TP
+.B flash project
+Program a configured physical target using OpenOCD or pyOCD.
+.TP
+.B import file
+Convert a uVision project. --fetch-packs downloads referenced packs.
+.TP
+.B new folder --device device
+Create a template project.
+.TP
+.B check paths...
+Build and verify projects. --simulate uses a compatible simulator.
+.TP
+.B simulate project
+Build and run a project in a compatible simulator.
+.TP
+.B tools list|install
+Manage optional Renode/QEMU helpers.
+.TP
+.B packs list|install
+Manage CMSIS packs.
+.TP
+.B devices
+List known device metadata.
+.TP
+.B toolchain
+Report detected tools.
+.SH OPTIONS
+Use --help on any command for the installed option reference.
+.SH FILES
+The offline documentation is under /usr/share/forgem/documentation-site.
+User settings remain in the user's configuration directory.
+.SH ENVIRONMENT
+.B FORGEM_CONFIG_DIR
+overrides the user configuration location.
+.B FORGEM_DOCS_DIR
+overrides the generated documentation directory.
+.SH NOTES
+Simulator verification does not establish physical hardware compatibility.
+The Logic Analyzer uses software polling, not hardware trace.
+.SH SEE ALSO
+The integrated Help Center and https://github.com/orcalinux/forgem

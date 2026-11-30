@@ -14,9 +14,10 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter
-from PySide6.QtWidgets import (QAbstractItemView, QAbstractSpinBox, QDialog, QDialogButtonBox, QFormLayout, QHeaderView, QLabel,
-                               QPushButton, QStyle, QStyledItemDelegate, QTreeWidget, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QAbstractSpinBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QHeaderView, QLabel,
+                               QLineEdit, QPushButton, QStyle, QStyledItemDelegate, QStyleOptionFrame, QTreeWidget,
+                               QVBoxLayout, QWidget)
+from forgem.ui.design import SPACE
 
 
 def menu_section(menu, title: str):
@@ -37,6 +38,17 @@ def menu_section(menu, title: str):
     return act
 
 
+def ensure_menu_check(action):
+    """A checkable action must render its checkmark, not its icon.
+
+    With a style sheet Qt draws the menu icon in the check column, so a checked item looks
+    identical to an unchecked one.  This is applied again whenever a menu opens (and after a
+    theme change) because actions can become checkable after they were registered.
+    """
+    action.setIconVisibleInMenu(not action.isCheckable())
+    return action
+
+
 def set_state(widget: QWidget, name: str, value) -> None:
     if widget.property(name) == value:
         return
@@ -45,6 +57,60 @@ def set_state(widget: QWidget, name: str, value) -> None:
     st.unpolish(widget)
     st.polish(widget)
     widget.update()
+
+
+def icon_button(name: str, tooltip: str, parent: QWidget | None = None):
+    """An accessible icon action with a stable hit target and an inset hover surface."""
+    from PySide6.QtWidgets import QToolButton
+    from forgem.ui.design import SIZE, SPACE
+    from forgem.ui.icons import icon
+    from forgem.ui.themes import control_metrics
+    button = QToolButton(parent)
+    button.setIcon(icon(name))
+    button.setIconSize(QSize(SIZE["panel_icon"], SIZE["panel_icon"]))
+    side = max(control_metrics()["control_h"], SIZE["panel_icon"] + 2 * SPACE["sm"])
+    button.setFixedSize(side, side)
+    button.setProperty("iconOnly", True)
+    button.setProperty("overflow", name in ("more", "more_vertical"))
+    button.setToolTip(tooltip)
+    button.setAccessibleName(tooltip)
+    button.setFocusPolicy(Qt.StrongFocus)
+    return button
+
+
+class StateButton(QPushButton):
+    """Reserve the widest action label while retaining font-aware Qt button sizing."""
+
+    def __init__(self, labels: tuple[str, ...], parent: QWidget | None = None):
+        self.labels = labels
+        super().__init__(labels[0], parent)
+
+    def sizeHint(self) -> QSize:
+        size = super().sizeHint()
+        metrics = self.fontMetrics()
+        maximum = max((metrics.size(Qt.TextShowMnemonic, label).width() for label in self.labels), default=0)
+        size.setWidth(size.width() + max(0, maximum - metrics.size(Qt.TextShowMnemonic, self.text()).width()))
+        return size
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+
+def option_button(text: str, tooltip: str, parent: QWidget | None = None):
+    """Shared text toggle for search options; measured type and stable state geometry."""
+    from PySide6.QtWidgets import QToolButton
+    from forgem.ui.themes import control_metrics
+    from forgem.ui.design import SPACE
+    button = QToolButton(parent)
+    button.setObjectName("findOption")
+    button.setText(text)
+    button.setCheckable(True)
+    button.setAutoRaise(True)
+    button.setToolTip(tooltip)
+    button.setAccessibleName(tooltip)
+    button.setMinimumHeight(control_metrics()["control_h"])
+    button.setMinimumWidth(button.fontMetrics().horizontalAdvance(text) + 2 * SPACE["md"])
+    return button
 
 
 class ElidedLabel(QLabel):
@@ -71,6 +137,72 @@ class ElidedLabel(QLabel):
         p.setFont(self.font())
         text = self.fontMetrics().elidedText(self.text(), Qt.ElideRight, rect.width())
         p.drawText(rect, int(self.alignment() | Qt.AlignVCenter), text)
+
+
+class FittedLineEdit(QLineEdit):
+    """A line edit whose minimum width always shows ``sample`` in full.
+
+    The width comes from the active style (``sizeFromContents``), so the style
+    sheet's padding and frame are counted - adding a guessed constant to the
+    text width is what clipped the Memory address to ``:20000000``."""
+
+    def __init__(self, text: str = "", sample: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        self._sample = sample or text
+
+    def _fit(self, sample: str) -> QSize:
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        margins = self.textMargins()
+        metrics = self.fontMetrics()
+        contents = QSize(metrics.horizontalAdvance(sample) + margins.left() + margins.right() + 4,
+                         metrics.height() + margins.top() + margins.bottom())
+        return self.style().sizeFromContents(QStyle.CT_LineEdit, option, contents, self)
+
+    def minimumSizeHint(self) -> QSize:
+        hint = super().minimumSizeHint()
+        return QSize(max(hint.width(), self._fit(self._sample).width()), hint.height())
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        return QSize(max(self.minimumSizeHint().width(), self._fit(self._sample + "_" * 4).width()), hint.height())
+
+
+class AdaptiveLineEdit(FittedLineEdit):
+    """A line edit whose placeholder is the longest of ``placeholders`` that fits.
+
+    A long example list ("g_counter · g_flags.3 · GPIOC.ODR.13 …") is useful in a
+    wide bar but Qt cuts it mid-word ("g_cou…") in a narrow one.  The variants run
+    from most to least detailed; the last one is always shown in full because it
+    is also the minimum-width sample.  The full set stays in the tooltip."""
+
+    def __init__(self, placeholders: tuple[str, ...], parent: QWidget | None = None) -> None:
+        super().__init__("", placeholders[-1], parent)
+        self._placeholders = tuple(placeholders)
+        self.setPlaceholderText(self._placeholders[0])
+
+    def _room(self) -> int:
+        extra = self.height() if self.isClearButtonEnabled() else 0
+        return self.width() - extra
+
+    def _choose(self) -> None:
+        room = self._room()
+        chosen = self._placeholders[-1]
+        for text in self._placeholders:
+            if self._fit(text).width() <= room:
+                chosen = text
+                break
+        if chosen != self.placeholderText():
+            self.setPlaceholderText(chosen)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._choose()
+
+    def changeEvent(self, event) -> None:
+        super().changeEvent(event)
+        if event.type() in (QEvent.FontChange, QEvent.StyleChange):
+            self._choose()
 
 
 def danger_button(name: str, tip: str):
@@ -128,8 +260,8 @@ class DockHeader(QWidget):
         for b in (self.float_button, self.close_button):
             b.setIconSize(QSize(14, 14))
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(8, 0, 6, 0)
-        lay.setSpacing(2)
+        lay.setContentsMargins(SPACE["md"], 0, SPACE["sm"], 0)
+        lay.setSpacing(SPACE["xxs"])
         lay.addWidget(self.title, 1)
         lay.addWidget(self.float_button)
         lay.addWidget(self.close_button)
@@ -185,6 +317,55 @@ class RowDelegate(QStyledItemDelegate):
 
     def updateEditorGeometry(self, editor, option, index) -> None:  # noqa: N802
         editor.setGeometry(option.rect)
+
+
+SECTION_ROLE = Qt.UserRole + 40        # column 0 of a section header row ("Locals", "Watch")
+SECTION_HINT_ROLE = Qt.UserRole + 41   # the muted note shown after the section title
+
+
+class SectionRowDelegate(RowDelegate):
+    """Section header rows that span the whole tree width: a bold title, then a muted note.
+
+    A note written into the Value column was squeezed to that column's width
+    ("no arguments in thi…").  A header row is not data, so it spans every
+    column and its note gets the room left after the title; only a note longer
+    than the whole row is elided, and the tooltip then carries it in full."""
+
+    def paint(self, painter: QPainter, option, index) -> None:  # noqa: N802
+        if index.column() != 0 or not index.data(SECTION_ROLE):
+            super().paint(painter, option, index)
+            return
+        from PySide6.QtGui import QFont, QPalette
+        from PySide6.QtWidgets import QApplication, QStyleOptionViewItem
+        from forgem.ui.design import SPACE
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        title, opt.text = opt.text, ""
+        widget = opt.widget
+        style = widget.style() if widget else QApplication.style()
+        style.drawControl(QStyle.CE_ItemViewItem, opt, painter, widget)
+        rect = style.subElementRect(QStyle.SE_ItemViewItemText, opt, widget)
+        selected = bool(opt.state & QStyle.State_Selected)
+        painter.save()
+        bold = QFont(opt.font)
+        bold.setWeight(QFont.DemiBold)
+        painter.setFont(bold)
+        painter.setPen(opt.palette.color(QPalette.HighlightedText if selected else QPalette.Text))
+        painter.drawText(rect, int(Qt.AlignVCenter | Qt.AlignLeft), title)
+        hint = index.data(SECTION_HINT_ROLE) or ""
+        if hint:
+            note = QFont(opt.font)
+            note.setWeight(QFont.Normal)
+            note.setItalic(False)
+            painter.setFont(note)
+            from forgem.ui import themes
+            painter.setPen(opt.palette.color(QPalette.HighlightedText) if selected
+                           else QColor(themes.current().muted_text))
+            left = rect.left() + QFontMetrics(bold).horizontalAdvance(title) + SPACE["lg"]
+            room = QRect(left, rect.top(), max(0, rect.right() - left - SPACE["xs"]), rect.height())
+            painter.drawText(room, int(Qt.AlignVCenter | Qt.AlignLeft),
+                             QFontMetrics(note).elidedText(hint, Qt.ElideRight, room.width()))
+        painter.restore()
 
 
 class InspectorTree(QTreeWidget):
@@ -245,8 +426,8 @@ class EmptyState(QWidget):
         self.button.setCursor(Qt.PointingHandCursor)
         self.button.clicked.connect(self.actionTriggered)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(16, 16, 16, 16)
-        lay.setSpacing(6)
+        lay.setContentsMargins(*([SPACE["xl"]] * 4))
+        lay.setSpacing(SPACE["sm"])
         lay.addStretch(1)
         lay.addWidget(self.title)
         lay.addWidget(self.text)
@@ -282,21 +463,28 @@ class EmptyState(QWidget):
 class DialogPolisher(QObject):
     """Gives every dialog the same form rhythm the first time it is shown.
 
-    Installed once on the application (``forgem.ui.app``): form layouts get the
+    Installed on widgets by the proxy style: form layouts get the
     design system's spacing, left-aligned labels and fields that grow, tab pages
     get even margins, and the dialog's default button is the primary one.  Dialogs
     keep their own structure; only spacing and alignment are normalised.
     """
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
-        if event.type() == QEvent.Show and not obj.property("_forgem_polished"):
+        if event.type() == QEvent.Polish:
+            self.prepare(obj)
+        return False
+
+    def prepare(self, obj) -> None:
+        if not obj.property("_forgem_polished"):
             if isinstance(obj, QDialog):
                 obj.setProperty("_forgem_polished", True)
                 polish_dialog(obj)
             elif isinstance(obj, QAbstractSpinBox):
                 obj.setProperty("_forgem_polished", True)
                 polish_spin_box(obj)
-        return False
+            elif isinstance(obj, QComboBox):
+                obj.setProperty("_forgem_polished", True)
+                polish_combo(obj)
 
 
 def polish_spin_box(spin) -> None:
@@ -309,6 +497,23 @@ def polish_spin_box(spin) -> None:
     le = spin.findChild(QLineEdit)
     if le is not None:
         le.setTextMargins(max(4, control_metrics()["pad_h"] - 3), 0, 0, 0)
+
+
+def field_row(field: QWidget, *actions: QWidget, spacing: str = "md") -> QHBoxLayout:
+    """A form field with its own action buttons (Browse…, Clear, a help button…).
+
+    The field takes the free width; each action keeps its content width and an explicit
+    ``SPACE[spacing]`` gap, so a button never touches the field it belongs to, whatever
+    the parent layout's spacing is.  Only a true composite control (a spin box's arrows)
+    may join edge to edge, and that is not built with this helper."""
+    from forgem.ui.design import SPACE
+    row = QHBoxLayout()
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(SPACE[spacing])
+    row.addWidget(field, 1)
+    for action in actions:
+        row.addWidget(action)
+    return row
 
 
 def polish_dialog(dialog: QDialog) -> None:
@@ -339,19 +544,345 @@ def style_button_box(box: QDialogButtonBox) -> None:
         role = box.buttonRole(b)
         if role in primary_roles and not has_primary:
             set_state(b, "primary", True)
+            # Qt records the dialog's Enter button only when the flag *changes* on a button
+            # already inside the dialog.  Without the reset, the first other button (often a
+            # "Browse…") takes Enter instead.
+            b.setDefault(False)
             b.setDefault(True)
             has_primary = True
         elif role == QDialogButtonBox.DestructiveRole:
             set_state(b, "variant", "danger")
         b.setIcon(QIcon())                    # no stock icons on text buttons
+        from forgem.ui.message import fit_button
+        fit_button(b)
+
+
+# ------------------------------------------------------------------ dropdowns
+def rounded_region(width: int, height: int, radius: int):
+    """A rounded-rectangle QRegion (for window masks: popups have no compositor to fade
+    their corners, so the corner pixels are cut instead - like Qt does for menus)."""
+    import math
+    from PySide6.QtGui import QRegion
+    region = QRegion(0, radius, width, max(0, height - 2 * radius))
+    for y in range(radius):
+        dy = radius - y - 0.5
+        inset = round(radius - math.sqrt(max(0.0, radius * radius - dy * dy)))
+        region = region.united(QRegion(inset, y, width - 2 * inset, 1))
+        region = region.united(QRegion(inset, height - 1 - y, width - 2 * inset, 1))
+    return region
+
+
+class ComboPopupDelegate(QStyledItemDelegate):
+    """How a dropdown list draws its items (every QComboBox, via :func:`polish_combo`).
+
+    * a comfortable row (font height + 12 px) with the text aligned to the closed
+      field's text;
+    * hover and keyboard selection are one inset, rounded surface that never touches
+      the popup's edge;
+    * the combo's current value carries a check on the right, in the accent colour;
+    * long items are elided, disabled items are muted.
+    """
+
+    INSET = 4                     # popup edge to the hover surface
+    ICON = 16
+    ICON_GAP = 8
+    CHECK = 16
+    CHECK_GAP = 6
+
+    def __init__(self, combo) -> None:
+        super().__init__(combo)
+        self.combo = combo
+
+    def item_font(self, index=None):
+        """The font an item paints with. Kept here so sizing and painting cannot drift."""
+        from PySide6.QtGui import QFont
+        font = QFont(self.combo.font())
+        if self.combo.inherits("QFontComboBox") and index is not None:
+            font.setFamily(str(index.data(Qt.DisplayRole) or ""))
+        if index is not None and index.row() == self.combo.currentIndex():
+            font.setWeight(QFont.DemiBold)
+        return font
+
+    def horizontal_padding(self) -> int:
+        return max(8, self._field_pad())
+
+    def leading_extent(self, index) -> int:
+        """Icon and gap before the text, derived from the same data painting reads."""
+        deco = index.data(Qt.DecorationRole)
+        return self.ICON + self.ICON_GAP if deco is not None and not isinstance(deco, QColor) else 0
+
+    def content_width(self, index) -> int:
+        """Everything one row needs, including the reserved selected-value check gutter."""
+        fm = QFontMetrics(self.item_font(index))
+        text = str(index.data(Qt.DisplayRole) or "")
+        return (2 * self.INSET + 2 * self.horizontal_padding() + self.leading_extent(index)
+                + fm.horizontalAdvance(text) + self.CHECK + self.CHECK_GAP)
+
+    def widest_item(self) -> int:
+        return max((self.content_width(self.combo.model().index(i, self.combo.modelColumn()))
+                    for i in range(self.combo.count())), default=0)
+
+    def text_box(self, option, index) -> QRect:
+        """The exact rectangle used for the item's text, in view coordinates."""
+        r = option.rect
+        pad = self.horizontal_padding()
+        x = r.x() + self.INSET + pad + self.leading_extent(index)
+        right = r.right() - self.INSET - pad - self.CHECK - self.CHECK_GAP
+        return QRect(x, r.y(), max(0, right - x), r.height())
+
+    def is_elided(self, index, width: int) -> bool:
+        text = str(index.data(Qt.DisplayRole) or "")
+        if width <= 0:
+            return bool(text)
+        return QFontMetrics(self.item_font(index)).elidedText(text, Qt.ElideRight, width) != text
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802
+        fm = QFontMetrics(self.item_font(index))
+        return QSize(self.content_width(index), max(fm.height() + 12, 26))
+
+    def paint(self, painter: QPainter, option, index) -> None:
+        from forgem.ui import themes
+        from forgem.ui.design import RADIUS
+        from forgem.ui.icons import icon
+        from PySide6.QtCore import QRectF
+        p = themes.current().p
+        painter.save()
+        try:
+            painter.setRenderHint(QPainter.Antialiasing)
+            r = option.rect
+            enabled = bool(option.state & QStyle.State_Enabled) and bool(index.flags() & Qt.ItemIsEnabled)
+            hot = enabled and bool(option.state & (QStyle.State_Selected | QStyle.State_MouseOver))
+            surface = QRectF(r.x() + self.INSET, r.y() + 1, r.width() - 2 * self.INSET, r.height() - 2)
+            if hot:
+                painter.setPen(Qt.NoPen)
+                painter.setBrush(QColor(p.pressed if themes.current().dark else p.hover))
+                painter.drawRoundedRect(surface, RADIUS["sm"] + 1, RADIUS["sm"] + 1)
+            current = index.row() == self.combo.currentIndex()
+            check_w = self.CHECK
+            pad = self.horizontal_padding()
+            x = r.x() + self.INSET + pad
+            deco = index.data(Qt.DecorationRole)
+            if deco is not None and not isinstance(deco, QColor):
+                ic = deco if isinstance(deco, QIcon) else QIcon(deco)
+                isz = self.ICON
+                ic.paint(painter, QRect(x, r.y() + (r.height() - isz) // 2, isz, isz),
+                         Qt.AlignCenter, QIcon.Normal if enabled else QIcon.Disabled)
+                x += isz + self.ICON_GAP
+            right = r.right() - self.INSET - pad - (check_w + self.CHECK_GAP)
+            font = self.item_font(index)
+            painter.setFont(font)
+            fm = QFontMetrics(font)
+            text = fm.elidedText(str(index.data(Qt.DisplayRole) or ""), Qt.ElideRight, max(0, right - x))
+            painter.setPen(QColor(p.text if enabled else p.text_muted))
+            painter.drawText(QRect(x, r.y(), max(0, right - x), r.height()), Qt.AlignVCenter | Qt.AlignLeft, text)
+            if current:
+                cx = r.right() - self.INSET - pad - check_w + 2
+                icon("check", p.accent if enabled else p.text_muted).paint(
+                    painter, QRect(cx, r.y() + (r.height() - check_w) // 2, check_w, check_w))
+        finally:
+            painter.restore()
+
+    def _field_pad(self) -> int:
+        from forgem.ui.themes import control_metrics
+        return control_metrics()["pad_h"]
+
+    def helpEvent(self, event, view, option, index) -> bool:  # noqa: N802
+        """Show the full value only when its row is genuinely elided."""
+        from PySide6.QtGui import QHelpEvent
+        from PySide6.QtWidgets import QToolTip
+        if not isinstance(event, QHelpEvent):
+            return super().helpEvent(event, view, option, index)
+        text = str(index.data(Qt.DisplayRole) or "")
+        box = self.text_box(option, index)
+        if self.is_elided(index, box.width()):
+            QToolTip.showText(event.globalPos(), text, view)
+            return True
+        fallback = index.data(Qt.ToolTipRole)
+        if fallback:
+            QToolTip.showText(event.globalPos(), str(fallback), view)
+            return True
+        QToolTip.hideText()
+        return True
+
+
+class PopupFrame(QObject):
+    """Shapes a combo box's popup window: rounded corners (a mask), a small gap from the field."""
+
+    GAP = 4
+
+    def __init__(self, combo, container) -> None:
+        super().__init__(combo)
+        self.combo = combo
+        self.container = container
+        container.installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        et = event.type()
+        if et == QEvent.Resize:
+            # Qt clears the mask in its own resizeEvent (list mode); set ours after it
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, self._shape)
+        elif et == QEvent.Show:
+            self._frame()
+            self._fit_rows()
+            self._fit_width()
+            self._place()
+            self._shape()
+        return False
+
+    def _frame(self) -> None:
+        from PySide6.QtWidgets import QFrame
+        c = self.container
+        if c.frameStyle() != (QFrame.StyledPanel | QFrame.Plain):
+            # in list mode Qt gives the popup no frame, so the style sheet's border would be
+            # ignored; a styled panel takes it (frame width = the border)
+            c.setFrameStyle(QFrame.StyledPanel | QFrame.Plain)
+
+    def _fit_rows(self) -> None:
+        """All rows visible when they fit (count <= maxVisibleItems): no needless scroll bar."""
+        combo, c = self.combo, self.container
+        view = combo.view()
+        rows = min(combo.count(), combo.maxVisibleItems())
+        if rows <= 0:
+            return
+        content = sum(view.sizeHintForRow(i) for i in range(rows))
+        m = c.contentsMargins()
+        need = content + 2 * c.frameWidth() + m.top() + m.bottom()
+        if combo.count() <= combo.maxVisibleItems() and c.height() < need:
+            screen = (c.screen() or combo.screen()).availableGeometry()
+            g = c.geometry()
+            g.setHeight(min(need, screen.height()))
+            if g.bottom() > screen.bottom():
+                g.moveBottom(screen.bottom())
+            c.setGeometry(g)
+
+    def _fit_width(self) -> None:
+        """Let the popup grow for its contents; never force it to the closed field width."""
+        combo, c = self.combo, self.container
+        view = combo.view()
+        delegate = combo.itemDelegate()
+        widest = delegate.widest_item() if hasattr(delegate, "widest_item") else 0
+        scroll = 0
+        if hasattr(view, "verticalScrollBar") and (
+                combo.count() > combo.maxVisibleItems() or c.height() < self._content_height()):
+            scroll = max(10, view.verticalScrollBar().sizeHint().width())
+        m = c.contentsMargins()
+        need = widest + 2 * c.frameWidth() + m.left() + m.right() + scroll
+        screen = self._anchor_screen().availableGeometry()
+        width = max(combo.width(), min(max(need, 1), screen.width()))
+        g = c.geometry()
+        if g.width() != width:
+            g.setWidth(width)
+            c.setGeometry(g)
+
+    def _content_height(self) -> int:
+        combo, c = self.combo, self.container
+        rows = min(combo.count(), combo.maxVisibleItems())
+        if rows <= 0:
+            return 0
+        view = combo.view()
+        m = c.contentsMargins()
+        return (sum(view.sizeHintForRow(i) for i in range(rows))
+                + 2 * c.frameWidth() + m.top() + m.bottom())
+
+    def _anchor_screen(self):
+        from PySide6.QtWidgets import QApplication
+        combo = self.combo
+        anchor = combo.mapToGlobal(combo.rect().center())
+        return QApplication.screenAt(anchor) or combo.screen() or QApplication.primaryScreen()
+
+    def _place(self) -> None:
+        from PySide6.QtCore import QPoint
+        c, combo = self.container, self.combo
+        top = combo.mapToGlobal(QPoint(0, 0)).y()
+        g = c.geometry()
+        screen = self._anchor_screen().availableGeometry()
+        g.setWidth(min(g.width(), screen.width()))
+        if g.top() >= top + combo.height() - 2:           # opened below the field
+            g.moveTop(top + combo.height() + self.GAP)
+            if g.bottom() > screen.bottom() and top - self.GAP - g.height() >= screen.top():
+                g.moveBottom(top - self.GAP)
+        elif g.bottom() <= top + 2:                       # opened above it
+            g.moveBottom(top - self.GAP)
+        g.moveLeft(max(screen.left(), min(g.left(), screen.right() - g.width() + 1)))
+        g.moveTop(max(screen.top(), min(g.top(), screen.bottom() - g.height() + 1)))
+        c.setGeometry(g)
+
+    def _shape(self) -> None:
+        from forgem.ui.design import RADIUS
+        c = self.container
+        if c.isVisible():
+            c.setMask(rounded_region(c.width(), c.height(), RADIUS["lg"]))
+
+
+def polish_combo(combo) -> None:
+    """Give a combo box ForgeM's dropdown: item delegate, popup frame, no scroll arrows."""
+    if combo.property("_forgem_combo"):
+        return
+    combo.setProperty("_forgem_combo", True)
+    view = combo.view()
+    combo.setItemDelegate(ComboPopupDelegate(combo))
+    view.setObjectName("comboPopupList")
+    view.setMouseTracking(True)
+    view.setTextElideMode(Qt.ElideRight)
+    view.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+    container = view.parentWidget()
+    if container is not None:
+        container.setObjectName("comboPopup")
+        container.setContentsMargins(0, ComboPopupDelegate.INSET, 0, ComboPopupDelegate.INSET)  # in showPopup's height
+        frame = PopupFrame(combo, container)
+        frame._frame()
+        combo.setProperty("_forgem_popup_frame", frame)
+        container.setStyleSheet(popup_style_sheet())
+        _register_combo_popup(container)
+
+
+_COMBO_POPUPS: list = []
+
+
+def _register_combo_popup(container) -> None:
+    """Remember a popup container until Qt destroys it (see :func:`restyle_combo_popups`)."""
+    _COMBO_POPUPS.append(container)
+
+    def forget(*_args, popup=container) -> None:
+        if popup in _COMBO_POPUPS:
+            _COMBO_POPUPS.remove(popup)
+
+    container.destroyed.connect(forget)
+
+
+def popup_style_sheet() -> str:
+    """The popup window's own surface.  Qt's application style sheet never reaches a combo
+    box's private popup container, so it carries this small sheet (refreshed on theme change
+    by :func:`restyle_combo_popups`)."""
+    from forgem.ui import themes
+    from forgem.ui.design import RADIUS
+    p = themes.current().p
+    return (f"QFrame#comboPopup {{ background: {p.elevated}; border: 1px solid {p.border}; "
+            f"border-radius: {RADIUS['lg']}px; }}")
+
+
+def restyle_combo_popups() -> None:
+    """Restyle the registered popup containers.
+
+    Do not scan ``QApplication.allWidgets()`` here: it can include widgets that are being
+    destroyed, and wrapping one of those from Python crashed PySide6 (seen on Python 3.10)."""
+    from shiboken6 import isValid
+    sheet = popup_style_sheet()
+    for popup in list(_COMBO_POPUPS):
+        if isValid(popup):
+            popup.setStyleSheet(sheet)
+        else:
+            _COMBO_POPUPS.remove(popup)
 
 
 _polisher: DialogPolisher | None = None
 
 
 def install_dialog_polisher(app) -> None:
-    """Install :class:`DialogPolisher` on the application once."""
+    """Watch Widgets only; application-wide Python filters cannot safely wrap Quick internals."""
     global _polisher
     if _polisher is None or _polisher.parent() is not app:
         _polisher = DialogPolisher(app)
-        app.installEventFilter(_polisher)
+    for widget in app.allWidgets():
+        widget.installEventFilter(_polisher)

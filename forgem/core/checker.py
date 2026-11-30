@@ -512,6 +512,7 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     """
     import queue
     import threading
+    from collections import deque
 
     from forgem.core.simulator import SimulatorError, plan_simulation
     from forgem.debug.freertos import sync_with_gdb_process
@@ -533,7 +534,19 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     proc = subprocess.Popen(plan.argv, cwd=plan.workdir or project.directory, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     out_lines: "queue.Queue[str]" = queue.Queue()
-    captured: list[str] = []
+    captured: "deque[str]" = deque(maxlen=4000)
+    unmapped_seen: set[str] = set()
+    budget = 60.0 + 4 * timeout + run_ms / 1000.0 + 30.0
+    watchdog_fired = threading.Event()
+
+    def watchdog() -> None:
+        if proc.poll() is None:
+            watchdog_fired.set()
+            proc.kill()
+
+    guard = threading.Timer(budget, watchdog)
+    guard.daemon = True
+    guard.start()
 
     def drain() -> None:
         assert proc.stdout is not None
@@ -543,16 +556,25 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     threading.Thread(target=drain, daemon=True).start()
 
     def collect(until_pattern: str = "", wait: float = 0.0) -> bool:
+        # The deadline is checked on every line: a simulator that logs
+        # continuously (e.g. unmodelled peripheral accesses) must not keep
+        # this loop alive forever.
         deadline = time.monotonic() + wait
         while True:
+            if time.monotonic() > deadline:
+                return False
             try:
                 ln = out_lines.get(timeout=0.05)
-                captured.append(ln)
-                if until_pattern and re.search(until_pattern, ln):
-                    return True
             except queue.Empty:
-                if time.monotonic() > deadline or proc.poll() is not None:
+                if proc.poll() is not None:
                     return False
+                continue
+            captured.append(ln)
+            hit = _UNMAPPED.search(ln)
+            if hit:
+                unmapped_seen.add(hit.group(1))
+            if until_pattern and re.search(until_pattern, ln):
+                return True
 
     try:
         if plan.ready_pattern:
@@ -644,7 +666,7 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
             text = "".join(captured).encode()
             if text.strip():
                 serial["serial"] = text
-        unmapped = sorted({m.group(1) for ln in captured for m in [_UNMAPPED.search(ln)] if m})
+        unmapped = sorted(unmapped_seen)
         if unmapped:
             report.add("Memory accesses", WARN,
                        f"touched {len(unmapped)} address(es) where the simulated chip has nothing "
@@ -654,8 +676,13 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
             shown = data[:120].decode("latin-1").replace("\r", "\\r").replace("\n", "\\n")
             report.add(f"Serial output ({name})", PASS, f"{len(data)} bytes: {shown}")
     except (TimeoutError, EOFError, OSError) as exc:
-        report.add("Simulator", FAIL, f"{type(exc).__name__}: {exc}")
+        if watchdog_fired.is_set():
+            report.add("Simulator", FAIL, f"stopped after the {budget:.0f} s wall-clock limit "
+                                          f"({type(exc).__name__}: {exc})")
+        else:
+            report.add("Simulator", FAIL, f"{type(exc).__name__}: {exc}")
     finally:
+        guard.cancel()
         proc.terminate()
         try:
             proc.wait(5)

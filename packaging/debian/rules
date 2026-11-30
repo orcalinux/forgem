@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+
+.PHONY: binary clean
+binary:
+	./scripts/build-deb.sh
+
+clean:
+	@true

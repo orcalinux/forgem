@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>ForgeM concept C — Forged Joint</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#15161B"/>
+  <path d="M12 12H40L52 24H28L12 40Z" fill="#8792FF"/>
+  <path d="M52 52H24L12 40H36L52 24Z" fill="#4FE3EF"/>
+</svg>

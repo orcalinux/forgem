@@ -1,0 +1,6 @@
+network: lo 
+ForgeM 0.4.0
+[7770:7876:1130/093518.222574:ERROR:bus.cc(408)] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+Installed CLI, GCC build/rebuild/clean, ELF analysis, workspace, About, settings and context Help passed
+[7938:7992:1130/093522.172068:ERROR:bus.cc(408)] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+{"checks": 349, "failures": []}

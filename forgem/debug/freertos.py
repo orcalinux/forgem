@@ -70,6 +70,7 @@ class RtosSnapshot:
     current: str = ""
     tasks: list[RtosTask] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    error: str = ""
 
     @property
     def uptime_s(self) -> float:
@@ -244,23 +245,38 @@ def sync_with_gdb_process(g) -> RtosSnapshot:
 class AsyncReader:
     """Drive the reader over a non-blocking :class:`GdbController` (GUI)."""
 
-    def __init__(self, ctl, done: Callable[[RtosSnapshot], None]) -> None:
+    def __init__(self, ctl, done: Callable[[RtosSnapshot], None],
+                 is_current: Callable[[], bool] | None = None) -> None:
         self.ctl, self.done = ctl, done
         self.gen = read_freertos()
+        self.is_current = is_current or (lambda: True)
 
     def start(self) -> None:
         self._advance(None, first=True)
 
     def _advance(self, answer, first: bool = False) -> None:
         from forgem.debug.gdb_controller import memory_from
+        if not self.is_current():
+            self.gen.close()
+            return
         try:
             req = next(self.gen) if first else self.gen.send(answer)
         except StopIteration as stop:
             self.done(stop.value)
             return
         if req[0] == "eval":
-            self.ctl.evaluate(req[1], lambda rec: self._advance(
-                None if rec.is_error else str(rec.results.get("value", ""))))
+            self.ctl.evaluate(req[1], lambda rec: self._evaluated(req[1], rec))
         else:
             self.ctl.read_memory(req[1], req[2], lambda rec: self._advance(
                 None if rec.is_error else memory_from(rec)[1]))
+
+    def _evaluated(self, expression, record) -> None:
+        if not self.is_current():
+            self.gen.close()
+            return
+        if expression == "(unsigned int)pxCurrentTCB" and record.is_error:
+            if not re.search(r'No symbol ["\']pxCurrentTCB["\']', record.error_message, re.IGNORECASE):
+                self.gen.close()
+                self.done(RtosSnapshot(error=record.error_message))
+                return
+        self._advance(None if record.is_error else str(record.results.get("value", "")))

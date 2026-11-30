@@ -23,6 +23,10 @@ SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
 STT_FUNC = 2
+STT_FILE = 4
+STT_OBJECT = 1
+STB_LOCAL = 0
+STB_GLOBAL = 1
 
 
 class ElfError(ValueError):
@@ -67,6 +71,8 @@ class Symbol:
     value: int
     size: int
     type: int
+    binding: int = STB_GLOBAL
+    file: str = ""
 
 
 @dataclass
@@ -77,6 +83,7 @@ class ElfImage:
     segments: list[Segment] = field(default_factory=list)
     sections: list[Section] = field(default_factory=list)
     symbols: dict[str, Symbol] = field(default_factory=dict)
+    objects: list[Symbol] = field(default_factory=list)   # every STT_OBJECT symbol, with binding + file
     raw: bytes = b""
 
     def section(self, name: str) -> Section | None:
@@ -189,6 +196,7 @@ def parse_elf(data: bytes) -> ElfImage:
     for sh in raw_sections:
         if sh[1] != SHT_SYMTAB:
             continue
+        current_file = ""
         sym_off, sym_size, link, entsize = sh[4], sh[5], sh[6], sh[9] or 16
         need(sym_off, sym_size)
         strtab = b""
@@ -199,8 +207,13 @@ def parse_elf(data: bytes) -> ElfImage:
         for j in range(sym_size // entsize):
             st_name, st_value, st_size, st_info, _other, _shndx = struct.unpack_from("<IIIBBH", data, sym_off + j * entsize)
             name = cstr(strtab, st_name)
+            kind, binding = st_info & 0xF, st_info >> 4
+            if kind == STT_FILE:
+                current_file = name
             if name and name not in img.symbols:
-                img.symbols[name] = Symbol(name, st_value, st_size, st_info & 0xF)
+                img.symbols[name] = Symbol(name, st_value, st_size, kind, binding, current_file)
+            if name and kind == STT_OBJECT and st_value:
+                img.objects.append(Symbol(name, st_value, st_size, kind, binding, current_file))
     return img
 
 

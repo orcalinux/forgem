@@ -40,7 +40,8 @@ Keep the core free of Qt imports, so the command line keeps working without a GU
 
 ## Working on the interface
 
-Read [`DESIGN.md`](DESIGN.md) first. In short:
+Read [`DESIGN.md`](DESIGN.md) first, then the acceptance contract in
+[`docs/development/ui-quality-standard.md`](docs/development/ui-quality-standard.md). In short:
 
 - Colours, sizes and fonts come from `forgem/ui/design.py`. Don't put a colour literal or a hand-picked size anywhere else.
 - Styles go in `themes.style_sheet()`, targeted by object name or a dynamic property.

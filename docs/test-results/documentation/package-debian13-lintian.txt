@@ -1,0 +1,317 @@
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/documentation-site/assets/fonts/JetBrainsMono-Italic.ttf]
+N: 
+N:   This package appears to include a font file that is already provided by
+N:   another package in Debian. Ideally it should instead depend on the
+N:   relevant font package. If the application in this package loads the font
+N:   file by name, you may need to include a symlink pointing to the file name
+N:   of the font in its Debian package.
+N:   
+N:   Sometimes the font package containing the font is huge and you only need
+N:   one font. In that case, you have a few options: modify the package (in
+N:   conjunction with upstream) to use libfontconfig to find the font that you
+N:   prefer but fall back on whatever installed font is available, ask that the
+N:   font package be split apart into packages of a more reasonable size, or
+N:   add an override and be aware of the duplication when new versions of the
+N:   font are released.
+N: 
+N:   Visibility: warning
+N:   Show-Always: no
+N:   Check: fonts
+N: 
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/documentation-site/assets/fonts/JetBrainsMono-Medium.ttf]
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/documentation-site/assets/fonts/JetBrainsMono-Regular.ttf]
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/forgem/ui/assets/fonts/JetBrainsMono-Italic.ttf]
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/forgem/ui/assets/fonts/JetBrainsMono-Medium.ttf]
+N:
+W: forgem: duplicate-font-file also in (fonts-jetbrains-mono) [usr/share/forgem/forgem/ui/assets/fonts/JetBrainsMono-Regular.ttf]
+N:
+I: forgem: compressed-duplicate [usr/share/forgem/documentation-site/sitemap.xml.gz]
+N: 
+N:   The given, apparently compressed, file is shipped in the package in
+N:   addition to another file with the same name without the compression-method
+N:   extension. Normally this indicates a mistake in the installation process
+N:   of the package.
+N: 
+N:   Visibility: info
+N:   Show-Always: no
+N:   Check: files/compressed
+N:   Renamed from: duplicated-compressed-file
+N: 
+N:
+I: forgem: extra-license-file [usr/share/doc/forgem/LICENSE]
+N: 
+N:   All license information should be collected in the debian/copyright file.
+N:   This usually makes it unnecessary for the package to install this
+N:   information in other places as well.
+N: 
+N:   Please refer to Copyright information (Section 12.5) in the Debian Policy
+N:   Manual for details.
+N: 
+N:   Visibility: info
+N:   Show-Always: no
+N:   Check: files/licenses
+N: 
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/markdown/markdown-3.11.4.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material-extensions/mkdocs_material_extensions-1.3.1.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/material/templates/.icons/fontawesome/LICENSE.txt]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/material/templates/.icons/material/LICENSE]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/material/templates/.icons/octicons/LICENSE]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/material/templates/.icons/simple/LICENSE.md]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/mkdocs_material-9.8.2.dist-info/licenses/LICENSE]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/mkdocs/mkdocs-1.6.1.dist-info/licenses/LICENSE]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/pygments/pygments-2.21.0.dist-info/licenses/LICENSE]
+N:
+I: forgem: extra-license-file [usr/share/forgem/documentation-site/assets/licenses/pymdown-extensions/pymdown_extensions-13.1.2.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: extra-license-file [usr/share/forgem/forgem/ui/assets/lucide/LICENSE]
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/documentation-site/assets/fonts/Inter-Medium.ttf]
+N: 
+N:   This package contains a *.ttf, *.otf, or *.pfb file, file extensions used
+N:   by TrueType, OpenType, or Type 1 fonts, but the package does not appear to
+N:   be a dedicated font package. Dedicated font package names should begin
+N:   with fonts-. (Type 1 fonts are also allowed in packages starting with
+N:   xfonts-.) If the font is already packaged, you should depend on that
+N:   package instead. Otherwise, normally the font should be packaged
+N:   separately, since fonts are usually useful outside of the package that
+N:   embeds them.
+N: 
+N:   Visibility: info
+N:   Show-Always: no
+N:   Check: fonts
+N: 
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/documentation-site/assets/fonts/Inter-Regular.ttf]
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/documentation-site/assets/fonts/Inter-SemiBold.ttf]
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/forgem/ui/assets/fonts/Inter-Medium.ttf]
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/forgem/ui/assets/fonts/Inter-Regular.ttf]
+N:
+I: forgem: font-in-non-font-package [usr/share/forgem/forgem/ui/assets/fonts/Inter-SemiBold.ttf]
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/documentation-site/assets/fonts/Inter-Medium.ttf]
+N: 
+N:   This package contains a TrueType, OpenType, or Type 1 fonts, but the
+N:   package does not install this file under /usr/share/fonts/.
+N: 
+N:   Please refer to https://wiki.debian.org/Fonts/PackagingPolicy for details.
+N: 
+N:   Visibility: info
+N:   Show-Always: no
+N:   Check: fonts
+N: 
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/documentation-site/assets/fonts/Inter-Regular.ttf]
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/documentation-site/assets/fonts/Inter-SemiBold.ttf]
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/forgem/ui/assets/fonts/Inter-Medium.ttf]
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/forgem/ui/assets/fonts/Inter-Regular.ttf]
+N:
+I: forgem: font-outside-font-dir [usr/share/forgem/forgem/ui/assets/fonts/Inter-SemiBold.ttf]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/404.html]
+N: 
+N:   This package ships a documentation file outside /usr/share/doc
+N:   Documentation files are normally installed inside /usr/share/doc.
+N:   
+N:   If this file doesn't describe the contents or purpose of the directory it
+N:   is in, please consider moving this file to /usr/share/doc/ or maybe even
+N:   removing it. If this file does describe the contents or purpose of the
+N:   directory it is in, please add a lintian override.
+N: 
+N:   Visibility: info
+N:   Show-Always: no
+N:   Check: documentation
+N: 
+N:   Screen: python/egg/metadata
+N:     Advocates: "Scott Kitterman" <debian@kitterman.com>
+N:     Reason: The folders XXX.dist-info/ and XXX.egg-info/ hold metadata for
+N:             Python modules. Those files are not documentation even though
+N:             some of their names carry the .txt file extension.
+N:             
+N:             Python modules can be both public and private.
+N:             
+N:             Read more in
+N:             https://www.python.org/dev/peps/pep-0427/#the-dist-info-directory,
+N:             https://www.python.org/dev/peps/pep-0376/#id16,
+N:             https://www.python.org/dev/peps/pep-0610/,
+N:             https://www.python.org/dev/peps/pep-0639/,
+N:             https://setuptools.pypa.io/en/latest/deprecated/python_eggs.html,
+N:             and Bug#1003913.
+N: 
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/fonts/OFL-Inter.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/fonts/OFL-JetBrainsMono.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/ForgeM-MIT.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/Inter-OFL.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/JetBrainsMono-OFL.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/Lucide-ISC.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/Mermaid-MIT.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/iframe-worker-MIT.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/SPDX-MIT.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/delegate-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/focus-visible-LICENSE.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/fuzzaldrin-plus-LICENSE.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/good-listener-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/lunr-languages-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/rxjs-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/select-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/javascript/tslib-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/markdown/markdown-3.11.4.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material-extensions/mkdocs_material_extensions-1.3.1.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/mkdocs-material/mkdocs_material-9.8.2.dist-info/licenses/LICENSE]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/mkdocs/mkdocs-1.6.1.dist-info/licenses/LICENSE]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/pygments/pygments-2.21.0.dist-info/licenses/LICENSE]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/assets/licenses/pymdown-extensions/pymdown_extensions-13.1.2.dist-info/licenses/LICENSE.md]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/architecture.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/documentation.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/packaging.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/roadmap.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/testing.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/development/ui-quality-standard.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/getting-started/first-project.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/getting-started/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/getting-started/install.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/getting-started/toolchains.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/SPDX-MIT.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/delegate-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/focus-visible-LICENSE.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/fuzzaldrin-plus-LICENSE.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/good-listener-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/lunr-languages-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/rxjs-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/select-readme.md.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/javascripts/vendor/licenses/tslib-LICENSE.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/legal/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/capabilities.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/cli.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/commands.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/file-types.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/targets.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/reference/toolchains.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/releases/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/troubleshooting/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/customize.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/first-debug-session.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/first-firmware.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/freertos.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/peripheral-registers.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/tutorials/visualize-variables.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/build-and-flash.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/debugging.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/editor.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/examples.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/find-replace.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/firmware-analysis.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/freertos.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/index.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/keyboard-shortcuts.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/logic-analyzer.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/registers-memory.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/documentation-site/user-guide/workspace.html]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/help/licenses.md]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/help/mit.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/ui/assets/fonts/OFL-Inter.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/ui/assets/fonts/OFL-JetBrainsMono.txt]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/ui/assets/lucide/LICENSE]
+N:
+I: forgem: package-contains-documentation-outside-usr-share-doc [usr/share/forgem/forgem/ui/assets/lucide/README.md]

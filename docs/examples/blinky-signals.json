@@ -1,0 +1,27 @@
+{
+  "forgem_visualization": 1,
+  "window_s": 5,
+  "rate_hz": 200,
+  "signals": [
+    {
+      "expression": "g_ticks",
+      "label": "SysTick counter",
+      "color": "@0",
+      "enabled": true,
+      "format": "decimal",
+      "kind": "unsigned",
+      "bit": -1,
+      "bit_width": 1
+    },
+    {
+      "expression": "g_seconds",
+      "label": "Elapsed firmware seconds",
+      "color": "@1",
+      "enabled": true,
+      "format": "decimal",
+      "kind": "unsigned",
+      "bit": -1,
+      "bit_width": 1
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+# UI module registry and adoption audit
+
+This inventory covers every Python module under `forgem/ui/` on November 30, 2026.
+It is a source and component audit, accompanied by focused production renders and
+interaction tests. It does **not** imply that every dialog/state/platform was
+visually tested in this pass.
+
+## Adoption matrix
+
+**Compliant** means the module uses the shared architecture, with any deliberate
+geometry exception reviewed in `tests/fixtures/ui-contract-exceptions.json`.
+**Partial** identifies a real workflow limitation, not permission to bypass tokens.
+**Support** modules contain no independent widget surface.
+
+| Modules | Purpose and primary components | Adoption / state ownership | Keyboard / Help | Evidence and limits |
+|---|---|---|---|---|
+| `design.py`, `themes.py` | Tokens, font metrics, palette, QProxyStyle and generated QSS | Compliant; sole definition of appearance | Focus and disabled states in shared theme | UI design, redesign and precision suites; real dark/light captures |
+| `widgets.py`, `layouts.py` | Buttons, fields, item views, empty states, popup delegates, wrapping controls | Compliant; `SPACE`, `control_metrics`, `ControlFlowLayout` | Accessible names, Qt keyboard focus | Production/dropdown/precision suites; reviewed popup QSS exceptions |
+| `icons.py`, `filetypes.py` | Lucide actions and original file/folder icons | Compliant; startup icon palette now also derives from design tokens | QAction tips and file descriptions | File-type, identity and icon tests; fixed branding assets are deliberate |
+| `tabs.py`, `gutter.py` | Stable tab slots, close controls, independent gutter lanes | Compliant; deterministic slot and lane geometry | Tab shortcuts; lane tooltips/context menus | Tab transient-geometry and new gutter event tests; folding is not implemented |
+| `editor.py` | Source editor, shared gutter capacity, integrated Find/Replace | Compliant; editor preferences and shared breakpoint owner | Editor/search/zoom commands; Editor Help | Editor search/line/zoom suites; short and 1205-line activation sequences |
+| `search_panel.py` | Project search, preview and safe replacement | Compliant; worker generation, shared option buttons and flat trees | Search shortcuts; Find and Replace route | Project-search and replacement suites; no cross-file transactional undo |
+| `code_intel.py`, `highlighter.py` | Indexing, completion popup, syntax | Partial; shared popup lifecycle and semantic syntax palette | F12, Ctrl+Space; Editor guide | Code-intelligence tests; lightweight parser is not a full C++ language server |
+| `main_window.py` | Workspace, menus, commands and docks | Compliant; action registry, project/debug state and breakpoint manager | All registered commands; contextual Help | Foundation, workspace, shortcut tests; new Debug menu and panel renders |
+| `actions.py`, `capabilities.py` | Stable command metadata, command search, honest capability presentation | Compliant; shared QAction instances and derived availability | Ctrl+Shift+P, shortcut editor, capability Help | Foundation and shortcut-conflict tests |
+| `project_tree.py`, `file_dialogs.py` | Projects, file/folder actions, New File | Compliant; shared file icons, fields and dialog contracts | Context actions, validation, labels | Project-files tests and previous real file/tree captures |
+| `dialogs.py`, `install_dialog.py` | Settings/font discovery, new/options/device/pack dialogs and tool installation | Compliant; form/button helpers, token spacing, background workers | Qt focus order and contextual field tips | UI settings, font, pack and installer suites; OS-owned file picker is delegated |
+| `about.py`, `diagnostics.py` | Product/legal information and asynchronous tool diagnostics | Compliant; token margins, shared dialog preparation | Copy diagnostics, tabs, Close | Rendering stability and diagnostics tests; dark/light About captures |
+| `help.py` | Isolated offline WebEngine Help | Compliant; retained reader, themed loading surface, stable route IDs | History, global search, page find and zoom | Help DOM verifier and rendering-stability tests; X11/Xvfb only |
+| `analyzer.py`, `analyzer_state.py`, `rtos_graph_state.py` | Waveform and sampled FreeRTOS graphs | Compliant; pure state derivation, shared controls, wrapping toolbar | Help, time window, clear/export actions | Analyzer/graph state tests and real simulator captures; sampled observations are not a scheduling trace |
+| `debug_views.py`, `register_bits.py` | Variables, Autos, frame stack, registers, memory, peripherals and RTOS tasks | Partial; shared flat rows, fields, token margins and per-view generations | Copy/Watch/plot/memory actions, contextual Help | Real GDB variables test and existing inspector suites; no global cross-view request deduplication |
+| `breakpoint_manager.py`, `breakpoint_panel.py` | Single logical breakpoint owner, panel, properties and context actions | Compliant; acknowledged MI operations, rollback, session generations | F9, Ctrl+F9, Ctrl+F10; Breakpoints guide | Pure, Qt and real GCC/GDB/QEMU tests; probe resource limits unverified |
+| `firmware_analysis.py` | ELF sections, region allocation and symbol sizes | Compliant; shared trees, measured technical text and token margins | Filtering, export, analysis Help | ELF/foundation suites and real firmware analysis captures; static allocation only |
+| `panels.py` | Build output, logs and debug console | Compliant; token padding and coherent vertical surfaces | Console submission, diagnostic navigation | Build/UI tests; existing log recoloring retained |
+| `message.py` | Semantic notices and unsaved-change protection | Compliant; shared dialog/field geometry | Safe defaults, Escape and Save/Cancel | Unsaved and rendering tests; measured wrapping widths are explicit exceptions |
+| `start_page.py` | Projects, system tools, recent project removal | Compliant; token spacing and shared theme | Keyboard-reachable cards and removal, full-path tips | Recent-project/file tests; no user recent entries modified by QA |
+| `transient.py`, `tips.py` | Dismissal, hover cards and contextual tooltips | Compliant; owner/generation lifecycle and token padding | Escape, context invalidation | Transient/production suites; no tooltip suppression workaround |
+| `showcase.py` | Developer-only real component gallery | Compliant with explicit specimen exceptions | Real widget keyboard behavior | Deliberately constrained widths test long-text behavior; never loaded in normal workspace |
+| `app.py`, `debug_session.py` | Startup, backend transport and session lifecycle | Support; no independent component styling | CLI and debug actions | CLI, mock transport and real simulation tests |
+| `__init__.py` | Package marker | Support | — | No widgets |
+
+Documentation navigation also uses `forgem/docs_site.py` for semantic icon mapping;
+the MkDocs hook bundles the same local Lucide family for cards, navigation and
+search results.
+
+## Defects and architectural causes
+
+| Component | Reproduction / actual behavior | Cause | Correction | Verification |
+|---|---|---|---|---|
+| Source gutter | Switch a small file and one requiring four digits; source starts at different x coordinates | Each editor independently calculated digits and shared marker space | Fixed breakpoint, execution and diagnostic lanes; shared nonshrinking digit capacity | Event recorder checks Move, Resize, Show and Paint through repeated activation |
+| RTOS Live Graphs | Open a narrow inspector; controls crowd edges and Reset is ambiguous | Local toolbar margins and ad hoc button state | Inset wrapping groups, `StateButton`, pure graph state, Clear History | Production widths 320/420/800; simulator state sequence |
+| RTOS Help | Click Help beside the Window selector | `self.window` combo shadows `QWidget.window()` | Resolve owner through `QWidget.window(self)` | Real button click invokes `freertos` route |
+| Search option control | Construct an editor or project search panel | New helper referenced an undefined token import and nonexistent metrics key | Shared token import and actual `control_h` | Focused editor/foundation suites and full regression |
+| Temporary breakpoint | Configure before starting the debugger; it disappears before insertion | Session attach reused teardown that discards old-session temporary requests | Preserve newly configured temporary intentions during attach; discard at session end | Unit and real GDB temporary-main test |
+| Run to Cursor | GDB returns a pending location; target nevertheless continues | Insertion success was mistaken for successful resolution | Require acknowledged resolved installation; clean up failed request | Pending-GDB regression and real QEMU run |
+| Breakpoint actions | Remove/disable in the panel; cursor actions keep old availability | Separate action-state refresh paths | Manager changes refresh editor action state; one `can_run_to` capability | Shared owner/panel tests |
+| General spacing | Inspect About, output, variables and start page | Positive spacing literals bypassed semantic tokens | Migrate production spacing to `SPACE`; retain reviewed structural zero/divider geometry | Architecture guard and existing layout suites |
+| Icon initialization | Use icons before applying a theme | Separate legacy fallback palette in icons module | Derive initial and active icon palettes from the design system | Icon/theme suites; no independent hex palette |
+
+## Ongoing enforcement
+
+Run `python scripts/check_ui_contracts.py`. It scans all UI Python files, including
+new subdirectories, for local stylesheets, literal spacing, literal colors and fixed
+dimensions. An exact expression/count may be exempted with a concrete reason.
+Removed patterns leave stale exceptions and fail the check. A new module must be
+added to this inventory. The check is also a regression test.
+
+This is a review aid, not proof of visual quality: custom painters, minimum sizes,
+state correctness and resource loading still need tests and real renders.
+
+## Breakpoint architecture
+
+`debug/breakpoints.py` defines serializable intentions and MI command construction.
+`ui/breakpoint_manager.py` owns them alongside separate transient installations.
+The editor, panel, properties dialog and commands all consume that owner.
+Session setup installs saved intentions before running to main.
+
+Mutations serialize while halted; running-target edits queue until the next stop.
+Forward updates have reverse operations. A failure restores the previous intention
+and reports rollback errors. Session generations reject late replies. A source
+edit while an image is loaded marks affected locations **source changed**, requiring
+a rebuild/restart instead of silently installing against stale code.
+
+Multi-location information and actual GDB hit counters are retained. Hardware
+execution and read/write/access watchpoints are explicit requests to the active
+backend. The application neither guesses comparator counts nor substitutes an
+unsupported kind silently. Automatic rename/content anchoring, batch transaction
+rollback and physical probe verification remain limitations.

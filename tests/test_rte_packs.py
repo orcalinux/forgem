@@ -311,3 +311,83 @@ def test_rte_project_builds_for_real(rte_project, tmp_path):
     uart_slot = int.from_bytes(vec[18 * 4:19 * 4], "little")
     assert uart_slot & ~1 == elf.symbols["UART1_IRQHandler"].value & ~1  # the handler is wired in
     assert not os.path.exists(rte_project / "build")
+
+
+# ------------------------------------------- Keil PACK paths and MDK 5.1x layout
+def test_map_keil_pack_path_exact_version(tmp_path):
+    from forgem.importers.uvprojx import map_keil_pack_path
+    install_all(tmp_path)
+    notes: list[str] = []
+    got = map_keil_pack_path(r"C:\Keil_v5\ARM\PACK\Demo\TinyOS\0.1.0\Source\kernel.c", notes)
+    assert got == os.path.join(cmsis_pack.packs_dir(), "Demo", "TinyOS", "0.1.0", "Source", "kernel.c")
+    assert os.path.isfile(got) and notes == []
+
+
+def test_map_keil_pack_path_falls_back_to_newest_installed(tmp_path):
+    from forgem.importers.uvprojx import map_keil_pack_path
+    install_all(tmp_path)
+    notes: list[str] = []
+    got = map_keil_pack_path("D:/Keil/ARM/Pack/Demo/TinyOS/0.0.9/Source/kernel.c", notes)
+    assert got == os.path.join(cmsis_pack.packs_dir(), "Demo", "TinyOS", "0.1.0", "Source", "kernel.c")
+    assert len(notes) == 1 and "0.0.9 is not installed" in notes[0] and "0.1.0" in notes[0]
+    map_keil_pack_path("D:/Keil/ARM/Pack/Demo/TinyOS/0.0.9/Source/port_gcc.c", notes)
+    assert len(notes) == 1                       # the same note is not repeated
+
+
+def test_map_keil_pack_path_uninstalled_and_non_pack_paths():
+    from forgem.importers.uvprojx import map_keil_pack_path
+    got = map_keil_pack_path(r"C:\Keil_v5\ARM\PACK\Acme\Nope\1.2.3\src\a.c")
+    assert got == os.path.join(cmsis_pack.packs_dir(), "Acme", "Nope", "1.2.3", "src", "a.c")
+    assert map_keil_pack_path(r".\main.c") is None
+    assert map_keil_pack_path("C:/work/project/src/main.c") is None
+
+
+def _uvprojx_with_group_files(extra_files: str) -> str:
+    marker = "<File><FileName>main.c</FileName>"
+    return UVPROJX.replace(marker, extra_files + marker)
+
+
+def test_pack_source_listed_in_a_group_is_compiled_once(rte_project, tmp_path):
+    install_all(tmp_path)
+    (rte_project / "Demo.uvprojx").write_text(_uvprojx_with_group_files(
+        "<File><FileName>kernel.c</FileName><FileType>1</FileType>"
+        "<FilePath>C:\\Keil_v5\\ARM\\PACK\\Demo\\TinyOS\\0.1.0\\Source\\kernel.c</FilePath></File>"))
+    res = import_uvprojx(str(rte_project / "Demo.uvprojx"))
+    every = [os.path.normcase(res.project.abspath(f)) for g in res.project.groups for f in g.files]
+    kernels = [f for f in every if os.path.basename(f) == "kernel.c"]
+    assert len(kernels) == 1
+    assert kernels[0] == os.path.normcase(os.path.join(cmsis_pack.packs_dir(), "Demo", "TinyOS", "0.1.0",
+                                                       "Source", "kernel.c"))
+    rte_group = res.project.group("RTE (from packs)")
+    assert rte_group is not None
+    assert [os.path.basename(s) for s in rte_group.files] == ["port_gcc.c"]
+
+
+def test_empty_rte_group_is_removed(rte_project, tmp_path):
+    install_all(tmp_path)
+    root = os.path.join("C:\\Keil_v5\\ARM\\PACK\\Demo\\TinyOS\\0.1.0\\Source")
+    (rte_project / "Demo.uvprojx").write_text(_uvprojx_with_group_files("".join(
+        f"<File><FileName>{n}</FileName><FileType>1</FileType><FilePath>{root}\\{n}</FilePath></File>"
+        for n in ("kernel.c", "port_gcc.c"))))
+    res = import_uvprojx(str(rte_project / "Demo.uvprojx"))
+    assert all(g.name != "RTE (from packs)" for g in res.project.groups)
+
+
+def test_rte_components_header_in_rte_root_mdk51(rte_project):
+    shutil.rmtree(rte_project / "RTE" / "_Target_1")
+    (rte_project / "RTE" / "RTE_Components.h").write_text("#define RTE_TINY_OS\n")
+    res = import_uvprojx(str(rte_project / "Demo.uvprojx"))
+    incs = [os.path.normpath(res.project.abspath(i)) for i in res.project.target().include_paths]
+    assert os.path.normpath(str(rte_project / "RTE")) in incs
+
+
+def test_armcc_freertos_port_is_reported(rte_project):
+    port = rte_project / "FreeRTOS" / "portable" / "RVDS" / "ARM_CM3"
+    port.mkdir(parents=True)
+    (port / "port.c").write_text("__asm void vPortSVCHandler(void) { }\n")
+    (rte_project / "Demo.uvprojx").write_text(_uvprojx_with_group_files(
+        "<File><FileName>port.c</FileName><FileType>1</FileType>"
+        "<FilePath>.\\FreeRTOS\\portable\\RVDS\\ARM_CM3\\port.c</FilePath></File>"))
+    res = import_uvprojx(str(rte_project / "Demo.uvprojx"))
+    hits = [w for w in res.warnings if "FreeRTOS port for Arm Compiler (RVDS)" in w]
+    assert len(hits) == 1 and "portable/GCC/ARM_CM3/port.c" in hits[0]

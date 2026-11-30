@@ -1,0 +1,4 @@
+network: lo 
+ForgeM 0.4.0
+Installed CLI, GCC build/rebuild/clean, ELF analysis, workspace, About, settings and context Help passed
+{"checks": 349, "failures": []}

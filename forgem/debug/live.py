@@ -30,6 +30,7 @@ samples in ring buffers (time in seconds since start, value).
 from __future__ import annotations
 
 import json
+import csv
 import re
 import socket
 import struct
@@ -243,21 +244,26 @@ class Signal:
     kind: str = "unsigned"        # unsigned, signed, float
     bit: int = -1                 # >= 0: a digital signal (that bit only)
     color: str = ""
+    expression: str = ""
+    display_label: str = ""
+    enabled: bool = True
+    display_format: str = "decimal"
+    bit_width: int = 1
 
     @property
     def digital(self) -> bool:
-        return self.bit >= 0
+        return self.bit >= 0 and self.bit_width == 1
 
     def decode(self, raw: bytes) -> float:
+        if self.bit >= 0:
+            return (int.from_bytes(raw[:self.size], "little") >> self.bit) & ((1 << self.bit_width) - 1)
         if self.kind == "float" and self.size in (4, 8):
             v = struct.unpack("<f" if self.size == 4 else "<d", raw[:self.size])[0]
         else:
             fmt = {1: "b", 2: "h", 4: "i", 8: "q"}[self.size]
             fmt = fmt if self.kind == "signed" else fmt.upper()
             v = struct.unpack("<" + fmt, raw[:self.size])[0]
-        if self.bit >= 0:
-            return float((int(v) >> self.bit) & 1)
-        return float(v)
+        return v
 
 
 _TYPE_SIZES = {"uint8_t": (1, "unsigned"), "int8_t": (1, "signed"), "uint16_t": (2, "unsigned"),
@@ -276,6 +282,21 @@ def resolve_signal(text: str, elf=None, svd_device=None, declarations: dict[str,
     ``*(uint16_t *)0x20000000``.  ``declarations`` maps variable names to
     their C declaration (from the code index) to know signedness and floats.
     """
+    def validated(signal: Signal) -> Signal:
+        if not 0 <= signal.address <= 0xFFFFFFFF - signal.size + 1:
+            raise LiveError("The signal address is outside the 32-bit target address space.")
+        if signal.bit >= signal.size * 8:
+            raise LiveError("The requested bit is outside the signal.")
+        if svd_device:
+            from forgem.svd.parser import safe_register_read
+            start, end = signal.address & ~3, (signal.address + signal.size + 3) & ~3
+            for peripheral in svd_device.peripherals:
+                for register in peripheral.registers:
+                    address = peripheral.register_address(register)
+                    if address < end and address + register.byte_size > start and not safe_register_read(peripheral, register):
+                        raise LiveError("This address overlaps an SVD register with unsafe read side effects or access.")
+        return signal
+
     t = text.strip()
     bit = -1
     m = re.match(r"^(.*?)(?:[.:\[](\d{1,2})\]?)$", t)
@@ -283,21 +304,42 @@ def resolve_signal(text: str, elf=None, svd_device=None, declarations: dict[str,
         t, bit = m.group(1).strip(), int(m.group(2))
     m = re.fullmatch(r"\*\s*\(\s*(?:volatile\s+)?(\w+)\s*\*\s*\)\s*(0[xX][0-9a-fA-F]+|\d+)", t)
     if m:
-        size, kind = _TYPE_SIZES.get(m.group(1), (4, "unsigned"))
-        return Signal(text.strip(), int(m.group(2), 0), size, kind, bit)
+        if m.group(1) not in _TYPE_SIZES:
+            raise LiveError("Use a supported scalar type: uint8_t/16_t/32_t/64_t, signed variants, float or double.")
+        size, kind = _TYPE_SIZES[m.group(1)]
+        return validated(Signal(text.strip(), int(m.group(2), 0), size, kind, bit))
     if re.fullmatch(r"0[xX][0-9a-fA-F]+|\d+", t):
-        return Signal(text.strip(), int(t, 0), 4, "unsigned", bit)
-    m = re.fullmatch(r"([A-Za-z_]\w*)\s*(?:\.|->)\s*([A-Za-z_]\w*)", t)
+        return validated(Signal(text.strip(), int(t, 0), 4, "unsigned", bit))
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*(?:\.|->)\s*([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?", t)
     if m and svd_device is not None:
         per = svd_device.peripheral(m.group(1))
         if per is not None:
             reg = next((r for r in per.registers if r.name == m.group(2)), None)
             if reg is not None:
-                return Signal(text.strip(), per.register_address(reg), reg.byte_size, "unsigned", bit)
+                from forgem.svd.parser import safe_register_read
+                if not safe_register_read(per, reg):
+                    raise LiveError("This SVD register has read side effects, write-only access, or an unsafe "
+                                    "aligned neighbor. Automatic monitoring is disabled.")
+                if reg.byte_size not in (1, 2, 4, 8):
+                    raise LiveError("Live sampling supports 8, 16, 32 or 64-bit registers.")
+                if m.group(3):
+                    field = next((entry for entry in reg.fields if entry.name == m.group(3)), None)
+                    if field is None:
+                        raise LiveError(f"Unknown SVD field: {m.group(3)}")
+                    return validated(Signal(text.strip(), per.register_address(reg), reg.byte_size, "unsigned",
+                                            field.bit_offset, bit_width=field.bit_width))
+                if bit >= 8 * reg.byte_size:
+                    raise LiveError("The requested bit is outside the register.")
+                return validated(Signal(text.strip(), per.register_address(reg), reg.byte_size, "unsigned", bit))
     if re.fullmatch(r"[A-Za-z_]\w*", t) and elf is not None:
         sym = elf.symbols.get(t)
         if sym is not None and sym.type != 2:          # not a function
-            size = sym.size if sym.size in (1, 2, 4, 8) else 4
+            if sym.size not in (1, 2, 4, 8):
+                raise LiveError("This symbol is not a scalar 1, 2, 4 or 8-byte object. Select a supported "
+                                "element using an explicit typed address.")
+            size = sym.size
+            if bit >= size * 8:
+                raise LiveError("The requested bit is outside the variable.")
             kind = "unsigned"
             decl = (declarations or {}).get(t, "")
             if re.search(r"\b(float|double)\b", decl):
@@ -305,8 +347,9 @@ def resolve_signal(text: str, elf=None, svd_device=None, declarations: dict[str,
             elif re.search(r"\b(int|int8_t|int16_t|int32_t|int64_t|char|short|long|signed)\b", decl) and \
                     not re.search(r"\bunsigned\b|\buint", decl):
                 kind = "signed"
-            return Signal(text.strip(), sym.value, size, kind, bit)
-    raise LiveError(f"'{text}' is not a global variable, an SVD register (PERIPH.REG) or an address")
+            return validated(Signal(text.strip(), sym.value, size, kind, bit))
+    raise LiveError(f"'{text}' is not a supported global/static scalar, SVD register/field or address. "
+                    "Build the active target first; locals and arbitrary C expressions need a stable address.")
 
 
 # ==================================================================== sampler
@@ -337,10 +380,16 @@ class Sampler:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._generation = 0
+        self._active_seconds = 0.0
+        self._active_since = 0.0
 
     # ---------------------------------------------------------------- set-up
     def add(self, sig: Signal) -> Trace:
         with self._lock:
+            existing = next((trace for trace in self.traces if trace.signal.label == sig.label), None)
+            if existing:
+                return existing
             tr = Trace(sig)
             self.traces.append(tr)
             return tr
@@ -356,14 +405,22 @@ class Sampler:
                 t.values.clear()
             self.started = time.monotonic()
             self.samples = 0
+            self._generation += 1
+            self._active_seconds = 0.0
+            self._active_since = time.monotonic() if self.running else 0.0
 
     @property
     def running(self) -> bool:
         return self._thread is not None and self._thread.is_alive()
 
+    def has_samples(self) -> bool:
+        """True when any trace holds recorded samples (safe from the UI thread)."""
+        with self._lock:
+            return any(trace.times for trace in self.traces)
+
     @property
     def actual_rate(self) -> float:
-        el = time.monotonic() - self.started if self.started else 0
+        el = self._active_seconds + (time.monotonic() - self._active_since if self._active_since else 0.0)
         return self.samples / el if el > 0 else 0.0
 
     def start(self) -> None:
@@ -380,7 +437,8 @@ class Sampler:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(wait)
-        self._thread = None
+        if self._thread is not None and not self._thread.is_alive():
+            self._thread = None
 
     # ------------------------------------------------------------------ loop
     def _run(self) -> None:
@@ -390,29 +448,34 @@ class Sampler:
             self.error = str(exc)
             return
         self.backend = mem.name
-        period = 1.0 / max(1.0, self.rate_hz)
+        self._active_since = time.monotonic()
         try:
             while not self._stop.is_set():
                 t0 = time.monotonic()
                 with self._lock:
-                    traces = list(self.traces)
+                    traces = [trace for trace in self.traces if trace.signal.enabled]
                     extra = list(self.extra_reads)
+                    generation = self._generation
                 stamp = t0 - self.started
                 for tr in traces:
                     raw = mem.read(tr.signal.address, tr.signal.size)
                     value = tr.signal.decode(raw)
-                    tr.times.append(stamp)
-                    tr.values.append(value)
+                    with self._lock:
+                        if generation == self._generation and tr in self.traces:
+                            tr.times.append(stamp)
+                            tr.values.append(value)
                 for fn in extra:
                     fn(mem, stamp)
                 self.samples += 1
-                left = period - (time.monotonic() - t0)
+                left = 1.0 / max(1.0, self.rate_hz) - (time.monotonic() - t0)
                 if left > 0:
                     self._stop.wait(left)
         except Exception as exc:  # noqa: BLE001 - the session ended or the target went away
             if not self._stop.is_set():
                 self.error = str(exc) or type(exc).__name__
         finally:
+            self._active_seconds += time.monotonic() - self._active_since
+            self._active_since = 0.0
             mem.close()
 
     def snapshot(self, label: str) -> tuple[list[float], list[float]]:
@@ -423,11 +486,15 @@ class Sampler:
     def export_csv(self, path: str) -> int:
         """Write all traces as CSV (time_s, label, value); returns the row count."""
         rows = 0
-        with self._lock, open(path, "w", encoding="utf-8") as fh:
-            fh.write("time_s,signal,value\n")
-            for tr in self.traces:
-                for t, v in zip(tr.times, tr.values):
-                    fh.write(f"{t:.6f},{tr.signal.label},{v:g}\n")
+        with self._lock:
+            snapshots = [(trace.signal.display_label or trace.signal.label, list(trace.times), list(trace.values))
+                         for trace in self.traces]
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["time_s", "signal", "value"])
+            for label, times, values in snapshots:
+                for stamp, value in zip(times, values):
+                    writer.writerow([f"{stamp:.6f}", label, str(value)])
                     rows += 1
         return rows
 
@@ -436,14 +503,13 @@ class Sampler:
 class RtosSampler:
     """Which FreeRTOS task runs, sampled live: ``pxCurrentTCB`` and ``xTickCount``.
 
-    Task names are read from the TCB once per new TCB (``pcTaskName`` at
-    ``name_offset``, 52 bytes for the usual Cortex-M configuration; the GUI
-    asks GDB for the exact offset when it can).  Kept: a timeline of
-    (time, task) changes, per-task sample counts (CPU share), and
+    Task names are read from the TCB once per new TCB only when ``name_offset``
+    is known from debug metadata. Otherwise a TCB address is shown. Kept: a timeline of
+    observed (time, task) changes, per-task sample counts, and
     (time, tick) points for the tick rate.
     """
 
-    def __init__(self, current_tcb_addr: int, tick_addr: int, name_offset: int = 52) -> None:
+    def __init__(self, current_tcb_addr: int, tick_addr: int, name_offset: int | None = None) -> None:
         self.current_tcb_addr = current_tcb_addr
         self.tick_addr = tick_addr
         self.name_offset = name_offset
@@ -462,7 +528,7 @@ class RtosSampler:
             return
         if tcb and tcb not in self.names:
             try:
-                raw = mem.read(tcb + self.name_offset, 16)
+                raw = mem.read(tcb + self.name_offset, 16) if self.name_offset is not None else b""
                 name = raw.split(b"\0", 1)[0].decode("ascii", "replace")
                 self.names[tcb] = name if name.isprintable() and name else f"TCB@{tcb:#x}"
             except LiveError:

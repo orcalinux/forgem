@@ -8,14 +8,14 @@
 Edit, build, flash, debug and simulate firmware from one window on Linux, macOS and Windows.
 
 [![CI](https://github.com/orcalinux/forgem/actions/workflows/ci.yml/badge.svg)](https://github.com/orcalinux/forgem/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-E0915A.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4E5CEB.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)
 ![Qt 6 / PySide6](https://img.shields.io/badge/Qt%206-PySide6-41CD52.svg?logo=qt&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-555.svg)
 
-[Install](#install) · [Features](#features) · [Coming from Keil](#coming-from-keil) · [Command line](#command-line) · [Guide](docs/GUIDE.md) · [Contributing](CONTRIBUTING.md)
+[Install](#install) · [Features](#features) · [Coming from Keil](#coming-from-keil) · [Command line](#command-line) · [Documentation](docs/index.md) · [Contributing](CONTRIBUTING.md)
 
-<img src="docs/screenshots/workspace-dark.png" alt="ForgeM workspace, dark theme: project tree, editor with a breakpoint, build result, watch and registers" width="100%">
+<img src="docs/screenshots/product/after/debug-live-dark.png" alt="ForgeM running real firmware in Renode: editor, cached debugger snapshots and software-sampled counter waveforms" width="100%">
 
 </div>
 
@@ -38,22 +38,26 @@ ForgeM is not affiliated with Arm. It contains no code, artwork or files from Ke
 
 | | |
 |---|---|
-| **Editor** | Syntax highlighting, code completion (`Ctrl+Space`), go to definition (`F12` / `Ctrl+click`), find and replace, breakpoints in the gutter, variable values on hover while debugging |
+| **Editor** | Syntax highlighting, code completion (`Ctrl+Space`), go to definition (`F12` / `Ctrl+click`), in-editor find and replace with regex and selection scope, editor zoom, a shared gutter whose marker lanes never shift the source, embedded file-type icons, variable values on hover while debugging |
+| **Search** | Find in Files and Replace in Files with include/exclude patterns, build-output exclusions, a replacement preview and cancellation |
 | **Build** | `arm-none-eabi-gcc` with Debug and Release targets, parallel builds, clickable errors, Flash and RAM usage after every build, GNU Makefile export |
 | **Flash** | OpenOCD or pyOCD: download, erase, verify, reset (ST-LINK, CMSIS-DAP/DAPLink, J-Link and more, through those tools) |
-| **Debug** | GDB/MI: run, halt, step into, over and out, watch, locals, call stack, core registers, memory |
+| **Debug** | GDB/MI: run, halt, step into, over and out, Run to Cursor, call stack, core registers, memory; Variables inspector with Autos, Arguments, Locals, Watches and a searchable Globals & Statics catalogue |
+| **Breakpoints** | Dockable Breakpoints panel with counters; enable/disable without losing settings; conditions, ignore counts, function, address and temporary breakpoints; hardware breakpoints and watchpoints where the debugger accepts them; saved per project |
 | **Peripherals** | CMSIS-SVD register and bit-field view, read live while halted |
-| **RTOS** | FreeRTOS task list with state, priority and stack use, plus live graphs |
-| **Logic Analyzer** | Plot variables, single bits, SVD registers or raw addresses while the program runs; export to CSV |
+| **RTOS** | FreeRTOS task snapshots with state, priority and stack estimates, plus RTOS Live Graphs of sampled running-task observations (not CPU utilization or a scheduler trace) |
+| **Logic Analyzer** | GUI-driven global-variable, bit, safe SVD register and address plots; labels, formats, profiles, zoom/pan/fit and CSV; host sampling, not hardware trace |
+| **Firmware analysis** | Actual ELF regions, static allocation, sections and largest symbols; JSON export |
 | **Simulator** | Renode or QEMU instead of a board: same debugger, same views |
 | **Devices** | Built-in device list plus CMSIS-Pack install (`.pack` / `.pdsc`) |
 | **Project check** | Build and verify a whole folder of projects (vector table, entry point, memory layout), optionally in the simulator |
 | **Workspace** | Dockable, tabbable, floatable panels; **View › Reset Layout to Default**; dark and light themes |
+| **Discovery and Help** | Command Palette, configurable shortcuts and a searchable offline documentation site in a lazy Qt WebEngine Help Center, with semantic icons shared by the Help menu and the documentation |
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/workspace-light.png" alt="ForgeM in the light theme"></td>
-<td width="50%"><img src="docs/screenshots/start-page.png" alt="ForgeM start page"></td>
+<td width="50%"><img src="docs/screenshots/product/after/workspace-light.png" alt="ForgeM in the light theme"></td>
+<td width="50%"><img src="docs/screenshots/product/after/start-dark.png" alt="ForgeM start page with the Wireline M identity"></td>
 </tr>
 <tr>
 <td align="center"><sub>Light theme</sub></td>
@@ -63,7 +67,42 @@ ForgeM is not affiliated with Arm. It contains no code, artwork or files from Ke
 
 ## Install
 
+The Debian packaging foundation uses distribution Python/Qt and bundles the generated
+offline documentation. Build a local package with:
+
+```sh
+scripts/build-deb.sh
+sudo apt install ./dist/forgem_0.4.0_all.deb
+forgem
+```
+
+The package is tested in clean **Debian 13** and **Ubuntu 26.04 LTS** amd64 containers,
+including offline Help and actual firmware builds. Ubuntu 24.04 lacks the required
+distribution PySide6 WebEngine module. This is a local build command,
+not a claim that a binary release has been published. See
+[packaging](docs/development/packaging.md) for dependency policy and verification limits.
+
 ForgeM needs **Python 3.10 or newer**. The tools it drives are installed separately, and any you leave out simply turn the matching feature off. **Tools › Settings** shows what ForgeM found and where.
+
+From a source checkout on Linux or macOS, the easy launcher creates the local Python
+environment and installs dependencies on first use:
+
+```sh
+./run.sh
+./run.sh --install-command     # then start it with: forgem
+./run.sh --install-desktop     # Linux applications menu and desktop icon
+scripts/build-docs.sh          # build the offline Help site once in a source checkout
+```
+
+The interface uses ForgeM's original **Wireline M** identity and **Cobalt** design system.
+See the [logo concept study](docs/brand/README.md), [component standards](DESIGN.md),
+and [rendered review and regression evidence](docs/PRODUCT_REFINEMENT.md).
+
+**Ctrl+Shift+P** searches commands. The offline **Help** center includes getting started,
+debugging, signal visualization, FreeRTOS and troubleshooting. Build an ELF, then open
+**Build → Firmware Memory Analysis** for actual regions, sections and largest symbols.
+Read the [capability assessment](docs/CAPABILITIES.md) and
+[product refinement report](docs/PRODUCT_REFINEMENT.md) for verified scope and limitations.
 
 | You need | For |
 |---|---|
@@ -76,7 +115,7 @@ ForgeM needs **Python 3.10 or newer**. The tools it drives are installed separat
 <summary><b>Linux</b> (Debian / Ubuntu)</summary>
 
 ```bash
-sudo apt install python3-venv gcc-arm-none-eabi gdb-multiarch openocd
+sudo apt install python3-venv gcc-arm-none-eabi libnewlib-arm-none-eabi gdb-multiarch openocd
 git clone https://github.com/orcalinux/forgem.git && cd forgem
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
@@ -142,7 +181,7 @@ forgem import MyBoard.uvprojx -o MyBoard.forgem
 forgem build  MyBoard.forgem
 ```
 
-The importer keeps targets, groups and files, the device and its memory, defines, include paths and Run-Time Environment components. Arm Compiler options are translated to GCC. Scatter files become a generated GNU ld script, and Arm-syntax startup files are replaced by a generated C startup with the same vector table. Anything GCC can't use is reported as a warning in the project. The [guide](docs/GUIDE.md#forgemimporters--uvprojx) has the details.
+The importer keeps targets, groups and files, device memory, defines, include paths and Run-Time Environment components. Compiler-specific source can require porting; the [import guide](docs/user-guide/examples.md) explains the workflow and limitations.
 
 ## Command line
 
@@ -169,7 +208,12 @@ Exit status is `0` on success, `1` when a build or flash fails, and `2` for a us
 | Download to board | `F8` |
 | Start / stop debugging | `Ctrl+F5` |
 | Run, step over, into, out | `F5`, `F10`, `F11`, `Shift+F11` |
-| Toggle breakpoint | `F9` |
+| Toggle / enable-disable breakpoint | `F9` / `Ctrl+F9` |
+| Run to Cursor | `Ctrl+F10` |
+| Find, replace, go to line | `Ctrl+F`, `Ctrl+H`, `Ctrl+G` |
+| Find / Replace in Files | `Ctrl+Shift+F` / `Ctrl+Shift+H` |
+| Zoom in, out, reset | `Ctrl++` (or `Ctrl+=`), `Ctrl+-`, `Ctrl+0` |
+| Command Palette | `Ctrl+Shift+P` |
 | Completion, go to definition | `Ctrl+Space`, `F12` |
 
 Every action's shortcut is shown in its menu entry and tooltip.
@@ -197,7 +241,7 @@ QT_QPA_PLATFORM=offscreen python -m pytest          # ~330 tests; no board neede
 python main.py --screenshot shot.png                 # open a demo project, save a picture, exit
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, [docs/GUIDE.md](docs/GUIDE.md) for the full user and developer guide, and [CHANGELOG.md](CHANGELOG.md) for what changed.
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [User Guide](docs/user-guide/index.md), [developer documentation](docs/development/index.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ForgeM
+GenericName=Embedded Development Environment
+Comment=Edit, build, flash, debug and simulate Arm Cortex-M firmware
+Exec=forgem %f
+Icon=forgem
+Terminal=false
+Categories=Development;IDE;Electronics;
+Keywords=ARM;Cortex-M;Firmware;Embedded;GCC;GDB;
+StartupNotify=true
+StartupWMClass=ForgeM

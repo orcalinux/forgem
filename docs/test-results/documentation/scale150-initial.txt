@@ -1,0 +1,3 @@
+GLX: No DRI3 Extension.
+[343069:7:1130/033938.583405:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/client/command_buffer_proxy_impl.cc:127] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+{"checks": 348, "failures": ["load:workspace"]}

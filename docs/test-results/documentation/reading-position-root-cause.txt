@@ -1,0 +1,32 @@
+Defect: Help "reading-position-restored" failed in the clean Debian 13 package run
+(shots/package-debian13-final/help/report.json: 348 checks, failures: ["reading-position-restored"]).
+
+Runtime: Debian 13 trixie amd64, Python 3.13.5, PySide6 6.8.2.1, Qt 6.8.2, Xvfb (no DRI3).
+
+Diagnostic (/tmp/forgem-diag/scroll_diag.py run inside a container with the installed package):
+open user-guide/logic-analyzer.html, window.scrollTo(0, 1200), close Help, reopen the page.
+Columns: tag, seconds, [window.scrollY, scrollHeight, innerHeight, readyState, incomplete images, url tail], QWebEnginePage.scrollPosition().y()
+
+  ["pre",      2.378, "[0,2664,865,\"complete\",0,\"user-guide/logic-analyzer.html\"]", 0.0]
+  ["just",     2.419, "[1200,2664,865,\"complete\",0,\"user-guide/logic-analyzer.html\"]", 0.0]
+  ["scrolled", 2.725, "[1200,2664,865,\"complete\",0,\"s-without-a-configuration-file\"]", 0.0]
+  ["stored", {"/usr/share/forgem/documentation-site/user-guide/logic-analyzer.html": 0.0}]
+
+Same result in 4 of 4 runs: the document is scrolled to 1200 px, but
+QWebEnginePage.scrollPosition() (fed by compositor frame metadata) stays 0.0, so
+HelpCenter.remember_reading_position() stored 0 and there was nothing to restore.
+(One earlier run stored 1200, so the value is runtime/timing dependent, not reliable.)
+
+Fix (forgem/ui/help.py):
+- HelpCenter._scroll_offset() asks the document for window.scrollY in the isolated
+  ApplicationWorld with a bounded 250 ms wait (user input excluded), falling back to
+  scrollPosition(). No web channel / JavaScript bridge is added.
+- RESTORE_SCRIPT waits until the document is tall enough for the saved offset (late
+  images/diagrams), gives up after 3 s and stops if the reader scrolls first.
+
+Regression: scripts/verify_help.py check "reading-position-ignores-stale-compositor"
+forces scrollPosition() to 0 on a scrolled page and requires the remembered offset to
+equal window.scrollY.
+
+After the fix, same Qt 6.8.2 container, full verifier: 3 of 3 runs {"checks": 348, "failures": []}
+(run before the new check was counted). Final package (349 checks incl. the new one): package-debian13-help-report.json, package-ubuntu2604-help-report.json.

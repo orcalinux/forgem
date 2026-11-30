@@ -1,4 +1,4 @@
-# ForgeM design system — "Ember"
+# ForgeM design system — "Cobalt"
 
 ForgeM has one visual language. It is defined in code, and every widget takes its look from there.
 
@@ -7,10 +7,15 @@ ForgeM has one visual language. It is defined in code, and every widget takes it
 | `forgem/ui/design.py` | **Tokens**: the dark and light palettes, spacing, corner radii, component sizes, type sizes, the font stacks, and the loader for the bundled fonts. |
 | `forgem/ui/themes.py` | **Themes**: builds a `Theme` from a palette, applies the Qt palette and the interface font, writes the sub-control glyphs and generates the application style sheet. `control_metrics()` derives control heights and padding from the font. |
 | `forgem/ui/widgets.py` | **Shared components**: `DockHeader`, `ElidedLabel`, `EmptyState`, `flat_tree` / `InspectorTree` / `RowDelegate`, `menu_section`, `set_state`, `style_button_box`, `polish_spin_box`, `DialogPolisher`. |
+| `forgem/ui/layouts.py` | `ControlFlowLayout` wraps instrument groups by their measured content width. |
 | `forgem/ui/tabs.py` | `ModernTabBar` (painted editor tabs), `TabCloseButton`, `_TabCorner`. |
 | `forgem/ui/icons.py` | The icon family: bundled Lucide SVGs, recoloured and rendered at the exact size and scale asked for. |
 | `forgem/ui/showcase.py` | A developer-only window with every control family in its states, built from the production components. |
 | `forgem/ui/transient.py` | The popup lifecycle. |
+| `forgem/ui/message.py` | `ForgeMessage`, semantic notices and confirmations, safe Save / Don't Save / Cancel, font-aware button sizing. |
+| `forgem/ui/assets/brand/` | Wireline M SVG sources: application tile, light and dark marks, monochrome mark. |
+| `forgem/ui/actions.py` | Stable command metadata, shared QAction lookup, command search, shortcut validation and reference. |
+| `forgem/ui/help.py`, `forgem/docs_site.py`, `docs/` | Lazy isolated WebEngine Help; MkDocs sources generate the bundled offline site. |
 
 No other module should contain a colour literal or a hand-picked size. `tests/test_ui_design.py` checks palette contrast and `tests/test_ui_redesign.py` checks the shared geometry. To find a stray literal:
 
@@ -18,17 +23,23 @@ No other module should contain a colour literal or a hand-picked size. `tests/te
 grep -n "#[0-9a-fA-F]\{6\}" forgem/ui/*.py
 ```
 
-It should only hit `design.py`, plus `icons.py` for the logo.
+New interface colours belong in `design.py`. Brand SVGs hold fixed distribution colours;
+icon recolouring and theme-generated glyphs use the semantic palette.
 
 ## Art direction
 
-Ember is a warm, low-glare graphite workspace with a single copper accent.
+Cobalt is a cool graphite workspace with a Wireline M identity. The open-line monogram
+uses a single round-ended stroke, blue on navy, informed by BootWire's restrained mark.
+See [the concept study](docs/brand/README.md).
 
 - **Calm surfaces.** Three greys a few steps apart (chrome, panel, editor) separate regions. There are no boxes around panels; a 1 px divider is enough.
 - **The editor is the centre.** It is the lightest surface in the dark theme (white in the light one); everything around it is quieter.
-- **One accent, used sparingly.** Copper marks the active tab, focus, the primary action, links, selection and the debug action. It is never a fill behind large areas.
+- **Separate brand, interface and action colours.** Cobalt marks focus and selection.
+  Filled buttons use a darker cobalt with white text. Engineering actions have stable
+  semantic hues; ordinary file and navigation actions remain neutral.
 - **Dense but legible.** 24 px rows, 28 px controls, 35 px headers. The interface uses Inter, technical values use JetBrains Mono.
-- **Precision over decoration.** No gradients, glass, glows or large radii. Quality comes from alignment, consistent geometry and complete interaction states.
+- **Precision over decoration.** No glass, glows or large interface radii. The application
+  icon uses a flat navy tile; working surfaces stay quiet.
 
 ## Colour
 
@@ -36,25 +47,27 @@ Colours are **semantic**: the name says what the colour is for, never what it lo
 
 | Token | Dark | Light | Used for |
 |---|---|---|---|
-| `editor` | `#1B1C1F` | `#FFFFFF` | code editor, logs, data views that show content |
-| `panel` | `#17181A` | `#F7F7F5` | sidebars, docks, bottom panels, dialogs |
-| `chrome` | `#121315` | `#EFEFEC` | menu bar, tool bar, status bar |
-| `elevated` | `#232427` | `#FFFFFF` | menus, popups, hover cards, buttons |
-| `text` | `#E6E4E1` | `#1D1C1A` | primary text |
-| `text_secondary` | `#A3A09B` | `#5D5A55` | secondary text, inactive tabs |
-| `text_muted` | `#86837E` | `#7E7A74` | captions, hints, placeholders |
-| `border` | `#303136` | `#D6D4CF` | around standalone controls |
-| `divider` | `#25262A` | `#E5E3DF` | between regions |
-| `accent` | `#E0915A` | `#B0521C` | active tab line, focus ring, primary button, links |
-| `hover` | `#202124` | `#EDECE9` | hover surface |
-| `pressed` | `#2A2B2F` | `#E3E1DD` | pressed surface |
-| `selected` | `#322B25` | `#F5E2D4` | selected rows and items |
-| `success` | `#5CC27E` | `#1A7F37` | status |
-| `warning` | `#DDB045` | `#8F6000` | status |
-| `error` | `#F2665C` | `#C8242F` | status, destructive hover |
+| `editor` | `#191A20` | `#FFFFFF` | code editor, logs, content |
+| `panel` | `#15161B` | `#F6F7F9` | sidebars, docks, bottom panels |
+| `chrome` | `#101115` | `#EDEFF3` | menu bar, tool bar, status bar |
+| `elevated` | `#1F2129` | `#FFFFFF` | menus, popups, message dialogs |
+| `text` | `#E4E6EE` | `#1A1C24` | primary text |
+| `text_secondary` | `#A3A8B8` | `#555A6A` | secondary text, inactive tabs |
+| `text_muted` | `#7E8396` | `#737889` | captions, hints, placeholders |
+| `border` | `#2C2F3A` | `#D4D7E0` | around standalone controls |
+| `divider` | `#22242C` | `#E3E5EB` | between regions |
+| `accent` | `#8792FF` | `#4351E0` | active tab, focus, links |
+| `accent_fill` | `#4E5CEB` | `#4351E0` | filled accepting actions, checked controls |
+| `hover` | `#1E2028` | `#ECEEF3` | hover surface |
+| `pressed` | `#272A35` | `#E1E4EB` | pressed surface |
+| `selected` | `#262B4A` | `#E1E5FC` | selected rows and items |
+| `success` | `#4FD18B` | `#157A45` | status |
+| `warning` | `#F2B84B` | `#9A6400` | status |
+| `error` | `#F26560` | `#C92D36` | status, destructive hover |
 | `info` | `#6CA9F0` | `#0B65CF` | status |
-| `changed` | `#F0B45E` | `#B35900` | a debugger value that changed since the last halt |
-| `brand` | `#F08A24` | `#D9731A` | **the logo only**; it is not the interface accent |
+| `changed` | `#F5B65E` | `#B35900` | a debugger value that changed since the last halt |
+| `brand` | `#82B9F5` | `#245B97` | the untiled Wireline M identity mark |
+| `brand_signal` | `#4FE3EF` | `#0FB5C4` | reserved secondary identity colour; unused by the Wireline M mark |
 
 Each palette also defines:
 - the editor colours: gutter, current line, execution line, bracket match, indent guides;
@@ -72,6 +85,8 @@ Each palette also defines:
 | Accent | 4.5:1 |
 | Status colours | 4.5:1 |
 | Comments | 4.5:1 |
+| White text on `accent_fill` | 4.5:1 |
+| Semantic action icons on chrome | 3:1 |
 
 ## Geometry
 
@@ -122,7 +137,7 @@ Each palette also defines:
   1. files: New, Open, Save;
   2. build: **Build**, Rebuild All, Clean;
   3. **Flash**;
-  4. **Start Debug** (the bar's one primary action, a soft accent surface), Simulate;
+  4. **Start Debug** (a soft green action surface), Simulate;
   5. execution control: Run, Halt, Step Into/Over/Out, Reset, as one segmented strip (`#execStrip`) that is dimmed until a session runs;
   6. on the right, the **Target** combo, sized from the style's own edit-field rectangle (`_fit_target_combo`) so it fits the longest target name.
   - Only Build, Flash and Start Debug carry a label. The rest are icon-only, with a tooltip naming the action and its shortcut. Labels are medium weight, never bold.
@@ -147,7 +162,7 @@ Each palette also defines:
 - *Why:* the old style sheet gave every `::item` a rounded 1 px border, which made each cell a separate box (the "fragmented Watch panel" defect).
 
 **Editor tabs** (`ModernTabBar.paintEvent`)
-- Inside a tab, left to right: 12 px, file icon (16), 7 px, the name (elided in the middle), 8 px, close button (18), 7 px. `tabSizeHint` reserves all of it, so no state changes a tab's width.
+- Inside a tab, left to right: 11 px, file icon (18), 7 px, the name (elided in the middle), 8 px, close button (18), 7 px. `tabSizeHint` reserves all of it, so no state changes a tab's width.
 - Active tab: the editor's surface, so it flows into the code; a 2 px accent line along its top and 1 px dividers at its sides.
 - Hovered tab: a rounded surface inset 5 px from the top and bottom and 3 px from the sides. It never touches the strip's edges or a neighbour.
 - Other tabs: secondary text on the strip, with short dividers between them.
@@ -171,23 +186,41 @@ Each palette also defines:
 - A panel with nothing to show says why, and what to do next: `widgets.EmptyState(view, title, text, action)`. It overlays the list, so headers stay and nothing moves.
 
 **Dialogs**
-- `DialogPolisher` (installed in `app.py`) gives every dialog the same form spacing, left-aligned labels and default button. Write dialogs with `QFormLayout` and `QDialogButtonBox` and they fit in.
+- Use `message.info`, `warning`, `error`, `confirm` or `ask_save` for notices and questions.
+  `ForgeMessage` owns the modal lifetime, vector badge, title, supporting text and footer.
+  It returns a named choice. Escape and window close return the safe escape choice.
+- Unsaved changes: Don't Save on the left in restrained red; Cancel and Save on the right.
+  Save is the accepting default. Destructive confirmations default to Cancel.
+- `fit_button` measures polished `sizeHint()` and font advance plus padding. It sets a
+  minimum, never a fixed width. `style_button_box` uses it for ordinary dialog buttons too.
+- The text column wraps between 300 and 460 logical pixels. Long technical identifiers
+  receive invisible break opportunities; the complete original is accessible and in a tooltip.
+- `DialogPolisher` keeps forms aligned, standardizes spacing and clears stock button icons.
+  Use `QFormLayout` and `QDialogButtonBox` for settings and multi-field dialogs.
+- `EditorTabs.resolve_unsaved` resolves the entire close operation before removing tabs.
+  A failed save retains the tab and its changes. Discard decisions are local to that operation,
+  so cancelling a later file never permits silent disposal on the next close.
 
 ## Icons, sub-controls and buttons
 
 **Icons**
 - One family: [Lucide](https://lucide.dev) (ISC licence), bundled in `forgem/ui/assets/lucide/` with its `LICENSE`. Nothing is downloaded at run time.
 - `VectorIconEngine` recolours the SVG and draws it with a **1.8 stroke** (`STROKE_SVG`) at the exact size and screen scale asked for.
-- States: normal (softened text colour), hover/selected (full text colour), disabled (40 %).
+- States: neutral normal (softened text), hover/selected (full text); semantic icons retain
+  their hue with a small lightness step. Disabled engineering icons drop the hue and use
+  muted at 40% drawing opacity.
 - Colour only where it means something:
 
 | Icon | Colour |
 |---|---|
-| Start Debug | accent |
-| Run | success |
-| Stop | error |
-| Halt | neutral |
+| Build / Rebuild | `act_build`: cobalt |
+| Flash / target / analyzer | `act_flash`: cyan |
+| Start Debug / Run | `act_debug` / `act_run`: green |
+| Pause / Halt | `act_pause`: amber |
+| Stop | `act_stop`: red |
+| Simulator / RTOS | `act_sim`: violet |
 | Status icons | their status colour |
+| Open / Save / Clean / navigation | neutral |
 
 - `icons.LUCIDE` maps ForgeM names to Lucide files, for example:
 
@@ -196,12 +229,14 @@ Each palette also defines:
 | `build` | hammer |
 | `rebuild` | refresh-cw |
 | `clean` | trash-2 |
-| `download` (Flash) | hard-drive-download |
+| `download` (Flash) | zap |
 | `debug` | bug-play |
 | `simulate` | monitor-play |
 | `step_into` / `step_out` | arrow-down-to-dot / arrow-up-from-dot |
 
-- Hand-drawn painters remain only for the ForgeM logo, the breakpoint dot and the file-type tags.
+- Custom painters handle the ForgeM logo, breakpoint dot, file-type tags and
+  optically balanced transport glyphs. Overflow uses three equal device-aligned
+  dots; menu buttons suppress the extra native arrow and its padding.
 - Sizes by role are in `icons.SIZES`.
 
 **Sub-controls** (arrows, checks, radios, dock buttons)
@@ -210,6 +245,18 @@ Each palette also defines:
 - Combo boxes have a 26 px arrow area with a chevron (20 px on the tool bar's Target combo); spin boxes have two stacked buttons with their own hover and pressed states.
 - Qt ignores style-sheet padding for a spin box's inner editor. `widgets.polish_spin_box()` sets its text margin instead, applied automatically by the polisher that `apply_theme` installs.
 - `ForgeStyle` (a `QProxyStyle` over Fusion) turns off stock icons on dialog buttons.
+
+**Dropdowns**
+- `DialogPolisher` installs `ComboPopupDelegate` for every production `QComboBox` on Show.
+  Keep the actual Qt model, view, input, signals and selection mechanics.
+- Rows follow font height plus 12 px. Selection/hover is inset 4 px from popup edges;
+  the selected value also has a vector check. Disabled rows retain disabled semantics.
+- `PopupFrame` shapes the existing container, fits short lists without scroll strips,
+  anchors it 4 px from the field and keeps it inside the available screen.
+- The private popup container needs its own generated `popup_style_sheet()`: the
+  application sheet does not reliably style that private top-level frame.
+  `restyle_combo_popups()` refreshes it when the theme changes.
+- Never override the combo's popup with a drawing that loses keyboard or editable input.
 
 **Buttons**
 
@@ -228,7 +275,7 @@ Each palette also defines:
 
 ## Workspace layout
 
-- `MainWindow.DEFAULT_LAYOUT` is the canonical arrangement: area, tab groups, and the front tab of each group. `LAYOUT_VERSION` is 4. The default is:
+- `MainWindow.DEFAULT_LAYOUT` is the canonical arrangement: area, tab groups, and the front tab of each group. `LAYOUT_VERSION` is 5. The default is:
   - left: Project;
   - right: two stacked groups, `[Watch, Call Stack, RTOS]` over `[Registers, Peripherals, Memory]`;
   - bottom: the output and analyzer panels.
@@ -255,14 +302,27 @@ python -m forgem.ui.showcase                     # interactive, every control fa
 python -m forgem.ui.showcase --theme light
 python -m forgem.ui.showcase --shots out/        # writes showcase-{dark,light}.png and -menu.png
 FORGEM_THEME=light python main.py                # the IDE in a given theme, without touching settings
+QT_QPA_PLATFORM=xcb xvfb-run -a -s '-screen 0 1600x1000x24' \
+  .venv/bin/python scripts/capture_ui.py --out shots/review --theme dark
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -p no:cacheprovider -rs
 ```
 
-The showcase builds its tool bar, tabs and dock header from the production code, and forces hover and pressed states so they can be inspected in a still image. Check both themes, and zoom in on edges, centring and text baselines.
+The showcase uses production controls and includes message and dropdown captures.
+`scripts/capture_ui.py` drives the real IDE with QtTest, in an isolated profile; its
+hover and pressed captures are actual interactions. Set `QT_SCALE_FACTOR=1.5` and use
+a 2600×1600 Xvfb screen for fractional scaling. Check both themes and zoom in on edges.
 
 ## Adding things
 
 - **A colour**: add a field to `Palette` with a semantic name, give it a value in both palettes, and use it as `themes.current().p.<name>` (painting code) or `{p.<name>}` (style sheet). Run `tests/test_ui_design.py` for contrast.
 - **A component style**: add a rule in `themes.style_sheet()`, targeted by object name (`QFrame#myThing`) or a dynamic property (`[role="..."]`, `[state="..."]`). After changing a property at runtime, call `widgets.set_state()` so it re-polishes.
+- **A message**: use a helper in `message.py`; use `Button(key, label, variant)` with
+  `ask()` for more choices. Never branch on displayed or translated labels.
+- **An engineering action**: map its icon to an existing `act_*` token in `icons.LUCIDE`.
+  Add the matching `hue` property for toolbar hover/pressed surfaces. Shape and tooltip
+  must still identify the action without colour.
+- **The identity**: edit the SVG sources, then run `.venv/bin/python scripts/export_brand.py`.
+  This regenerates PNG sizes, the Windows ICO, macOS ICNS, README logo and concept boards.
 - **An icon**:
   1. Copy the SVG from [lucide-static](https://www.npmjs.com/package/lucide-static) into `forgem/ui/assets/lucide/` (keep the file name).
   2. Add an entry to `icons.LUCIDE`: `"forgem_name": ("lucide-name", colour_token_or_None, filled)`.

@@ -1,0 +1,26 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ForgeM
+Source: https://github.com/orcalinux/forgem
+
+Files: *
+Copyright: 2026 ForgeM contributors
+License: MIT
+ See /usr/share/doc/forgem/LICENSE for the full license.
+
+Files: usr/share/forgem/forgem/ui/assets/lucide/*
+Copyright: Lucide contributors
+License: ISC
+ See the bundled forgem/ui/assets/lucide/LICENSE.
+
+Files: usr/share/forgem/forgem/ui/assets/fonts/*
+Copyright: Inter and JetBrains Mono authors
+License: OFL-1.1
+ See the bundled OFL-Inter.txt and OFL-JetBrainsMono.txt.
+
+Files: usr/share/forgem/documentation-site/*
+Copyright: ForgeM and respective documentation component contributors
+License: mixed
+ See /usr/share/doc/forgem/THIRD_PARTY_NOTICES and
+ /usr/share/forgem/documentation-site/assets/licenses/ for full notices.
+ The generated site incorporates Material, MkDocs, Pymdown, Markdown,
+ Pygments, Mermaid and iframe-worker components under their own licenses.

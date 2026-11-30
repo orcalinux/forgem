@@ -19,19 +19,20 @@ from __future__ import annotations
 import os
 import re
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import (QColor, QFont, QFontDatabase, QKeySequence, QPainter, QPolygonF, QShortcut,
-                           QTextCharFormat, QTextCursor, QTextDocument, QTextFormat)
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont, QFontDatabase, QKeySequence, QPainter,
+                           QPolygonF, QShortcut, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat,
+                           QTextOption)
 from PySide6.QtCore import QPointF, QRegularExpression
-from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
-                               QPushButton, QTabWidget, QTextEdit, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QFrame, QHBoxLayout, QLabel, QLineEdit,
+                               QMenu, QPlainTextEdit, QPushButton, QTabWidget, QTextEdit, QToolButton,
+                               QVBoxLayout, QWidget)
 
-from forgem.ui import themes, transient
+from forgem.ui import message, themes, transient
+from forgem.ui.design import SPACE
 from forgem.ui.highlighter import CodeHighlighter, language_for
-from forgem.ui.icons import file_icon
-
-GUTTER_MARKER_WIDTH = 18
-
+from forgem.ui.icons import file_icon, icon
+from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint
 
 def editor_font(family: str = "", size: int = 11) -> QFont:
     """The code font: the person's choice, else the design system's (JetBrains Mono, Cascadia...)."""
@@ -73,11 +74,45 @@ class _Gutter(QWidget):
         if event.button() == Qt.LeftButton:
             line = self.editor.line_at_y(event.position().y())
             if line:
-                self.editor.toggle_breakpoint(line)
+                lanes = self.editor.gutter_geometry()
+                if lanes.breakpoint.left() <= event.position().x() < lanes.breakpoint.right():
+                    self.editor.toggle_breakpoint(line)
+                elif lanes.numbers.left() <= event.position().x() < lanes.numbers.right():
+                    cursor = QTextCursor(self.editor.document().findBlockByNumber(line - 1))
+                    cursor.select(QTextCursor.LineUnderCursor)
+                    self.editor.setTextCursor(cursor)
+                    self.editor.setFocus()
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802
+        line = self.editor.line_at_y(event.pos().y())
+        if line and getattr(self.editor, "breakpoint_manager", None):
+            from forgem.ui.breakpoint_panel import gutter_menu
+            gutter_menu(self.editor, line).exec(event.globalPos())
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         line = self.editor.line_at_y(event.position().y())
-        msgs = [m for (ln, _sev, m) in self.editor.diagnostics if ln == line]
+        lanes = self.editor.gutter_geometry()
+        in_breakpoint = lanes.breakpoint.left() <= event.position().x() < lanes.breakpoint.right()
+        hover = line if in_breakpoint else 0
+        if getattr(self, "_hover_line", 0) != hover:
+            self._hover_line = hover
+            self.update()
+        manager = getattr(self.editor, "breakpoint_manager", None)
+        spec = manager.at(self.editor.path, line) if manager and in_breakpoint else None
+        if spec:
+            installation = manager.installed.get(spec.id)
+            msgs = [f"{spec.type_label} breakpoint · {'Enabled' if spec.enabled else 'Disabled'}",
+                    f"{spec.label} · {manager.status(spec.id)}"]
+            if spec.condition:
+                msgs.append("Condition: " + spec.condition)
+            if spec.ignore_count:
+                msgs.append(f"Ignore next {spec.ignore_count} hits")
+            if installation and installation.error:
+                msgs.append(installation.error)
+        elif event.position().x() >= lanes.diagnostics.left():
+            msgs = [m for (ln, _sev, m) in self.editor.diagnostics if ln == line]
+        else:
+            msgs = []
         if self._card is None:
             if not msgs:
                 return
@@ -86,9 +121,16 @@ class _Gutter(QWidget):
             import html
             t = themes.current()
             self._card.show_text(event.globalPosition().toPoint(), "<br>".join(
-                f"<span style='color:{t.error}'>{html.escape(m)}</span>" for m in msgs))
+                f"<span style='color:{t.text}'>{html.escape(m)}</span>" for m in msgs))
         else:
             self._card.hide()
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        self._hover_line = 0
+        self.update()
+        if self._card:
+            self._card.hide()
+        super().leaveEvent(event)
 
 
 class CodeEditor(QPlainTextEdit):
@@ -109,12 +151,20 @@ class CodeEditor(QPlainTextEdit):
     modifiedChanged = Signal(bool)
     #: path, line, column - open this location (go to definition / #include)
     definitionRequested = Signal(str, int, int)
+    plotRequested = Signal(str)
+    watchRequested = Signal(str)
+    memoryRequested = Signal(str)
+    zoomRequested = Signal(int)          # +1 or -1 editor font-zoom step
+    breakpointsRemapped = Signal(str, object)
 
     def __init__(self, path: str = "", tab_width: int = 4, parent=None) -> None:
         super().__init__(parent)
         self.path = path
         self.tab_width = tab_width
         self.breakpoints: set[int] = set()
+        self.breakpoint_manager = None
+        self.gutter_digits = 3
+        self._remapping_lines = False
         self.diagnostics: list[tuple[int, str, str]] = []  # (line, severity, message)
         self.exec_line = 0
         self._block_count = 1
@@ -128,6 +178,8 @@ class CodeEditor(QPlainTextEdit):
         self._hover_word = ""                  # what the visible hover card is about
         self._hover_pos = None
         self._hint = None                      # transient.HoverCard for parameter hints
+        self.search_ranges: list[tuple[int, int]] = []
+        self.search_current = -1
         self._complete_timer = QTimer(self)
         self._complete_timer.setSingleShot(True)
         self._complete_timer.setInterval(140)
@@ -181,19 +233,39 @@ class CodeEditor(QPlainTextEdit):
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * tab_width)
         self._update_gutter_width()
 
+    def wheelEvent(self, event) -> None:  # noqa: N802
+        """Ctrl+wheel zooms editor text; ordinary wheel scrolling is untouched."""
+        if event.modifiers() & Qt.ControlModifier and event.angleDelta().y():
+            self.zoomRequested.emit(1 if event.angleDelta().y() > 0 else -1)
+            event.accept()
+            return
+        super().wheelEvent(event)
+
     def retheme(self) -> None:
         self.highlighter.rebuild_rules()
         self.highlighter.rehighlight()
         self.refresh_selections()
         self.gutter.update()
 
+    def set_search_highlights(self, ranges, current: int = -1) -> None:
+        """Transient search overlays; never part of the document or its undo history."""
+        self.search_ranges = list(ranges)
+        self.search_current = current
+        self.refresh_selections()
+
     # ------------------------------------------------------------- gutter
     def gutter_width(self) -> int:
-        digits = max(3, len(str(max(1, self.blockCount()))))
-        return GUTTER_MARKER_WIDTH + 8 + self.fontMetrics().horizontalAdvance("9") * digits
+        return self.gutter_geometry().width
+
+    def gutter_geometry(self):
+        return gutter_geometry(self.fontMetrics(), max(self.gutter_digits, len(str(self.blockCount()))))
 
     def _update_gutter_width(self, *_args) -> None:
-        self.setViewportMargins(self.gutter_width(), 0, 0, 0)
+        width = self.gutter_width()
+        if self.viewportMargins().left() != width:
+            self.setViewportMargins(width, 0, 0, 0)
+        cr = self.contentsRect()
+        self.gutter.setGeometry(QRect(cr.left(), cr.top(), width, cr.height()))
 
     def _update_gutter(self, rect: QRect, dy: int) -> None:
         if dy:
@@ -228,7 +300,7 @@ class CodeEditor(QPlainTextEdit):
         top = self.blockBoundingGeometry(block).translated(self.contentOffset()).top()
         fm = self.fontMetrics()
         h = fm.height()
-        width = self.gutter.width()
+        lanes = self.gutter_geometry()
         diag_lines: dict[int, str] = {}
         for ln, sev, _m in self.diagnostics:
             if diag_lines.get(ln) != "error":
@@ -238,40 +310,52 @@ class CodeEditor(QPlainTextEdit):
             line = block.blockNumber() + 1
             if block.isVisible():
                 cy = top + h / 2
+                spec = self.breakpoint_manager.at(self.path, line) if self.breakpoint_manager else None
+                marker_rect = QRectF(lanes.breakpoint.left(), top, lanes.breakpoint.width(), h)
                 if line in self.breakpoints:
-                    p.setPen(Qt.NoPen)
-                    p.setBrush(QColor(t.error))
-                    p.drawEllipse(QPointF(GUTTER_MARKER_WIDTH / 2 + 1, cy), h * 0.33, h * 0.33)
-                elif line in diag_lines:
+                    status = self.breakpoint_manager.status(spec.id) if spec else "saved"
+                    paint_breakpoint(p, marker_rect, spec, status)
+                elif getattr(self.gutter, "_hover_line", 0) == line:
+                    paint_breakpoint(p, marker_rect, ghost=True)
+                if line in diag_lines:
                     sev = diag_lines[line]
                     color = t.error if sev == "error" else t.warning
                     p.setPen(Qt.NoPen)
                     p.setBrush(QColor(color))
                     s = h * 0.28
-                    x = GUTTER_MARKER_WIDTH / 2 + 1
+                    x = lanes.diagnostics.center().x()
                     p.drawPolygon(QPolygonF([QPointF(x, cy - s), QPointF(x + s, cy), QPointF(x, cy + s),
                                              QPointF(x - s, cy)]))
                 if line == self.exec_line:
                     p.setPen(Qt.NoPen)
                     p.setBrush(QColor(t.p.exec_marker))
-                    x0 = 3
+                    x0 = lanes.execution.left() + SPACE["xxs"]
+                    arrow_width = lanes.execution.width() - SPACE["xs"]
                     p.drawPolygon(QPolygonF([QPointF(x0, cy - h * 0.3), QPointF(x0 + 8, cy - h * 0.3),
-                                             QPointF(x0 + 14, cy), QPointF(x0 + 8, cy + h * 0.3),
+                                             QPointF(x0 + arrow_width, cy), QPointF(x0 + 8, cy + h * 0.3),
                                              QPointF(x0, cy + h * 0.3)]))
                 p.setPen(QColor(t.p.gutter_fg_active if line == cur else t.gutter_fg))
-                p.drawText(QRect(0, int(top), width - 6, h), Qt.AlignRight | Qt.AlignVCenter, str(line))
+                p.drawText(QRectF(lanes.numbers.left(), top, lanes.numbers.width(), h),
+                           Qt.AlignRight | Qt.AlignVCenter, str(line))
             top += self.blockBoundingRect(block).height()
             block = block.next()
         p.end()
 
     # ----------------------------------------------------------- markers
     def toggle_breakpoint(self, line: int) -> None:
+        if self.breakpoint_manager:
+            self.breakpoint_manager.toggle(self.path, line)
+            self.breakpointToggled.emit(self.path, line, self.breakpoint_manager.at(self.path, line) is not None)
+            return
         on = line not in self.breakpoints
         (self.breakpoints.add if on else self.breakpoints.discard)(line)
         self.gutter.update()
         self.breakpointToggled.emit(self.path, line, on)
 
-    def set_breakpoints(self, lines: set[int]) -> None:
+    def set_breakpoints(self, lines: set[int], *, from_manager: bool = False) -> None:
+        if self.breakpoint_manager is not None and not from_manager:
+            self.breakpoint_manager.set_source_lines(self.path, set(lines))
+            return
         self.breakpoints = set(lines)
         self.gutter.update()
 
@@ -294,6 +378,8 @@ class CodeEditor(QPlainTextEdit):
         self._block_count = new_count
         if not delta:
             return
+        if self._remapping_lines:
+            return
         line = self.document().findBlock(pos).blockNumber() + 1
 
         def shift(n: int) -> int | None:
@@ -302,8 +388,13 @@ class CodeEditor(QPlainTextEdit):
             moved = n + delta
             return moved if moved > line else None  # deleted together with its line
 
-        self.breakpoints = {m for m in (shift(b) for b in self.breakpoints) if m}
+        self._map_breakpoints({b: shift(b) for b in self.breakpoints})
         self.diagnostics = [(m, s, t) for (m, s, t) in ((shift(ln), s, t) for ln, s, t in self.diagnostics) if m]
+        self.gutter.update()
+
+    def _map_breakpoints(self, mapping: dict) -> None:
+        self.breakpoints = {mapping.get(b, b) for b in self.breakpoints if mapping.get(b, b)}
+        self.breakpointsRemapped.emit(self.path, mapping)
         self.gutter.update()
 
     def refresh_selections(self) -> None:
@@ -339,6 +430,19 @@ class CodeEditor(QPlainTextEdit):
                 s.format.setProperty(QTextFormat.FullWidthSelection, True)
                 s.cursor = QTextCursor(block)
                 sels.append(s)
+        for n, (start, end) in enumerate(self.search_ranges):
+            if end <= start:
+                continue
+            s = QTextEdit.ExtraSelection()
+            s.format.setBackground(QColor(t.p.search_current if n == self.search_current else t.p.search_match))
+            if n == self.search_current:
+                s.format.setUnderlineStyle(QTextCharFormat.SingleUnderline)
+                s.format.setUnderlineColor(QColor(t.accent))
+            cur = QTextCursor(self.document())
+            cur.setPosition(start)
+            cur.setPosition(end, QTextCursor.KeepAnchor)
+            s.cursor = cur
+            sels.append(s)
         for pos in self._matching_brackets():
             s = QTextEdit.ExtraSelection()
             s.format.setBackground(QColor(t.p.bracket_match))
@@ -491,6 +595,12 @@ class CodeEditor(QPlainTextEdit):
     def _editing_key(self, event) -> None:
         """Indentation-aware typing (the editor's own key handling)."""
         key = event.key()
+        if key == Qt.Key_Backtab or (key == Qt.Key_Tab and event.modifiers() & Qt.ShiftModifier):
+            self.outdent_lines()
+            return
+        if key == Qt.Key_Tab and not event.modifiers() and self._selects_lines():
+            self.indent_lines()
+            return
         if key == Qt.Key_Tab and not event.modifiers():
             self.insertPlainText(" " * self.tab_width)
             return
@@ -509,6 +619,197 @@ class CodeEditor(QPlainTextEdit):
                 for _ in range(self.tab_width):
                     cur.deletePreviousChar()
         super().keyPressEvent(event)
+
+    # -------------------------------------------------------- line editing
+    # Every command below is one undo step and keeps the cursor (or selection) on the
+    # same text.  Breakpoints follow the lines they belong to.
+    def _line_span(self) -> tuple[int, int]:
+        """First and last block numbers under the cursor or selection.
+
+        A selection that ends at the very start of a line does not include that line."""
+        cur = self.textCursor()
+        doc = self.document()
+        first = doc.findBlock(cur.selectionStart()).blockNumber()
+        end_block = doc.findBlock(cur.selectionEnd())
+        last = end_block.blockNumber()
+        if cur.hasSelection() and last > first and cur.selectionEnd() == end_block.position():
+            last -= 1
+        return first, last
+
+    def _selects_lines(self) -> bool:
+        """True when the selection spans more than one line (Tab then indents the lines)."""
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return False
+        first, last = self._line_span()
+        return last > first or "\u2029" in cur.selectedText()
+
+    def _restore_cursor(self, anchor: int, position: int) -> None:
+        cur = self.textCursor()
+        cur.setPosition(max(0, anchor))
+        cur.setPosition(max(0, position), QTextCursor.KeepAnchor)
+        self.setTextCursor(cur)
+
+    def _remap_breakpoints(self, mapping: dict[int, int]) -> None:
+        """Move breakpoints (1-based lines) after lines were reordered in place."""
+        self._map_breakpoints(mapping)
+
+    def duplicate_line(self) -> None:
+        """Copy the selection (inside one line) or the current lines; the cursor moves to the copy."""
+        cur = self.textCursor()
+        doc = self.document()
+        if cur.hasSelection() and "\u2029" not in cur.selectedText():
+            start, end = cur.selectionStart(), cur.selectionEnd()
+            edit = QTextCursor(doc)
+            edit.setPosition(end)
+            edit.insertText(cur.selectedText())
+            self._restore_cursor(end, end + (end - start))
+            return
+        first, last = self._line_span()
+        anchor, position = cur.anchor(), cur.position()
+        start = doc.findBlockByNumber(first).position()
+        last_block = doc.findBlockByNumber(last)
+        end = last_block.position() + last_block.length() - 1
+        copy = QTextCursor(doc)
+        copy.setPosition(start)
+        copy.setPosition(end, QTextCursor.KeepAnchor)
+        text = copy.selectedText().replace("\u2029", "\n")
+        shift = end - start + 1
+        edit = QTextCursor(doc)
+        edit.setPosition(end)
+        edit.beginEditBlock()
+        edit.insertText("\n" + text)
+        edit.endEditBlock()
+        self._restore_cursor(anchor + shift, position + shift)
+
+    def move_lines(self, direction: int) -> bool:
+        """Move the current lines one line up (``-1``) or down (``+1``)."""
+        doc = self.document()
+        first, last = self._line_span()
+        if (direction < 0 and first == 0) or (direction > 0 and last >= doc.blockCount() - 1):
+            return False
+        cur = self.textCursor()
+        anchor, position = cur.anchor(), cur.position()
+        top, bottom = doc.findBlockByNumber(first), doc.findBlockByNumber(last)
+        other = top.previous() if direction < 0 else bottom.next()
+        lo = (other if direction < 0 else top).position()
+        hi_block = bottom if direction < 0 else other
+        hi = hi_block.position() + hi_block.length() - 1
+        moving = QTextCursor(doc)
+        moving.setPosition(top.position())
+        moving.setPosition(bottom.position() + bottom.length() - 1, QTextCursor.KeepAnchor)
+        lines = moving.selectedText().replace("\u2029", "\n")
+        replacement = lines + "\n" + other.text() if direction < 0 else other.text() + "\n" + lines
+        shift = -other.length() if direction < 0 else other.length()
+        other_line = other.blockNumber() + 1
+        before = set(self.breakpoints)
+        edit = QTextCursor(doc)
+        edit.setPosition(lo)
+        edit.setPosition(hi, QTextCursor.KeepAnchor)
+        edit.beginEditBlock()
+        self._remapping_lines = True
+        edit.insertText(replacement)
+        edit.endEditBlock()
+        self._remapping_lines = False
+        self._restore_cursor(anchor + shift, position + shift)
+        count = last - first + 1
+        mapping = {ln: ln + direction for ln in range(first + 1, last + 2)}
+        mapping[other_line] = other_line - direction * count
+        self.breakpoints = before
+        self._remap_breakpoints(mapping)
+        return True
+
+    def move_lines_up(self) -> bool:
+        return self.move_lines(-1)
+
+    def move_lines_down(self) -> bool:
+        return self.move_lines(1)
+
+    def delete_lines(self) -> None:
+        """Delete the current lines (with their line breaks)."""
+        doc = self.document()
+        first, last = self._line_span()
+        count = last - first + 1
+        before = set(self.breakpoints)
+        column = self.textCursor().positionInBlock()
+        top, bottom = doc.findBlockByNumber(first), doc.findBlockByNumber(last)
+        edit = QTextCursor(doc)
+        if bottom.next().isValid():
+            edit.setPosition(top.position())
+            edit.setPosition(bottom.next().position(), QTextCursor.KeepAnchor)
+        else:
+            edit.setPosition(top.previous().position() + top.previous().length() - 1 if first else 0)
+            edit.setPosition(bottom.position() + bottom.length() - 1, QTextCursor.KeepAnchor)
+        edit.beginEditBlock()
+        self._remapping_lines = True
+        edit.removeSelectedText()
+        edit.endEditBlock()
+        self._remapping_lines = False
+        self.breakpoints = before
+        self._map_breakpoints({b: b if b <= first else b - count if b > last + 1 else None for b in before})
+        self.gutter.update()
+        block = doc.findBlockByNumber(min(first, doc.blockCount() - 1))
+        self._restore_cursor(block.position() + min(column, block.length() - 1),
+                             block.position() + min(column, block.length() - 1))
+
+    def _shift_indent(self, outdent: bool) -> None:
+        doc = self.document()
+        first, last = self._line_span()
+        cur = self.textCursor()
+        whole_lines = cur.hasSelection()
+        edit = QTextCursor(doc)
+        edit.beginEditBlock()
+        for number in range(first, last + 1):
+            block = doc.findBlockByNumber(number)
+            text = block.text()
+            if outdent:
+                lead = len(text) - len(text.lstrip(" \t"))
+                remove = 1 if text[:1] == "\t" else min(lead, self.tab_width)
+                if remove:
+                    edit.setPosition(block.position())
+                    edit.setPosition(block.position() + remove, QTextCursor.KeepAnchor)
+                    edit.removeSelectedText()
+            elif text.strip() or first == last:
+                edit.setPosition(block.position())
+                edit.insertText(" " * self.tab_width)
+        edit.endEditBlock()
+        if whole_lines:
+            start = doc.findBlockByNumber(first).position()
+            end_block = doc.findBlockByNumber(last)
+            self._restore_cursor(start, end_block.position() + end_block.length() - 1)
+
+    def indent_lines(self) -> None:
+        """Indent the current lines by one tab width (spaces)."""
+        self._shift_indent(False)
+
+    def outdent_lines(self) -> None:
+        """Remove one level of indentation (a tab or up to tab-width spaces)."""
+        self._shift_indent(True)
+
+    def go_to_matching_bracket(self) -> bool:
+        """Jump to the partner of the bracket at or before the cursor."""
+        pair = self._matching_brackets()
+        if not pair:
+            return False
+        at, mate = pair
+        cur = self.textCursor()
+        cur.setPosition(mate + 1 if mate > at else mate)
+        self.setTextCursor(cur)
+        self.ensureCursorVisible()
+        return True
+
+    def set_word_wrap(self, on: bool) -> None:
+        self.setLineWrapMode(QPlainTextEdit.WidgetWidth if on else QPlainTextEdit.NoWrap)
+
+    def set_show_whitespace(self, on: bool) -> None:
+        option = self.document().defaultTextOption()
+        flags = option.flags()
+        if on:
+            flags |= QTextOption.ShowTabsAndSpaces
+        else:
+            flags &= ~QTextOption.ShowTabsAndSpaces
+        option.setFlags(flags)
+        self.document().setDefaultTextOption(option)
 
     # --------------------------------------------------- code intelligence
     def _reindex(self) -> None:
@@ -872,6 +1173,25 @@ class CodeEditor(QPlainTextEdit):
                     parts.append(h)
         return "<hr>".join(parts)
 
+    def contextMenuEvent(self, event) -> None:  # noqa: N802
+        registry = getattr(self, "action_registry", None)
+        if registry is None:
+            super().contextMenuEvent(event)
+            return
+        menu = QMenu(self)
+        for key in ("edit.undo", "edit.redo", "", "edit.cut", "edit.copy", "edit.paste", "",
+                    "edit.goto_def", "edit.comment"):
+            menu.addAction(registry.commands[key].action) if key else menu.addSeparator()
+        cursor = self.textCursor()
+        expression = cursor.selectedText().strip() or self._debug_word_at(event.pos())
+        if expression and "\n" not in expression and "\u2029" not in expression:
+            menu.addSeparator()
+            menu.addAction(icon("plus"), "Add to Watch", lambda: self.watchRequested.emit(expression))
+            menu.addAction(icon("analyzer"), "Add to Logic Analyzer", lambda: self.plotRequested.emit(expression))
+            menu.addAction(icon("chip"), "Inspect Memory", lambda: self.memoryRequested.emit(f"&({expression})"))
+        menu.exec(event.globalPos())
+        menu.deleteLater()
+
     def toggle_comment(self) -> None:
         """Toggle ``//`` (C) or ``@`` (asm) line comments on the selection."""
         marker = "@ " if language_for(self.path) == "asm" else "// "
@@ -898,115 +1218,453 @@ class CodeEditor(QPlainTextEdit):
         cur.endEditBlock()
 
 
-class FindBar(QWidget):
-    """Non-modal find & replace bar shown under the editor tabs."""
+class FindBar(QFrame):
+    """Integrated, non-modal Find and Replace for the current editor.
+
+    Matches are found once in UTF-16 document coordinates, counted, and drawn
+    as transient overlays.  The current match is a real editor selection so
+    keyboard navigation and screen readers see it.  Replacement uses one edit
+    block, making Replace All a single undo step.
+    """
+
+    MAX_MATCHES = 10_000
+    MAX_HIGHLIGHTS = 4_000
 
     def __init__(self, tabs: "EditorTabs") -> None:
         super().__init__()
+        self.setObjectName("findBar")
         self.tabs = tabs
-        self.find_edit = QLineEdit(placeholderText="Find")
+        self._editor: CodeEditor | None = None
+        self._matches: list[tuple[int, int]] = []
+        self._match_objects = []
+        self._current = -1
+        self._scope = (0, 0)
+        self._selection_anchor: tuple[int, int] = (-1, -1)
+        self._truncated = False
+        self._find_history: list[str] = []
+        self._replace_history: list[str] = []
+
+        self.find_edit = QLineEdit(placeholderText="Find in current file")
+        self.find_edit.setObjectName("findEdit")
+        self.find_edit.setClearButtonEnabled(True)
+        self.find_edit.setMinimumWidth(170)
         self.replace_edit = QLineEdit(placeholderText="Replace with")
-        self.case_box = QCheckBox("Aa")
-        self.case_box.setToolTip("Match case")
-        self.word_box = QCheckBox("Word")
-        self.regex_box = QCheckBox(".*")
-        self.regex_box.setToolTip("Regular expression")
-        self.status = QLabel()
-        prev_b, next_b = QPushButton("Previous"), QPushButton("Next")
-        rep_b, all_b = QPushButton("Replace"), QPushButton("Replace All")
-        close_b = QToolButton(text="✕")
-        close_b.setAutoRaise(True)
-        row1, row2 = QHBoxLayout(), QHBoxLayout()
-        for w in (self.find_edit, self.case_box, self.word_box, self.regex_box, prev_b, next_b, self.status, close_b):
-            row1.addWidget(w)
-        for w in (self.replace_edit, rep_b, all_b):
-            row2.addWidget(w)
-        row2.addStretch(1)
+        self.replace_edit.setObjectName("replaceEdit")
+        self.replace_edit.setClearButtonEnabled(True)
+        self.replace_edit.setMinimumWidth(170)
+
+        self.case_box = self._option("Aa", "Match case")
+        self.word_box = self._option("W", "Match whole word")
+        self.regex_box = self._option(".*", "Regular expression")
+        self.multiline_box = self._option("ML", "Let . match new lines in regular expressions")
+        self.selection_box = self._option("Sel", "Search only inside the original selection")
+        self.find_edit.setAccessibleName("Find in current file")
+        self.replace_edit.setAccessibleName("Replace with")
+
+        self.status = QLabel("")
+        self.status.setObjectName("findStatus")
+        self.status.setProperty("role", "mono")
+        self.status.setAlignment(Qt.AlignCenter)
+
+        self.prev_button = self._icon_button("find_prev", "Previous match (Shift+F3)")
+        self.next_button = self._icon_button("find_next", "Next match (F3)")
+        self.close_button = self._icon_button("close", "Close find (Esc)", danger=True)
+        self.close_button.setObjectName("dockClose")
+
+        self.replace_button = QPushButton("Replace")
+        self.replace_button.setProperty("compact", True)
+        self.replace_button.setToolTip("Replace the current match")
+        self.replace_all_button = QPushButton("Replace All")
+        self.replace_all_button.setProperty("compact", True)
+        self.replace_all_button.setToolTip("Replace every match in this file")
+
+        row1 = QHBoxLayout()
+        row1.setSpacing(SPACE["xs"])
+        row1.addWidget(self.find_edit, 1)
+        self._find_tools, tools = self._tool_column()
+        tools.addWidget(self.status)
+        for option in (self.case_box, self.word_box, self.regex_box, self.multiline_box, self.selection_box):
+            tools.addWidget(option)
+        tools.addWidget(self.prev_button)
+        tools.addWidget(self.next_button)
+        tools.addSpacing(SPACE["xxs"])
+        tools.addWidget(self.close_button)
+        row1.addWidget(self._find_tools)
+
+        self.replace_panel = QWidget()
+        self.replace_panel.setObjectName("findReplaceRow")
+        row2 = QHBoxLayout(self.replace_panel)
+        row2.setContentsMargins(0, 0, 0, 0)
+        row2.setSpacing(SPACE["xs"])
+        row2.addWidget(self.replace_edit, 1)
+        self._replace_tools, tools = self._tool_column()
+        tools.setSpacing(SPACE["sm"])
+        tools.addWidget(self.replace_button)
+        tools.addWidget(self.replace_all_button)
+        tools.addStretch(1)
+        row2.addWidget(self._replace_tools)
+        self.replace_panel.hide()
+
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(6, 4, 6, 4)
-        lay.setSpacing(3)
+        lay.setContentsMargins(SPACE["md"], SPACE["sm"], SPACE["md"], SPACE["sm"])
+        lay.setSpacing(SPACE["sm"])
         lay.addLayout(row1)
-        lay.addLayout(row2)
+        lay.addWidget(self.replace_panel)
+
+        self._completion_models()
+        self._debounce = QTimer(self)
+        self._debounce.setSingleShot(True)
+        self._debounce.setInterval(160)
+        self._debounce.timeout.connect(self._recompute)
+
+        self.find_edit.textChanged.connect(self._schedule)
         self.find_edit.returnPressed.connect(self.find_next)
-        next_b.clicked.connect(self.find_next)
-        prev_b.clicked.connect(self.find_prev)
-        rep_b.clicked.connect(self.replace_one)
-        all_b.clicked.connect(self.replace_all)
-        close_b.clicked.connect(self.hide)
-        QShortcut(QKeySequence(Qt.Key_Escape), self, self.hide)
+        self.replace_edit.returnPressed.connect(self.replace_one)
+        for option in (self.case_box, self.word_box, self.regex_box, self.multiline_box, self.selection_box):
+            option.toggled.connect(self._option_changed)
+        self.prev_button.clicked.connect(self.find_prev)
+        self.next_button.clicked.connect(self.find_next)
+        self.close_button.clicked.connect(self.close_bar)
+        self.replace_button.clicked.connect(self.replace_one)
+        self.replace_all_button.clicked.connect(self.replace_all)
+        QShortcut(QKeySequence(Qt.Key_Escape), self, self.close_bar)
+
+    @staticmethod
+    def _tool_column() -> tuple[QWidget, QHBoxLayout]:
+        column = QWidget()
+        column.setObjectName("findTools")
+        layout = QHBoxLayout(column)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(SPACE["xs"])
+        return column, layout
+
+    def _align_rows(self) -> None:
+        """Give both rows' controls one width, so the Find and Replace fields line up.
+
+        The counter is sized for its longest message, so results never resize the field."""
+        self.status.ensurePolished()
+        metrics = self.status.fontMetrics()
+        longest = max(metrics.horizontalAdvance(text) for text in
+                      ("Select text first", "Invalid regex", "10000 / 10000+", "10000 replaced"))
+        self.status.setFixedWidth(longest + 2 * SPACE["xs"] + 2)
+        for column in (self._find_tools, self._replace_tools):
+            column.ensurePolished()
+            column.setMinimumWidth(0)
+            column.setMaximumWidth(16_777_215)
+            column.layout().invalidate()
+        width = max(self._find_tools.sizeHint().width(), self._replace_tools.sizeHint().width())
+        self._find_tools.setFixedWidth(width)
+        self._replace_tools.setFixedWidth(width)
+
+    def _option(self, text: str, tip: str) -> QToolButton:
+        from forgem.ui.widgets import option_button
+        return option_button(text, tip)
+
+    @staticmethod
+    def _icon_button(icon_name: str, tip: str, danger: bool = False) -> QToolButton:
+        from forgem.ui.widgets import icon_button
+        button = icon_button(icon_name, tip)
+        button.setAutoRaise(True)
+        if danger:
+            button.setProperty("destructive", True)
+        return button
+
+    def _completion_models(self) -> None:
+        from PySide6.QtCore import QStringListModel
+        self._find_model = QStringListModel(self._find_history, self)
+        self._replace_model = QStringListModel(self._replace_history, self)
+        for edit, model in ((self.find_edit, self._find_model), (self.replace_edit, self._replace_model)):
+            completer = QCompleter(model, edit)
+            completer.setCaseSensitivity(Qt.CaseInsensitive)
+            completer.setCompletionMode(QCompleter.PopupCompletion)
+            edit.setCompleter(completer)
+
+    def _remember(self, edit: QLineEdit, model, value: str) -> None:
+        if not value:
+            return
+        values = list(model.stringList())
+        values = [value] + [item for item in values if item != value]
+        del values[20:]
+        model.setStringList(values)
+
+    def _bind_editor(self) -> None:
+        ed = self.tabs.current_editor()
+        if ed is self._editor:
+            return
+        if self._editor is not None:
+            try:
+                self._editor.textChanged.disconnect(self._schedule)
+            except (RuntimeError, TypeError):
+                pass
+            self._editor.set_search_highlights([], -1)
+        self._editor = ed
+        if ed is not None:
+            ed.textChanged.connect(self._schedule)
+
+    def editor_changed(self) -> None:
+        self._bind_editor()
+        self._scope = self._selection_scope()
+        if self.isVisible():
+            self._recompute()
+        else:
+            self._clear_highlights()
 
     def open(self, replace: bool = False) -> None:
-        ed = self.tabs.current_editor()
-        if ed:
-            word = ed.textCursor().selectedText()
-            if word and " " not in word:
-                self.find_edit.setText(word)
-        self.replace_edit.setVisible(True)
+        self._bind_editor()
+        ed = self._editor
+        if ed is None:
+            return
+        selected = ed.textCursor().selectedText().replace("\u2029", "\n")
+        if selected and "\n" not in selected:
+            self.find_edit.setText(selected)
+            self.selection_box.setChecked(True)
+            self._selection_anchor = self._selection_scope()
+        else:
+            self._selection_anchor = (-1, -1)
+        self._scope = self._selection_scope()
+        self.replace_panel.setVisible(replace)
         self.show()
-        (self.replace_edit if replace and self.find_edit.text() else self.find_edit).setFocus()
-        self.find_edit.selectAll()
+        self._align_rows()
+        self.raise_()
+        self._recompute()
+        target = self.replace_edit if replace and self.find_edit.text() else self.find_edit
+        target.setFocus()
+        if target is self.find_edit:
+            self.find_edit.selectAll()
+        else:
+            self.replace_edit.selectAll()
 
-    def _flags(self, backward: bool = False):
-        f = QTextDocument.FindFlag(0)
-        if self.case_box.isChecked():
-            f |= QTextDocument.FindCaseSensitively
-        if self.word_box.isChecked():
-            f |= QTextDocument.FindWholeWords
-        if backward:
-            f |= QTextDocument.FindBackward
-        return f
-
-    def _pattern(self):
-        text = self.find_edit.text()
-        if self.regex_box.isChecked():
-            rx = QRegularExpression(text)
-            if not self.case_box.isChecked():
-                rx.setPatternOptions(QRegularExpression.CaseInsensitiveOption)
-            return rx
-        return text
-
-    def _find(self, backward: bool) -> bool:
+    def close_bar(self) -> None:
+        self._debounce.stop()
+        self._clear_highlights()
+        self.hide()
         ed = self.tabs.current_editor()
-        if not ed or not self.find_edit.text():
-            return False
-        found = ed.find(self._pattern(), self._flags(backward))
-        if not found:  # wrap around
-            cur = ed.textCursor()
-            cur.movePosition(QTextCursor.End if backward else QTextCursor.Start)
-            ed.setTextCursor(cur)
-            found = ed.find(self._pattern(), self._flags(backward))
-        self.status.setText("" if found else "Not found")
-        return found
+        if ed is not None:
+            ed.setFocus()
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        self._debounce.stop()
+        self._clear_highlights()
+        super().hideEvent(event)
+
+    def _clear_highlights(self) -> None:
+        if self._editor is not None:
+            self._editor.set_search_highlights([], -1)
+
+    def _selection_scope(self) -> tuple[int, int]:
+        ed = self._editor
+        if ed is None:
+            return (0, 0)
+        cur = ed.textCursor()
+        if cur.hasSelection():
+            start, end = sorted((cur.selectionStart(), cur.selectionEnd()))
+            return start, end
+        return 0, ed.document().characterCount() - 1
+
+    def _selected_range(self) -> tuple[int, int]:
+        ed = self._editor
+        if ed is None:
+            return (-1, -1)
+        cursor = ed.textCursor()
+        if not cursor.hasSelection():
+            return (-1, -1)
+        return tuple(sorted((cursor.selectionStart(), cursor.selectionEnd())))
+
+    def _option_changed(self, *_args) -> None:
+        if self.selection_box.isChecked():
+            selection = self._selected_range()
+            if selection[1] <= selection[0]:
+                selection = self._selection_anchor
+            if selection[1] > selection[0]:
+                self._scope = selection
+        self._schedule()
+
+    def _schedule(self, *_args) -> None:
+        if not self.isVisible():
+            return
+        self._debounce.start()
+
+    def _regex(self):
+        query = self.find_edit.text()
+        if not query:
+            return None, ""
+        pattern = query if self.regex_box.isChecked() else QRegularExpression.escape(query)
+        if self.word_box.isChecked():
+            pattern = rf"\b(?:{pattern})\b"
+        # ^ and $ anchor at every line, as in Find in Files and other IDEs.
+        options = QRegularExpression.PatternOption.MultilineOption
+        if not self.case_box.isChecked():
+            options |= QRegularExpression.CaseInsensitiveOption
+        options |= QRegularExpression.UseUnicodePropertiesOption
+        if self.regex_box.isChecked() and self.multiline_box.isChecked():
+            options |= QRegularExpression.DotMatchesEverythingOption
+        regex = QRegularExpression(pattern, options)
+        if not regex.isValid():
+            return None, regex.errorString()
+        return regex, ""
+
+    def _recompute(self, *_args, anchor: int | None = None) -> None:
+        from forgem.ui.widgets import set_state
+        self._debounce.stop()
+        self._bind_editor()
+        ed = self._editor
+        self._matches = []
+        self._match_objects = []
+        self._truncated = False
+        if ed is None or not self.find_edit.text():
+            self._current = -1
+            self.status.setText("")
+            set_state(self.find_edit, "error", False)
+            self._clear_highlights()
+            return
+        regex, error = self._regex()
+        if regex is None:
+            self._current = -1
+            self.status.setText("Invalid regex")
+            self.status.setProperty("state", "error")
+            self.status.style().unpolish(self.status)
+            self.status.style().polish(self.status)
+            set_state(self.find_edit, "error", True)
+            self._clear_highlights()
+            self.find_edit.setToolTip(error)
+            return
+        self.find_edit.setToolTip("")
+        set_state(self.find_edit, "error", False)
+        set_state(self.status, "state", "")
+        # Document positions and QRegularExpression offsets are UTF-16 code units, while a
+        # Python str indexes code points: slice the UTF-16 form so astral characters (emoji,
+        # some CJK) before a selection scope cannot shift the matches.
+        utf16 = ed.toPlainText().encode("utf-16-le")
+        length = len(utf16) // 2
+        if self.selection_box.isChecked():
+            start, end = self._scope
+            if end <= start:
+                self._current = -1
+                self.status.setText("Select text first")
+                set_state(self.find_edit, "error", False)
+                self._clear_highlights()
+                return
+        else:
+            start, end = 0, length
+        start, end = max(0, start), min(length, end)
+        scope_text = utf16[2 * start:2 * end].decode("utf-16-le", errors="surrogatepass")
+        iterator = regex.globalMatch(scope_text)
+        while iterator.hasNext() and len(self._matches) < self.MAX_MATCHES:
+            match = iterator.next()
+            self._matches.append((start + match.capturedStart(), start + match.capturedEnd()))
+            self._match_objects.append(match)
+        if iterator.hasNext():
+            self._truncated = True
+        if not self._matches:
+            self._current = -1
+            self.status.setText("No results")
+            self.status.setProperty("state", "")
+            self._clear_highlights()
+            return
+        at = anchor if anchor is not None else ed.textCursor().selectionStart()
+        self._current = next((i for i, (s, _e) in enumerate(self._matches) if s >= at), 0)
+        self.status.setProperty("state", "")
+        self._select_current(focus=False)
+
+    def _select_current(self, focus: bool = False) -> None:
+        ed = self._editor
+        if ed is None or not self._matches or self._current < 0:
+            return
+        start, end = self._matches[self._current]
+        cursor = QTextCursor(ed.document())
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.KeepAnchor)
+        ed.setTextCursor(cursor)
+        ed.centerCursor()
+        ed.set_search_highlights(self._matches[:self.MAX_HIGHLIGHTS], min(
+            self._current, self.MAX_HIGHLIGHTS - 1))
+        total = f"{len(self._matches)}+" if self._truncated else str(len(self._matches))
+        self.status.setText(f"{self._current + 1} / {total}")
+        if focus:
+            ed.setFocus()
 
     def find_next(self) -> bool:
-        return self._find(False)
+        if not self.isVisible() or self._editor is None:
+            self.open(False)
+            return bool(self._matches)
+        if not self._matches:
+            self._recompute()
+        if not self._matches:
+            return False
+        self._current = (self._current + 1) % len(self._matches)
+        self._select_current()
+        self._remember(self.find_edit, self._find_model, self.find_edit.text())
+        return True
 
     def find_prev(self) -> bool:
-        return self._find(True)
+        if not self.isVisible() or self._editor is None:
+            self.open(False)
+            return bool(self._matches)
+        if not self._matches:
+            self._recompute()
+        if not self._matches:
+            return False
+        self._current = (self._current - 1) % len(self._matches)
+        self._select_current()
+        self._remember(self.find_edit, self._find_model, self.find_edit.text())
+        return True
 
-    def replace_one(self) -> None:
-        ed = self.tabs.current_editor()
-        if not ed:
-            return
-        if ed.textCursor().hasSelection():
-            ed.textCursor().insertText(self.replace_edit.text())
-        self.find_next()
+    def _expanded_replacement(self, match) -> str:
+        template = self.replace_edit.text()
+        if not self.regex_box.isChecked() or match is None:
+            return template
+
+        def group(found):
+            number = next(value for value in found.groups() if value is not None)
+            return match.captured(int(number))
+
+        pattern = re.compile(r"\\(?:g<(\d+)>|(\d+))|\$\{(\d+)\}|\$(\d+)")
+        return pattern.sub(group, template)
+
+    def _replace_ranges(self, indices) -> int:
+        ed = self._editor
+        if ed is None or not indices:
+            return 0
+        cursor = QTextCursor(ed.document())
+        cursor.beginEditBlock()
+        replaced = 0
+        try:
+            for index in sorted(indices, reverse=True):
+                start, end = self._matches[index]
+                match = self._match_objects[index] if index < len(self._match_objects) else None
+                replacement = self._expanded_replacement(match)
+                edit = QTextCursor(ed.document())
+                edit.setPosition(start)
+                edit.setPosition(end, QTextCursor.KeepAnchor)
+                edit.insertText(replacement)
+                replaced += 1
+        finally:
+            cursor.endEditBlock()
+        self._remember(self.replace_edit, self._replace_model, self.replace_edit.text())
+        return replaced
+
+    def replace_one(self) -> int:
+        if not self._matches:
+            self._recompute()
+        if not self._matches or self._current < 0:
+            return 0
+        index = self._current
+        start, end = self._matches[index]
+        match = self._match_objects[index] if index < len(self._match_objects) else None
+        replacement = self._expanded_replacement(match)
+        if self._replace_ranges([index]) != 1:
+            return 0
+        self._recompute(anchor=start + len(replacement))
+        if not self._matches:
+            self.status.setText("0 replaced")
+        return 1
 
     def replace_all(self) -> int:
-        ed = self.tabs.current_editor()
-        if not ed or not self.find_edit.text():
+        self._recompute()
+        if not self._matches:
             return 0
-        count = 0
-        cur = ed.textCursor()
-        cur.beginEditBlock()
-        start = QTextCursor(ed.document())
-        ed.setTextCursor(start)
-        while ed.find(self._pattern(), self._flags()):
-            ed.textCursor().insertText(self.replace_edit.text())
-            count += 1
-            if count > 100000:
-                break
-        cur.endEditBlock()
+        count = self._replace_ranges(range(len(self._matches)))
+        self._recompute()
         self.status.setText(f"{count} replaced")
         return count
 
@@ -1017,6 +1675,12 @@ class EditorTabs(QWidget):
     breakpointToggled = Signal(str, int, bool)
     cursorMoved = Signal(int, int)
     currentFileChanged = Signal(str)
+    plotRequested = Signal(str)
+    watchRequested = Signal(str)
+    memoryRequested = Signal(str)
+    editingStateChanged = Signal()
+    zoomChanged = Signal(int, int)     # zoom percentage, effective point size
+    revealRequested = Signal(str)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -1024,8 +1688,8 @@ class EditorTabs(QWidget):
         self.tabs = ModernTabWidget()
         self.tabs.tabBar().tabCloseRequested.connect(self.close_tab)
         self.tabs.currentChanged.connect(self._current_changed)
-        QShortcut(QKeySequence("Ctrl+W"), self, lambda: self.close_tab(self.tabs.currentIndex())
-                  if self.tabs.count() else None)
+        self.tabs.tabBar().setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tabs.tabBar().customContextMenuRequested.connect(self._tab_context_menu)
         self.find_bar = FindBar(self)
         self.find_bar.hide()
         lay = QVBoxLayout(self)
@@ -1035,13 +1699,102 @@ class EditorTabs(QWidget):
         lay.addWidget(self.find_bar)
         #: Breakpoints per absolute path - survive closing a tab.
         self.breakpoints: dict[str, set[int]] = {}
+        self.breakpoint_manager = None
+        self._gutter_digits = 3
         self.diagnostics: dict[str, list[tuple[int, str, str]]] = {}
         self.exec_location: tuple[str, int] | None = None
         self.font_family, self.font_size, self.tab_width = "Monospace", 11, 4
+        self.zoom_percent = 100
+        self.word_wrap = False
+        self.show_whitespace = False
         #: CodeIntel shared by every editor (set by the main window)
         self.intel = None
         #: where Go to Definition jumped from - Alt+Left goes back
         self.history: list[tuple[str, int, int]] = []
+        self.forward_history: list[tuple[str, int, int]] = []
+        self.closed_history: list[tuple[str, int, int]] = []
+        self.project_provider = None
+        self._menu_index = -1
+        self._make_tab_commands()
+
+    def _make_tab_commands(self) -> None:
+        def command(key: str, text: str, slot, shortcut: str = "", icon_name: str = "") -> QAction:
+            action = QAction(icon(icon_name or "close_file"), text, self)
+            if shortcut:
+                action.setShortcut(QKeySequence(shortcut))
+            action.setStatusTip(text)
+            action.triggered.connect(slot)
+            self.tab_commands[key] = action
+            return action
+
+        self.tab_commands: dict[str, QAction] = {}
+        command("close", "Close File", lambda: self.close_tab(self._target_index()), "Ctrl+W", "close_file")
+        command("close_others", "Close Other Files",
+                lambda: self.close_others(self._target_index()), "", "close_all")
+        command("close_all", "Close All Files", self.close_all, "Ctrl+Shift+W", "close_all")
+        command("close_saved", "Close Saved Files", self.close_saved, "", "close_file")
+        command("close_left", "Close Files to the Left",
+                lambda: self.close_left(self._target_index()), "", "back")
+        command("close_right", "Close Files to the Right",
+                lambda: self.close_right(self._target_index()), "", "forward")
+        command("reopen", "Reopen Closed File", self.reopen_closed_tab, "Ctrl+Shift+T", "refresh")
+        command("next", "Next File Tab", lambda: self.cycle_tab(1), "Ctrl+Tab", "chevron_right")
+        command("previous", "Previous File Tab", lambda: self.cycle_tab(-1), "Ctrl+Shift+Tab", "chevron_left")
+        command("copy_path", "Copy File Path", self.copy_path, "", "copy")
+        command("copy_relative", "Copy Relative Path", self.copy_relative_path, "", "copy")
+        command("reveal", "Reveal in Project Explorer", self.reveal_current, "", "project")
+        command("open_directory", "Open Containing Directory", self.open_containing_directory, "", "folder")
+        self.close_shortcut = self.tab_commands["close"]
+
+    def _target_index(self) -> int:
+        if 0 <= self._menu_index < self.tabs.count():
+            return self._menu_index
+        return self.tabs.currentIndex()
+
+    def _tab_context_menu(self, pos) -> None:
+        bar = self.tabs.tabBar()
+        index = bar.tabAt(pos)
+        if index < 0:
+            return
+        self._menu_index = index
+        self._update_tab_commands()
+        menu = QMenu(self)
+        menu.setToolTipsVisible(True)
+        menu.addAction(self.tab_commands["close"])
+        menu.addAction(self.tab_commands["close_others"])
+        menu.addAction(self.tab_commands["close_left"])
+        menu.addAction(self.tab_commands["close_right"])
+        menu.addSeparator()
+        menu.addAction(self.tab_commands["close_saved"])
+        menu.addAction(self.tab_commands["close_all"])
+        menu.addAction(self.tab_commands["reopen"])
+        menu.addSeparator()
+        menu.addAction(self.tab_commands["copy_path"])
+        menu.addAction(self.tab_commands["copy_relative"])
+        menu.addAction(self.tab_commands["reveal"])
+        menu.addAction(self.tab_commands["open_directory"])
+        try:
+            menu.exec(bar.mapToGlobal(pos))
+        finally:
+            self._menu_index = -1
+            self._update_tab_commands()
+
+    def _update_tab_commands(self) -> None:
+        if not hasattr(self, "tab_commands"):
+            return
+        count = self.tabs.count()
+        current = self._target_index()
+        self.tab_commands["close"].setEnabled(count > 0 and current >= 0)
+        self.tab_commands["close_others"].setEnabled(count > 1 and current >= 0)
+        self.tab_commands["close_all"].setEnabled(count > 0)
+        self.tab_commands["close_saved"].setEnabled(any(not e.is_modified for e in self.editors()))
+        self.tab_commands["close_left"].setEnabled(current > 0)
+        self.tab_commands["close_right"].setEnabled(0 <= current < count - 1)
+        self.tab_commands["reopen"].setEnabled(bool(self.closed_history))
+        self.tab_commands["next"].setEnabled(count > 1)
+        self.tab_commands["previous"].setEnabled(count > 1)
+        for key in ("copy_path", "copy_relative", "reveal", "open_directory"):
+            self.tab_commands[key].setEnabled(current >= 0)
 
     # --------------------------------------------------------------- tabs
     def editors(self) -> list[CodeEditor]:
@@ -1063,32 +1816,86 @@ class EditorTabs(QWidget):
         ed = self.editor_for(path)
         if ed is None:
             if not os.path.isfile(path):
-                QMessageBox.warning(self, "Open file", f"File not found:\n{path}")
+                message.warning(self, "File not found", "ForgeM could not open this file.", path,
+                                window_title="Open file")
                 return None
             ed = CodeEditor(path)
-            ed.apply_settings(self.font_family, self.font_size, self.tab_width)
+            ed.apply_settings(self.font_family, self.effective_font_size(), self.tab_width)
             try:
                 ed.load(path)
             except OSError as exc:
-                QMessageBox.warning(self, "Open file", f"Cannot read {path}:\n{exc}")
+                message.error(self, f"Could not read “{os.path.basename(path)}”", str(exc.strerror or exc),
+                              path, window_title="Open file")
                 return None
+            ed.set_word_wrap(self.word_wrap)
+            ed.set_show_whitespace(self.show_whitespace)
             ed.set_breakpoints(self.breakpoints.get(path, set()))
+            ed.breakpoint_manager = self.breakpoint_manager
+            ed.gutter_digits = self._gutter_digits
             ed.set_diagnostics(self.diagnostics.get(path, []))
             if self.exec_location and os.path.normpath(self.exec_location[0]) == path:
                 ed.exec_line = self.exec_location[1]
                 ed.refresh_selections()
             ed.intel = self.intel
             ed.evaluator = getattr(self, "evaluator", None)
+            ed.action_registry = getattr(self, "action_registry", None)
+            if ed.action_registry is not None:
+                ed.addActions(ed.action_registry.editor_actions())
+            ed.plotRequested.connect(self.plotRequested)
+            ed.watchRequested.connect(self.watchRequested)
+            ed.memoryRequested.connect(self.memoryRequested)
+            ed.zoomRequested.connect(self._wheel_zoom)
+            ed.undoAvailable.connect(self.editingStateChanged)
+            ed.redoAvailable.connect(self.editingStateChanged)
+            ed.copyAvailable.connect(self.editingStateChanged)
+            ed.modificationChanged.connect(self.editingStateChanged)
             ed.definitionRequested.connect(self.jump_to)
             ed.breakpointToggled.connect(self._on_breakpoint)
+            ed.breakpointsRemapped.connect(self._breakpoints_remapped)
+            ed.blockCountChanged.connect(self._sync_gutters)
             ed.cursorPositionChanged.connect(lambda e=ed: self.cursorMoved.emit(*e.cursor_line_col()))
             ed.modifiedChanged.connect(lambda _m, e=ed: self._update_title(e))
             idx = self.tabs.addTab(ed, file_icon(path), os.path.basename(path))
             self.tabs.setTabToolTip(idx, path)
+            self._sync_gutters()
+            self._sync_breakpoints()
         self.tabs.setCurrentWidget(ed)
         if line:
             ed.go_to_line(line, column)
+        self._update_tab_commands()
         return ed
+
+    def set_breakpoint_manager(self, manager) -> None:
+        self.breakpoint_manager = manager
+        manager.changed.connect(self._sync_breakpoints)
+        for editor in self.editors():
+            editor.breakpoint_manager = manager
+        self._sync_breakpoints()
+
+    def _sync_breakpoints(self) -> None:
+        if self.breakpoint_manager is None:
+            return
+        self.breakpoints = {}
+        for spec in self.breakpoint_manager.specs.values():
+            if spec.kind == "line":
+                self.breakpoints.setdefault(os.path.normpath(spec.file), set()).add(spec.line)
+        for editor in self.editors():
+            editor.set_breakpoints(self.breakpoints.get(os.path.normpath(editor.path), set()), from_manager=True)
+
+    def _breakpoints_remapped(self, path: str, mapping) -> None:
+        if self.breakpoint_manager is not None:
+            self.breakpoint_manager.remap(path, mapping)
+        else:
+            editor = self.editor_for(path)
+            if editor:
+                self.breakpoints[os.path.normpath(path)] = set(editor.breakpoints)
+
+    def _sync_gutters(self, *_args) -> None:
+        required = max([3] + [len(str(editor.blockCount())) for editor in self.editors()])
+        self._gutter_digits = max(self._gutter_digits, required)
+        for editor in self.editors():
+            editor.gutter_digits = self._gutter_digits
+            editor._update_gutter_width()
 
     def set_intel(self, intel) -> None:
         self.intel = intel
@@ -1110,13 +1917,30 @@ class EditorTabs(QWidget):
             ln, col = cur.cursor_line_col()
             self.history.append((cur.path, ln, col))
             del self.history[:-50]
+        self.forward_history.clear()
         return self.open_file(path, line, column)
 
     def go_back(self) -> bool:
         while self.history:
             path, line, col = self.history.pop()
             if os.path.isfile(path):
+                current = self.current_editor()
+                if current:
+                    self.forward_history.append((current.path, *current.cursor_line_col()))
                 self.open_file(path, line, col)
+                self.editingStateChanged.emit()
+                return True
+        return False
+
+    def go_forward(self) -> bool:
+        while self.forward_history:
+            path, line, column = self.forward_history.pop()
+            if os.path.isfile(path):
+                current = self.current_editor()
+                if current:
+                    self.history.append((current.path, *current.cursor_line_col()))
+                self.open_file(path, line, column)
+                self.editingStateChanged.emit()
                 return True
         return False
 
@@ -1131,39 +1955,148 @@ class EditorTabs(QWidget):
             self.tabs.tabBar().set_modified(idx, ed.is_modified)
             self.tabs.setTabToolTip(idx, ed.path + ("\n(unsaved changes)" if ed.is_modified else ""))
 
+    def save_editor(self, ed: CodeEditor) -> bool:
+        """Save one file; on failure say why and keep its changes (returns False)."""
+        try:
+            ed.save()
+        except OSError as exc:
+            message.error(self, f"Could not save “{os.path.basename(ed.path)}”",
+                          "Your changes are still in the editor; nothing was lost.",
+                          f"{ed.path}\n{exc.strerror or exc}", window_title="Save failed")
+            return False
+        return True
+
+    def resolve_unsaved(self, editors: list[CodeEditor]) -> bool:
+        """Ask about each unsaved file (Save / Don't Save / Cancel) before anything is closed.
+
+        Returns False - and closes nothing - when the person cancels or a save fails.
+        Discard decisions belong only to this close operation; a later Cancel never
+        leaves an editor marked for silent disposal."""
+        for ed in editors:
+            if not ed.is_modified:
+                continue
+            idx = self.tabs.indexOf(ed)
+            if idx >= 0:
+                self.tabs.setCurrentIndex(idx)
+            answer = message.ask_save(self, os.path.basename(ed.path), ed.path)
+            if answer == "cancel":
+                return False
+            if answer == "save" and not self.save_editor(ed):
+                return False
+        return True
+
     def close_tab(self, index: int) -> bool:
         ed = self.tabs.widget(index)
-        if isinstance(ed, CodeEditor) and ed.is_modified:
-            ans = QMessageBox.question(self, "Unsaved changes", f"Save changes to {os.path.basename(ed.path)}?",
-                                       QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
-            if ans == QMessageBox.Cancel:
-                return False
-            if ans == QMessageBox.Save:
-                ed.save()
+        return self._close_editors([ed]) if isinstance(ed, CodeEditor) else False
+
+    def _remove_tab(self, index: int, remember: bool = True) -> None:
+        ed = self.tabs.widget(index)
         if isinstance(ed, CodeEditor):
             ed.hide_popups()
+            if remember and ed.path:
+                line, column = ed.cursor_line_col()
+                self.closed_history.append((ed.path, line, column))
+                del self.closed_history[:-30]
         transient.dismiss_all("editor closed")
         self.tabs.removeTab(index)
         if ed:
             ed.deleteLater()
-        return True
+        self._update_tab_commands()
 
     def close_all(self) -> bool:
-        while self.tabs.count():
-            if not self.close_tab(0):
-                return False
+        """Close every tab; unsaved files are asked about first, and Cancel keeps them all open."""
+        return self._close_editors(self.editors())
+
+    def _close_editors(self, editors: list[CodeEditor]) -> bool:
+        editors = [ed for ed in editors if isinstance(ed, CodeEditor) and self.tabs.indexOf(ed) >= 0]
+        if not editors:
+            return True
+        if not self.resolve_unsaved([ed for ed in editors if ed.is_modified]):
+            return False
+        for ed in editors:
+            index = self.tabs.indexOf(ed)
+            if index >= 0:
+                self._remove_tab(index)
         return True
 
-    def save_current(self) -> None:
+    def close_others(self, index: int) -> bool:
+        target = self.tabs.widget(index)
+        if not isinstance(target, CodeEditor):
+            return False
+        return self._close_editors([ed for ed in self.editors() if ed is not target])
+
+    def close_saved(self) -> bool:
+        return self._close_editors([ed for ed in self.editors() if not ed.is_modified])
+
+    def close_left(self, index: int) -> bool:
+        if index < 0:
+            return False
+        return self._close_editors(self.editors()[:index])
+
+    def close_right(self, index: int) -> bool:
+        if index < 0:
+            return False
+        return self._close_editors(self.editors()[index + 1:])
+
+    def reopen_closed_tab(self) -> bool:
+        while self.closed_history:
+            path, line, column = self.closed_history.pop()
+            if os.path.isfile(path):
+                self.open_file(path, line, column)
+                self._update_tab_commands()
+                return True
+        self._update_tab_commands()
+        return False
+
+    def cycle_tab(self, direction: int) -> bool:
+        count = self.tabs.count()
+        if count < 2:
+            return False
+        self.tabs.setCurrentIndex((self.tabs.currentIndex() + direction) % count)
+        return True
+
+    def _target_editor(self) -> CodeEditor | None:
+        editor = self.tabs.widget(self._target_index())
+        return editor if isinstance(editor, CodeEditor) else None
+
+    def copy_path(self) -> bool:
+        ed = self._target_editor()
+        if ed is None:
+            return False
+        QApplication.clipboard().setText(ed.path)
+        return True
+
+    def copy_relative_path(self) -> bool:
+        ed = self._target_editor()
+        if ed is None:
+            return False
+        project = self.project_provider() if callable(self.project_provider) else None
+        QApplication.clipboard().setText(project.relpath(ed.path) if project is not None else os.path.basename(ed.path))
+        return True
+
+    def reveal_current(self) -> bool:
+        ed = self._target_editor()
+        if ed is None:
+            return False
+        self.revealRequested.emit(ed.path)
+        return True
+
+    def open_containing_directory(self) -> bool:
+        ed = self._target_editor()
+        if ed is None:
+            return False
+        QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(ed.path)))
+        return True
+
+    def save_current(self) -> bool:
         ed = self.current_editor()
-        if ed:
-            ed.save()
+        return self.save_editor(ed) if ed else True
 
     def save_all(self) -> int:
+        """Save every changed file; a file that cannot be saved is reported and stays unsaved."""
         n = 0
         for ed in self.editors():
-            if ed.is_modified:
-                ed.save()
+            if ed.is_modified and self.save_editor(ed):
                 n += 1
         return n
 
@@ -1172,24 +2105,34 @@ class EditorTabs(QWidget):
 
     def _current_changed(self, _idx: int) -> None:
         transient.dismiss_all("tab switched")
+        self.find_bar.editor_changed()
         ed = self.current_editor()
         self.currentFileChanged.emit(ed.path if ed else "")
         if ed:
             self.cursorMoved.emit(*ed.cursor_line_col())
+        self._update_tab_commands()
 
     # -------------------------------------------------------- breakpoints
     def _on_breakpoint(self, path: str, line: int, on: bool) -> None:
+        if self.breakpoint_manager is not None:
+            self.breakpointToggled.emit(path, line, on)
+            return
         bps = self.breakpoints.setdefault(os.path.normpath(path), set())
         (bps.add if on else bps.discard)(line)
         self.breakpointToggled.emit(path, line, on)
 
     def all_breakpoints(self) -> list[tuple[str, int]]:
+        if self.breakpoint_manager is not None:
+            return sorted((s.file, s.line) for s in self.breakpoint_manager.specs.values() if s.kind == "line")
         # open editors know the latest (edit-shifted) line numbers
         for ed in self.editors():
             self.breakpoints[os.path.normpath(ed.path)] = set(ed.breakpoints)
         return sorted((p, ln) for p, lines in self.breakpoints.items() for ln in lines)
 
     def clear_breakpoints(self) -> None:
+        if self.breakpoint_manager is not None:
+            self.breakpoint_manager.clear()
+            return
         self.breakpoints.clear()
         for ed in self.editors():
             ed.set_breakpoints(set())
@@ -1217,10 +2160,60 @@ class EditorTabs(QWidget):
                 ed.set_exec_line(0)
 
     # ------------------------------------------------------------ settings
-    def apply_settings(self, family: str, size: int, tab_width: int) -> None:
-        self.font_family, self.font_size, self.tab_width = family, size, tab_width
+    def effective_font_size(self) -> int:
+        return max(6, min(40, round(self.font_size * self.zoom_percent / 100)))
+
+    def _apply_effective_font(self) -> None:
+        size = self.effective_font_size()
         for ed in self.editors():
-            ed.apply_settings(family, size, tab_width)
+            cursor = QTextCursor(ed.textCursor())
+            first_block = ed.firstVisibleBlock().blockNumber()
+            ed.apply_settings(self.font_family, size, self.tab_width)
+            ed.setTextCursor(cursor)
+            if first_block > 0:
+                block = ed.document().findBlockByNumber(first_block)
+                if block.isValid():
+                    ed.verticalScrollBar().setValue(
+                        max(ed.verticalScrollBar().minimum(),
+                            round(ed.blockBoundingGeometry(block).translated(ed.contentOffset()).top())))
+
+    def apply_settings(self, family: str, size: int, tab_width: int, zoom: int | None = None) -> None:
+        self.font_family, self.font_size, self.tab_width = family, size, tab_width
+        if zoom is not None:
+            self.zoom_percent = max(60, min(250, int(zoom)))
+        self._apply_effective_font()
+
+    def set_zoom(self, percent: int) -> None:
+        value = max(60, min(250, int(percent)))
+        if value == self.zoom_percent:
+            return
+        self.zoom_percent = value
+        self._apply_effective_font()
+        self.zoomChanged.emit(self.zoom_percent, self.effective_font_size())
+
+    def zoom_in(self) -> None:
+        self.set_zoom(self.zoom_percent + 10)
+
+    def zoom_out(self) -> None:
+        self.set_zoom(self.zoom_percent - 10)
+
+    def reset_zoom(self) -> None:
+        self.set_zoom(100)
+
+    def _wheel_zoom(self, direction: int) -> None:
+        self.set_zoom(self.zoom_percent + (10 if direction > 0 else -10))
+
+    def set_word_wrap(self, on: bool) -> None:
+        """Wrap long lines at the editor width (every open and later opened file)."""
+        self.word_wrap = bool(on)
+        for ed in self.editors():
+            ed.set_word_wrap(self.word_wrap)
+
+    def set_show_whitespace(self, on: bool) -> None:
+        """Show spaces and tabs as faint marks (every open and later opened file)."""
+        self.show_whitespace = bool(on)
+        for ed in self.editors():
+            ed.set_show_whitespace(self.show_whitespace)
 
     def retheme(self) -> None:
         for i, ed in enumerate(self.editors()):

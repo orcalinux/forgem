@@ -58,6 +58,7 @@ class DebugSession(QObject):
         #: (normpath, line) -> GDB breakpoint number
         self.bp_numbers: dict[tuple[str, int], str] = {}
         self._initial_breakpoints: list[tuple[str, int]] = []
+        self.breakpoint_manager = None
         self.sim_plan = None
         self._serial_timer: QTimer | None = None
         self._serial_pos: dict[str, int] = {}
@@ -208,8 +209,14 @@ class DebugSession(QObject):
         if not self.simulated:
             self.message.emit("Program loaded.", "ok")
             self.ctl.monitor("reset halt")
-        for path, line in self._initial_breakpoints:
-            self.insert_breakpoint(path, line)
+        if self.breakpoint_manager is not None:
+            self.breakpoint_manager.install_startup(self._breakpoints_ready)
+        else:
+            for path, line in self._initial_breakpoints:
+                self.insert_breakpoint(path, line)
+            self._breakpoints_ready()
+
+    def _breakpoints_ready(self) -> None:
         if self.target.debug.run_to_main:
             self.ctl.break_insert("main", temporary=True)
             self.ctl.exec_continue()

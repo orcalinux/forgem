@@ -60,14 +60,17 @@ ACTIONS = {
     "a_rtos": "Show the RTOS panel: tick count, scheduler state and every FreeRTOS task.",
     "a_analyzer": "Logic Analyzer: plot variables, single bits and peripheral registers over time while the "
                   "program runs - like an oscilloscope connected to your code.",
-    "a_rtos_live": "Live RTOS graphs: which task runs over time, each task's share of the CPU, the tick rate.",
+    "a_rtos_live": "Sampled RTOS observations: task identity, observed sample share and tick history; not CPU utilization.",
     "a_run": "Continue running until a breakpoint or Halt.",
     "a_halt": "Stop the running program where it is.",
     "a_step_over": "Run the current line; function calls run without stopping inside them.",
     "a_step_into": "Run the current line, stopping inside a function it calls.",
     "a_step_out": "Run until the current function returns.",
     "a_reset_target": "Reset the target and stop at the start of the program.",
-    "a_toggle_bp": "Set or remove a breakpoint on the current line (or click the line number area).",
+    "a_toggle_bp": "Set or remove a breakpoint on the current line (or click the leftmost breakpoint lane).",
+    "a_enable_bp": "Enable or disable the breakpoint at the cursor without deleting its configuration.",
+    "a_bp_properties": "Edit the breakpoint's condition, ignore count and enabled state.",
+    "a_run_to_cursor": "Install a resolved temporary breakpoint and continue; remove it at the next stop.",
     "a_clear_bps": "Remove all breakpoints.",
     "a_settings": "Tool paths (GCC, GDB, OpenOCD, pyOCD, simulators), editor font and theme.",
     "a_packs": "Browse and install CMSIS packs: more chips, SVD register files and software components.",
@@ -92,13 +95,18 @@ DOCKS = {
     "console": "GDB console: type any GDB command. Serial output of the simulated chip appears here too.",
     "watch": "Local variables and the expressions you add (e.g. g_ticks, *ptr, buf[3]); refreshed at each stop.",
     "stack": "The chain of function calls that led to the current line. Double-click a frame to see it.",
+    "breakpoints": "Configured source, function, address and data breakpoints. Enable or disable a row, "
+                   "edit conditions and ignore counts, or inspect GDB installation status and hit counts.",
     "memory": "Raw memory as hex and text, from any address or expression.",
     "peripherals": "The chip's peripheral registers and their bit fields, from its SVD file. Expand a "
                    "peripheral to read it; double-click a value to change it.",
     "rtos": "FreeRTOS: the system tick, the scheduler and every task with its state, priority and stack use; "
-            "the Live graphs tab shows which task runs over time and the CPU share.",
+            "the Live graphs tab shows sampled task identity and observed sample share, not CPU utilization.",
     "analyzer": "Logic Analyzer: add variables (g_counter), bits (g_flags.3), registers (GPIOC.ODR.13) or "
                 "addresses and watch them change over time while the program runs.",
+    "search": "Find in Files (Ctrl+Shift+F) and Replace in Files (Ctrl+Shift+H) across the project. Build "
+              "output, binaries and version-control folders are skipped. Replacements are previewed first "
+              "and every changed file is backed up under .forgem/backups.",
 }
 
 FIELDS = {
@@ -152,7 +160,11 @@ FIELDS = {
     "Theme:": "Dark or light.",
     "Editor font:": "Font family of the code editor.",
     "Font size:": "Size of the code editor font.",
+    "Editor zoom:": "Zoom of the code editor only, as a percentage of the font size. Ctrl+Plus, Ctrl+Minus "
+                    "and Ctrl+mouse wheel change it; Ctrl+0 resets it to 100%.",
     "Tab width:": "Spaces inserted for a Tab.",
+    "Interface size:": "Makes the whole IDE larger or smaller - useful on a laptop screen where icons look "
+                       "small. Restart ForgeM to apply it.",
     "Parallel jobs:": "How many files compile at the same time (0 = one per CPU core).",
 }
 
@@ -179,7 +191,9 @@ def apply_dock_tips(docks: dict) -> None:
         text = DOCKS.get(key)
         if text:
             dock.setToolTip(rich_tip(dock.windowTitle(), text))
-            dock.toggleViewAction().setToolTip(text)
+            dock.toggleViewAction().setToolTip(
+                text + " A checkmark in View means the panel is open; choosing it while it is "
+                       "tabbed behind another panel brings it to the front.")
             dock.toggleViewAction().setStatusTip(text)
 
 

@@ -1,0 +1,15 @@
+{% extends "main.html" %}
+
+{% block content %}
+  <h1>Page not found</h1>
+  <p class="fm-lede">
+    Error 404: the link points to an article that is not part of this ForgeM release. It may
+    have been renamed or moved. Search for the topic with the box at the top, or continue from
+    one of these pages.
+  </p>
+  <ul>
+    <li><a href="{{ 'index.html' | url }}">Documentation home</a></li>
+    <li><a href="{{ 'getting-started/index.html' | url }}">Getting started</a></li>
+    <li><a href="{{ 'troubleshooting/index.html' | url }}">Troubleshooting</a></li>
+  </ul>
+{% endblock %}

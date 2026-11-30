@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QGridLayout, QHBoxLay
 
 from forgem.core import simulator
 from forgem.core.toolchain import detect
+from forgem.ui.design import SPACE
 
 
 class Cancelled(Exception):
@@ -87,14 +88,14 @@ class InstallDialog(QDialog):
                        "installed into ForgeM's own folder - no administrator password is needed.")
         intro.setWordWrap(True)
         lay = QVBoxLayout(self)
-        lay.setSpacing(12)
+        lay.setSpacing(SPACE["lg"])
         lay.addWidget(intro)
 
         for key, name, size, desc, _fn in TOOLS:
             card = QFrame()
             card.setObjectName("actionCard")
             g = QGridLayout(card)
-            g.setContentsMargins(14, 12, 14, 12)
+            g.setContentsMargins(SPACE["xl"], SPACE["lg"], SPACE["xl"], SPACE["lg"])
             check = QCheckBox(name)
             check.setObjectName("cardTitle")
             check.setChecked(not present[key])

@@ -1,0 +1,6 @@
+Debian GNU/Linux 13 (trixie) (amd64)
+installed: forgem 0.4.0
+installed: python3-pyside6.qtwebenginewidgets 6.8.2.1-4
+3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+PySide6 6.8.2.1 Qt 6.8.2
+desktop-file-validate: ok

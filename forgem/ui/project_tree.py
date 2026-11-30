@@ -10,29 +10,31 @@ from __future__ import annotations
 import os
 from html import escape
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QAction, QFont, QPalette
-from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMenu, QMessageBox,
+from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMenu,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from forgem.core.project import Project
-from forgem.ui import themes
+from forgem.ui.design import SIZE
+from forgem.ui import message, themes
+from forgem.ui.filetypes import classify, folder_icon, folder_type
 from forgem.ui.icons import file_icon, icon
 
 ROLE_KIND = Qt.UserRole        # "project" | "group" | "file"
 ROLE_VALUE = Qt.UserRole + 1   # group name or relative file path
 
-
-_KIND_NAMES = {"c": "C source", "cxx": "C++ source", "asm": "assembler source", "header": "header",
-               "object": "object file", "library": "library", "other": "file"}
+ADD_FILES_FILTER = (
+    "Project files (*.c *.cpp *.cc *.cxx *.h *.hpp *.hh *.hxx *.s *.S *.asm *.inc *.a *.lib *.o *.obj "
+    "*.ld *.lds *.py *.cfg *.gdb *.svd *.json *.yaml *.yml *.toml *.txt *.md *.cmake *.mk Makefile);;"
+    "C / C++ sources (*.c *.cpp *.cc *.cxx);;Headers (*.h *.hpp *.hh *.hxx);;All files (*)")
 
 
 def _file_tip(path: str, rel: str) -> str:
     """Hover text for a file: name, kind, folder, size and last change."""
     import time
-    from forgem.core.project import file_kind
     lines = [f"<b>{escape(os.path.basename(rel))}</b> &nbsp;<span style='color:gray'>"
-             f"{_KIND_NAMES.get(file_kind(rel), 'file')}</span>", escape(path)]
+             f"{escape(classify(rel).label)}</span>", escape(path)]
     try:
         st = os.stat(path)
         with open(path, "rb") as fh:
@@ -65,6 +67,7 @@ class ProjectTree(QWidget):
         self.tree.setHeaderHidden(True)
         self.tree.setMouseTracking(True)          # hover highlight follows the mouse
         self.tree.setIndentation(16)
+        self.tree.setIconSize(QSize(SIZE["tree_icon"], SIZE["tree_icon"]))
         self.tree.setAnimated(True)
         # The style sheet paints the whole row - indent (branch) area included - in one
         # selection colour (show-decoration-selected), so no palette override is needed.
@@ -72,6 +75,8 @@ class ProjectTree(QWidget):
         self.tree.customContextMenuRequested.connect(self._context_menu)
         self.tree.itemActivated.connect(self._activated)
         self.tree.itemDoubleClicked.connect(self._activated)
+        self.tree.itemExpanded.connect(self._sync_group_icon)
+        self.tree.itemCollapsed.connect(self._sync_group_icon)
         self.tree.setDragDropMode(QTreeWidget.NoDragDrop)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -110,11 +115,12 @@ class ProjectTree(QWidget):
         excluded = set(tgt.excluded_files)
         for g in p.groups:
             gi = QTreeWidgetItem([g.name])
-            gi.setIcon(0, icon("folder"))
+            gi.setIcon(0, folder_icon(g.name, True))
             gi.setData(0, ROLE_KIND, "group")
             gi.setData(0, ROLE_VALUE, g.name)
             built = sum(1 for f in g.files if f not in excluded)
-            gi.setToolTip(0, f"<b>Group {escape(g.name)}</b><br>{len(g.files)} file(s), {built} built in "
+            gi.setToolTip(0, f"<b>{escape(folder_type(g.name)[1])} group · {escape(g.name)}</b><br>"
+                             f"{len(g.files)} file(s), {built} built in "
                              f"this target<br><i>Right-click to add files or rename</i>")
             root.addChild(gi)
             for rel in g.files:
@@ -136,6 +142,10 @@ class ProjectTree(QWidget):
                 gi.addChild(fi)
         self.tree.expandAll()
 
+    def _sync_group_icon(self, item: QTreeWidgetItem) -> None:
+        if item.data(0, ROLE_KIND) == "group":
+            item.setIcon(0, folder_icon(item.data(0, ROLE_VALUE), item.isExpanded()))
+
     def _target_selected(self, name: str) -> None:
         if self.project and name and name != self.project.active_target:
             self.project.active_target = name
@@ -154,26 +164,77 @@ class ProjectTree(QWidget):
         name, ok = QInputDialog.getText(self, "New group", "Group name:")
         if ok and name.strip():
             if self.project.group(name.strip()):
-                QMessageBox.information(self, "New group", "A group with that name already exists.")
+                message.info(self, "This group already exists", "Choose another name for the new group.",
+                             window_title="New group")
                 return
             self.project.group(name.strip(), create=True)
             self._changed()
 
+    def selected_group(self) -> str | None:
+        """The group of the selected tree item (a file's own group), or None."""
+        item = self.tree.currentItem()
+        if item and item.data(0, ROLE_KIND) == "file":
+            item = item.parent()
+        if item and item.data(0, ROLE_KIND) == "group":
+            return item.data(0, ROLE_VALUE)
+        return None
+
+    def new_file(self, group: str | None = None) -> None:
+        if not self.project:
+            return
+        from forgem.ui.file_dialogs import NewFileDialog
+        dialog = NewFileDialog(self.project, group or self.selected_group(), self)
+        if dialog.exec() != QDialog.Accepted:
+            return
+        try:
+            self.create_file(dialog.path, dialog.group_name)
+        except OSError as exc:
+            message.error(self, "Could not create the file", str(exc),
+                          "Choose a writable directory and try again.")
+
+    def create_file(self, path: str, group: str) -> None:
+        """Create without overwriting, register, persist, reveal, then open the file."""
+        if not self.project:
+            return
+        path = os.path.abspath(path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            with open(path, "x", encoding="utf-8"):
+                pass
+        except FileExistsError:
+            if not os.path.isfile(path):
+                raise
+        relative = self.project.add_file(group, path)
+        self._changed()
+        self.reveal_file(relative)
+        self.openFileRequested.emit(path)
+
+    def reveal_file(self, relative: str) -> None:
+        root = self.tree.topLevelItem(0)
+        if root is None:
+            return
+        for group_index in range(root.childCount()):
+            group = root.child(group_index)
+            for file_index in range(group.childCount()):
+                item = group.child(file_index)
+                if item.data(0, ROLE_VALUE) == relative:
+                    group.setExpanded(True)
+                    self.tree.setCurrentItem(item)
+                    self.tree.scrollToItem(item)
+                    return
+
     def add_files(self, group: str | None = None) -> None:
         if not self.project:
             return
-        if group is None:
-            names = [g.name for g in self.project.groups] or ["Source"]
-            group, ok = QInputDialog.getItem(self, "Add files", "Add to group:", names, 0, True)
-            if not ok or not group:
-                return
+        from forgem.ui.file_dialogs import group_directory, group_for
+        group = group or self.selected_group() or group_for(self.project, "x.c")
         files, _ = QFileDialog.getOpenFileNames(
-            self, f"Add files to '{group}'", self.project.directory,
-            "Sources (*.c *.cpp *.cc *.cxx *.h *.hpp *.s *.S *.asm *.a *.o *.ld);;All files (*)")
+            self, f"Add Existing Files to '{group}'", group_directory(self.project, group), ADD_FILES_FILTER)
         for f in files:
             self.project.add_file(group, f)
         if files:
             self._changed()
+            self.reveal_file(self.project.relpath(files[-1]))
 
     def remove_item(self, item: QTreeWidgetItem) -> None:
         if not self.project:
@@ -183,9 +244,10 @@ class ProjectTree(QWidget):
             self.project.remove_file(value)
         elif kind == "group":
             g = self.project.group(value)
-            if g and g.files and QMessageBox.question(
-                    self, "Remove group", f"Remove group '{value}' and its {len(g.files)} file(s) from the "
-                                          "project? (Files on disk are kept.)") != QMessageBox.Yes:
+            if g and g.files and not message.confirm(
+                    self, f"Remove the group “{value}”?",
+                    f"Its {len(g.files)} file(s) leave the project.", "The files on disk are kept.",
+                    action="Remove Group", destructive=True, window_title="Remove group"):
                 return
             self.project.remove_group(value)
         else:
@@ -223,20 +285,22 @@ class ProjectTree(QWidget):
         menu = QMenu(self)
         kind = item.data(0, ROLE_KIND) if item else "project"
         if kind == "file":
-            menu.addAction("Open", lambda: self._activated(item))
+            menu.addAction(icon("open"), "Open", lambda: self._activated(item))
             excluded = item.data(0, ROLE_VALUE) in self.project.target().excluded_files
             menu.addAction("Include in build" if excluded else "Exclude from this target",
                            lambda: self.toggle_exclude(item))
             menu.addSeparator()
-            menu.addAction("Remove from project", lambda: self.remove_item(item))
+            menu.addAction(icon("close"), "Remove from project", lambda: self.remove_item(item))
         elif kind == "group":
-            menu.addAction(icon("new"), "Add files...", lambda: self.add_files(item.data(0, ROLE_VALUE)))
-            menu.addAction("Rename group...", lambda: self.rename_group(item))
+            menu.addAction(icon("new"), "New File…", lambda: self.new_file(item.data(0, ROLE_VALUE)))
+            menu.addAction(icon("open"), "Add Existing Files…", lambda: self.add_files(item.data(0, ROLE_VALUE)))
+            menu.addAction(icon("settings"), "Rename group...", lambda: self.rename_group(item))
             menu.addSeparator()
-            menu.addAction("Remove group", lambda: self.remove_item(item))
+            menu.addAction(icon("close"), "Remove group", lambda: self.remove_item(item))
         else:
+            menu.addAction(icon("new"), "New File…", self.new_file)
             menu.addAction(icon("folder"), "New group...", self.add_group)
-            menu.addAction(icon("new"), "Add files...", lambda: self.add_files())
+            menu.addAction(icon("open"), "Add Existing Files…", lambda: self.add_files())
             menu.addSeparator()
             act = QAction(icon("settings"), "Project options...", menu)
             act.triggered.connect(self.optionsRequested)

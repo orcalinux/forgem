@@ -1,0 +1,6 @@
+forgem (@VERSION@) unstable; urgency=medium
+
+  * Establish distribution-Python Debian packaging with offline documentation.
+  * Depend on compatible system PySide6 and Qt WebEngine modules.
+
+ -- @MAINTAINER@  @DATE@

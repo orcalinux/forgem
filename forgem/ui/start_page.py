@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEd
 from forgem import APP_NAME, __version__
 from forgem.ui import themes
 from forgem.ui.icons import icon
+from forgem.ui.design import SPACE
 
 
 def _ago(ts: float) -> str:
@@ -85,8 +86,8 @@ class Banner(QWidget):
         self.setMinimumHeight(132)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.pills: list[tuple[str, bool]] = []
-        logo = QLabel()
-        logo.setPixmap(icon("app").pixmap(72, 72))
+        logo = self.logo = QLabel()
+        logo.setPixmap(icon("logo_mark").pixmap(72, 72))
         title = QLabel(f"{APP_NAME}")
         title.setObjectName("bannerTitle")
         sub = QLabel("Open-source IDE for Arm Cortex-M  ·  build · flash · debug · simulate")
@@ -94,7 +95,7 @@ class Banner(QWidget):
         ver = QLabel(f"v{__version__}")
         ver.setObjectName("bannerChip")
         text = QVBoxLayout()
-        text.setSpacing(2)
+        text.setSpacing(SPACE["xxs"])
         row = QHBoxLayout()
         row.addWidget(title)
         row.addWidget(ver, 0, Qt.AlignVCenter)
@@ -104,15 +105,16 @@ class Banner(QWidget):
         text.addWidget(sub)
         text.addStretch(1)
         self.status = QHBoxLayout()
-        self.status.setSpacing(6)
+        self.status.setSpacing(SPACE["sm"])
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(24, 16, 24, 16)
-        lay.setSpacing(18)
+        lay.setContentsMargins(SPACE["xxl"], SPACE["xl"], SPACE["xxl"], SPACE["xl"])
+        lay.setSpacing(SPACE["xl"])
         lay.addWidget(logo)
         lay.addLayout(text, 1)
         lay.addLayout(self.status)
 
     def set_tools(self, tools: list[tuple[str, bool]]) -> None:
+        self.logo.setPixmap(icon("logo_mark").pixmap(72, 72))
         while self.status.count():
             w = self.status.takeAt(0).widget()
             if w:
@@ -120,7 +122,7 @@ class Banner(QWidget):
         for name, ok in tools:
             pill = ClickCard("pillOk" if ok else "pillMissing")
             pl = QHBoxLayout(pill)
-            pl.setContentsMargins(11, 4, 11, 4)
+            pl.setContentsMargins(SPACE["lg"], SPACE["xs"], SPACE["lg"], SPACE["xs"])
             txt = QLabel(("✓ " if ok else "✗ ") + name)
             txt.setObjectName("pillText")
             pl.addWidget(txt)
@@ -178,6 +180,7 @@ def action_card(ic: str, title: str, subtitle: str, slot, tip: str = "") -> Clic
     card.setMinimumSize(QSize(230, 84))
     ico = QLabel()
     ico.setPixmap(icon(ic).pixmap(30, 30))
+    ico.setProperty("iconName", ic)
     ico.setObjectName("cardIcon")
     ico.setFixedSize(46, 46)
     ico.setAlignment(Qt.AlignCenter)
@@ -187,13 +190,13 @@ def action_card(ic: str, title: str, subtitle: str, slot, tip: str = "") -> Clic
     s.setObjectName("cardSub")
     s.setWordWrap(True)
     text = QVBoxLayout()
-    text.setSpacing(2)
+    text.setSpacing(SPACE["xxs"])
     text.addWidget(t)
     text.addWidget(s)
     text.addStretch(1)
     lay = QHBoxLayout(card)
-    lay.setContentsMargins(14, 12, 14, 12)
-    lay.setSpacing(12)
+    lay.setContentsMargins(SPACE["xl"], SPACE["lg"], SPACE["xl"], SPACE["lg"])
+    lay.setSpacing(SPACE["lg"])
     lay.addWidget(ico, 0, Qt.AlignTop)
     lay.addLayout(text, 1)
     card.clicked.connect(slot)
@@ -207,14 +210,16 @@ class RecentCard(ClickCard):
         super().__init__("recentCard", parent)
         self.path = path
         info = project_summary(path)
+        self.missing = not info["exists"]
         self.search_text = " ".join([info["name"], info["device"], path]).lower()
         self.setToolTip(f"<b>{info['name']}</b><br>{path}<br>"
                         + (f"Chip: {info['device']} · target {info['target']}<br>" if info["device"] else "")
-                        + ("<i>Click to open</i>" if info["exists"] else "<i>This file no longer exists</i>"))
+                        + ("<i>Click to open</i>" if info["exists"]
+                           else "<i>This file no longer exists. Click to remove it from the list.</i>"))
         name = QLabel(info["name"])
         name.setObjectName("cardTitle")
         chips = QHBoxLayout()
-        chips.setSpacing(6)
+        chips.setSpacing(SPACE["sm"])
         chips.addWidget(name)
         for text in (info["device"], info["target"], "simulator" if info["kind"] == "simulator" else ""):
             if text:
@@ -229,7 +234,7 @@ class RecentCard(ClickCard):
         where.setObjectName("cardSub")
         where.setToolTip(path)
         text = QVBoxLayout()
-        text.setSpacing(3)
+        text.setSpacing(SPACE["xs"])
         text.addLayout(chips)
         text.addWidget(where)
         ico = QLabel()
@@ -237,19 +242,26 @@ class RecentCard(ClickCard):
         ico.setObjectName("cardIcon")
         ico.setFixedSize(40, 40)
         ico.setAlignment(Qt.AlignCenter)
-        rm = QToolButton(text="✕")
+        from forgem.ui.widgets import danger_button
+        rm = danger_button("close", "Remove from this list (the project stays on disk)")
+        rm.setIconSize(QSize(14, 14))
         rm.setObjectName("cardRemove")
         rm.setToolTip("Remove from this list (the project stays on disk)")
+        rm.setAccessibleName(f"Remove {info['name']} from recent projects")
         rm.setAutoRaise(True)
         rm.clicked.connect(lambda: self.removeRequested.emit(self.path))
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 10, 8, 10)
-        lay.setSpacing(12)
+        lay.setContentsMargins(SPACE["lg"], SPACE["lg"], SPACE["md"], SPACE["lg"])
+        lay.setSpacing(SPACE["lg"])
         lay.addWidget(ico)
         lay.addLayout(text, 1)
         lay.addWidget(rm, 0, Qt.AlignTop)
-        if not info["exists"]:
-            self.setEnabled(False)
+        self.remove_button = rm
+        if self.missing:
+            # Do not disable the card: a disabled parent disables its remove button too, which
+            # left missing projects stuck in the list.  Dim it instead and keep it actionable.
+            self.setProperty("missing", True)
+            name.setProperty("role", "secondary")
 
 
 class StartPage(QWidget):
@@ -285,7 +297,7 @@ class StartPage(QWidget):
              "FreeRTOS."),
         ]
         grid = QGridLayout()
-        grid.setSpacing(12)
+        grid.setSpacing(SPACE["lg"])
         for i, (ic, title, sub, slot, tip) in enumerate(actions):
             grid.addWidget(action_card(ic, title, sub, slot, tip), i // 2, i % 2)
         left = QVBoxLayout()
@@ -313,7 +325,7 @@ class StartPage(QWidget):
         rh.addStretch(1)
         rh.addWidget(self.search)
         self.recent_box = QVBoxLayout()
-        self.recent_box.setSpacing(8)
+        self.recent_box.setSpacing(SPACE["md"])
         self.recent_box.setContentsMargins(0, 0, 0, 0)
         recent_holder = QWidget()
         recent_holder.setObjectName("recentHolder")
@@ -333,14 +345,14 @@ class StartPage(QWidget):
         self.cards: list[RecentCard] = []
 
         body = QHBoxLayout()
-        body.setSpacing(28)
+        body.setSpacing(SPACE["xxl"])
         body.addLayout(left, 5)
         body.addLayout(right, 6)
         content = QWidget()
         content.setMaximumWidth(1180)
         cl = QVBoxLayout(content)
-        cl.setContentsMargins(28, 24, 28, 20)
-        cl.setSpacing(22)
+        cl.setContentsMargins(SPACE["xxl"], SPACE["xxl"], SPACE["xxl"], SPACE["xl"])
+        cl.setSpacing(SPACE["xxl"])
         cl.addWidget(self.banner)
         cl.addLayout(body, 1)
         foot = QLabel("Tip: every panel can be dragged, tabbed or floated · F7 build · F8 download · "
@@ -368,6 +380,10 @@ class StartPage(QWidget):
         outer.addWidget(area)
 
     def refresh(self, recent: list[str], tools: list[tuple[str, bool]] | None = None) -> None:
+        for label in self.findChildren(QLabel):
+            name = label.property("iconName")
+            if name:
+                label.setPixmap(icon(name).pixmap(30, 30))
         if tools is not None:
             self.banner.set_tools(tools)
         for c in self.cards:
@@ -377,7 +393,10 @@ class StartPage(QWidget):
             self.recent_box.takeAt(0)
         for p in recent:
             card = RecentCard(p)
-            card.clicked.connect(lambda p=p: self.window_.open_project(p))
+            if card.missing:
+                card.clicked.connect(lambda p=p: self._remove_missing(p))
+            else:
+                card.clicked.connect(lambda p=p: self.window_.open_project(p))
             card.removeRequested.connect(self._remove)
             self.recent_box.addWidget(card)
             self.cards.append(card)
@@ -389,6 +408,14 @@ class StartPage(QWidget):
         t = text.strip().lower()
         for c in self.cards:
             c.setVisible(not t or t in c.search_text)
+
+    def _remove_missing(self, path: str) -> None:
+        from forgem.ui import message
+        if message.confirm(self, "Project not found",
+                           "This project was moved, renamed or deleted, so it cannot be opened.",
+                           path, action="Remove from List", kind="warning",
+                           window_title="Recent projects"):
+            self._remove(path)
 
     def _remove(self, path: str) -> None:
         s = self.window_.settings

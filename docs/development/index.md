@@ -1,0 +1,15 @@
+# Develop ForgeM
+
+Keep engineering logic separate from presentation. User workflows are documented
+in the [User guide](../user-guide/index.md); internal contracts belong here.
+
+- [Architecture](architecture.md): application layers, commands and visualization.
+- [UI quality standard](ui-quality-standard.md): component acceptance contracts.
+- [UI module registry](ui-module-registry.md): adoption matrix, exceptions and breakpoint architecture.
+- [Documentation](documentation.md): strict build, offline resources and security.
+- [Packaging](packaging.md): Debian installation layout and dependency policy.
+- [Testing](testing.md): functional, visual and installed-package verification.
+- [Roadmap](roadmap.md): unsupported advanced capabilities and prerequisites.
+
+The repository's production-readiness queue tracks evidence and limitations. An
+implemented panel or passing unit test alone is not proof of a complete workflow.

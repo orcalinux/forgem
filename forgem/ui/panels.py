@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPla
 from forgem.core.diagnostics import Diagnostic, parse_line
 from forgem.ui import themes
 from forgem.ui.editor import editor_font
+from forgem.ui.design import SPACE
 
 
 class LogView(QTextEdit):
@@ -80,7 +81,7 @@ class OutputPanel(QWidget):
         clear = QToolButton(text="Clear")
         clear.clicked.connect(self.log.clear)
         bar = QHBoxLayout()
-        bar.setContentsMargins(4, 2, 4, 2)
+        bar.setContentsMargins(SPACE["xs"], SPACE["xxs"], SPACE["xs"], SPACE["xxs"])
         bar.addStretch(1)
         bar.addWidget(clear)
         lay = QVBoxLayout(self)
@@ -132,8 +133,8 @@ class BuildPanel(QWidget):
         self.problems_button.toggled.connect(self._show_problems)
         self.problems_button.hide()
         top = QHBoxLayout(header)
-        top.setContentsMargins(12, 6, 8, 6)
-        top.setSpacing(8)
+        top.setContentsMargins(SPACE["lg"], SPACE["sm"], SPACE["md"], SPACE["sm"])
+        top.setSpacing(SPACE["md"])
         top.addWidget(self.status_icon, 0, Qt.AlignVCenter)
         top.addWidget(self.summary, 0, Qt.AlignVCenter)
         top.addWidget(self.facts, 1, Qt.AlignVCenter)
@@ -265,10 +266,10 @@ class DebugConsole(QWidget):
         self.history: list[str] = []
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(2)
+        lay.setSpacing(SPACE["xxs"])
         lay.addWidget(self.view, 1)
         row = QHBoxLayout()
-        row.setContentsMargins(4, 0, 4, 4)
+        row.setContentsMargins(SPACE["xs"], 0, SPACE["xs"], SPACE["xs"])
         prompt = QLabel("(gdb)")
         prompt.setFont(QFont(self.input.font()))
         row.addWidget(prompt)

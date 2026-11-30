@@ -1,0 +1,62 @@
+[
+  {
+    "state": "acquisition-active",
+    "target": "running",
+    "start_enabled": true,
+    "start_text": "Stop",
+    "pause_enabled": true,
+    "pause_text": "Pause View",
+    "clear_enabled": true,
+    "export_enabled": true,
+    "window": "5 s",
+    "samples": 254
+  },
+  {
+    "state": "acquisition-paused-view",
+    "target": "running",
+    "start_enabled": true,
+    "start_text": "Stop",
+    "pause_enabled": true,
+    "pause_text": "Resume View",
+    "clear_enabled": true,
+    "export_enabled": true,
+    "window": "5 s",
+    "samples": 265
+  },
+  {
+    "state": "acquisition-resumed-view",
+    "target": "running",
+    "start_enabled": true,
+    "start_text": "Stop",
+    "pause_enabled": true,
+    "pause_text": "Pause View",
+    "clear_enabled": true,
+    "export_enabled": true,
+    "window": "5 s",
+    "samples": 280
+  },
+  {
+    "state": "acquisition-stopped",
+    "target": "running",
+    "start_enabled": true,
+    "start_text": "Start",
+    "pause_enabled": false,
+    "pause_text": "Pause View",
+    "clear_enabled": true,
+    "export_enabled": true,
+    "window": "5 s",
+    "samples": 293
+  },
+  {
+    "state": "acquisition-disconnected-recording",
+    "target": "disconnected",
+    "start_enabled": false,
+    "start_text": "Start",
+    "pause_enabled": false,
+    "pause_text": "Pause View",
+    "clear_enabled": true,
+    "export_enabled": true,
+    "window": "5 s",
+    "samples": 293
+  }
+]

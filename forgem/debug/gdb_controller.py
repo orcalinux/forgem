@@ -219,6 +219,29 @@ class GdbController:
     def evaluate(self, expr: str, cb: Callback) -> int:
         return self.send(f"-data-evaluate-expression {mi_quote(expr)}", cb)
 
+    # ---------------------------------------------------- variable objects
+    # A variable object ("varobj") lets GDB expand structures and arrays
+    # lazily.  Each object must be deleted again; the inspector deletes the
+    # ones it no longer shows.
+    #
+    # GDB/MI's FRAME token is "*" (current frame), "@" (floating), or a frame
+    # address; it is not a stack level such as 0 or 1.
+    # The inspector selects the frame with -stack-select-frame first and lets
+    # the object follow the current frame.
+    def var_create(self, expr: str, frame: str | None = None, name: str = "-",
+                   cb: Callback | None = None) -> int:
+        return self.send(f"-var-create {name} {frame or '*'} {mi_quote(expr)}", cb)
+
+    def var_list_children(self, name: str, cb: Callback, from_index: int = 0, to_index: int = -1) -> int:
+        span = f" {from_index} {to_index}" if to_index >= 0 else ""
+        return self.send(f"-var-list-children --all-values {mi_quote(name)}{span}", cb)
+
+    def var_path_expression(self, name: str, cb: Callback) -> int:
+        return self.send(f"-var-info-path-expression {mi_quote(name)}", cb)
+
+    def var_delete(self, name: str) -> int:
+        return self.send(f"-var-delete {mi_quote(name)}")
+
     def register_names(self, cb: Callback) -> int:
         return self.send("-data-list-register-names", cb)
 
@@ -261,6 +284,24 @@ def variables_from(rec: MiRecord) -> list[Variable]:
             out.append(Variable(str(v.get("name", "")), str(v.get("value", "{...}")),
                                 str(v.get("type", "")), v.get("arg") == "1"))
     return out
+
+
+def var_object_from(d: dict[str, Any], expression: str = "", kind: str = "ok") -> "VarObject":
+    from forgem.debug.variables import VarObject
+    return VarObject(
+        name=str(d.get("name", "")),
+        expression=expression,
+        type=str(d.get("type", "")),
+        value=str(d.get("value", "")),
+        address=str(d.get("addr", "")),
+        children=_int(d.get("numchild", 0)),
+        kind=kind,
+    )
+
+
+def var_child_records(rec: MiRecord) -> list[dict[str, Any]]:
+    """Raw ``children`` entries from ``-var-list-children``."""
+    return [c for c in rec.results.get("children", []) if isinstance(c, dict)]
 
 
 def breakpoint_from(rec_or_dict: MiRecord | dict[str, Any]) -> Breakpoint:

@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractButton, QTabBar, QTabWidget, QWidget
 
 from forgem.ui import themes
@@ -39,13 +39,11 @@ class TabCloseButton(QAbstractButton):
         self.setToolTip("Close (Ctrl+W) · middle-click a tab also closes it")
         self.setAttribute(Qt.WA_Hover, True)
         self.setFocusPolicy(Qt.NoFocus)
+        self.setAccessibleName("Close editor tab")
         self.clicked.connect(self._close)
 
     def _index(self) -> int:
-        for i in range(self.bar.count()):
-            if self.bar.tabButton(i, QTabBar.RightSide) is self:
-                return i
-        return -1
+        return self.bar.close_button_index(self)
 
     def _close(self) -> None:
         i = self._index()
@@ -106,7 +104,7 @@ class ModernTabBar(QTabBar):
     * other tabs: secondary text on the strip, with short dividers between them.
     """
 
-    PAD_L, ICON, GAP, CLOSE_GAP, PAD_R = 12, 16, 7, 8, 7
+    PAD_L, ICON, GAP, CLOSE_GAP, PAD_R = 11, 18, 7, 8, 7
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -114,6 +112,7 @@ class ModernTabBar(QTabBar):
         self.hovered = -1
         self._press_x: float | None = None
         self._dragging = False
+        self._close_buttons: dict[int, TabCloseButton] = {}
         self.setMouseTracking(True)
         self.setAttribute(Qt.WA_Hover, True)
         self.setElideMode(Qt.ElideMiddle)
@@ -123,7 +122,7 @@ class ModernTabBar(QTabBar):
         self.setDocumentMode(True)
         self.setDrawBase(False)
         self.setIconSize(QSize(self.ICON, self.ICON))
-        self.currentChanged.connect(lambda _i: self._repaint_buttons())
+        self.currentChanged.connect(self._selection_changed)
 
     # ------------------------------------------------------------------ geometry
     def _height(self) -> int:
@@ -139,8 +138,10 @@ class ModernTabBar(QTabBar):
         return QSize(max(96, min(260, fixed + text_w)), self._height())
 
     def minimumTabSizeHint(self, index: int) -> QSize:  # noqa: N802
-        s = self.tabSizeHint(index)
-        return QSize(min(s.width(), 96), s.height())
+        # Never squeeze names to fit: QTabBar shrinks tabs to this width before it
+        # shows scroll buttons, which turned "startup.c" into "s…c".  Overflow
+        # scrolls instead, and the open-files list reaches every tab.
+        return self.tabSizeHint(index)
 
     def tabLayoutChange(self) -> None:  # noqa: N802
         super().tabLayoutChange()
@@ -151,35 +152,121 @@ class ModernTabBar(QTabBar):
         self._place_buttons()
 
     def _place_buttons(self) -> None:
-        """Close buttons sit PAD_R from the tab's right edge, centred vertically."""
+        """Put every close control in its one deterministic slot.
+
+        QTabBar runs its own button layout when the selected tab changes, and its
+        style-derived position differs slightly from the slot the tab geometry
+        reserves.  We therefore place on selection, tab insertion/move, resize,
+        and immediately before painting.  Every placement is synchronous; there
+        is no timer or later correction that could show as a visible pop.
+        """
         for i in range(self.count()):
-            b = self.tabButton(i, QTabBar.RightSide)
+            b = self._close_buttons.get(i)
             if b is None:
-                continue
+                b = TabCloseButton(self)
+                self._close_buttons[i] = b
             r = self.tabRect(i)
-            b.move(r.right() + 1 - self.PAD_R - b.width(), r.top() + (r.height() - b.height()) // 2)
+            target = QRectF(
+                r.right() + 1 - self.PAD_R - b.width(),
+                r.top() + (r.height() - b.height()) / 2,
+                b.width(), b.height())
+            if b.geometry() != target.toRect():
+                b.setGeometry(target.toRect())
+            b.setAccessibleName(f"Close {self.tabText(i)}")
+            b.setVisible(r.intersects(self.rect()))
+            b.raise_()
 
     def tabInserted(self, index: int) -> None:  # noqa: N802
         super().tabInserted(index)
-        self.setTabButton(index, QTabBar.RightSide, TabCloseButton(self))
+        self._close_buttons = {(i + 1 if i >= index else i): button
+                               for i, button in self._close_buttons.items()}
+        self._close_buttons[index] = TabCloseButton(self)
+        self._place_buttons()
+
+    def tabMoved(self, from_index: int, to_index: int) -> None:  # noqa: N802
+        super().tabMoved(from_index, to_index)
+        buttons = dict(self._close_buttons)
+        moving = buttons.pop(from_index, None)
+        if from_index < to_index:
+            buttons = {(i - 1 if from_index < i <= to_index else i): button
+                       for i, button in buttons.items()}
+        else:
+            buttons = {(i + 1 if to_index <= i < from_index else i): button
+                       for i, button in buttons.items()}
+        if moving is not None:
+            buttons[to_index] = moving
+        self._close_buttons = buttons
+        self._place_buttons()
+
+    def tabRemoved(self, index: int) -> None:  # noqa: N802
+        super().tabRemoved(index)
+        button = self._close_buttons.pop(index, None)
+        self._close_buttons = {(i - 1 if i > index else i): control
+                               for i, control in self._close_buttons.items()}
+        if button is not None:
+            button.hide()
+            button.deleteLater()
+        self._place_buttons()
+
+    # Close controls are deliberately not registered through QTabBar.setTabButton:
+    # QTabBar re-lays registered right-side widgets using selected-state style
+    # geometry, which moves them even though our size hint reserves a fixed slot.
+    # Direct children keep one stable geometry while this accessor preserves the
+    # familiar API for editor code and tests.
+    def tabButton(self, index: int, position=QTabBar.RightSide):  # noqa: N802
+        if position == QTabBar.RightSide:
+            return self._close_buttons.get(index)
+        return None
+
+    def close_button(self, index: int) -> TabCloseButton | None:
+        return self._close_buttons.get(index)
+
+    def close_button_index(self, button: TabCloseButton) -> int:
+        for index, control in self._close_buttons.items():
+            if control is button:
+                return index
+        return -1
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
         self._place_buttons()
 
     def set_modified(self, index: int, modified: bool) -> None:
-        b = self.tabButton(index, QTabBar.RightSide)
+        b = self._close_buttons.get(index)
         if isinstance(b, TabCloseButton) and b.modified != modified:
             b.modified = modified
             b.update()
 
     def _repaint_buttons(self) -> None:
         for i in range(self.count()):
-            b = self.tabButton(i, QTabBar.RightSide)
+            b = self._close_buttons.get(i)
             if b is not None:
                 b.update()
         self.update()
 
+    def _selection_changed(self, _index: int) -> None:
+        # Synchronous: QTabBar's selected-state button layout has already run when
+        # currentChanged is emitted, so this is the final geometry for that event.
+        self._place_buttons()
+        self._repaint_buttons()
+
+    @staticmethod
+    def _surface_path(rect: QRectF, radius: float = 6) -> QPainterPath:
+        """A tab-like surface: rounded at the top, square where it meets the editor."""
+        path = QPainterPath()
+        path.moveTo(rect.bottomLeft())
+        path.lineTo(rect.left(), rect.top() + radius)
+        path.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top())
+        path.lineTo(rect.right() - radius, rect.top())
+        path.quadTo(rect.right(), rect.top(), rect.right(), rect.top() + radius)
+        path.lineTo(rect.bottomRight())
+        path.closeSubpath()
+        return path
+
     # ------------------------------------------------------------------ painting
     def paintEvent(self, _event) -> None:  # noqa: N802
         from PySide6.QtGui import QFontMetrics
+        self._place_buttons()
         t = themes.current()
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -197,14 +284,15 @@ class ModernTabBar(QTabBar):
             hover = i == self.hovered and not active
             rf = QRectF(r)
             if active:
-                p.fillRect(rf, QColor(t.base))
-                p.fillRect(QRectF(rf.left(), rf.top(), 1, rf.height()), divider)
-                p.fillRect(QRectF(rf.right(), rf.top(), 1, rf.height()), divider)
+                p.fillPath(self._surface_path(rf), QColor(t.base))
+                p.setPen(QPen(divider, 1))
+                p.drawLine(QPointF(rf.left(), rf.top() + 6), QPointF(rf.left(), rf.bottom()))
+                p.drawLine(QPointF(rf.right(), rf.top() + 6), QPointF(rf.right(), rf.bottom()))
                 p.fillRect(QRectF(rf.left(), rf.top(), rf.width(), 2), QColor(t.accent))
             elif hover:
                 p.setPen(Qt.NoPen)
                 p.setBrush(QColor(t.hover))
-                p.drawRoundedRect(rf.adjusted(3, 5, -3, -5), 6, 6)
+                p.drawPath(self._surface_path(rf.adjusted(3, 5, -3, -5)))
             else:
                 nxt = i + 1
                 if nxt < self.count() and nxt != cur and nxt != self.hovered and i != self.hovered:

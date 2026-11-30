@@ -40,6 +40,7 @@ SIZE = {
     "toolbar_icon": 16,
     "panel_icon": 16,
     "menu_icon": 16,
+    "tree_icon": 22,        # Project Explorer file and folder icons
     "close_button": 18,
     "scrollbar": 10,
     "splitter": 3,
@@ -146,7 +147,7 @@ class Palette:
     border: str           # around standalone controls (inputs, buttons, popups)
     divider: str          # between regions (panels, header bottom, status bar top)
     # interaction
-    accent: str
+    accent: str           # lines, links, focus, active tab: readable on every surface
     accent_hover: str
     hover: str            # row / button hover surface
     pressed: str
@@ -158,7 +159,7 @@ class Palette:
     warning: str
     error: str
     info: str
-    # brand (the logo only; not an interface accent)
+    # brand (the logo and brand moments: start page, About; not an interface accent)
     brand: str
     # editor
     gutter_fg: str
@@ -168,6 +169,7 @@ class Palette:
     exec_marker: str
     breakpoint: str
     search_match: str
+    search_current: str
     bracket_match: str
     indent_guide: str
     # syntax
@@ -191,49 +193,72 @@ class Palette:
     state_deleted: str = ""
     # a value that changed since the last halt (watch, registers, peripherals)
     changed: str = ""
+    # filled accent surfaces: the primary button, checked boxes, progress (label: text_on_accent)
+    accent_fill: str = ""
+    accent_fill_hover: str = ""
+    # the brand's second colour (the cyan probe arm of the logo)
+    brand_signal: str = ""
+    # semantic action hues: important engineering actions are recognisable by shape *and*
+    # colour.  Everything else (files, steps, clean) stays in the neutral outline colour.
+    act_build: str = ""       # Build, Rebuild
+    act_flash: str = ""       # Flash / program the board, Logic Analyzer
+    act_debug: str = ""       # Start Debug
+    act_run: str = ""         # Run / Continue
+    act_pause: str = ""       # Halt / Pause
+    act_stop: str = ""        # Stop, Stop Debug
+    act_sim: str = ""         # Simulator, RTOS
 
 
 DARK_PALETTE = Palette(
-    # Graphite surfaces with almost no hue; the editor is the lightest region so it reads as
-    # the centre of the window, chrome (menu, tool bar, status bar) is the darkest frame.
-    editor="#1B1C1F", panel="#17181A", chrome="#121315", elevated="#232427", input="#131416",
-    alt_row="#1A1B1E",
-    text="#E6E4E1", text_secondary="#A3A09B", text_muted="#86837E", text_on_accent="#1A120C",
-    border="#303136", divider="#25262A",
-    # Ember: a desaturated forge copper, used sparingly (active tab line, focus, primary action).
-    accent="#E0915A", accent_hover="#EBA373", hover="#202124", pressed="#2A2B2F",
-    selected="#322B25", selected_inactive="#26272A", focus="#E0915A",
-    success="#5CC27E", warning="#DDB045", error="#F2665C", info="#6CA9F0",
-    brand="#F08A24",
-    gutter_fg="#67655F", gutter_fg_active="#BAB7B1", current_line="#1F2023", exec_line="#2F2B1B",
-    exec_marker="#E6B96F", breakpoint="#F2665C", search_match="#43392A", bracket_match="#34373E",
-    indent_guide="#242528",
-    keyword="#C8A2EC", type="#7CC6C2", preproc="#EBA3A3", string="#AACB8A", number="#E8BA72",
-    comment="#8D8A84", function="#8FB6EC", register="#7CC6C2", directive="#C8A2EC", label="#E8BA72",
-    series=("#7CB4F0", "#EBA3A3", "#AACB8A", "#E8BA72", "#C8A2EC", "#7CC6C2", "#F0A27A", "#94D4BE",
-            "#B6C0F4", "#DCC58C"),
-    state_running="#5CC27E", state_ready="#6CA9F0", state_blocked="#DDB045", state_suspended="#B89AE8",
-    state_deleted="#86837E", changed="#F0B45E",
+    # Cobalt: cool graphite surfaces with a faint blue undertone.  The editor is the lightest
+    # region so it reads as the centre of the window; chrome (menu, tool bar, status bar) is
+    # the darkest frame.  Cobalt is the brand and the primary accent, signal cyan its second
+    # colour; both are used sparingly.
+    editor="#191A20", panel="#15161B", chrome="#101115", elevated="#1F2129", input="#121318",
+    alt_row="#17181E",
+    text="#E4E6EE", text_secondary="#A3A8B8", text_muted="#7E8396", text_on_accent="#FFFFFF",
+    border="#2C2F3A", divider="#22242C",
+    accent="#8792FF", accent_hover="#A0A9FF", hover="#1E2028", pressed="#272A35",
+    selected="#262B4A", selected_inactive="#23252E", focus="#8792FF",
+    success="#4FD18B", warning="#F2B84B", error="#F26560", info="#6CA9F0",
+    brand="#82B9F5",
+    gutter_fg="#646879", gutter_fg_active="#B9BDCB", current_line="#1D1E26", exec_line="#2E2B1C",
+    exec_marker="#F2B84B", breakpoint="#F26560", search_match="#3D3824", search_current="#364578",
+    bracket_match="#2F3447",
+    indent_guide="#23242C",
+    keyword="#B79CFF", type="#5ED3D0", preproc="#F09ABB", string="#A6D08A", number="#F0B872",
+    comment="#878B9C", function="#82AAFF", register="#5ED3D0", directive="#B79CFF", label="#F0B872",
+    series=("#82AAFF", "#F09ABB", "#A6D08A", "#F0B872", "#B79CFF", "#5ED3D0", "#F49A7A", "#8FD9BD",
+            "#B5BEFF", "#DCC58C"),
+    state_running="#4FD18B", state_ready="#6CA9F0", state_blocked="#F2B84B", state_suspended="#B79CFF",
+    state_deleted="#7E8396", changed="#F5B65E",
+    accent_fill="#4E5CEB", accent_fill_hover="#5A68F3", brand_signal="#4FE3EF",
+    act_build="#7C8CFF", act_flash="#3FD0DE", act_debug="#4FD18B", act_run="#4FD18B", act_pause="#F2B84B",
+    act_stop="#F26560", act_sim="#B48CFF",
 )
 
 LIGHT_PALETTE = Palette(
-    editor="#FFFFFF", panel="#F7F7F5", chrome="#EFEFEC", elevated="#FFFFFF", input="#FFFFFF",
-    alt_row="#FAFAF8",
-    text="#1D1C1A", text_secondary="#5D5A55", text_muted="#7E7A74", text_on_accent="#FFFFFF",
-    border="#D6D4CF", divider="#E5E3DF",
-    accent="#B0521C", accent_hover="#994515", hover="#EDECE9", pressed="#E3E1DD",
-    selected="#F5E2D4", selected_inactive="#EBEAE7", focus="#B0521C",
-    success="#1A7F37", warning="#8F6000", error="#C8242F", info="#0B65CF",
-    brand="#D9731A",
-    gutter_fg="#8E8A84", gutter_fg_active="#3B3935", current_line="#FAF8F5", exec_line="#FFF3C4",
-    exec_marker="#A57E00", breakpoint="#C8242F", search_match="#FCE5AC", bracket_match="#EADFD3",
-    indent_guide="#EEEDEA",
-    keyword="#7F48C9", type="#0B6E79", preproc="#AE3473", string="#2F6E1A", number="#A0450C",
-    comment="#69665F", function="#1F4FA0", register="#0B6E79", directive="#7F48C9", label="#A0450C",
-    series=("#0B65CF", "#AE3473", "#1A7F37", "#8F6000", "#7F48C9", "#0B7B8B", "#C24E00", "#2E8B6E",
+    editor="#FFFFFF", panel="#F6F7F9", chrome="#EDEFF3", elevated="#FFFFFF", input="#FFFFFF",
+    alt_row="#F9FAFB",
+    text="#1A1C24", text_secondary="#555A6A", text_muted="#737889", text_on_accent="#FFFFFF",
+    border="#D4D7E0", divider="#E3E5EB",
+    accent="#4351E0", accent_hover="#3542C9", hover="#ECEEF3", pressed="#E1E4EB",
+    selected="#E1E5FC", selected_inactive="#E9EBF0", focus="#4351E0",
+    success="#157A45", warning="#9A6400", error="#C92D36", info="#0B65CF",
+    brand="#245B97",
+    gutter_fg="#878B9B", gutter_fg_active="#2E313B", current_line="#F7F8FB", exec_line="#FFF3C4",
+    exec_marker="#A57E00", breakpoint="#C92D36", search_match="#FCE5AC", search_current="#D7DDFD",
+    bracket_match="#DCE0F5",
+    indent_guide="#ECEDF1",
+    keyword="#7449D1", type="#0A7380", preproc="#B0306E", string="#2F6E1A", number="#A0450C",
+    comment="#646979", function="#2B55C8", register="#0A7380", directive="#7449D1", label="#A0450C",
+    series=("#2B55C8", "#B0306E", "#157A45", "#9A6400", "#7449D1", "#0A7F8D", "#C24E00", "#2E8B6E",
             "#4D5FD6", "#8A6D1F"),
-    state_running="#1A7F37", state_ready="#0B65CF", state_blocked="#8F6000", state_suspended="#7F48C9",
-    state_deleted="#7E7A74", changed="#B35900",
+    state_running="#157A45", state_ready="#0B65CF", state_blocked="#9A6400", state_suspended="#7449D1",
+    state_deleted="#737889", changed="#B35900",
+    accent_fill="#4351E0", accent_fill_hover="#3846D2", brand_signal="#0FB5C4",
+    act_build="#3F4DDB", act_flash="#0A8796", act_debug="#157A45", act_run="#157A45", act_pause="#A26A00",
+    act_stop="#C92D36", act_sim="#7449D1",
 )
 
 

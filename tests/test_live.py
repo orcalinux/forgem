@@ -246,7 +246,7 @@ def test_rtos_sampler_timeline_share_and_tick_rate():
     words.update(_name_words(0x2000 + 52, "IDLE"))
     words.update(_name_words(0x3000 + 52, "Blink"))
     mem = _Mem(words)
-    rt = live.RtosSampler(0x100, 0x104)
+    rt = live.RtosSampler(0x100, 0x104, name_offset=52)
     rt(mem, 0.0)                         # no task yet: ignored
     seq = [0x2000] * 6 + [0x3000] * 2 + [0x2000] * 2
     for i, tcb in enumerate(seq):
@@ -260,6 +260,17 @@ def test_rtos_sampler_timeline_share_and_tick_rate():
     assert abs(rt.tick_rate(window=10) - 100.0) < 1e-6
     rt.reset()
     assert rt.cpu_share() == {} and rt.switches == 0
+
+
+def test_rtos_names_are_not_read_at_a_guessed_offset():
+    class KnownMemory(_Mem):
+        def _read_words(self, addr, count):
+            assert addr in (0x100, 0x104)
+            return super()._read_words(addr, count)
+
+    rt = live.RtosSampler(0x100, 0x104)
+    rt(KnownMemory({0x100: 0x2000, 0x104: 42}), 0.1)
+    assert rt.data()[3] == {0x2000: "TCB@0x2000"}
 
 
 # --------------------------------------------------------------- GUI
@@ -322,7 +333,14 @@ def test_logic_analyzer_with_fake_session(app, target, tmp_path):
         la.remove_signal("g_count.0")
         assert la.list.topLevelItemCount() == 1
         hub.set_session(None)
-        assert not hub.available and "Start debugging" in la.scope.empty_text   # said once, on the plot
+        # the recording survives the session: still drawn, exportable, clearly labelled
+        assert not hub.available and hub.data is not None and hub.data.has_samples()
+        assert la.scope.lanes and la.export_btn.isEnabled() and la.clear_btn.isEnabled()
+        assert not la.run_btn.isEnabled() and not la.pause_btn.isEnabled()
+        assert "Debug session ended" in la.status.text()
+        la.clear()
+        assert hub.data is None and not la.export_btn.isEnabled()
+        assert la.scope.empty_title == "Not connected" and "Start debugging" in la.scope.empty_text
         assert not la.footer.isVisibleTo(la)
     finally:
         srv.close()

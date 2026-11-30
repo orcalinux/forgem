@@ -1,0 +1,63 @@
+ForgeM third-party components
+============================
+
+ForgeM's own code and original Wireline M branding are MIT-licensed.
+The MIT license does not replace any third-party license.
+
+Bundled application assets
+-------------------------
+Lucide icons: ISC. Full copyright and license:
+  forgem/ui/assets/lucide/LICENSE
+Inter and JetBrains Mono fonts: SIL Open Font License 1.1:
+  forgem/ui/assets/fonts/OFL-Inter.txt
+  forgem/ui/assets/fonts/OFL-JetBrainsMono.txt
+
+Bundled generated documentation
+-------------------------------
+Mermaid 11.17.2: MIT. Includes third-party components whose notices are
+preserved in the distribution JavaScript and accompanying Mermaid notice.
+iframe-worker shim 1.0.4: MIT.
+Material for MkDocs 9.8.2: MIT.
+MkDocs 1.6.1: BSD-2-Clause.
+Pymdown Extensions: MIT.
+Python-Markdown: BSD-3-Clause.
+Pygments: BSD-2-Clause.
+mkdocs-material-extensions: MIT.
+Material Design Icons used by the documentation theme: Apache-2.0.
+Lunr, lunr-languages, clipboard, delegate, escape-html, fuzzaldrin-plus,
+good-listener, select and tiny-emitter: MIT.
+RxJS: Apache-2.0; tslib: 0BSD; focus-visible: W3C Software License.
+Preact: MIT. Exact pinned JavaScript versions, source archives, integrity
+hashes and unmodified full notices are under assets/licenses/javascript/.
+Search code and its notices are retained in the upstream generated search
+assets. Full available build-distribution notices and component versions
+are copied to documentation-site/assets/licenses/ during generation.
+The original vendored notices are under docs/javascripts/vendor/.
+Generation tools run at build time; generated theme/search code and assets
+are shipped locally. No remote CDN is required.
+
+System runtime (not bundled in the Debian package)
+-------------------------------------------------
+Python: Python Software Foundation license and component-specific notices.
+PySide6 and Shiboken: LGPL/GPL/commercial licensing as distributed upstream.
+Qt and Qt WebEngine: LGPL/GPL/commercial licenses as applicable to each module.
+Qt WebEngine incorporates Chromium and other separately licensed components.
+The Debian package depends on distribution runtime packages instead of
+embedding their binaries. Consult /usr/share/doc/python3-pyside6.*/copyright,
+the Qt/QtWebEngine package copyright records, corresponding source packages,
+and their upstream licensing documents. Dynamic library replacement and
+distribution source availability must remain possible.
+Keep distribution security updates enabled, particularly for WebEngine.
+
+Optional engineering tools and vendor content
+--------------------------------------------
+GCC, Binutils, GDB, OpenOCD, pyOCD, Renode, QEMU, CMSIS packs and vendor SDKs
+retain their respective licenses. They are not included in this .deb.
+Downloading or redistributing a pack requires reviewing that pack's terms.
+
+Release process
+---------------
+Review exact versions, full notices and redistribution obligations on every
+release. A future frozen/bundled runtime requires a new compliance audit,
+including complete Qt/Chromium notices and applicable source obligations.
+Do not describe this list as a legal determination for a different package.

@@ -42,3 +42,28 @@ jobs:
 
       - name: Tests
         run: pytest -q -rs -p no:cacheprovider
+
+      - name: UI architecture contracts
+        run: python scripts/check_ui_contracts.py
+
+  documentation:
+    name: Offline documentation and rendering
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      NO_MKDOCS_2_WARNING: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Runtime and display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb xauth xfonts-base libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+          python -m pip install -e ".[test]" -r requirements-docs.txt
+      - name: Strict documentation build
+        run: python -m mkdocs build --strict
+      - name: Resource and real WebEngine regression tests
+        run: pytest -q tests/test_docs_site.py tests/test_docs_controls.py

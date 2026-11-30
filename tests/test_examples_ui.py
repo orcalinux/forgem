@@ -112,7 +112,13 @@ def test_start_page_cards_search_and_remove(app, tmp_path):
     page.refresh(s.recent_projects, [("GCC", True), ("Simulator", False)])
     assert w.centre.currentWidget() is page
     assert not any(d.isVisible() for d in w.docks.values())     # the start page gets the whole window
-    assert len(page.cards) == 3 and not page.cards[2].isEnabled()   # missing project shown greyed
+    assert len(page.cards) == 3
+    gone = page.cards[2]
+    # A missing project is dimmed and marked, but stays actionable: disabling the card also
+    # disabled its × button, which left missing projects stuck in the list.
+    assert gone.missing and gone.property("missing") is True and gone.remove_button.isEnabled()
+    assert "no longer exists" in gone.toolTip()
+    assert not any(c.missing or c.property("missing") for c in page.cards[:2])
     page.search.setText("nrf52")
     assert [c.isVisibleTo(page) for c in page.cards] == [True, False, False]
     page.search.clear()
@@ -145,4 +151,4 @@ def test_rtos_view_renders_snapshot(app):
     v.tree.grab()                                   # the stack bar paints inside its cell
     assert v.tree.topLevelItem(2).text(3) == "size unknown"
     v.show_snapshot(RtosSnapshot(notes=["no FreeRTOS kernel symbols"]))
-    assert "No FreeRTOS kernel" in v.hint.text()
+    assert "freertos kernel" in (v.status_text.text() + v.hint.text()).lower()

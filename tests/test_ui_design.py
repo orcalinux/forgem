@@ -48,7 +48,10 @@ def test_palette_contrast(pal):
         assert c(pal.gutter_fg, bg) >= 2.8                 # line numbers stay quiet but legible
         for status in (pal.error, pal.warning, pal.success, pal.changed):
             assert c(status, bg) >= 4.5
-    assert c(pal.text_on_accent, pal.accent) >= 4.5        # primary button label
+    assert c(pal.text_on_accent, pal.accent_fill) >= 4.5   # primary button label
+    for hue in (pal.act_build, pal.act_flash, pal.act_debug, pal.act_run, pal.act_pause, pal.act_stop,
+                pal.act_sim):
+        assert c(hue, pal.chrome) >= 3, hue                 # action icons on the tool bar (non-text 3:1)
     assert c(pal.text, pal.selected) >= 7                  # selected rows stay readable
     assert len(pal.series) >= 8 and len(set(pal.series)) == len(pal.series)
 
@@ -92,10 +95,11 @@ def test_icons_render_and_file_roles(app):
         pm = icons.icon(name).pixmap(24, 24)
         assert not pm.isNull() and not pm.toImage().allGray() or name in ("close",), name
     f = icons.file_kind_icon
-    assert f("src/main.c") == "file_c" and f("inc/board.h") == "file_h" and f("x.cpp") == "file_cpp"
+    assert f("src/main.c") == "file_c" and f("inc/board.h") == "file_header" and f("x.cpp") == "file_cpp"
     assert f("startup/startup_stm32f103.s") == "file_startup" and f("STM32F103.ld") == "file_ld"
-    assert f("freertos/tasks.c") == "file_rtos" and f("build/Debug/app.map") == "file_build"
-    assert f("cfg/board.json") == "file_cfg" and f("Makefile") == "file_cfg"
+    assert f("freertos/tasks.c") == "file_c" and f("FreeRTOSConfig.h") == "file_rtos"
+    assert f("build/Debug/app.map") == "file_map"
+    assert f("cfg/board.json") == "file_json" and f("Makefile") == "file_make"
 
 
 # ------------------------------------------------------------ popup lifecycle

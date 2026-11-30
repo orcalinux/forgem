@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+import sys
+
+sys.path.insert(0, "/usr/share/forgem")
+
+from forgem.cli import main
+
+raise SystemExit(main())

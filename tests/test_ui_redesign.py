@@ -60,9 +60,16 @@ def test_tabbed_panels_hide_their_header_and_get_it_back_when_alone(app, window)
     assert w.tabifiedDockWidgets(watch)                          # Watch shares a group by default
     assert watch.titleBarWidget() is watch.header.empty()
     assert watch.titleBarWidget().height() <= 1                    # no header row above the content
-    project = w.docks["project"]                                 # alone on the left
+    project, search = w.docks["project"], w.docks["search"]
+    assert search in w.tabifiedDockWidgets(project)              # Project + Search share the left group
+    assert project.titleBarWidget() is project.header.empty()
+    search.toggleViewAction().trigger()                          # hide Search: Project is alone again
+    spin(app, 20)
     assert project.titleBarWidget() is project.header
     assert project.header.height() == themes.control_metrics()["header_h"]
+    search.toggleViewAction().trigger()
+    spin(app, 20)
+    assert project.titleBarWidget() is project.header.empty()
     watch.setFloating(True)
     spin(app, 20)
     assert watch.titleBarWidget() is watch.header                # floating: a real title bar again

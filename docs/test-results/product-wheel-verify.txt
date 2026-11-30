@@ -1,0 +1,4 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+Installed wheel: 13 offline topics, 4 SVG brand assets, Lucide/font notices, Help and About rendered successfully.

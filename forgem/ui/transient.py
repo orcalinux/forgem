@@ -31,6 +31,7 @@ The fix has three parts:
 from __future__ import annotations
 
 import weakref
+from forgem.ui.design import SPACE
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
@@ -48,7 +49,8 @@ class TransientManager(QObject):
         self.generation = 0
         self.dismissals = 0                       # counted for tests
         app.applicationStateChanged.connect(self._state_changed)
-        app.installEventFilter(self)
+        for widget in app.allWidgets():
+            widget.installEventFilter(self)
 
     def register(self, popup: QWidget) -> None:
         self._popups.add(popup)
@@ -192,7 +194,7 @@ class HoverCard(QFrame):
         self.label.setWordWrap(True)
         self.label.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.LinksAccessibleByMouse)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(10, 8, 10, 8)
+        lay.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
         lay.addWidget(self.label)
         self.hide()
         self._leave_timer = QTimer(self)

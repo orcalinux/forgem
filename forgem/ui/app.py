@@ -15,7 +15,7 @@ import os
 import sys
 import tempfile
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
 from forgem import APP_NAME
@@ -67,6 +67,24 @@ def qt_binding_leaks_none() -> bool:
     return sys.getrefcount(None) - before <= -32
 
 
+def scale_factor(percent) -> str:
+    """``QT_SCALE_FACTOR`` for the *Interface size* setting ("" = leave the desktop's size)."""
+    if not isinstance(percent, int) or percent == 100:
+        return ""
+    return f"{min(200, max(75, percent)) / 100:g}"
+
+
+def fit_to_screen(window) -> None:
+    """Never open larger than the screen (a bigger Interface size, or a smaller monitor)."""
+    screen = window.screen() or QApplication.primaryScreen()
+    if screen is None:
+        return
+    area = screen.availableGeometry()
+    if window.width() > area.width() or window.height() > area.height():
+        window.setGeometry(area)
+        window.setWindowState(window.windowState() | Qt.WindowMaximized)
+
+
 def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
     if qt_binding_leaks_none():
         import PySide6
@@ -80,12 +98,21 @@ def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
     from forgem.ui.icons import icon
     from forgem.ui.main_window import MainWindow
 
+    scaled_here = False
+    if QApplication.instance() is None and not screenshot:
+        factor = scale_factor(Settings.load().ui_scale)
+        if factor and "QT_SCALE_FACTOR" not in os.environ:     # an explicit variable wins
+            os.environ["QT_SCALE_FACTOR"] = factor
+            scaled_here = True
     if QApplication.instance() is None:
+        QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
         # Fractional scales (125 %, 150 %) are used as they are instead of being rounded, so
         # text and the vector icons stay sharp and sized as the desktop asks.
         from PySide6.QtGui import QGuiApplication
         QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication.instance() or QApplication(sys.argv[:1])
+    if scaled_here:
+        del os.environ["QT_SCALE_FACTOR"]       # Qt has read it; tools ForgeM starts must not
     app.setApplicationName(APP_NAME)
     app.setOrganizationName("ForgeM")
     app.setDesktopFileName("forgem")
@@ -131,6 +158,7 @@ def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
         timer.start(16)
         return app.exec()
 
+    fit_to_screen(win)
     win.show()
     if project:
         win.open_project(os.path.abspath(project))

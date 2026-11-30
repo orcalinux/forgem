@@ -206,3 +206,48 @@ def test_incomplete_renode_is_not_used_and_is_replaced(monkeypatch):
     assert "Removing an incomplete earlier install" in stages and "Unpacking" in stages
     assert simulator.renode_complete(os.path.dirname(exe))
     assert simulator.managed_renode_dirs() == [os.path.dirname(exe)]
+
+
+def test_check_survives_a_simulator_that_never_stops_logging(monkeypatch, tmp_path):
+    """A simulator that logs non-stop (Renode reporting unmodelled peripheral reads) once
+    kept ``forgem check --simulate`` waiting forever: the output loop only looked at its
+    deadline when no line was queued."""
+    import threading
+    from types import SimpleNamespace
+
+    from forgem.core import checker
+    from forgem.debug import gdb_controller
+
+    flood = ("import sys\nwhile True:\n"
+             "    sys.stdout.write('[WARNING] sysbus: Read from non existing peripheral at 0x40012400\\n')\n")
+    plan = simulator.SimPlan(argv=[sys.executable, "-c", flood], backend="renode", board="test",
+                             description="flooding stand-in", serial_logs={}, ready_pattern="")
+    monkeypatch.setattr(simulator, "plan_simulation", lambda *a, **k: plan)
+
+    class RefusingGdb:
+        def __init__(self, *a, **k):
+            self.ctl = SimpleNamespace(setup=lambda: None)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def call(self, *a, **k):
+            return SimpleNamespace(is_error=True, error_message="connection refused")
+
+    monkeypatch.setattr(gdb_controller, "GdbProcess", RefusingGdb)
+    tc = Toolchain(gdb="gdb")
+    tc.renode = "renode"
+    proj = Project(name="p", targets=[Target(name="t")])
+    proj.path = str(tmp_path / "p.forgem")
+    report = checker.TargetReport("t")
+    worker = threading.Thread(target=checker.simulate_target,
+                              args=(proj, proj.targets[0], tc, report, lambda *a: None),
+                              kwargs={"run_ms": 100, "timeout": 2.0}, daemon=True)
+    worker.start()
+    worker.join(20)
+    assert not worker.is_alive(), "simulate_target hung on continuous simulator output"
+    assert [(c.name, c.status) for c in report.checks] == [("Simulator", checker.FAIL)]
+    assert "connection refused" in report.checks[0].detail

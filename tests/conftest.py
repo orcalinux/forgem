@@ -19,6 +19,9 @@ import stat
 import sys
 
 import pytest
+from PySide6.QtCore import QCoreApplication, Qt
+
+QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(APP_DIR, "tests", "fixtures")

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <meta name="color-scheme" content="dark light">
+  <meta name="generator" content="ForgeM documentation">
+{% endblock %}
+
+{% block content %}
+  {% if page and page.file.src_uri != "index.md" %}
+    <nav class="fm-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ 'index.html' | url }}">Documentation</a>
+      {% for ancestor in page.ancestors | reverse %}
+        <span aria-hidden="true">/</span><span>{{ ancestor.title }}</span>
+      {% endfor %}
+      <span aria-hidden="true">/</span><span aria-current="page">{{ page.title }}</span>
+    </nav>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

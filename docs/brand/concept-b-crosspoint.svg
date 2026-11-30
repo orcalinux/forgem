@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>ForgeM concept B — Crosspoint</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#15161B"/>
+  <path d="M12 20H28V36H44V52M52 44H36V28H20V12" fill="none" stroke="#8792FF" stroke-width="8"/>
+  <path d="M12 44H20V36M44 12V20H52" fill="none" stroke="#4FE3EF" stroke-width="8"/>
+</svg>

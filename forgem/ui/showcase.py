@@ -34,6 +34,44 @@ def _section(title: str) -> QLabel:
     return lab
 
 
+#: Sample names for the icon sheet: one per file-type family, plus names the registry must
+#: classify by exact name rather than extension.
+ICON_SAMPLES = (
+    "main.c", "driver.cpp", "board.h", "math.hpp", "startup_stm32f103xb.s", "blink.S", "tool.py",
+    "STM32F103C8_FLASH.ld", "firmware.elf", "firmware.hex", "firmware.bin", "firmware.srec",
+    "main.o", "libdsp.a", "firmware.map", "main.lst", "STM32F103xx.svd", "Keil.STM32F1xx_DFP.pack",
+    "ARM.CMSIS.pdsc", "blinky.uvprojx", "blinky.forgem", "FreeRTOSConfig.h", "system_stm32f1xx.c",
+    "CMakeLists.txt", "Makefile", "openocd.cfg", ".gdbinit", "settings.json", "ci.yml",
+    "pyproject.toml", "board.xml", "README.md", "notes.txt", "build.sh", ".gitignore", "uart.log",
+    "capture.csv", "pinout.png", "datasheet.pdf", "unknown.zzz",
+)
+
+FOLDER_SAMPLES = ("src", "inc", "startup", "drivers", "freertos", "cmsis", "packs", "config",
+                  "docs", "tests", "examples", "build", "generated", "lib", "assets", "misc")
+
+
+def _icon_sheet(names, icon_for, columns: int, size: int = 20) -> QWidget:
+    """A grid of real icons at their production size, each with its name."""
+    sheet = QWidget()
+    grid = QGridLayout(sheet)
+    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setHorizontalSpacing(18)
+    grid.setVerticalSpacing(6)
+    for i, name in enumerate(names):
+        cell = QHBoxLayout()
+        cell.setSpacing(7)
+        pic = QLabel()
+        pic.setPixmap(icon_for(name).pixmap(size, size))
+        pic.setFixedSize(size, size)
+        text = QLabel(name)
+        text.setProperty("role", "secondary")
+        cell.addWidget(pic)
+        cell.addWidget(text)
+        cell.addStretch(1)
+        grid.addLayout(cell, i // columns, i % columns)
+    return sheet
+
+
 class Showcase(QWidget):
     def __init__(self) -> None:
         super().__init__()
@@ -97,6 +135,10 @@ class Showcase(QWidget):
                 b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
                 b.setProperty("labelled", True)
             labelled[name] = b
+            hue = {"build": "build", "rebuild": "build", "download": "flash",
+                   "debug": "debug", "simulate": "sim"}.get(name)
+            if hue:
+                b.setProperty("hue", hue)
         labelled["debug"].setProperty("primary", True)
         tb.addSeparator()
         strip = QFrame()
@@ -109,6 +151,8 @@ class Showcase(QWidget):
             b.setIcon(icons.icon(name))
             b.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
             b.setAutoRaise(True)
+            if name in ("run", "halt"):
+                b.setProperty("hue", "run" if name == "run" else "pause")
             sl.addWidget(b)
         tb.addWidget(strip)
         put("TOOL BAR", tb)
@@ -131,6 +175,8 @@ class Showcase(QWidget):
         state_bar = QToolBar()
         state_bar.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
         for b in (hov, prs, reb, dis):
+            if b is not dis:
+                b.setProperty("hue", "build")
             state_bar.addWidget(b)
         put("TOOL STATES", state_bar)
 
@@ -183,7 +229,30 @@ class Showcase(QWidget):
         s3.setValue(10)                         # at maximum: the up arrow shows 'off'
         s4 = QSpinBox()
         s4.setEnabled(False)
-        put("COMBO / SPIN", c1, c2, c3, c4, s1, s2, s3, s4)
+        put("DROPDOWNS", c1, c2, c3, c4)
+        short = QComboBox()                     # the Debug/Release case: the popup is sized by its items
+        short.addItems(["Debug", "Release"])
+        short.setMinimumWidth(0)
+        short.setFixedWidth(96)
+        long_combo = QComboBox()                # one long item: the popup widens, the field does not
+        long_combo.addItems(["SWD", "JTAG", "SWD via CMSIS-DAP v2 (bulk endpoint, 4 MHz, connect under reset)"])
+        long_combo.setFixedWidth(150)
+        put("DROPDOWN EDGES", short, long_combo)
+        self.short_combo, self.long_combo = short, long_combo
+        put("NUMERIC", s1, s2, s3, s4)
+        self.combo = c1
+
+        from forgem.ui.message import ForgeMessage, save_changes_dialog
+        save_prompt = QPushButton("Unsaved changes…")
+        save_prompt.clicked.connect(lambda: save_changes_dialog(self, "main.c").exec())
+        warning_prompt = QPushButton("Warning…")
+        warning_prompt.clicked.connect(lambda: ForgeMessage(
+            self, "warning", "No target selected", "Select a build target before programming a board.").exec())
+        error_prompt = QPushButton("Error…")
+        error_prompt.clicked.connect(lambda: ForgeMessage(
+            self, "error", "Programming failed", "The probe could not connect to the board.",
+            "Check the cable and target power, then try again.").exec())
+        put("MESSAGE DIALOGS", save_prompt, warning_prompt, error_prompt)
 
         # checks and radios
         k1 = QCheckBox("Unchecked")
@@ -214,6 +283,29 @@ class Showcase(QWidget):
         tabs.setFixedHeight(80)
         tabs.setMinimumWidth(520)
         put("EDITOR TABS", tabs)
+
+        from forgem.ui import filetypes
+        put("FILE ICONS", _icon_sheet(ICON_SAMPLES, filetypes.file_icon, 5))
+        pairs = [n for name in FOLDER_SAMPLES for n in (name, name + "/")]
+        put("FOLDER ICONS", _icon_sheet(
+            pairs, lambda n: filetypes.folder_icon(n.rstrip("/"), expanded=n.endswith("/")), 8))
+
+        # the editor's real find bar on a real editor, with live matches
+        from forgem.ui.editor import CodeEditor, EditorTabs
+        finder = EditorTabs()
+        sample = CodeEditor()
+        sample.setPlainText("volatile uint32_t g_count;\n\nvoid SysTick_Handler(void)\n{\n"
+                            "    g_count++;\n    if (g_count % 1000 == 0) { toggle_led(); }\n}\n")
+        finder.tabs.addTab(sample, filetypes.file_icon("main.c"), "main.c")
+        finder.setFixedSize(640, 250)
+        finder.find_bar.open(replace=True)
+        finder.find_bar.find_edit.setText("g_count")
+        finder.find_bar.replace_edit.setText("g_ticks")
+        finder.find_bar.find_next()             # run the (debounced) search now: highlights + counter
+        finder.find_bar.replace_panel.show()    # find_next on a hidden bar reopens it in find-only mode
+        finder.find_bar.word_box.setChecked(True)   # one option on, the rest off
+        self.finder = finder
+        put("FIND AND REPLACE", finder)
 
         # an inspector list
         tree = flat_tree(["Name", "Value", "Type"])
@@ -275,6 +367,8 @@ def _shots(app, folder: str) -> int:
     for theme in ("dark", "light"):
         themes.apply_theme(app, theme)
         w = Showcase()
+        from forgem.ui.widgets import install_dialog_polisher
+        install_dialog_polisher(app)
         area = QScrollArea()
         area.setWidgetResizable(True)
         area.setWidget(w)
@@ -284,8 +378,27 @@ def _shots(app, folder: str) -> int:
         for _ in range(20):
             app.processEvents()
         out = os.path.join(os.path.abspath(folder), f"showcase-{theme}.png")
-        area.grab().save(out)
+        w.grab().save(out)                      # the whole gallery, not just the visible part
         w.menu_picture().save(os.path.join(os.path.abspath(folder), f"showcase-{theme}-menu.png"))
+        w.combo.showPopup()
+        for _ in range(8):
+            app.processEvents()
+        w.combo.view().window().grab().save(os.path.join(folder, f"showcase-{theme}-dropdown.png"))
+        w.combo.hidePopup()
+        for tag, combo in (("short", w.short_combo), ("long", w.long_combo)):
+            combo.showPopup()
+            for _ in range(8):
+                app.processEvents()
+            combo.view().window().grab().save(os.path.join(folder, f"showcase-{theme}-dropdown-{tag}.png"))
+            combo.hidePopup()
+        from forgem.ui.message import save_changes_dialog
+        prompt = save_changes_dialog(w, "stm32f4xx_hal_peripheral_clock_configuration_overrides.c")
+        prompt.show()
+        for _ in range(8):
+            app.processEvents()
+        prompt.grab().save(os.path.join(folder, f"showcase-{theme}-unsaved.png"))
+        prompt.close()
+        prompt.deleteLater()
         print(f"saved {out}")
         area.close()
         area.deleteLater()
@@ -304,6 +417,8 @@ def main(argv=None) -> int:
     if args.shots:
         return _shots(app, args.shots)
     themes.apply_theme(app, args.theme)
+    from forgem.ui.widgets import install_dialog_polisher
+    install_dialog_polisher(app)
     w = Showcase()
     area = QScrollArea()
     area.setWidgetResizable(True)

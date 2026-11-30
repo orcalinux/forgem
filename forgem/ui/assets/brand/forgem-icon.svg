@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 36 36" role="img" aria-labelledby="title">
+  <title id="title">ForgeM — Wireline M</title>
+  <rect x="1" y="1" width="34" height="34" rx="8" fill="#152C45"/>
+  <path d="M9 28V9L18 20L27 9V28" fill="none" stroke="#82B9F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

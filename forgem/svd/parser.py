@@ -34,6 +34,8 @@ class Field:
     access: str = ""
     #: value -> enumerated name
     enums: dict[int, str] = field(default_factory=dict)
+    read_action: str = ""
+    modified_write_values: str = ""
 
     @property
     def mask(self) -> int:
@@ -57,6 +59,18 @@ class Register:
     reset_value: int = 0
     description: str = ""
     fields: list[Field] = field(default_factory=list)
+    read_action: str = ""
+    modified_write_values: str = ""
+
+    @property
+    def automatic_read_safe(self) -> bool:
+        return (self.access != "write-only" and not self.read_action
+                and not any(item.read_action or item.access == "write-only" for item in self.fields))
+
+    @property
+    def write_semantics(self) -> str:
+        values = [self.modified_write_values, *(item.modified_write_values for item in self.fields)]
+        return ", ".join(sorted({value for value in values if value})) or "ordinary whole-register write"
 
     @property
     def byte_size(self) -> int:
@@ -204,7 +218,7 @@ def _parse_fields(reg_el: ET.Element) -> list[Field]:
         for nm, i in _dim_names(f, name):
             idx = nm[len(before):len(nm) - len(after)] if "%s" in plain else ""
             out.append(Field(nm, off + i * inc, max(1, width), desc.replace("%s", idx) if idx else desc,
-                             _text(f, "access"), enums))
+                             _text(f, "access"), enums, _text(f, "readAction"), _text(f, "modifiedWriteValues")))
     out.sort(key=lambda x: -x.bit_offset)
     return out
 
@@ -224,7 +238,8 @@ def _parse_registers(parent: ET.Element, defaults: dict, prefix: str = "", base:
             fields_ = _parse_fields(el)
             for nm, i in _dim_names(el, _text(el, "name")):
                 regs.append(Register(prefix + nm, base + offset + i * inc, size, access, reset,
-                                     _clean(_text(el, "description")), copy.deepcopy(fields_)))
+                                     _clean(_text(el, "description")), copy.deepcopy(fields_),
+                                     _text(el, "readAction"), _text(el, "modifiedWriteValues")))
         elif el.tag == "cluster":
             offset = parse_int(_text(el, "addressOffset"))
             inc = parse_int(_text(el, "dimIncrement"), 0)
@@ -309,3 +324,14 @@ def decode_fields(reg: Register, value: int) -> list[tuple[Field, int, str]]:
         shown = f"{v}" if f.bit_width == 1 else f"0x{v:X}"
         out.append((f, v, f"{shown} ({text})" if text else shown))
     return out
+
+
+def safe_register_read(peripheral: Peripheral, register: Register) -> bool:
+    if not register.automatic_read_safe:
+        return False
+    address = peripheral.register_address(register)
+    start, end = address & ~3, (address + register.byte_size + 3) & ~3
+    return not any(not neighbor.automatic_read_safe
+                   and peripheral.register_address(neighbor) < end
+                   and peripheral.register_address(neighbor) + neighbor.byte_size > start
+                   for neighbor in peripheral.registers)

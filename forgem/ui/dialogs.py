@@ -6,11 +6,13 @@ import os
 import threading
 
 from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
-                               QApplication, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTabWidget,
+                               QApplication, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QSpinBox, QTabWidget,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
+from forgem.ui import message
 from forgem.core import toolchain as toolchain_mod
 from forgem.core.devices import all_devices, core_to_gcc_cpu, fpu_for_core, get_device
 from forgem.core.project import Project, Target
@@ -27,14 +29,15 @@ FPUS = ["", "fpv4-sp-d16", "fpv5-sp-d16", "fpv5-d16"]
 
 def _path_row(edit: QLineEdit, caption: str, directory: bool = False, filt: str = "", base: str = "") -> QWidget:
     """Line edit + browse button in one widget."""
+    from forgem.ui.widgets import field_row
     w = QWidget()
-    lay = QHBoxLayout(w)
-    lay.setContentsMargins(0, 0, 0, 0)
-    lay.addWidget(edit, 1)
     btn = QPushButton("Browse…")
+    btn.setToolTip(caption)
+    lay = field_row(edit, btn)
+    w.setLayout(lay)
 
     def browse() -> None:
-        start = edit.text() or base or os.path.expanduser("~")
+        start = os.path.expanduser(edit.text().strip()) or base or os.path.expanduser("~")
         if directory:
             p = QFileDialog.getExistingDirectory(w, caption, start)
         else:
@@ -43,7 +46,6 @@ def _path_row(edit: QLineEdit, caption: str, directory: bool = False, filt: str 
             edit.setText(p)
 
     btn.clicked.connect(browse)
-    lay.addWidget(btn)
     return w
 
 
@@ -52,6 +54,12 @@ def _attach_help(dialog) -> None:
     from forgem.ui.tips import apply_form_help
     for form in dialog.findChildren(QFormLayout):
         apply_form_help(form)
+
+
+def _help_button(buttons, dialog, route) -> None:
+    from forgem.ui.help import open_help
+    buttons.addButton(QDialogButtonBox.Help)
+    buttons.helpRequested.connect(lambda: open_help(route() if callable(route) else route, dialog))
 
 
 def _lines(items: list[str]) -> QPlainTextEdit:
@@ -74,7 +82,8 @@ class NewProjectDialog(QDialog):
         self.setWindowTitle("New ForgeM Project")
         self.resize(640, 460)
         self.name = QLineEdit("blinky")
-        self.location = QLineEdit(os.path.join(os.path.expanduser("~"), "forgem-projects"))
+        self.location = QLineEdit(os.path.join("~", "forgem-projects"))
+        self.location.setToolTip("Parent folder for the new project. ~ is your home folder.")
         self.device = QComboBox()
         self.devices = all_devices()
         for n, d in self.devices.items():
@@ -113,6 +122,7 @@ class NewProjectDialog(QDialog):
         note.setProperty("role", "muted")
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText("Create")
+        _help_button(buttons, self, "first-project")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QVBoxLayout(self)
@@ -140,10 +150,12 @@ class NewProjectDialog(QDialog):
     def accept(self) -> None:
         name = self.name.text().strip()
         if not name or any(c in name for c in "/\\:*?\"<>|"):
-            QMessageBox.warning(self, "New project", "Please enter a valid project name.")
+            message.warning(self, "Choose another name", "A project name cannot be empty or contain / \\ : * ? \" < > |.",
+                            window_title="New project")
             return
         if os.path.exists(os.path.join(self.project_dir, name + ".forgem")):
-            QMessageBox.warning(self, "New project", "A project with this name already exists there.")
+            message.warning(self, "This project already exists", f"There is already a project named “{name}” in this folder.",
+                            window_title="New project")
             return
         if self.example.currentData() == "freertos" and not _ensure_freertos_pack(self):
             return
@@ -156,11 +168,11 @@ def _ensure_freertos_pack(parent) -> bool:
     from forgem.core.templates import find_freertos_pack
     if find_freertos_pack():
         return True
-    answer = QMessageBox.question(
-        parent, "FreeRTOS example",
-        "The FreeRTOS example copies the FreeRTOS kernel (MIT licence) from Arm's public "
-        "ARM.CMSIS-FreeRTOS pack, which is not installed.\n\nDownload it now (about 4 MB)?")
-    if answer != QMessageBox.Yes:
+    if not message.confirm(
+            parent, "Download the FreeRTOS pack?",
+            "The FreeRTOS example copies the FreeRTOS kernel (MIT licence) from Arm's public "
+            "ARM.CMSIS-FreeRTOS pack, which is not installed.", "About 4 MB, downloaded once.",
+            action="Download", window_title="FreeRTOS example"):
         return False
     from forgem.packs.components import PackRef, fetch_and_install
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
@@ -168,7 +180,7 @@ def _ensure_freertos_pack(parent) -> bool:
         fetch_and_install(PackRef("ARM", "CMSIS-FreeRTOS"))
     except (OSError, ValueError) as exc:
         QApplication.restoreOverrideCursor()
-        QMessageBox.critical(parent, "FreeRTOS example", f"Could not download the pack: {exc}")
+        message.error(parent, "Could not download the pack", str(exc), window_title="FreeRTOS example")
         return False
     QApplication.restoreOverrideCursor()
     return True
@@ -335,6 +347,7 @@ class ProjectOptionsDialog(QDialog):
         tabs.addTab(dbg, "Debug / Flash")
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        _help_button(buttons, self, lambda: "debugging" if tabs.currentIndex() == 3 else "build")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QVBoxLayout(self)
@@ -345,7 +358,7 @@ class ProjectOptionsDialog(QDialog):
     def _device_defaults(self) -> None:
         d = get_device(self.device.currentText())
         if not d:
-            QMessageBox.information(self, "Device", "Unknown device - fill in the CPU options by hand.")
+            message.info(self, "Unknown device", "Fill in the CPU options by hand.", window_title="Device")
             return
         self.cpu.setCurrentText(core_to_gcc_cpu(d.core))
         fpu = fpu_for_core(d.core, d.fpu)
@@ -454,8 +467,17 @@ class SettingsDialog(QDialog):
         self.found = flat_tree(["Tool", "Found at"])
         self.found.setRootIsDecorated(False)
         self.found.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.found.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.found.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         f.addRow(self.found)
-        tabs.addTab(tools, "Toolchain")
+        from PySide6.QtWidgets import QFrame, QScrollArea
+        tools_page = QScrollArea()
+        tools_page.setObjectName("settingsScroll")
+        tools_page.setWidgetResizable(True)
+        tools_page.setFrameShape(QFrame.NoFrame)
+        tools_page.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        tools_page.setWidget(tools)
+        tabs.addTab(tools_page, "Toolchain")
 
         ui = QWidget()
         f = QFormLayout(ui)
@@ -464,29 +486,60 @@ class SettingsDialog(QDialog):
         for key, label in CHOICES:
             self.theme.addItem(label, key)
         self.theme.setCurrentIndex(max(0, self.theme.findData(s.theme)))
-        self.font_family = QLineEdit(s.editor_font_family)
+        self.ui_scale = QComboBox()
+        for percent in sorted({100, 110, 125, 150, 175, s.ui_scale}):
+            self.ui_scale.addItem(f"{percent}%", percent)
+        self.ui_scale.setCurrentIndex(self.ui_scale.findData(s.ui_scale))
+        self.font_family = QComboBox()
+        self.font_family.setEditable(True)
+        families = sorted(family for family in QFontDatabase.families()
+                          if QFontDatabase.isFixedPitch(family))
+        self.font_family.addItems(families)
+        self.font_family.setCurrentText(s.editor_font_family)
+        self.font_family.setAccessibleName("Editor font family")
+        self.font_family.setToolTip("Installed fixed-pitch fonts, including Nerd Fonts. You may enter a family name.")
         self.font_size = QSpinBox()
         self.font_size.setRange(6, 40)
         self.font_size.setValue(s.editor_font_size)
+        self.editor_zoom = QSpinBox()
+        self.editor_zoom.setRange(60, 250)
+        self.editor_zoom.setSingleStep(10)
+        self.editor_zoom.setSuffix("%")
+        self.editor_zoom.setValue(s.editor_zoom)
         self.tab_width = QSpinBox()
         self.tab_width.setRange(1, 16)
         self.tab_width.setValue(s.tab_width)
         self.pack_index = QLineEdit(s.pack_index_url)
         f.addRow("Theme:", self.theme)
+        f.addRow("Interface size:", self.ui_scale)
+        restart = QLabel("Text, icons and panels together. Takes effect the next time ForgeM starts.")
+        restart.setProperty("role", "muted")
+        restart.setWordWrap(True)
+        f.addRow("", restart)
         f.addRow("Editor font:", self.font_family)
         f.addRow("Font size:", self.font_size)
+        f.addRow("Editor zoom:", self.editor_zoom)
         f.addRow("Tab width:", self.tab_width)
         f.addRow("Pack index URL:", self.pack_index)
         tabs.addTab(ui, "Appearance")
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        _help_button(buttons, self, lambda: "toolchains" if tabs.currentIndex() == 0 else "appearance")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QVBoxLayout(self)
         lay.addWidget(tabs)
         lay.addWidget(buttons)
         self._detect()
+        self._fit_to_screen(tools)
         _attach_help(self)
+
+    def _fit_to_screen(self, page: QWidget) -> None:
+        """Open tall enough to show every detected tool, but never taller than the screen."""
+        wanted = page.sizeHint().height() + 120
+        screen = self.screen() or (self.parentWidget().screen() if self.parentWidget() else None)
+        limit = int(screen.availableGeometry().height() * 0.9) if screen else wanted
+        self.resize(max(700, page.sizeHint().width() + 48), max(480, min(wanted, limit)))
 
     def _collect(self) -> Settings:
         s = Settings(**{k: getattr(self.settings, k) for k in self.settings.__dataclass_fields__})
@@ -501,8 +554,10 @@ class SettingsDialog(QDialog):
         s.parallel_jobs = self.jobs.value()
         s.save_before_build = self.save_first.isChecked()
         s.theme = self.theme.currentData()
-        s.editor_font_family = self.font_family.text().strip() or "Monospace"
+        s.ui_scale = self.ui_scale.currentData()
+        s.editor_font_family = self.font_family.currentText().strip() or "Monospace"
         s.editor_font_size = self.font_size.value()
+        s.editor_zoom = self.editor_zoom.value()
         s.tab_width = self.tab_width.value()
         s.pack_index_url = self.pack_index.text().strip()
         return s
@@ -514,7 +569,12 @@ class SettingsDialog(QDialog):
             it = QTreeWidgetItem([name, path])
             if path == "not found":
                 it.setForeground(1, Qt.gray)
+            it.setToolTip(1, path)
             self.found.addTopLevelItem(it)
+        rows = self.found.topLevelItemCount()
+        row = self.found.sizeHintForRow(0) if rows else self.found.fontMetrics().height() + 8
+        frame = self.found.frameWidth() * 2
+        self.found.setFixedHeight(self.found.header().sizeHint().height() + row * max(rows, 1) + frame + 2)
 
     def result_settings(self) -> Settings:
         return self._collect()

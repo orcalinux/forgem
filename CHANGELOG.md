@@ -1,5 +1,124 @@
 # Changelog
 
+## Unreleased — Cobalt identity and product refinement
+
+- Design-system enforcement and professional breakpoint management:
+  - Audit all UI modules, migrate production spacing to shared tokens, and add an
+    architecture check with exact reviewed exceptions and CI coverage.
+  - RTOS Live Graphs uses an inset wrapping toolbar, explicit Start/Stop states
+    and Clear History. Task names require the TCB offset from debug metadata.
+    Graphs remain sampled observations, not CPU utilization or a scheduler trace.
+  - Documentation navigation, category cards and search use semantic local icons.
+  - All open editors share fixed marker lanes and a nonshrinking line-number
+    capacity, preserving source alignment throughout tab activation and zoom.
+  - Add a dockable Breakpoints panel, counters, properties, enabled/disabled
+    markers, conditions, ignore counts, function/address/temporary requests and
+    Run to Cursor. Logical project configuration is separate from session GDB IDs.
+    Changes wait for a halted target; rejected edits roll back. Hardware execution
+    breakpoints and data watchpoints are requests subject to backend capabilities.
+  - Source edits mark affected loaded locations as source changed instead of
+    silently reinstalling them against stale firmware.
+  - The Help menu no longer repeats one book icon: each entry uses the icon of the
+    documentation page it opens (rocket, book, bug, waveform, tasks, wrench,
+    history, scale), shared with the documentation tabs and sidebar. User Guide
+    now opens the user-guide overview.
+- Rendering stability:
+  - Help no longer flashes white on opening, reopening or between articles. The
+    web page background and an early document script follow the theme before
+    the stylesheet loads, and the reader keeps the previous page until the next
+    one has painted. A failed or refused load can no longer leave it covered.
+  - The documentation 404 page now links back to the home page, Getting started
+    and Troubleshooting.
+  - Dialogs are fully prepared before they are shown.
+  - About updates tool versions in place, and closing it no longer waits for a
+    slow version probe.
+- Debugger variables:
+  - New **Autos** group lists the variables used on and around the current line,
+    with a Scope column (argument, local, global, static), safe bounded reads,
+    and no source expressions sent to GDB.
+  - Typing in the filter opens Globals & Statics.
+  - A failed member read can be retried by collapsing and expanding the row.
+  - Unread placeholders are muted, explained in tooltips and never cut off.
+- Centralize field/action spacing and add wrapping instrument groups, stable
+  Start/Stop and Pause View/Resume View labels, and inset accessible Help/overflow
+  buttons. Remove the redundant dropdown arrow that overlapped overflow dots.
+- Derive analyzer controls from link, target, acquisition and presentation state;
+  keep recordings after disconnect and keep custom time windows visible.
+- Expand the Variables inspector with Arguments, automatic Locals, Watches and
+  a lazy ELF globals/statics catalogue. Acknowledge stack-frame selection before
+  reading, reject stale responses, distinguish request errors from empty scopes,
+  and resolve nested member expressions before releasing GDB variable objects.
+- Cancel stale RTOS snapshot reads, distinguish connection failures from absent
+  kernel symbols, and disable memory reads while the target runs.
+- Second precision pass:
+  - The Logic Analyzer signal field shows the longest example hint that fits
+    instead of cutting it to "Add signal: g_cou…" in narrow or 150 % layouts.
+  - Clear and Export now enable as soon as the first samples arrive during
+    acquisition. Before, they stayed disabled until Pause View.
+  - The Memory bar wraps its groups instead of clipping the address to `:20000000`.
+    Address fields are sized from the style, padding included.
+  - Variables group notes span the row instead of being elided in the Value column.
+    A global you have read stays selected and keeps its value across frame changes.
+  - The RTOS panel uses a compact tick card hidden until a kernel snapshot exists,
+    font-sized columns and short wrapping facts, so it no longer widens the dock.
+  - The Peripherals filter shows its whole hint on its own row and is disabled
+    until an SVD is loaded.
+  - The default dock split is applied once the panels are on screen, so the
+    Watch/Call Stack/RTOS group gets the larger share.
+
+- Replace the limited Markdown Help reader with a lazy, isolated Qt WebEngine Help
+  Center and a prebuilt MkDocs/Material site: local search, diagrams, code copy,
+  article navigation/find/zoom, dark and light themes, and contextual Help.
+- Separate user tutorials, references, developer documentation, release notes and
+  legal notices; bundle local fonts, scripts, search indexes and dependency notices.
+- Add a Debian package builder, desktop integration, reproducible documentation
+  tooling and clean-container offline install, build, Help, upgrade and purge checks.
+  These are local artifacts; no new release has been published.
+- Help reopens an article at the place you left it on every Qt runtime. Qt 6.8.2
+  could report a stale scroll offset of 0, so Help now asks the page for its position.
+- View menu: panel items always show a checkmark (never an icon) for their open/closed
+  state, re-applied on every menu open and theme switch. Choosing an open panel that is
+  tabbed behind another brings it to the front, and the status bar reports
+  "… panel shown/hidden", so a toggle always has a visible result.
+- View-menu verification: full suite 542 passed in 310 s on Python 3.13/PySide6 6.12;
+  38 related UI tests passed on Python 3.10/PySide6 6.11; dark/light renders inspected.
+- Earlier local verification: 385 passed, zero skipped on Python 3.13/PySide6 6.12
+  and Python 3.10/PySide6 6.11; actual dark/light 100%/150% captures; real Renode live
+  and halted capture. These remain working-tree changes, not a published release.
+- Replace the rejected identity with Wireline M, an original single-stroke, round-cap M
+  informed by BootWire (an interim F version was redrawn as the M); retain the three preceding SVG concepts and provide light/dark/mono marks,
+  PNG sizes, Windows ICO and macOS ICNS.
+- Introduce cool graphite surfaces, separate focus and filled-accent tokens, and semantic
+  engineering icon colours: cobalt build, cyan programming, green debug/run, amber pause,
+  red stop and violet simulation. Ordinary file actions stay neutral.
+- Replace application message boxes with `ForgeMessage`: vector badges, clear hierarchy,
+  content-sized buttons and safe Escape/window-close semantics.
+- Fix clipped destructive labels with polished font metrics and layout-driven button widths.
+  Long technical filenames wrap without losing their original accessible text.
+- Preserve unsaved edits when saving fails or a multi-file close is cancelled.
+  Cancelled application exit leaves debugging and code intelligence running.
+- Refine all combo popups through the shared delegate and container: inset selection,
+  selected-value check, font-aware rows, screen bounds, coherent theme surface, no native strips.
+- Extend the component gallery and add reproducible real-application QtTest captures.
+- Add source launcher commands `./run.sh`, `--install-command`, and Linux `--install-desktop`.
+- Register shared commands with stable IDs; add searchable commands and conflict-checked
+  persistent shortcut assignments. Find Next is F3, Find Previous is Shift+F3 and Go to
+  Line remains Ctrl+G. Add consistent editing/navigation icons and forward history.
+- Package searchable offline Help and contextual engineering guides. About now includes
+  asynchronous tool-version detection, copyable diagnostics and bundled license texts.
+- Add analyzer labels, enable switches, ordering, colors, numeric formats, fit/pan/follow,
+  portable profiles and project-session restoration. Re-resolve expressions against the
+  current ELF; preserve integer precision and CSV escaping. Report effective host sample
+  rounds without counting stopped idle time; reject misleading float-to-integer formats.
+- Connect source, Watch/Locals, register/field, memory and ELF-symbol inspection workflows.
+- Honor SVD access/read/write semantics, avoid known unsafe aligned reads, confirm explicit
+  writes and discard obsolete debug callbacks. Add read-only register bit diagrams.
+- Add memory width/endian display, changed-byte emphasis, loaded-block search and byte export.
+  Label FreeRTOS information as snapshots or sampled observations, and connect TCB navigation.
+- Add background static ELF memory analysis with region utilization, sections, largest
+  symbols and JSON export. Keep runtime heap/stack use distinct from static reservations.
+- Document capability evidence, prerequisites and the hardware-dependent trace roadmap.
+
 ## 0.4.0 — the Ember redesign, and ForgeM on Linux, macOS and Windows
 
 ### Changed: the interface

@@ -1,0 +1,20 @@
+Source: forgem
+Section: devel
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: python3 (>= 3.10), python3-venv, dpkg-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/orcalinux/forgem
+
+Package: forgem
+Architecture: all
+Depends: python3 (>= 3.10), python3-pyside6.qtcore (>= 6.5), python3-pyside6.qtgui (>= 6.5), python3-pyside6.qtwidgets (>= 6.5), python3-pyside6.qtsvg (>= 6.5), python3-pyside6.qtquick (>= 6.5), python3-pyside6.qtquickwidgets (>= 6.5), python3-pyside6.qtwebenginecore (>= 6.5), python3-pyside6.qtwebenginewidgets (>= 6.5)
+Recommends: gcc-arm-none-eabi, binutils-arm-none-eabi, libnewlib-arm-none-eabi, gdb-multiarch, openocd
+Suggests: python3-pyocd, qemu-system-arm
+Description: Integrated development environment for Arm Cortex-M firmware
+ ForgeM combines source editing, GCC builds, GDB/MI debugging, CMSIS-SVD
+ inspection, sampled variable visualization and static ELF analysis.
+ .
+ Includes searchable offline documentation rendered with Qt WebEngine.
+ Hardware support depends on a compatible target, debug probe and backend.

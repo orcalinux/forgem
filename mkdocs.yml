@@ -1,0 +1,180 @@
+# ForgeM documentation site. Build with scripts/build-docs.sh (mkdocs build --strict).
+# The generated site (documentation-site/) is bundled with the application and opened
+# offline by the Help Center; nothing on it may load from the network.
+site_name: ForgeM Documentation
+site_description: User guide, tutorials and reference for ForgeM, an open-source IDE for Arm Cortex-M firmware.
+site_author: ForgeM contributors
+copyright: Copyright &copy; 2026 ForgeM contributors &middot; MIT License
+docs_dir: docs
+site_dir: documentation-site
+use_directory_urls: false
+strict: true
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+# Internal QA reports, raw captures and the readiness queue live next to the sources but
+# are not part of the published documentation.
+exclude_docs: |
+  /CAPABILITIES.md
+  /COMMANDS.md
+  /GUIDE.md
+  /PRODUCT_*
+  /TEST_RESULTS.md
+  /UI_*
+  /brand/
+  /examples/
+  /screenshots/
+  /test-results/
+  /development/PRODUCTION_READINESS_QUEUE.md
+  /development/DOCUMENTATION_*
+  /assets/logo.png
+
+theme:
+  name: material
+  custom_dir: docs-theme/overrides
+  language: en
+  font: false
+  logo: assets/forgem-mark-dark.svg
+  favicon: assets/forgem-icon.svg
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light theme
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark theme
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+plugins:
+  - search:
+      separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
+  - offline
+
+hooks:
+  - docs-theme/hooks.py
+
+extra:
+  generator: false
+  version_label: "0.4.0"
+
+extra_css:
+  - stylesheets/forgem.css
+  - stylesheets/semantic-icons.css
+
+extra_javascript:
+  - javascripts/vendor/mermaid.min.js
+  - javascripts/forgem.js
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: Link to this section
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: fm-diagram
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+nav:
+  - Home: index.md
+  - Get started:
+      - getting-started/index.md
+      - Install ForgeM: getting-started/install.md
+      - Set up toolchains: getting-started/toolchains.md
+      - Your first project: getting-started/first-project.md
+  - Tutorials:
+      - tutorials/index.md
+      - Build your first firmware: tutorials/first-firmware.md
+      - Your first debug session: tutorials/first-debug-session.md
+      - Visualize firmware variables: tutorials/visualize-variables.md
+      - Inspect peripheral registers: tutorials/peripheral-registers.md
+      - Explore FreeRTOS: tutorials/freertos.md
+      - Customize ForgeM: tutorials/customize.md
+  - User guide:
+      - user-guide/index.md
+      - Workspace and panels: user-guide/workspace.md
+      - Source editor: user-guide/editor.md
+      - Find and replace: user-guide/find-replace.md
+      - Build and flash: user-guide/build-and-flash.md
+      - Debugging: user-guide/debugging.md
+      - Breakpoints: user-guide/breakpoints.md
+      - Logic Analyzer: user-guide/logic-analyzer.md
+      - Registers, peripherals and memory: user-guide/registers-memory.md
+      - Firmware memory analysis: user-guide/firmware-analysis.md
+      - FreeRTOS inspection: user-guide/freertos.md
+      - Keil projects and examples: user-guide/examples.md
+      - Keyboard shortcuts: user-guide/keyboard-shortcuts.md
+  - Reference:
+      - reference/index.md
+      - Supported targets: reference/targets.md
+      - Toolchains and probes: reference/toolchains.md
+      - Command line: reference/cli.md
+      - Commands: reference/commands.md
+      - File types: reference/file-types.md
+      - Capabilities: reference/capabilities.md
+  - Troubleshooting: troubleshooting/index.md
+  - Developers:
+      - development/index.md
+      - Architecture: development/architecture.md
+      - Design system: development/ui-quality-standard.md
+      - UI module registry: development/ui-module-registry.md
+      - Documentation: development/documentation.md
+      - Packaging: development/packaging.md
+      - Testing: development/testing.md
+      - Roadmap: development/roadmap.md
+  - About:
+      - Release notes: releases/index.md
+      - Licenses: legal/index.md

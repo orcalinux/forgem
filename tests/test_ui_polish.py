@@ -12,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QByteArray, QPoint, QSize, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
-from PySide6.QtWidgets import (QApplication, QComboBox, QDialogButtonBox, QLineEdit, QMessageBox,  # noqa: E402
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialogButtonBox, QLineEdit,  # noqa: E402
                                QPushButton, QSpinBox)
 
 from forgem.ui import themes, transient  # noqa: E402
@@ -123,7 +123,8 @@ def test_reset_is_reachable_and_view_menu_has_sections(app, settings):
         texts = [a.text() for a in w.view_menu.actions()]
         assert "&Reset Layout to Default" in texts and "Tool Bar" in texts
         sections = [a.property("section") for a in w.view_menu.actions() if a.property("section")]
-        assert sections == ["Workspace", "Output", "Debugging", "Appearance", "Layout"]
+        assert sections == ["Workspace", "Output", "Debugging", "Appearance", "Editor Zoom", "Editor", "Layout"]
+        assert w.view_menu.actions()[0] is w.a_commands        # the palette leads, outside any section
         # every panel is listed exactly once
         listed = [a for a in w.view_menu.actions() if a in [d.toggleViewAction() for d in w.docks.values()]]
         assert len(listed) == len(w.docks)
@@ -321,7 +322,7 @@ def test_about_dialog_close_is_neutral_and_escape_rejects(app):
     d = AboutDialog()
     d.show()
     spin(app)
-    close = [b for b in d.findChildren(QPushButton) if b.text() == "Close"][0]
+    close = d.findChild(QDialogButtonBox).button(QDialogButtonBox.Close)
     assert not close.property("primary")                    # closing isn't the dialog's "main action"
     QTest.keyClick(d, Qt.Key_Escape)
     assert d.result() == d.DialogCode.Rejected
@@ -336,7 +337,8 @@ def test_unsaved_file_is_protected_when_closing_its_tab(app, tmp_path, monkeypat
     tabs.show()
     ed = tabs.open_file(str(p))
     ed.insertPlainText("x")
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Cancel)
+    from forgem.ui import message
+    monkeypatch.setattr(message, "ask_save", lambda *a, **k: "cancel")
     assert not tabs.close_tab(0) and tabs.tabs.count() == 1
     ed.document().setModified(False)
     tabs.deleteLater()
@@ -378,3 +380,17 @@ def test_showcase_builds_with_real_components_in_both_themes(app):
             w.deleteLater()
             spin(app, 2)
     assert themes.current().dark
+
+
+def test_default_split_gives_the_inspector_lists_the_room_once_a_project_opens(app, settings, project):
+    """Regression: with no project the panels start hidden, so the default dock sizes
+    applied at first show were lost and RTOS/Watch got the smaller half."""
+    w = make_window(app, settings)
+    try:
+        w.open_project(project.path)
+        spin(app, 10)
+        watch, registers = w.docks["watch"], w.docks["registers"]
+        assert watch.isVisible() and registers.isVisible()
+        assert watch.height() > registers.height(), (watch.height(), registers.height())
+    finally:
+        close_window(app, w)

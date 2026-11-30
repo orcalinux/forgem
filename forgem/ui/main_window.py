@@ -31,7 +31,7 @@ from collections import defaultdict
 from PySide6.QtCore import QByteArray, QProcess, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel,
-                               QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton, QStackedWidget, QTabWidget,
+                               QListWidget, QListWidgetItem, QMainWindow, QMenu, QPushButton, QStackedWidget, QTabWidget,
                                QToolBar, QVBoxLayout, QWidget)
 
 from forgem import APP_NAME, __version__
@@ -40,7 +40,7 @@ from forgem.core.project import Project, ProjectError
 from forgem.core.settings import Settings
 from forgem.core.templates import create_project
 from forgem.core.toolchain import Toolchain, detect
-from forgem.ui import themes, transient
+from forgem.ui import message, themes, transient
 from forgem.ui.debug_session import DebugSession
 from forgem.ui.debug_views import CallStackView, MemoryView, PeripheralView, RegistersView, RtosView, WatchView
 from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog, SettingsDialog
@@ -48,6 +48,7 @@ from forgem.ui.editor import EditorTabs
 from forgem.ui.icons import icon
 from forgem.ui.panels import BuildPanel, DebugConsole, OutputPanel
 from forgem.ui.project_tree import ProjectTree
+from forgem.ui.search_panel import ProjectSearchPanel
 from forgem.ui.start_page import StartPage
 
 
@@ -97,7 +98,7 @@ class CheckWorker(QThread):
 
 
 #: Bump when the dock layout changes so an old saved layout is ignored.
-LAYOUT_VERSION = 4
+LAYOUT_VERSION = 6
 
 
 class MainWindow(QMainWindow):
@@ -127,7 +128,22 @@ class MainWindow(QMainWindow):
             f"Code index: {names:,} names in {files} files - Ctrl+Space suggestions, F12 / Ctrl+click definitions",
             6000))
         self.editors.apply_settings(self.settings.editor_font_family, self.settings.editor_font_size,
-                                    self.settings.tab_width)
+                                    self.settings.tab_width, self.settings.editor_zoom)
+        self.editors.set_word_wrap(self.settings.editor_word_wrap)
+        self.editors.set_show_whitespace(self.settings.editor_show_whitespace)
+        self.editors.zoomChanged.connect(self._editor_zoom_changed)
+        self.editors.project_provider = lambda: self.project
+        from forgem.ui.breakpoint_manager import BreakpointManager
+        from forgem.ui.breakpoint_panel import BreakpointsPanel
+        self.breakpoint_manager = BreakpointManager(self)
+        self.editors.set_breakpoint_manager(self.breakpoint_manager)
+        self.breakpoint_panel = BreakpointsPanel(self.breakpoint_manager)
+        self.breakpoint_panel.navigate.connect(lambda path, line: self.editors.open_file(path, line))
+        self._breakpoints_save_timer = QTimer(self)
+        self._breakpoints_save_timer.setSingleShot(True)
+        self._breakpoints_save_timer.setInterval(150)
+        self._breakpoints_save_timer.timeout.connect(self._save_session)
+        self.breakpoint_manager.changed.connect(self._breakpoints_save_timer.start)
         self.start_page = StartPage(self)
         self.centre = QStackedWidget()
         self.centre.addWidget(self.start_page)
@@ -136,8 +152,11 @@ class MainWindow(QMainWindow):
 
         # panels
         self.project_tree = ProjectTree()
+        self.search_panel = ProjectSearchPanel(lambda: self.project, self.editors.editors,
+                                               self.editors.current_editor)
         self.registers = RegistersView()
         self.output = OutputPanel()
+        self.breakpoint_manager.error.connect(lambda text: self.output.write("Breakpoint: " + text, "error"))
         self.build_panel = BuildPanel()
         self.console = DebugConsole()
         self.watch = WatchView()
@@ -155,7 +174,7 @@ class MainWindow(QMainWindow):
         self.rtos_tabs.addTab(self.rtos, "Tasks")
         self.rtos_tabs.addTab(self.rtos_graphs, "Live graphs")
         self.rtos_tabs.setTabToolTip(0, "Every task with its state, priority and stack, read when the program halts")
-        self.rtos_tabs.setTabToolTip(1, "Which task runs over time, CPU share and tick rate - live, while running")
+        self.rtos_tabs.setTabToolTip(1, "Sampled running-task observations and tick rate — not CPU utilization or a scheduling trace")
         self.debug_views = [self.registers, self.watch, self.stack, self.memory, self.peripherals, self.rtos]
         self.docks: dict[str, QDockWidget] = {}
         self._make_docks()
@@ -166,6 +185,7 @@ class MainWindow(QMainWindow):
         from forgem.ui.tips import apply_action_tips, apply_dock_tips
         apply_action_tips(self)
         apply_dock_tips(self.docks)
+        self.action_registry.refresh_metadata()
         for menu in self.menuBar().findChildren(QMenu):
             menu.setToolTipsVisible(True)
         self._connect()
@@ -201,9 +221,9 @@ class MainWindow(QMainWindow):
     #: The canonical workspace: (area, tab groups in that area; the first of each group is in front).
     #: Two groups in one area stack vertically.  Reset Layout to Default rebuilds exactly this.
     DEFAULT_LAYOUT = [
-        ("left", [["project"]]),
+        ("left", [["project", "search"]]),
         ("bottom", [["build", "output", "console", "analyzer"]]),
-        ("right", [["watch", "stack", "rtos"], ["registers", "peripherals", "memory"]]),
+        ("right", [["watch", "stack", "breakpoints", "rtos"], ["registers", "peripherals", "memory"]]),
     ]
 
     def _schedule_header_sync(self, *_args) -> None:
@@ -247,6 +267,7 @@ class MainWindow(QMainWindow):
         L, R, B = Qt.LeftDockWidgetArea, Qt.RightDockWidgetArea, Qt.BottomDockWidgetArea
         self.setTabPosition(Qt.AllDockWidgetAreas, QTabWidget.North)
         self._dock("project", "Project", self.project_tree, L)
+        self._dock("search", "Search", self.search_panel, L)
         self._dock("registers", "Registers", self.registers, R)
         self._dock("build", "Build", self.build_panel, B)
         self._dock("output", "Output", self.output, B)
@@ -255,10 +276,12 @@ class MainWindow(QMainWindow):
         self._dock("watch", "Watch", self.watch, R)
         self._dock("peripherals", "Peripherals", self.peripherals, R)
         self._dock("stack", "Call Stack", self.stack, R)
+        self._dock("breakpoints", "Breakpoints", self.breakpoint_panel, R)
         self._dock("memory", "Memory", self.memory, R)
         self._dock("rtos", "RTOS", self.rtos_tabs, R)
         # Floor widths so the window manager's first resize can't squeeze the side panels.
         self.project_tree.setMinimumWidth(230)
+        self.search_panel.setMinimumWidth(260)
         self.registers.setMinimumWidth(230)
         self._arrange_default_layout()
         for d in self.docks.values():              # re-adding a dock leaves it hidden; panels start shown
@@ -343,7 +366,7 @@ class MainWindow(QMainWindow):
         d = self.docks
         self.resizeDocks([d["project"], d["watch"]], [260, 400], Qt.Horizontal)
         self.resizeDocks([d["build"]], [240], Qt.Vertical)
-        self.resizeDocks([d["watch"], d["registers"]], [300, 460], Qt.Vertical)
+        self.resizeDocks([d["watch"], d["registers"]], [440, 320], Qt.Vertical)   # variables, stack and RTOS lists get the room
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -369,12 +392,28 @@ class MainWindow(QMainWindow):
         return a
 
     def _make_actions(self) -> None:
+        from forgem.ui.actions import ActionRegistry
+        self.action_registry = ActionRegistry(self, self.settings.shortcuts)
         A = self._act
         ed = lambda name: (lambda: getattr(self.editors.current_editor(), name)() if self.editors.current_editor() else None)  # noqa: E731
         self.a_new = A("&New Project…", self.new_project, "Ctrl+Shift+N", "new")
         self.a_open = A("&Open Project…", self.open_project_dialog, "Ctrl+Shift+O", "open")
         self.a_import = A("&Import .uvprojx…", self.import_uvprojx, None, "import")
         self.a_open_file = A("Open &File…", self.open_file_dialog, QKeySequence.Open)
+        self.a_new_file = A("New File…", self.new_file, "Ctrl+N", "new")
+        self.a_close_file = self.editors.tab_commands["close"]
+        self.a_close_others = self.editors.tab_commands["close_others"]
+        self.a_close_all = self.editors.tab_commands["close_all"]
+        self.a_close_saved = self.editors.tab_commands["close_saved"]
+        self.a_close_left = self.editors.tab_commands["close_left"]
+        self.a_close_right = self.editors.tab_commands["close_right"]
+        self.a_reopen = self.editors.tab_commands["reopen"]
+        self.a_next_tab = self.editors.tab_commands["next"]
+        self.a_prev_tab = self.editors.tab_commands["previous"]
+        self.a_copy_path = self.editors.tab_commands["copy_path"]
+        self.a_copy_relative = self.editors.tab_commands["copy_relative"]
+        self.a_reveal_file = self.editors.tab_commands["reveal"]
+        self.a_open_dir = self.editors.tab_commands["open_directory"]
         self.a_save = A("&Save", self.editors.save_current, QKeySequence.Save, "save")
         self.a_save_all = A("Save A&ll", self.save_all, "Ctrl+Shift+S")
         self.a_close = A("&Close Project", self.close_project)
@@ -386,13 +425,48 @@ class MainWindow(QMainWindow):
         self.a_paste = A("&Paste", ed("paste"), QKeySequence.Paste)
         self.a_find = A("&Find…", lambda: self.editors.find_bar.open(False), QKeySequence.Find, "find")
         self.a_replace = A("R&eplace…", lambda: self.editors.find_bar.open(True), "Ctrl+H")
-        self.a_find_next = A("Find &Next", self.editors.find_bar.find_next, QKeySequence.FindNext)
+        self.a_find_next = A("Find &Next", self.editors.find_bar.find_next, "F3")
+        self.a_find_prev = A("Find Previous", self.editors.find_bar.find_prev, "Shift+F3")
+        self.a_find_in_files = A("Find in F&iles…", lambda: self.show_find_in_files(False),
+                                 "Ctrl+Shift+F", "find")
+        self.a_replace_in_files = A("Replace in Fi&les…", lambda: self.show_find_in_files(True),
+                                    "Ctrl+Shift+H", "replace")
         self.a_goto = A("&Go to Line…", self.go_to_line, "Ctrl+G")
         self.a_complete = A("Code &Suggestions", ed("show_completions"), "Ctrl+Space")
         self.a_goto_def = A("Go to &Definition", self.editors.go_to_definition, "F12")
         self.a_go_back = A("Go &Back", self.editors.go_back, "Alt+Left")
+        self.a_go_forward = A("Go Forward", self.editors.go_forward, "Alt+Right")
         self.a_complete.setShortcuts([QKeySequence("Ctrl+Space"), QKeySequence("Meta+Space")])
         self.a_comment = A("Toggle &Comment", ed("toggle_comment"), "Ctrl+/")
+        self.a_duplicate = A("&Duplicate Line or Selection", ed("duplicate_line"), "Ctrl+D", "duplicate",
+                             "Copy the current line (or the selection) right below it")
+        self.a_line_up = A("Move Line &Up", ed("move_lines_up"), "Alt+Up", "line_up",
+                           "Move the current line or selected lines up")
+        self.a_line_down = A("Move Line Do&wn", ed("move_lines_down"), "Alt+Down", "line_down",
+                             "Move the current line or selected lines down")
+        self.a_delete_line = A("De&lete Line", ed("delete_lines"), "Ctrl+Shift+K", "delete_line",
+                               "Delete the current line or selected lines")
+        self.a_indent = A("&Indent Lines", ed("indent_lines"), "Ctrl+]", "indent",
+                          "Indent the current lines (Tab also indents a multi-line selection)")
+        self.a_outdent = A("&Outdent Lines", ed("outdent_lines"), "Ctrl+[", "outdent",
+                           "Remove one indentation level (also Shift+Tab)")
+        self.a_bracket = A("Go to &Matching Bracket", ed("go_to_matching_bracket"), "Ctrl+Shift+M", "bracket",
+                           "Jump between a bracket and its partner")
+        self.a_word_wrap = A("&Word Wrap", self._set_word_wrap, "Alt+Z", "wrap",
+                             "Wrap long lines at the editor width")
+        self.a_word_wrap.setCheckable(True)
+        self.a_word_wrap.setChecked(self.settings.editor_word_wrap)
+        self.a_whitespace = A("Show &Whitespace", self._set_show_whitespace, None, "whitespace",
+                              "Show spaces and tabs as faint marks")
+        self.a_whitespace.setCheckable(True)
+        self.a_whitespace.setChecked(self.settings.editor_show_whitespace)
+        self.a_zoom_in = A("Zoom &In", self.editors.zoom_in, "Ctrl++", "zoom_in",
+                           "Increase the source editor font size")
+        self.a_zoom_in.setShortcuts([QKeySequence("Ctrl++"), QKeySequence("Ctrl+=")])
+        self.a_zoom_out = A("Zoom &Out", self.editors.zoom_out, "Ctrl+-", "zoom_out",
+                            "Decrease the source editor font size")
+        self.a_zoom_reset = A("&Reset Zoom", self.editors.reset_zoom, "Ctrl+0", "zoom_reset",
+                              "Restore the configured editor font size")
         self.a_add_files = A("Add &Files…", lambda: self.project_tree.add_files(), None, "new")
         self.a_add_group = A("New &Group…", self.project_tree.add_group, None, "folder")
         self.a_options = A("Project &Options…", self.project_options, "Alt+F7", "settings")
@@ -417,10 +491,15 @@ class MainWindow(QMainWindow):
         self.a_step_out = A("Step O&ut", lambda: self.session and self.session.step_out(), "Shift+F11", "step_out")
         self.a_reset_target = A("Reset &Target", lambda: self.session and self.session.reset(), None, "reset")
         self.a_toggle_bp = A("Toggle &Breakpoint", self.toggle_breakpoint_at_cursor, "F9", "breakpoint")
-        self.a_clear_bps = A("&Clear All Breakpoints", self.clear_breakpoints)
+        self.a_clear_bps = self.breakpoint_panel.commands["remove_all"]
+        self.a_enable_bp = A("Enable/Disable Breakpoint", self.enable_breakpoint_at_cursor, "Ctrl+F9", "breakpoint")
+        self.a_bp_properties = A("Breakpoint Properties…", self.breakpoint_properties_at_cursor, None, "edit")
+        self.a_run_to_cursor = A("Run to Cursor", self.run_to_cursor, "Ctrl+F10", "run")
+        for key, action in self.breakpoint_panel.commands.items():
+            setattr(self, "a_bp_" + key, action)
         self.a_settings = A("&Settings…", self.show_settings, None, "settings")
         self.a_packs = A("Device &Packs…", self.show_pack_manager, None, "pack")
-        self.a_theme = A("Switch &Light/Dark Theme", self.toggle_theme, "Ctrl+Shift+T")
+        self.a_theme = A("Switch &Light/Dark Theme", self.toggle_theme, "Ctrl+Alt+T")
         self.a_reset_layout = A("&Reset Layout to Default", self.reset_layout, None, "layout_reset",
                                 "Put every panel back where it starts: places, sizes, tab groups. "
                                 "Open files, the project and settings are not changed.")
@@ -435,6 +514,76 @@ class MainWindow(QMainWindow):
         self.a_check_board = A("Check Project on &Board", lambda: self.check_project(True), None, "download",
                                "Also program the board and debug-run to main")
         self.a_about = A("&About ForgeM", self.about, None, "app")
+        self.a_commands = A("Command Palette…", self.show_commands, "Ctrl+Shift+P", "command")
+        self.a_shortcuts = A("Keyboard Shortcuts…", self.show_shortcuts, "Ctrl+Alt+K", "keyboard")
+        self.a_help = A("Getting Started", lambda: self.show_help("getting-started"), "F1", "doc_start")
+        self.a_guide = A("User Guide", lambda: self.show_help("user-guide"), None, "help")
+        self.a_debug_help = A("Debugging Guide", lambda: self.show_help("debugging"), None, "bug")
+        self.a_logic_help = A("Logic Analyzer Guide", lambda: self.show_help("logic-analyzer"), None, "analyzer")
+        self.a_rtos_help = A("FreeRTOS Guide", lambda: self.show_help("freertos"), None, "rtos")
+        self.a_troubleshoot = A("Troubleshooting", lambda: self.show_help("troubleshooting"), None,
+                                "doc_troubleshoot")
+        self.a_release_notes = A("Release Notes", lambda: self.show_help("release-notes"), None, "doc_releases")
+        self.a_licenses = A("License and Third-Party Notices", lambda: self.show_help("licenses"), None,
+                            "doc_legal")
+        self.a_issue = A("Report an Issue…", self.report_issue, None, "report")
+        self.a_analysis = A("Firmware Memory Analysis…", self.show_analysis, "Ctrl+Alt+M", "analysis")
+        self.a_capabilities = A("Target Capabilities", self.show_capabilities, None, "chip")
+        groups = {
+            "File": ("file", "workspace", {
+                "new": "new", "new_file": "new", "open": "open", "import": "import", "open_file": "open",
+                "save": "save", "save_all": "save_all", "close": "project", "close_file": "close_file",
+                "close_others": "close_all", "close_saved": "close_file", "close_all": "close_all",
+                "close_left": "back", "close_right": "forward", "reopen": "refresh",
+                "copy_path": "copy", "copy_relative": "copy", "reveal_file": "project",
+                "open_dir": "folder", "quit": "quit"}),
+            "Edit": ("edit", "workspace", {
+                "undo": "undo", "redo": "redo", "cut": "cut", "copy": "copy", "paste": "paste",
+                "find": "find", "replace": "replace", "find_next": "find_next", "find_prev": "find_prev",
+                "find_in_files": "find", "replace_in_files": "replace", "next_tab": "chevron_right",
+                "prev_tab": "chevron_left",
+                "goto": "goto", "complete": "suggest", "goto_def": "target", "go_back": "back",
+                "go_forward": "forward", "comment": "comment", "duplicate": "duplicate",
+                "line_up": "line_up", "line_down": "line_down", "delete_line": "delete_line",
+                "indent": "indent", "outdent": "outdent", "bracket": "bracket"}),
+            "Project": ("project", "getting-started", {
+                "add_files": "new", "add_group": "folder", "options": "settings", "add_target": "chip",
+                "makefile": "export", "capabilities": "chip"}),
+            "Build": ("build", "memory-analysis", {
+                "build": "build", "rebuild": "rebuild", "clean": "clean", "stop_build": "stop",
+                "download": "download", "erase": "clean", "reset_board": "reset", "analysis": "analysis"}),
+            "Debug": ("debug", "debugging", {
+                "debug": "debug", "simulate": "simulate", "run": "run", "halt": "halt",
+                "step_over": "step_over", "step_into": "step_into", "step_out": "step_out",
+                "reset_target": "reset", "toggle_bp": "breakpoint", "clear_bps": "clear",
+                "enable_bp": "breakpoint", "bp_properties": "edit", "run_to_cursor": "run",
+                "bp_add": "plus", "bp_edit": "edit", "bp_remove": "clear",
+                "bp_enable_all": "check", "bp_disable_all": "halt", "bp_navigate": "goto", "bp_copy": "copy",
+                "rtos": "rtos", "analyzer": "analyzer", "rtos_live": "rtos"}),
+            "View": ("view", "workspace", {
+                "theme": "settings", "reset_layout": "layout_reset", "commands": "command",
+                "zoom_in": "zoom_in", "zoom_out": "zoom_out", "zoom_reset": "zoom_reset",
+                "word_wrap": "wrap", "whitespace": "whitespace"}),
+            "Tools": ("tools", "getting-started", {
+                "settings": "settings", "packs": "pack", "tools": "terminal", "install_sim": "simulate",
+                "check": "ok", "check_board": "download", "shortcuts": "keyboard"}),
+            "Help": ("help", "getting-started", {
+                "help": "doc_start", "guide": "help", "debug_help": "bug", "logic_help": "analyzer",
+                "rtos_help": "rtos", "troubleshoot": "doc_troubleshoot", "release_notes": "doc_releases",
+                "licenses": "doc_legal", "issue": "report", "about": "app"}),
+        }
+        editor_scoped = {"duplicate", "line_up", "line_down", "delete_line", "indent", "outdent", "bracket"}
+        for category, (prefix, documentation, entries) in groups.items():
+            for attribute, icon_name in entries.items():
+                action = getattr(self, "a_" + attribute)
+                topic = ("breakpoints" if prefix == "debug" and (
+                    attribute.startswith("bp_") or attribute in ("toggle_bp", "clear_bps", "enable_bp", "run_to_cursor"))
+                    else documentation)
+                self.action_registry.register(prefix + "." + attribute, action, category, icon_name, topic,
+                                      "engineering" if category in ("Build", "Debug") else "neutral",
+                                      editor_scoped=category == "Edit" and attribute in editor_scoped)
+        self.editors.action_registry = self.action_registry
+        self.action_registry.apply_overrides()
         self.project_actions = [self.a_save_all, self.a_close, self.a_add_files, self.a_add_group, self.a_options,
                                 self.a_add_target, self.a_makefile, self.a_build, self.a_rebuild, self.a_clean,
                                 self.a_download, self.a_erase, self.a_reset_board, self.a_debug,
@@ -445,7 +594,11 @@ class MainWindow(QMainWindow):
     def _make_menus(self) -> None:
         mb = self.menuBar()
         m = mb.addMenu("&File")
-        for a in (self.a_new, self.a_open, self.a_import, None, self.a_open_file, self.a_save, self.a_save_all, None):
+        for a in (self.a_new, self.a_open, self.a_import, None, self.a_new_file, self.a_open_file,
+                  self.a_save, self.a_save_all, None, self.a_close_file, self.a_close_others,
+                  self.a_close_all, self.a_close_saved, self.a_close_left, self.a_close_right,
+                  self.a_reopen, None, self.a_copy_path, self.a_copy_relative, self.a_reveal_file,
+                  self.a_open_dir, None):
             m.addAction(a) if a else m.addSeparator()
         self.recent_menu = m.addMenu("Recent Projects")
         self.recent_menu.aboutToShow.connect(self._fill_recent_menu)
@@ -454,39 +607,64 @@ class MainWindow(QMainWindow):
         m.addAction(self.a_quit)
         m = mb.addMenu("&Edit")
         for a in (self.a_undo, self.a_redo, None, self.a_cut, self.a_copy, self.a_paste, None, self.a_find,
-                  self.a_replace, self.a_find_next, self.a_goto, None, self.a_complete, self.a_goto_def,
-                  self.a_go_back, None, self.a_comment):
+                  self.a_replace, self.a_find_next, self.a_find_prev, None, self.a_find_in_files,
+                  self.a_replace_in_files, None, self.a_next_tab, self.a_prev_tab, None, self.a_goto, None,
+                  self.a_complete, self.a_goto_def, self.a_go_back, self.a_go_forward, self.a_bracket, None,
+                  self.a_comment, self.a_duplicate, self.a_line_up, self.a_line_down, self.a_delete_line,
+                  self.a_indent, self.a_outdent):
             m.addAction(a) if a else m.addSeparator()
         m = mb.addMenu("&Project")
-        for a in (self.a_add_files, self.a_add_group, None, self.a_options, self.a_add_target, None, self.a_makefile):
+        for a in (self.a_add_files, self.a_add_group, None, self.a_options, self.a_add_target,
+                  self.a_capabilities, None, self.a_makefile):
             m.addAction(a) if a else m.addSeparator()
         m = mb.addMenu("&Build")
         for a in (self.a_build, self.a_rebuild, self.a_clean, self.a_stop_build, None, self.a_download,
-                  self.a_erase, self.a_reset_board):
+                  self.a_erase, self.a_reset_board, None, self.a_analysis):
             m.addAction(a) if a else m.addSeparator()
         m = mb.addMenu("&Debug")
         for a in (self.a_debug, self.a_simulate, None, self.a_analyzer, self.a_rtos, self.a_rtos_live, None,
                   self.a_run, self.a_halt, self.a_step_over, self.a_step_into, self.a_step_out,
-                  self.a_reset_target, None, self.a_toggle_bp, self.a_clear_bps):
+                  self.a_reset_target, self.a_run_to_cursor, None, self.a_toggle_bp, self.a_enable_bp,
+                  self.a_bp_properties, self.a_bp_add, self.a_bp_enable_all, self.a_bp_disable_all, self.a_clear_bps):
             m.addAction(a) if a else m.addSeparator()
         self.view_menu = vm = mb.addMenu("&View")
-        sections = [("Workspace", ["project"]), ("Output", ["build", "output", "console"]),
-                    ("Debugging", ["registers", "watch", "stack", "memory", "peripherals", "rtos", "analyzer"])]
+        sections = [("Workspace", ["project", "search"]), ("Output", ["build", "output", "console"]),
+                    ("Debugging", ["registers", "watch", "stack", "breakpoints", "memory", "peripherals", "rtos", "analyzer"])]
         from forgem.ui.widgets import menu_section
+        vm.addAction(self.a_commands)
         for title, keys in sections:
             menu_section(vm, title)
             for k in keys:
-                vm.addAction(self.docks[k].toggleViewAction())
+                action = self.docks[k].toggleViewAction()
+                action.setToolTip(f"Show or hide the {self.docks[k].windowTitle()} panel. "
+                                  "A checkmark means it is open; if it is tabbed behind another "
+                                  "panel, choosing it brings it to the front.")
+                self.action_registry.register("view.panel." + k, action, "Panels", "dock")
+                action.triggered.connect(lambda checked, key=k: self._after_panel_toggle(key, checked))
+                vm.addAction(action)
             if title == "Workspace":
                 tb_action = self.toolbar.toggleViewAction()
                 tb_action.setText("Tool Bar")
+                self.action_registry.register("view.toolbar", tb_action, "Panels", "dock")
                 vm.addAction(tb_action)
         menu_section(vm, "Appearance")
         vm.addAction(self.a_theme)
+        menu_section(vm, "Editor Zoom")
+        vm.addAction(self.a_zoom_in)
+        vm.addAction(self.a_zoom_out)
+        vm.addAction(self.a_zoom_reset)
+        menu_section(vm, "Editor")
+        vm.addAction(self.a_word_wrap)
+        vm.addAction(self.a_whitespace)
         menu_section(vm, "Layout")
         vm.addAction(self.a_reset_layout)
+        from forgem.ui.widgets import ensure_menu_check
+        vm.aboutToShow.connect(self._prepare_view_menu)
+        for menu in mb.findChildren(QMenu):
+            menu.aboutToShow.connect(lambda menu=menu: self._prepare_menu(menu))
         m = mb.addMenu("&Tools")
         m.addAction(self.a_settings)
+        m.addAction(self.a_shortcuts)
         m.addAction(self.a_packs)
         m.addAction(self.a_tools)
         m.addSeparator()
@@ -495,7 +673,11 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.a_install_sim)
         m = mb.addMenu("&Help")
-        m.addAction(self.a_about)
+        for action in (self.a_help, self.a_guide, self.a_debug_help, self.a_logic_help, self.a_rtos_help, None,
+                       self.a_shortcuts, self.a_troubleshoot, self.a_release_notes, None,
+                       self.a_issue, self.a_licenses, self.a_about):
+            m.addAction(action) if action else m.addSeparator()
+        self.action_registry.apply_overrides()
 
     def _make_toolbars(self) -> None:
         """One 40 px tool bar in groups, left to right:
@@ -504,9 +686,11 @@ class MainWindow(QMainWindow):
         Start Debug, Simulate | execution control as one segmented strip | ... | Target
 
         Build, Flash and Start Debug keep a short label next to the icon; Start Debug is the
-        bar's one primary action (a soft accent surface).  Everything else is icon-only with
-        a tooltip naming the action and its shortcut.  The execution strip (Run, Halt, the
-        steps, Reset) is dimmed until a debug session is running."""
+        bar's one primary action (a soft green surface).  Everything else is icon-only with
+        a tooltip naming the action and its shortcut.  Important actions carry a semantic hue
+        (icon colour, and a hover tinted with it: property ``hue``); files and Clean stay
+        neutral.  The execution strip (Run, Halt, the steps, Reset) is grey until a debug
+        session is running."""
         from forgem.ui.design import SIZE, SPACE
         from PySide6.QtGui import QFont, QFontMetrics
         from PySide6.QtWidgets import QComboBox, QSizePolicy, QStyle, QStyleOptionComboBox, QToolButton
@@ -523,6 +707,8 @@ class MainWindow(QMainWindow):
             [(self.a_download, True)],
             [(self.a_debug, True), (self.a_simulate, False)],
         ]
+        hues = {self.a_build: "build", self.a_rebuild: "build", self.a_download: "flash", self.a_debug: "debug",
+                self.a_simulate: "sim"}
         for i, group in enumerate(groups):
             if i:
                 tb.addSeparator()
@@ -530,6 +716,8 @@ class MainWindow(QMainWindow):
                 tb.addAction(a)
                 btn = tb.widgetForAction(a)
                 btn.setCursor(Qt.PointingHandCursor)
+                if a in hues:
+                    btn.setProperty("hue", hues[a])
                 if labelled:
                     btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
                     btn.setProperty("labelled", True)
@@ -539,7 +727,7 @@ class MainWindow(QMainWindow):
         strip = QFrame()
         strip.setObjectName("execStrip")
         strip_lay = QHBoxLayout(strip)
-        strip_lay.setContentsMargins(2, 2, 2, 2)
+        strip_lay.setContentsMargins(*([SPACE["xxs"]] * 4))
         strip_lay.setSpacing(1)
         self.exec_buttons = []
         for a in self.exec_actions:
@@ -548,6 +736,7 @@ class MainWindow(QMainWindow):
             b.setIconSize(QSize(SIZE["toolbar_icon"], SIZE["toolbar_icon"]))
             b.setAutoRaise(True)
             b.setFocusPolicy(Qt.TabFocus)
+            b.setProperty("hue", {self.a_run: "run", self.a_halt: "pause"}.get(a, ""))
             strip_lay.addWidget(b)
             self.exec_buttons.append(b)
         tb.addWidget(strip)
@@ -561,7 +750,7 @@ class MainWindow(QMainWindow):
         right.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         rlay = QHBoxLayout(right)
         rlay.setContentsMargins(0, 0, 0, 0)
-        rlay.setSpacing(2)
+        rlay.setSpacing(SPACE["xxs"])
         cap = QLabel("Target")
         cap.setObjectName("toolbarCaption")
         combo: QComboBox = self.project_tree.target_combo
@@ -678,14 +867,38 @@ class MainWindow(QMainWindow):
                 btn.style().polish(btn)
 
     def _connect(self) -> None:
+        self.editors.currentFileChanged.connect(self._update_edit_actions)
+        self.editors.editingStateChanged.connect(self._update_edit_actions)
+        QApplication.clipboard().dataChanged.connect(self._update_edit_actions)
+        self.editors.watchRequested.connect(self.add_watch)
+        self.editors.plotRequested.connect(self.plot_expression)
+        self.editors.memoryRequested.connect(self.inspect_memory)
+        self.editors.revealRequested.connect(self.reveal_file_in_project)
+        self.watch.plotRequested.connect(self.plot_expression)
+        self.watch.memoryRequested.connect(self.inspect_memory)
+        self.registers.watchRequested.connect(self.add_watch)
+        self.registers.memoryRequested.connect(self.inspect_memory)
+        self.peripherals.plotRequested.connect(self.plot_expression)
+        self.memory.plotRequested.connect(self.plot_expression)
+        self.analyzer.helpRequested.connect(lambda: self.show_help("logic-analyzer"))
+        self.search_panel.locationActivated.connect(self._jump_to)
+        self.search_panel.filesChanged.connect(self._search_files_changed)
+        self.search_panel.helpRequested.connect(lambda: self.show_help("find-replace"))
+        self.analyzer.configurationChanged.connect(lambda: setattr(self, "_pending_visualization", None))
+        self.peripherals.helpRequested.connect(lambda: self.show_help("peripherals"))
+        self.rtos.helpRequested.connect(lambda: self.show_help("freertos"))
+        self.rtos.memoryRequested.connect(self.inspect_memory)
         self.project_tree.openFileRequested.connect(lambda p: self.editors.open_file(p))
         self.project_tree.projectChanged.connect(self.save_project)
         self.project_tree.targetChanged.connect(lambda _n: self._project_loaded_ui())
         self.project_tree.optionsRequested.connect(self.project_options)
         self.build_panel.locationActivated.connect(self._jump_to)
         self.editors.cursorMoved.connect(self._show_cursor_position)
+        self.editors.cursorMoved.connect(self._update_edit_actions)
         self.editors.breakpointToggled.connect(self._breakpoint_toggled)
-        self.stack.frameActivated.connect(self._frame_selected)
+        self.breakpoint_manager.changed.connect(self._update_edit_actions)
+        self.stack.frameSelected.connect(self._frame_selected)
+        self.watch.elf_provider = self.live_hub.elf
         self.console.commandEntered.connect(self._console_command)
         self.peripherals.svdLoaded.connect(self._svd_loaded)
 
@@ -716,6 +929,7 @@ class MainWindow(QMainWindow):
         for a in (self.a_step_over, self.a_step_into, self.a_step_out):
             a.setEnabled(state == "stopped")
         self.a_reset_target.setEnabled(state in ("stopped", "running"))
+        self.a_run_to_cursor.setEnabled(self.breakpoint_manager.can_run_to and self.editors.current_editor() is not None)
         if hasattr(self, "toolbar_target"):
             self.toolbar_target.setVisible(has)
             self.project_tree.target_combo.setEnabled(has and not building and not debugging)
@@ -734,6 +948,157 @@ class MainWindow(QMainWindow):
             self.st_target.setText("No project")
             self.st_device.setText("")
         self._set_debug_state(state)
+        self._update_edit_actions()
+        self.a_analysis.setEnabled(has and not building)
+        self.a_capabilities.setEnabled(has)
+        for command in self.action_registry.commands.values():
+            action = command.action
+            if not action.isEnabled():
+                reason = ("Open a project first." if not has and command.category in ("Project", "Build", "Debug")
+                          else "Stop the active operation, or halt the target when inspecting runtime data.")
+                action.setProperty("unavailableReason", reason)
+
+    def _update_edit_actions(self, *_args) -> None:
+        editor = self.editors.current_editor()
+        breakpoint = (self.breakpoint_manager.at(editor.path, editor.cursor_line_col()[0]) if editor else None)
+        self.a_enable_bp.setEnabled(breakpoint is not None)
+        self.a_bp_properties.setEnabled(breakpoint is not None)
+        self.a_run_to_cursor.setEnabled(bool(editor and self.breakpoint_manager.can_run_to))
+        if not self.project:
+            self.centre.setCurrentWidget(self.editors if editor else self.start_page)
+        document = editor.document() if editor else None
+        for action in (self.a_save, self.a_close_file, self.a_cut, self.a_copy, self.a_paste, self.a_find,
+                       self.a_replace, self.a_find_next, self.a_find_prev, self.a_goto, self.a_complete,
+                       self.a_goto_def, self.a_comment, self.a_toggle_bp, self.a_duplicate, self.a_line_up,
+                       self.a_line_down, self.a_delete_line, self.a_indent, self.a_outdent, self.a_bracket):
+            action.setEnabled(editor is not None)
+            action.setProperty("unavailableReason", "Open a source file first.")
+        self.a_undo.setEnabled(bool(document and document.isUndoAvailable()))
+        self.a_redo.setEnabled(bool(document and document.isRedoAvailable()))
+        self.a_copy.setEnabled(bool(editor and editor.textCursor().hasSelection()))
+        self.a_cut.setEnabled(self.a_copy.isEnabled() and not editor.isReadOnly() if editor else False)
+        self.a_paste.setEnabled(bool(editor and editor.canPaste() and not editor.isReadOnly()))
+        self.a_close_all.setEnabled(bool(self.editors.tabs.count()))
+        self.a_save_all.setEnabled(bool(self.editors.tabs.count()))
+        can_search = self.project is not None or bool(self.editors.tabs.count())
+        self.a_find_in_files.setEnabled(can_search)
+        self.a_replace_in_files.setEnabled(can_search)
+        self.a_find_in_files.setProperty("unavailableReason", "Open a project or a source file first.")
+        self.a_replace_in_files.setProperty("unavailableReason", "Open a project or a source file first.")
+        self.a_go_back.setEnabled(bool(self.editors.history))
+        self.a_go_forward.setEnabled(bool(self.editors.forward_history))
+
+    def new_file(self) -> None:
+        if self.project:
+            self.project_tree.new_file()
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "New source file",
+                                             self.project.directory if self.project else "", "All files (*)")
+        if not path:
+            return
+        try:
+            with open(path, "x", encoding="utf-8"):
+                pass
+        except FileExistsError:
+            pass
+        except OSError as exc:
+            message.error(self, "Could not create the file", str(exc))
+            return
+        self.editors.open_file(path)
+        self.centre.setCurrentWidget(self.editors)
+
+    def add_watch(self, expression: str) -> None:
+        self.watch.expr_edit.setText(expression)
+        self.watch._add_from_edit()
+        self.docks["watch"].show()
+        self.docks["watch"].raise_()
+
+    def plot_expression(self, expression: str) -> None:
+        self.show_analyzer()
+        self.analyzer.entry.setText(expression)
+        self.analyzer.add_from_entry()
+
+    def inspect_memory(self, expression: str) -> None:
+        self.docks["memory"].show()
+        self.docks["memory"].raise_()
+        self.memory.show_address(expression)
+
+    def show_commands(self) -> None:
+        from forgem.ui.actions import CommandPalette
+        dialog = CommandPalette(self.action_registry, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def show_find_in_files(self, replace: bool = False) -> None:
+        self.docks["search"].show()
+        self.docks["search"].raise_()
+        self.search_panel.open(replace)
+
+    def reveal_file_in_project(self, path: str) -> None:
+        from forgem.ui.project_tree import ROLE_KIND, ROLE_VALUE
+        project = self.project
+        if project is None:
+            return
+        relative = project.relpath(path)
+        self.docks["project"].show()
+        self.docks["project"].raise_()
+        tree = self.project_tree.tree
+        for i in range(tree.topLevelItemCount()):
+            root = tree.topLevelItem(i)
+            for j in range(root.childCount()):
+                group = root.child(j)
+                for k in range(group.childCount()):
+                    item = group.child(k)
+                    if item.data(0, ROLE_KIND) == "file" and item.data(0, ROLE_VALUE) == relative:
+                        tree.setCurrentItem(item)
+                        tree.scrollToItem(item)
+                        return
+
+    def _search_files_changed(self, paths: list[str]) -> None:
+        for path in paths:
+            editor = self.editors.editor_for(path)
+            if editor is not None:
+                self.intel.update_text(path, editor.toPlainText())
+        self.project_tree.refresh()
+
+    def show_shortcuts(self) -> None:
+        from forgem.ui.actions import ShortcutDialog
+        def save(overrides):
+            self.settings.shortcuts = overrides
+            self.settings.save()
+        dialog = ShortcutDialog(self.action_registry, save, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def show_help(self, page: str = "getting-started") -> None:
+        from forgem.ui.help import HelpCenter
+        from shiboken6 import isValid
+        if not hasattr(self, "help_window") or not isValid(self.help_window):
+            self.help_window = HelpCenter(self)
+        self.help_window.follow_modal(self)
+        self.help_window.open_page(page)
+        self.help_window.show()
+        self.help_window.raise_()
+        self.help_window.activateWindow()
+
+    def report_issue(self) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        from forgem.ui.about import SOURCE_URL
+        QDesktopServices.openUrl(QUrl(SOURCE_URL + "/issues"))
+
+    def show_analysis(self) -> None:
+        from forgem.ui.firmware_analysis import FirmwareAnalysisDialog
+        if self.project:
+            dialog = FirmwareAnalysisDialog(self.project, self)
+            dialog.exec()
+            dialog.deleteLater()
+
+    def show_capabilities(self) -> None:
+        from forgem.ui.capabilities import CapabilityDialog
+        dialog = CapabilityDialog(self.project, self.tc, self.live_hub, self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def _jump_to(self, file: str, line: int, col: int = 0) -> None:
         if file and os.path.isfile(file):
@@ -751,7 +1116,7 @@ class MainWindow(QMainWindow):
                                   probe=dlg.probe.currentData(), interface_cfg=dlg.interface.currentText(),
                                   with_release=dlg.release.isChecked(), example=dlg.example.currentData())
         except (OSError, ValueError) as exc:
-            QMessageBox.critical(self, "New project", str(exc))
+            message.error(self, "Could not create the project", str(exc), window_title="New project")
             return
         self.open_project(proj.path)
         self.editors.open_file(proj.abspath("src/main.c"))
@@ -770,7 +1135,7 @@ class MainWindow(QMainWindow):
         try:
             self.project = Project.load(path)
         except ProjectError as exc:
-            QMessageBox.critical(self, "Open project", str(exc))
+            message.error(self, "Could not open the project", str(exc), path, window_title="Open project")
             return False
         self.settings.add_recent(path)
         self.settings.save()
@@ -786,12 +1151,16 @@ class MainWindow(QMainWindow):
         p = self.project
         self.intel.set_project(p, self.tc.gcc if p else "")
         self.project_tree.set_project(p)
+        self.search_panel.set_project(p)
         self.centre.setCurrentWidget(self.editors if p else self.start_page)
         self._show_workspace(p is not None)
         self.setWindowTitle(f"{p.name} — {APP_NAME}" if p else APP_NAME)
         if p:
+            self.live_hub.set_context(p, p.target())
             svd = p.target().debug.svd_file
             self.peripherals.load_svd(p.abspath(svd) if svd else "")
+        else:
+            self.live_hub.set_context(None)
         self._update_actions()
 
     def _show_workspace(self, show: bool) -> None:
@@ -833,6 +1202,10 @@ class MainWindow(QMainWindow):
                     self._rescue_offscreen_docks()
                     if not any(d.isVisible() for d in self.docks.values()):
                         self.reset_layout()    # nothing would be reachable: give the default back
+                else:
+                    # The panels were hidden when the window first showed, so the default sizes
+                    # applied then were lost: apply them now that the panels are on screen.
+                    QTimer.singleShot(0, self._apply_dock_sizes)
             self._schedule_header_sync()
 
     def _layout_state(self) -> str:
@@ -840,19 +1213,27 @@ class MainWindow(QMainWindow):
 
     def close_project(self) -> bool:
         transient.dismiss_all("project closed")
+        self.search_panel.cancel()
         if not self.project:
             return True
-        if self.session:
-            self.stop_debug()
         self._save_session()
         if not self.editors.close_all():
             return False
+        if self.session:
+            self.stop_debug()
         self.editors.clear_breakpoints()
         self.editors.set_diagnostics({})
         self.project = None
+        for signal in list(self.analyzer.signals):
+            self.analyzer.remove_signal(signal.label)
+        self._pending_visualization = None
         self.build_panel.start("No build yet", "")
         self.project_tree.set_project(None)
         self.start_page.refresh(self.settings.recent_projects, self._tool_pills())
+        if hasattr(self, "help_window"):
+            from shiboken6 import isValid
+            if isValid(self.help_window):
+                self.help_window.set_dark(themes.current().dark)
         self._project_loaded_ui()
         return True
 
@@ -861,7 +1242,8 @@ class MainWindow(QMainWindow):
             try:
                 self.project.save()
             except OSError as exc:
-                QMessageBox.warning(self, "Save project", f"Could not save the project:\n{exc}")
+                message.error(self, "Could not save the project", str(exc.strerror or exc), self.project.path,
+                              window_title="Save project")
             self._reindex()
         self._update_actions()
 
@@ -884,16 +1266,18 @@ class MainWindow(QMainWindow):
         try:
             result = import_uvprojx(path)
         except (OSError, ValueError) as exc:
-            QMessageBox.critical(self, "Import", str(exc))
+            message.error(self, "Could not import the project", str(exc), path, window_title="Import")
             return
         self.open_project(result.project.path)
-        msg = (f"Imported {len(result.project.all_files())} files and {len(result.project.targets)} target(s) into\n"
-               f"{result.project.path}")
+        msg = (f"{len(result.project.all_files())} files and {len(result.project.targets)} target(s) were "
+               f"imported into {result.project.path}")
+        detail = ""
         if result.warnings:
-            msg += "\n\nPlease review:\n• " + "\n• ".join(result.warnings[:12])
+            detail = "Please review:\n• " + "\n• ".join(result.warnings[:12])
             if len(result.warnings) > 12:
-                msg += f"\n… and {len(result.warnings) - 12} more (see the Output panel)"
-        QMessageBox.information(self, "Import finished", msg)
+                detail += f"\n… and {len(result.warnings) - 12} more (see the Output panel)"
+        message.ask(self, "warning" if result.warnings else "success", "Project imported", msg, detail,
+                    buttons=(message.Button("ok", "OK", "primary"),), window_title="Import finished")
 
     def open_file_dialog(self) -> None:
         start = self.project.directory if self.project else os.path.expanduser("~")
@@ -921,7 +1305,7 @@ class MainWindow(QMainWindow):
             try:
                 self.project.add_target(name.strip(), copy_from=self.project.active_target)
             except ProjectError as exc:
-                QMessageBox.warning(self, "Add target", str(exc))
+                message.warning(self, "Could not add the target", str(exc), window_title="Add target")
                 return
             self.project.active_target = name.strip()
             self.save_project()
@@ -948,8 +1332,10 @@ class MainWindow(QMainWindow):
             "open_files": [self.project.relpath(e.path) for e in self.editors.editors()],
             "current": self.project.relpath(self.editors.current_editor().path) if self.editors.current_editor() else "",
             "breakpoints": [[self.project.relpath(p), ln] for p, ln in self.editors.all_breakpoints()],
+            "breakpoint_config": self.breakpoint_manager.save(self.project.directory),
             "watches": self.watch.watches,
             "memory_address": self.memory.addr_edit.text(),
+            "visualization": getattr(self, "_pending_visualization", None) or self.analyzer.profile(),
         }
         try:
             os.makedirs(os.path.dirname(self._session_path()), exist_ok=True)
@@ -965,9 +1351,16 @@ class MainWindow(QMainWindow):
         except (OSError, ValueError):
             data = {}
         p = self.project
-        for rel, ln in data.get("breakpoints", []):
-            self.editors.breakpoints.setdefault(os.path.normpath(p.abspath(rel)), set()).add(int(ln))
+        self.breakpoint_manager.restore(data.get("breakpoint_config"), p.directory, data.get("breakpoints", []))
         self.watch.set_watches(data.get("watches", []))
+        self._pending_visualization = None
+        if data.get("visualization"):
+            try:
+                self.analyzer.load_profile(data["visualization"])
+            except (ValueError, TypeError) as exc:
+                self._pending_visualization = data["visualization"]
+                self.output.write("Saved visualization is waiting for compatible symbols. "
+                                  "Build the active target, then open Logic Analyzer. " + str(exc), "warning")
         if data.get("memory_address"):
             self.memory.addr_edit.setText(data["memory_address"])
         files = data.get("open_files") or [f for f in p.all_files() if f.endswith(("main.c", "main.cpp"))][:1]
@@ -983,6 +1376,9 @@ class MainWindow(QMainWindow):
             return
         if self.settings.save_before_build:
             self.editors.save_all()
+            if self.editors.unsaved():          # a file could not be saved: don't build stale sources
+                self.statusBar().showMessage("Build cancelled - a file could not be saved", 6000)
+                return
         self.tc = detect(self.settings)
         self._update_tool_status()
         self.docks["build"].show()
@@ -1054,7 +1450,10 @@ class MainWindow(QMainWindow):
             if what == "flash":
                 argv = flasher.flash_command(self.project, self.tc, t, self.settings)
             elif what == "erase":
-                if QMessageBox.question(self, "Erase chip", "Erase the whole flash of the target?") != QMessageBox.Yes:
+                if not message.confirm(self, "Erase the whole chip?",
+                                       f"Every byte of {t.device or 'the target'}'s flash will be erased, "
+                                       "including the program on it.", "This cannot be undone.",
+                                       action="Erase Chip", destructive=True, window_title="Erase chip"):
                     return
                 argv = flasher.erase_command(self.project, self.tc, t, self.settings)
             else:
@@ -1117,10 +1516,11 @@ class MainWindow(QMainWindow):
         s.stopped.connect(self._debug_stopped)
         s.ended.connect(self._debug_ended)
         self.session = s
+        self.breakpoint_manager.attach(s)
         for v in self.debug_views:
             v.set_session(s)
         self.docks["output"].raise_()
-        if not s.start(self.editors.all_breakpoints()):
+        if not s.start([]):
             self._debug_ended()
         else:
             # after start(): the session now knows its server and memory side channel
@@ -1133,8 +1533,12 @@ class MainWindow(QMainWindow):
             self.session.stop()
 
     def _debug_state(self, state: str) -> None:
+        self.live_hub.set_session_state(state)
+        for view in self.debug_views:
+            view.execution_state_changed(state)
         if state == "running":
             self.editors.clear_exec_location()
+            self.statusBar().showMessage("Running · inspectors show cached values from the last halt")
         self._update_actions()
 
     def _debug_stopped(self, results: dict) -> None:
@@ -1148,14 +1552,23 @@ class MainWindow(QMainWindow):
         reason = results.get("reason", "")
         where = f"{frame.get('func', '??')} at {os.path.basename(path)}:{line}" if path else frame.get("addr", "")
         self.statusBar().showMessage(f"Halted ({reason or 'stopped'}) in {where}", 10000)
+        self.watch.set_frame(frame, force=True)
         for v in self.debug_views:
-            v.refresh()
+            if v is not self.watch:
+                v.refresh()
         self._update_actions()
 
     def show_analyzer(self) -> None:
         self.docks["analyzer"].show()
         self.docks["analyzer"].raise_()
         self.analyzer.entry.setFocus()
+        if getattr(self, "_pending_visualization", None):
+            try:
+                self.analyzer.load_profile(self._pending_visualization)
+            except (ValueError, TypeError):
+                self.analyzer._say("Saved signals need compatible ELF/SVD symbols. Build first, then reopen this panel.")
+            else:
+                self._pending_visualization = None
 
     def show_rtos_graphs(self) -> None:
         self.docks["rtos"].show()
@@ -1184,7 +1597,8 @@ class MainWindow(QMainWindow):
 
     def _debug_ended(self) -> None:
         transient.dismiss_all("debug session ended")
-        self.live_hub.set_session(None)
+        self.breakpoint_manager.detach()
+        self.live_hub.set_session(None, self.project, self.project.target() if self.project else None)
         self.editors.clear_exec_location()
         for v in self.debug_views:
             v.set_session(None)
@@ -1192,12 +1606,12 @@ class MainWindow(QMainWindow):
             self.session.deleteLater()
         self.session = None
         self.output.write("Debug session ended.", "info")
+        self.statusBar().showMessage("Debug session ended.", 5000)
         self._update_actions()
 
     def _breakpoint_toggled(self, path: str, line: int, on: bool) -> None:
-        if self.session:
-            self.session.toggle_breakpoint(path, line, on)
         self._save_session()
+        self._update_edit_actions()
 
     def toggle_breakpoint_at_cursor(self) -> None:
         ed = self.editors.current_editor()
@@ -1205,14 +1619,29 @@ class MainWindow(QMainWindow):
             ed.toggle_breakpoint(ed.cursor_line_col()[0])
 
     def clear_breakpoints(self) -> None:
-        for path, line in self.editors.all_breakpoints():
-            if self.session:
-                self.session.toggle_breakpoint(path, line, False)
-        self.editors.clear_breakpoints()
+        self.breakpoint_manager.clear()
 
-    def _frame_selected(self, level: int, file: str, line: int) -> None:
+    def enable_breakpoint_at_cursor(self) -> None:
+        editor = self.editors.current_editor()
+        spec = self.breakpoint_manager.at(editor.path, editor.cursor_line_col()[0]) if editor else None
+        if spec:
+            self.breakpoint_manager.edit(spec.id, enabled=not spec.enabled)
+
+    def breakpoint_properties_at_cursor(self) -> None:
+        from forgem.ui.breakpoint_panel import edit_properties
+        editor = self.editors.current_editor()
+        spec = self.breakpoint_manager.at(editor.path, editor.cursor_line_col()[0]) if editor else None
+        if spec:
+            edit_properties(self, self.breakpoint_manager, spec)
+
+    def run_to_cursor(self) -> None:
+        editor = self.editors.current_editor()
+        if editor:
+            self.breakpoint_manager.run_to(editor.path, editor.cursor_line_col()[0])
+
+    def _frame_selected(self, level: int, file: str, line: int, frame: dict | None = None) -> None:
         if self.session and self.session.state == "stopped":
-            self.session.ctl.select_frame(level, lambda _r: self.watch.refresh())
+            self.watch.set_frame(frame or {"level": level, "file": file, "line": line})
         if file and line and os.path.isfile(file):
             self.editors.open_file(file, line)
 
@@ -1243,16 +1672,22 @@ class MainWindow(QMainWindow):
             return
         new = dlg.result_settings()
         theme_changed = new.theme != self.settings.theme
+        scale_changed = new.ui_scale != self.settings.ui_scale
         self.settings = new
         self.settings.save()
         self.tc = detect(self.settings)
         self._update_tool_status()
-        self.editors.apply_settings(new.editor_font_family, new.editor_font_size, new.tab_width)
+        self.editors.apply_settings(new.editor_font_family, new.editor_font_size, new.tab_width,
+                                    new.editor_zoom)
         if theme_changed:
             self.apply_theme(new.theme)
+        if scale_changed:
+            message.info(self, f"Interface size set to {new.ui_scale}%",
+                         "Close ForgeM and start it again to apply the new size.",
+                         window_title="Interface size")
 
     def toggle_theme(self) -> None:
-        """Ctrl+Shift+T: switch between dark and light (an explicit choice, no longer "system")."""
+        """Ctrl+Alt+T: switch between dark and light (an explicit choice, no longer "system")."""
         self.settings.theme = "light" if themes.current().dark else "dark"
         self.settings.save()
         self.apply_theme(self.settings.theme)
@@ -1262,11 +1697,13 @@ class MainWindow(QMainWindow):
             self.apply_theme("system")
 
     def apply_theme(self, name: str) -> None:
+        from forgem.ui.widgets import ensure_menu_check
         themes.apply_theme(QApplication.instance(), name)
         for a in self.findChildren(QAction):
             ic = a.data()
             if isinstance(ic, str) and ic:
                 a.setIcon(icon(ic))
+            ensure_menu_check(a)
         self._update_actions()
         self._update_tool_status()
         self.editors.retheme()
@@ -1274,12 +1711,56 @@ class MainWindow(QMainWindow):
         self._fit_target_combo()
         self.setWindowIcon(icon("app"))
         # Widgets that colour items in code (not through the style sheet) recolour themselves.
-        for w in [*self.debug_views, self.analyzer, self.rtos_graphs, self.build_panel, self.output,
+        for w in [*self.debug_views, self.breakpoint_panel, self.analyzer, self.rtos_graphs, self.build_panel, self.output,
                   self.project_tree]:
             fn = getattr(w, "retheme", None)
             if fn:
                 fn()
         self.start_page.refresh(self.settings.recent_projects, self._tool_pills())
+
+    def _after_panel_toggle(self, key: str, checked: bool) -> None:
+        """Every View-menu panel click has a visible effect.
+
+        A dock tabbed behind another one counts as visible, so showing it again would
+        otherwise change nothing on screen.  Showing always raises it; the status bar names
+        the new state so the result is never ambiguous.
+        """
+        dock = self.docks[key]
+        if checked:
+            dock.show()
+            dock.raise_()
+        self._schedule_header_sync()
+        self.statusBar().showMessage(f"{dock.windowTitle()} panel {'shown' if checked else 'hidden'}", 2500)
+
+    def _prepare_view_menu(self) -> None:
+        """Keep the checkmarks truthful even if an action became checkable after registration."""
+        self._prepare_menu(self.view_menu)
+        for dock in self.docks.values():
+            action = dock.toggleViewAction()
+            if action.isChecked() != dock.isVisible():
+                action.setChecked(dock.isVisible())
+
+    def _prepare_menu(self, menu: QMenu) -> None:
+        from forgem.ui.widgets import ensure_menu_check
+        for action in menu.actions():
+            ensure_menu_check(action)
+            if action.menu() is not None:
+                self._prepare_menu(action.menu())
+
+    def _editor_zoom_changed(self, percent: int, effective_size: int) -> None:
+        self.settings.editor_zoom = percent
+        self.settings.save()
+        self.statusBar().showMessage(f"Editor zoom: {percent}% · {effective_size} pt", 2500)
+
+    def _set_word_wrap(self, on: bool) -> None:
+        self.editors.set_word_wrap(on)
+        self.settings.editor_word_wrap = bool(on)
+        self.settings.save()
+
+    def _set_show_whitespace(self, on: bool) -> None:
+        self.editors.set_show_whitespace(on)
+        self.settings.editor_show_whitespace = bool(on)
+        self.settings.save()
 
     def _tool_pills(self) -> list[tuple[str, bool]]:
         tc = self.tc
@@ -1368,29 +1849,46 @@ class MainWindow(QMainWindow):
         self.tc = detect(self.settings)
         self._update_tool_status()
         from forgem.core.toolchain import tool_version
-        lines = [f"<tr><td><b>{n}</b></td><td>{p}</td><td>{tool_version(p) if p != 'not found' else ''}</td></tr>"
-                 for n, p in self.tc.summary()]
+        pal = themes.current().p
+        from forgem.ui.design import code_family
+        lines = []
+        for n, p in self.tc.summary():
+            found = p != "not found"
+            where = (f"<span style='font-family:\"{code_family()}\"; color:{pal.text_secondary}'>{p}</span>"
+                     if found else f"<span style='color:{pal.text_muted}'>not found</span>")
+            ver = tool_version(p) if found else ""
+            dot = pal.success if found else pal.text_muted
+            lines.append(f"<tr><td style='color:{dot}'>●</td><td><b>{n}</b></td><td>{where}</td><td width=16></td>"
+                         f"<td style='color:{pal.text_secondary}'>{ver}</td></tr>")
         probs = "".join(f"<li>{p}</li>" for p in self.tc.problems)
-        QMessageBox.information(self, "Toolchain status",
-                                f"<table cellspacing=6>{''.join(lines)}</table>" + (f"<ul>{probs}</ul>" if probs else ""))
+        ok = not self.tc.problems
+        message.ask(self, "success" if ok else "warning",
+                    "Toolchain ready" if ok else "Some tools are missing",
+                    f"<table cellspacing=0 cellpadding=3>{''.join(lines)}</table>"
+                    + (f"<ul style='margin-left:-24px'>{probs}</ul>" if probs else ""),
+                    buttons=(message.Button("ok", "Close", "primary"),), window_title="Toolchain status",
+                    rich=True)
 
     def about(self) -> None:
         from forgem.ui.about import AboutDialog
-        AboutDialog(self).exec()
+        dialog = AboutDialog(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     # =========================================================== lifecycle
     def closeEvent(self, event) -> None:  # noqa: N802
         transient.dismiss_all("window closed")
+        # Ask about unsaved files first: Cancel must leave everything running as it was.
+        if self.project:
+            self._save_session()
+        if self.editors.unsaved() and not self.editors.resolve_unsaved(self.editors.unsaved()):
+            event.ignore()
+            return
         self.intel.shutdown()
         self.live_hub.stop_all()
         if self.build_worker:
             self.build_worker.token.cancel()
             self.build_worker.wait(3000)
-        if self.project:
-            self._save_session()
-        if self.editors.unsaved() and not self.editors.close_all():
-            event.ignore()
-            return
         if self.session:
             self.session.stop()
         if self.flash_proc:

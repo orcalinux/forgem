@@ -1,0 +1,6 @@
+Ubuntu 26.04 LTS (amd64)
+installed: forgem 0.4.0
+installed: python3-pyside6.qtwebenginewidgets 6.10.2-6ubuntu1
+3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+PySide6 6.10.2 Qt 6.10.2
+desktop-file-validate: ok

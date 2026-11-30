@@ -1,0 +1,42 @@
+ForgeM 0.4.0 — design-system enforcement, unified gutter, breakpoints, Help-menu icons
+Recorded 2026-11-30 on Debian 13 (X11/Xvfb, offscreen Qt). No physical probe was attached.
+
+Automated suites (737 tests collected)
+  Python 3.13.5 / PySide6 6.12.0 : 737 passed (588 s)
+  Python 3.10.22 / PySide6 6.11.3: 736 passed, 1 failed:
+    tests/test_real_simulation.py::test_freertos_example_on_renode[nRF52832]
+    Cause: the Renode halt landed while Consumer was Running; the final assertion demanded
+    Blocked although the loop above already accepted any Consumer state. 9/9 reruns passed.
+    The assertion now keeps Sleeper:Suspended + Tmr Svc:Blocked and allows Consumer to be
+    Blocked, Ready or Running. Affected files afterwards: 59 passed on both interpreters.
+    Full rerun after the fix (Python 3.10.22 / PySide6 6.11.3): 737 passed (610 s).
+
+Compliance and docs
+  scripts/check_ui_contracts.py : no unreviewed patterns; module inventory complete
+  scripts/build-docs.sh (strict): pass
+  scripts/verify_help.py         : 404/404 checks, 0 failures (dark + light, narrow, maximized,
+                                   back/forward, find on page, zoom, external-link dispatch)
+                                   shots/design-enforcement/help-release/report.json
+  Earlier help-diagnostic failure: forward-load timeout while two pytest suites and two
+  Docker package builds ran concurrently; idle rerun 404/404. Navigation wait raised to 40 s.
+
+Rendered evidence
+  Gutter event logs (move/resize/show/tab activation), gutter = viewport x = margin = 112 px
+  for main.c, startup_stm32f407vg.c, alignment.h, large_file.cpp:
+    review-dark (1280x720) 30 events, review-light (1440x900) 32, review-150 (1366x768 @1.5) 30
+  RTOS Live Graphs on Renode: rtos-dark/rtos-graph-states-dark.json
+    ready -> sampling (165 observations) -> halted -> stopped -> disconnected with recording -> cleared
+  Real GDB + QEMU breakpoints: debugger-dark/breakpoint-session-dark.json
+    total 2, enabled 1, disabled 1, installed 2; main.c:42 at 0x08000304 hit 1
+  Help menu: help-menu/help-menu-{dark,light}.png — 11 entries, 11 distinct icons
+
+Debian package
+  dist/forgem_0.4.0_all.deb  SHA256 58a09817918f1ac9b0b2ee47af9442bc0eb209846db1cefcebdb0f2b38389946
+  debian:13    : install, offline launch, CLI build/rebuild/clean, ELF analysis, Help 404/404,
+                 upgrade, purge — pass; lintian 0 errors, 6 duplicate-font-file warnings
+  ubuntu:26.04 : same checks — pass; lintian 0 errors, 6 duplicate-font-file warnings
+
+Not verified here
+  Physical probe (OpenOCD/pyOCD on hardware), probe hardware-breakpoint/watchpoint resource
+  limits, read/access watchpoints (QEMU accepted only hardware and write watchpoints),
+  Wayland, physical high-DPI and multi-monitor setups, cross-view MI request deduplication.

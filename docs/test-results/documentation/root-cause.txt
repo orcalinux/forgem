@@ -1,0 +1,16 @@
+Input:
+# Workspace
+
+Status says "<name> panel shown".
+
+- Visible first item
+- Visible second item
+
+| Action | Shortcut |
+|---|---|
+| Save | Ctrl+S |
+
+After the table.
+
+Actual Qt output: 'Workspace\nStatus says "\n\n\n\n\n\n\n\n'
+Lost content: ['Visible first item', 'Visible second item', 'Ctrl+S', 'After the table']
