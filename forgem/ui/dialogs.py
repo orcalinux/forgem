@@ -1,4 +1,4 @@
-"""Dialogs: New Project, Project Options, Settings and the CMSIS-Pack manager."""
+"""Dialogs: New Project, Project Options and the CMSIS-Pack manager (Preferences: :mod:`preferences`)."""
 
 from __future__ import annotations
 
@@ -6,14 +6,12 @@ import os
 import threading
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
-                               QApplication, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QSpinBox, QTabWidget,
-                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QApplication, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTabWidget,
+                               QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from forgem.ui import message
-from forgem.core import toolchain as toolchain_mod
 from forgem.core.devices import all_devices, core_to_gcc_cpu, fpu_for_core, get_device
 from forgem.core.project import Project, Target
 from forgem.core.settings import Settings
@@ -419,165 +417,8 @@ class ProjectOptionsDialog(QDialog):
 
 
 # ----------------------------------------------------------------- settings
-class SettingsDialog(QDialog):
-    def __init__(self, settings: Settings, parent=None) -> None:
-        super().__init__(parent)
-        self.settings = settings
-        self.setWindowTitle("ForgeM Settings")
-        self.resize(700, 620)
-        s = settings
-        tabs = QTabWidget()
-
-        tools = QWidget()
-        f = QFormLayout(tools)
-        self.tc_dir = QLineEdit(s.toolchain_dir)
-        self.tc_dir.setPlaceholderText("auto-detect (PATH and common folders)")
-        self.prefix = QLineEdit(s.toolchain_prefix)
-        self.gdb = QLineEdit(s.gdb_path)
-        self.gdb.setPlaceholderText("auto: arm-none-eabi-gdb, gdb-multiarch")
-        self.openocd = QLineEdit(s.openocd_path)
-        self.openocd.setPlaceholderText("auto")
-        self.ocd_scripts = QLineEdit(s.openocd_scripts_dir)
-        self.pyocd = QLineEdit(s.pyocd_path)
-        self.pyocd.setPlaceholderText("auto")
-        self.jobs = QSpinBox()
-        self.jobs.setRange(0, 128)
-        self.jobs.setSpecialValueText("number of CPUs")
-        self.jobs.setValue(s.parallel_jobs)
-        self.save_first = QCheckBox("Save open files before building")
-        self.save_first.setChecked(s.save_before_build)
-        f.addRow("Toolchain folder:", _path_row(self.tc_dir, "Folder containing arm-none-eabi-gcc", directory=True))
-        f.addRow("Tool prefix:", self.prefix)
-        f.addRow("GDB:", _path_row(self.gdb, "GDB executable"))
-        f.addRow("OpenOCD:", _path_row(self.openocd, "OpenOCD executable"))
-        f.addRow("OpenOCD scripts:", _path_row(self.ocd_scripts, "OpenOCD scripts folder", directory=True))
-        f.addRow("pyOCD:", _path_row(self.pyocd, "pyOCD executable"))
-        self.renode = QLineEdit(s.renode_path)
-        self.renode.setPlaceholderText("auto (Tools › Install Simulators)")
-        self.qemu = QLineEdit(s.qemu_path)
-        self.qemu.setPlaceholderText("auto (Tools › Install Simulators)")
-        f.addRow("Renode:", _path_row(self.renode, "Renode program"))
-        f.addRow("QEMU:", _path_row(self.qemu, "qemu-system-arm program"))
-        f.addRow("Parallel jobs:", self.jobs)
-        f.addRow("", self.save_first)
-        detect_btn = QPushButton("Detect tools now")
-        detect_btn.clicked.connect(self._detect)
-        f.addRow("", detect_btn)
-        from forgem.ui.widgets import flat_tree
-        self.found = flat_tree(["Tool", "Found at"])
-        self.found.setRootIsDecorated(False)
-        self.found.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
-        self.found.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.found.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        f.addRow(self.found)
-        from PySide6.QtWidgets import QFrame, QScrollArea
-        tools_page = QScrollArea()
-        tools_page.setObjectName("settingsScroll")
-        tools_page.setWidgetResizable(True)
-        tools_page.setFrameShape(QFrame.NoFrame)
-        tools_page.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        tools_page.setWidget(tools)
-        tabs.addTab(tools_page, "Toolchain")
-
-        ui = QWidget()
-        f = QFormLayout(ui)
-        from forgem.ui.themes import CHOICES
-        self.theme = QComboBox()
-        for key, label in CHOICES:
-            self.theme.addItem(label, key)
-        self.theme.setCurrentIndex(max(0, self.theme.findData(s.theme)))
-        self.ui_scale = QComboBox()
-        for percent in sorted({100, 110, 125, 150, 175, s.ui_scale}):
-            self.ui_scale.addItem(f"{percent}%", percent)
-        self.ui_scale.setCurrentIndex(self.ui_scale.findData(s.ui_scale))
-        self.font_family = QComboBox()
-        self.font_family.setEditable(True)
-        families = sorted(family for family in QFontDatabase.families()
-                          if QFontDatabase.isFixedPitch(family))
-        self.font_family.addItems(families)
-        self.font_family.setCurrentText(s.editor_font_family)
-        self.font_family.setAccessibleName("Editor font family")
-        self.font_family.setToolTip("Installed fixed-pitch fonts, including Nerd Fonts. You may enter a family name.")
-        self.font_size = QSpinBox()
-        self.font_size.setRange(6, 40)
-        self.font_size.setValue(s.editor_font_size)
-        self.editor_zoom = QSpinBox()
-        self.editor_zoom.setRange(60, 250)
-        self.editor_zoom.setSingleStep(10)
-        self.editor_zoom.setSuffix("%")
-        self.editor_zoom.setValue(s.editor_zoom)
-        self.tab_width = QSpinBox()
-        self.tab_width.setRange(1, 16)
-        self.tab_width.setValue(s.tab_width)
-        self.pack_index = QLineEdit(s.pack_index_url)
-        f.addRow("Theme:", self.theme)
-        f.addRow("Interface size:", self.ui_scale)
-        restart = QLabel("Text, icons and panels together. Takes effect the next time ForgeM starts.")
-        restart.setProperty("role", "muted")
-        restart.setWordWrap(True)
-        f.addRow("", restart)
-        f.addRow("Editor font:", self.font_family)
-        f.addRow("Font size:", self.font_size)
-        f.addRow("Editor zoom:", self.editor_zoom)
-        f.addRow("Tab width:", self.tab_width)
-        f.addRow("Pack index URL:", self.pack_index)
-        tabs.addTab(ui, "Appearance")
-
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        _help_button(buttons, self, lambda: "toolchains" if tabs.currentIndex() == 0 else "appearance")
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        lay = QVBoxLayout(self)
-        lay.addWidget(tabs)
-        lay.addWidget(buttons)
-        self._detect()
-        self._fit_to_screen(tools)
-        _attach_help(self)
-
-    def _fit_to_screen(self, page: QWidget) -> None:
-        """Open tall enough to show every detected tool, but never taller than the screen."""
-        wanted = page.sizeHint().height() + 120
-        screen = self.screen() or (self.parentWidget().screen() if self.parentWidget() else None)
-        limit = int(screen.availableGeometry().height() * 0.9) if screen else wanted
-        self.resize(max(700, page.sizeHint().width() + 48), max(480, min(wanted, limit)))
-
-    def _collect(self) -> Settings:
-        s = Settings(**{k: getattr(self.settings, k) for k in self.settings.__dataclass_fields__})
-        s.toolchain_dir = self.tc_dir.text().strip()
-        s.toolchain_prefix = self.prefix.text().strip() or "arm-none-eabi-"
-        s.gdb_path = self.gdb.text().strip()
-        s.openocd_path = self.openocd.text().strip()
-        s.openocd_scripts_dir = self.ocd_scripts.text().strip()
-        s.pyocd_path = self.pyocd.text().strip()
-        s.renode_path = self.renode.text().strip()
-        s.qemu_path = self.qemu.text().strip()
-        s.parallel_jobs = self.jobs.value()
-        s.save_before_build = self.save_first.isChecked()
-        s.theme = self.theme.currentData()
-        s.ui_scale = self.ui_scale.currentData()
-        s.editor_font_family = self.font_family.currentText().strip() or "Monospace"
-        s.editor_font_size = self.font_size.value()
-        s.editor_zoom = self.editor_zoom.value()
-        s.tab_width = self.tab_width.value()
-        s.pack_index_url = self.pack_index.text().strip()
-        return s
-
-    def _detect(self) -> None:
-        tc = toolchain_mod.detect(self._collect())
-        self.found.clear()
-        for name, path in tc.summary():
-            it = QTreeWidgetItem([name, path])
-            if path == "not found":
-                it.setForeground(1, Qt.gray)
-            it.setToolTip(1, path)
-            self.found.addTopLevelItem(it)
-        rows = self.found.topLevelItemCount()
-        row = self.found.sizeHintForRow(0) if rows else self.found.fontMetrics().height() + 8
-        frame = self.found.frameWidth() * 2
-        self.found.setFixedHeight(self.found.header().sizeHint().height() + row * max(rows, 1) + frame + 2)
-
-    def result_settings(self) -> Settings:
-        return self._collect()
+#: Tools › Preferences.  The name is kept for code and scripts written against 0.4.0.
+from forgem.ui.preferences import PreferencesDialog as SettingsDialog  # noqa: E402,F401
 
 
 # ------------------------------------------------------------- pack manager

@@ -160,8 +160,18 @@ def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
 
     fit_to_screen(win)
     win.show()
-    if project:
-        win.open_project(os.path.abspath(project))
-    elif settings.recent_projects and os.path.isfile(settings.recent_projects[0]):
-        win.open_project(settings.recent_projects[0])
+    start = startup_project(settings, project)
+    if start:
+        win.open_project(start)
     return app.exec()
+
+
+def startup_project(settings: Settings, project: str | None) -> str:
+    """The project to open at startup: the one named on the command line, else the
+    last one used when Preferences › General asks for it and it still exists, else
+    none (the Start page is shown)."""
+    if project:
+        return os.path.abspath(project)
+    if settings.reopen_last_project and settings.recent_projects and os.path.isfile(settings.recent_projects[0]):
+        return settings.recent_projects[0]
+    return ""

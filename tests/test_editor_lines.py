@@ -273,3 +273,25 @@ def test_new_files_open_at_the_current_zoom(app, tmp_path):
     assert ed.font().pointSize() == tabs.effective_font_size() == 18
     tabs.deleteLater()
     app.processEvents()
+
+
+def test_toggle_comment_keeps_indentation_skips_blank_lines_and_round_trips(editor):
+    editor.setPlainText("void f(void)\n{\n    int a = 1;\n\n    a++;\n}")
+    put(editor, 2, 0, 4, 2)
+    editor.toggle_comment()
+    assert lines(editor)[2:5] == ["    // int a = 1;", "", "    // a++;"]
+    editor.toggle_comment()
+    assert lines(editor)[2:5] == ["    int a = 1;", "", "    a++;"]
+    editor.toggle_comment()
+    editor.undo()                                           # one toggle is one undo step
+    assert lines(editor)[2:5] == ["    int a = 1;", "", "    a++;"]
+
+
+def test_toggle_comment_uses_the_assembler_marker_in_assembly_files(app):
+    from forgem.ui.editor import CodeEditor
+    ed = CodeEditor("startup.s")
+    ed.setPlainText("    ldr r0, =_estack\n    mov sp, r0")
+    put(ed, 0, 0, 1, 1)
+    ed.toggle_comment()
+    assert lines(ed) == ["    @ ldr r0, =_estack", "    @ mov sp, r0"]
+    ed.deleteLater()

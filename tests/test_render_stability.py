@@ -69,6 +69,7 @@ def test_about_updates_rows_in_place_without_recreating_the_system_list(app):
     dialog.deleteLater()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the slow fake tool is a POSIX shell script")
 def test_closing_about_never_waits_for_a_slow_version_probe(app, tmp_path):
     import time
     from types import SimpleNamespace
@@ -99,6 +100,90 @@ def test_theme_script_sets_root_and_body_before_domcontentloaded():
     assert "DOMContentLoaded" not in script
     assert "MutationObserver" in script and "subtree:true" in script
     assert "backgroundColor" in script and "colorScheme" in script
+
+
+def test_help_reader_is_uncovered_even_when_a_javascript_reply_never_arrives(app, tmp_path, monkeypatch):
+    """Qt WebEngine 6.8 can lose a runJavaScript reply. The paint-ready deadline used to be
+    checked only inside that reply, so the previous page's snapshot could cover the reader
+    for good. The deadline is now also enforced by a Qt timer."""
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QWidget
+    from forgem.ui import help as help_module
+
+    class SilentPage:
+        def __init__(self):
+            self.calls = 0
+
+        def runJavaScript(self, *args):
+            self.calls += 1
+
+    monkeypatch.setattr(help_module, "webengine_available", lambda: False)
+    monkeypatch.setattr(help_module, "READY_FALLBACK_SECONDS", 0.3)
+    center = help_module.HelpCenter(root=tmp_path)
+    center.page = SilentPage()
+    center.view = QWidget(center)
+    center.reading_surface = QWidget(center.view)
+    center._sync_controls = lambda: None
+    center._reading_ready = True
+
+    center._navigation_started()
+    assert not center._reading_ready and not center.reading_surface.isHidden()
+    center._navigation_started()
+    QTest.qWait(500)
+    assert not center._reading_ready, "the cover must stay until the new page has loaded"
+
+    center._loaded(True)
+    assert center.page.calls >= 2 and not center._reading_ready
+    QTest.qWait(150)
+    assert not center._reading_ready, "the page gets its chance to report paint-ready first"
+    QTest.qWait(400)
+    assert center._reading_ready and center.reading_surface.isHidden()
+
+    center._navigation_started()
+    center._loaded(True)
+    center._navigation_started()
+    QTest.qWait(500)
+    assert not center._reading_ready, "a newer navigation cancels the previous deadline"
+    center.page = center.view = None
+    center.close()
+
+
+def test_help_loads_the_page_again_after_its_renderer_crashes(app, tmp_path, monkeypatch):
+    """Seen on Debian 13 (Qt WebEngine 6.8.2) under load: Chromium's page process crashed
+    and the reader stayed blank. Help now loads the page again, at most twice in a row."""
+    web = pytest.importorskip("PySide6.QtWebEngineCore")
+    from PySide6.QtCore import QUrl
+    from PySide6.QtWidgets import QWidget
+    from forgem.ui import help as help_module
+
+    class View(QWidget):
+        loads = []
+
+        def url(self):
+            return QUrl("file:///docs/user-guide/find-replace.html")
+
+        def load(self, url):
+            self.loads.append(url.toString())
+
+    status = web.QWebEnginePage.RenderProcessTerminationStatus
+    monkeypatch.setattr(help_module, "webengine_available", lambda: False)
+    center = help_module.HelpCenter(root=tmp_path)
+    center.view = View(center)
+    for _ in range(3):
+        center._renderer_ended(status.CrashedTerminationStatus, 5)
+        app.processEvents()
+    assert center.view.loads == ["file:///docs/user-guide/find-replace.html"] * 2
+
+    center.page = type("Page", (), {"runJavaScript": lambda *args: None})()
+    center.reading_surface = QWidget(center.view)
+    center._sync_controls = lambda: None
+    center._loaded(True)
+    center._renderer_ended(status.AbnormalTerminationStatus, 9)
+    center._renderer_ended(status.NormalTerminationStatus, 0)
+    app.processEvents()
+    assert len(center.view.loads) == 3, "a successful load allows recovery again; a normal exit never reloads"
+    center.page = center.view = None
+    center.close()
 
 
 @pytest.mark.parametrize("theme", ["dark", "light"])

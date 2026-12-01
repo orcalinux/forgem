@@ -68,8 +68,10 @@ def _svg(name):
 
 def on_env(env, config, files):
     mapping, _ = _icons()
+    from forgem.docs_site import FALLBACK_PAGE_ICON
     env.loader = ChoiceLoader([DictLoader({f".icons/forgem/{name}.svg": _svg(name)
-                                          for name in set(mapping.values())}), env.loader])
+                                          for name in set(mapping.values()) | {FALLBACK_PAGE_ICON}}),
+                               env.loader])
     return env
 
 

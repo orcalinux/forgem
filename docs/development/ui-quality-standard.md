@@ -300,6 +300,11 @@ Window presentation:
   once, fills rows in place as answers arrive, and never blocks the GUI thread:
   probes run as `QProcess` and closing kills them without waiting
   (`ui/diagnostics.py`).
+- A worker `QThread` is never a child of a window that can close while it runs: Qt
+  aborts the process when a running thread is destroyed with its parent. Read-only
+  work (tool detection) starts with `DetectWorker.start_detached()` and delivers to a
+  bound method of the window, never a lambda, so a late result reaches nobody.
+  Work that changes things (installs) is cancelled and the window closes when it stops.
 - An embedded web view sets `QWebEnginePage.setBackgroundColor()` to the active
   documentation background before its first load, and an early document script sets
   the root background and `color-scheme` before the stylesheet arrives. The view,
@@ -308,7 +313,9 @@ Window presentation:
   loading surface until the new page reports fonts ready plus two animation frames.
   The surface is generation-checked, polled only while visible, and lifts after
   `READY_FALLBACK_SECONDS` following `loadFinished`, so a failed load can never
-  leave the reader covered. Missing pages redirect to the themed `404.html`.
+  leave the reader covered. That deadline is a Qt timer, not a check inside a
+  `runJavaScript` reply: a reply can be lost, and nothing may wait on it forever.
+  Missing pages redirect to the themed `404.html`.
 
 Current-context variables:
 
@@ -377,3 +384,32 @@ Verify the navigation icon itself, not just an asset file's existence.
 Every IDE Help menu entry that opens a documentation page uses that page's
 `PAGE_ICONS` icon, and no two Help menu entries share an icon; a repeated generic book
 is a defect (`test_help_menu_icons_are_distinct_and_match_the_documentation_pages`).
+
+## 20. Preferences, tools and status (added 2026-12-01)
+
+A preference exists only if the application reads it; `test_every_preference_is_read_by_the_application`
+enforces this. Every row has a label, a one-line description and a category Help route. A value that
+needs a restart says so only while it differs from the running value. Cancel discards every pending
+change; Reset Category touches only its page; Restore Defaults asks first and keeps recent projects.
+
+List rows that may be built before their view is shown (category sidebars, tool lists) set an explicit
+size hint from font metrics and `SPACE` tokens. Otherwise Qt measures them at a fallback size and the
+rows collapse when the dialog opens straight onto a page.
+
+`widgets.Stepper` keeps Qt's spin buttons and hides them through the theme (zero width). Do not use
+`QAbstractSpinBox.NoButtons` with stylesheet button rules: the stylesheet style then sizes the inner line
+edit to one pixel and the number disappears. The stepper tests measure the drawn digits, not just the value.
+
+Command names are unique within a menu category; the keymap lists commands by name, and two
+identical names cannot be told apart (`test_keymap_never_lists_two_commands_with_one_name`).
+Each command's Help topic is its own guide when one exists, never a generic landing page.
+
+Status is a `StatusChip`: an icon and a word, never colour alone and never a progress bar used as a
+label. Progress appears only while work runs, takes the place of the detail text without moving the row,
+and is indeterminate when the real fraction is unknown. A tool row shows one primary action derived
+from its state and ownership; everything else lives under More. ForgeM never removes or modifies a tool
+it did not install.
+
+Focus rings appear for keyboard navigation only. Automatic and mouse focus draw no ring; text fields keep
+their editing border. Menu and menu-bar hover must differ clearly from the surface in both themes
+(`test_component_states.py`).

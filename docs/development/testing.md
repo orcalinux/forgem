@@ -25,6 +25,17 @@ content, tables, nested lists, code, SVG diagrams, images, search, theme changes
 navigation, find-on-page and restricted navigation, and writes actual screenshots
 plus JSON evidence. It must fail when acceptance checks fail.
 
+The JSON report also records renderer crashes (`renderer_terminations`), JavaScript
+replies that had to be asked for twice (`lost_replies`), requests the reader blocked
+and the page console, even when a run stops early. When a page load fails because
+the renderer crashed, the verifier waits for Help's own reload. Each such page is
+marked `recovered_after_renderer_crash` in `navigations`, so a recovery is reported
+and never hidden. A load that fails without a crash still fails the run.
+
+Do not rebuild the documentation (`build-docs.sh`, `build-deb.sh`) while the
+verifier or the test suite is running: the build empties `documentation-site/`
+first, and Help then falls back to the home page.
+
 Scaled Help layout at 150% on a virtual X server:
 
 ```sh

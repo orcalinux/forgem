@@ -715,16 +715,28 @@ def test_real_gdb_fills_the_inspector(tmp_path):
 
     app = QApplication.instance() or QApplication([])
     import subprocess
+    import socket
+    from forgem.core.simulator import free_port
+    # A system-chosen port: a fixed one let two test runs at once attach GDB to the
+    # other run's QEMU, and the breakpoint stop never came.
+    port = free_port()
     qproc = subprocess.Popen([qemu, "-machine", "netduino2", "-display", "none", "-monitor", "none",
-                              "-serial", "null", "-S", "-gdb", "tcp:127.0.0.1:3443", "-kernel", elf_path],
+                              "-serial", "null", "-S", "-gdb", f"tcp:127.0.0.1:{port}", "-kernel", elf_path],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     g = None
     try:
-        time.sleep(0.6)
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.1):
+                    break
+            except OSError:
+                assert qproc.poll() is None and time.monotonic() < deadline, "QEMU did not open its GDB port"
+                time.sleep(0.05)
         g = GdbProcess([gdb, "-q", "-nx", "--interpreter=mi2", elf_path])
         for _ in range(100):
             g.pump(0.02)
-        assert g.call("-target-select extended-remote 127.0.0.1:3443").cls == "connected"
+        assert g.call(f"-target-select extended-remote 127.0.0.1:{port}").cls == "connected"
 
         class MainThreadCtl:
             """Runs each controller call on the Qt thread, as DebugSession does."""
@@ -893,12 +905,20 @@ def test_section_notes_span_the_row_instead_of_the_value_column(app):
     assert isinstance(view.tree.itemDelegate(), SectionRowDelegate)
     view._hint_group(view.args_item, "no arguments in this frame")
     view._hint_group(view.locals_item, "no values · target running")
-    for group in (view.args_item, view.locals_item, view.watch_item, view.globals_item):
+    fm = QFontMetrics(view.tree.font())
+    groups = (view.args_item, view.locals_item, view.watch_item, view.globals_item)
+
+    def needed_for(group):
+        return (fm.horizontalAdvance(group.text(0)) * 1.2
+                + fm.horizontalAdvance(group.data(0, SECTION_HINT_ROLE)) * 1.1 + 40)
+    # Font widths differ by platform (Windows is wider): size the panel so the notes can
+    # fit, then check that the header row really uses the whole row to show them.
+    view.resize(max(420, int(max(needed_for(g) for g in groups)) + 40), 400)
+    app.processEvents()
+    for group in groups:
         assert group.isFirstColumnSpanned()
         rect = view.tree.visualItemRect(group)
-        note = group.data(0, SECTION_HINT_ROLE)
-        needed = (QFontMetrics(view.tree.font()).horizontalAdvance(group.text(0)) * 1.2
-                  + QFontMetrics(view.tree.font()).horizontalAdvance(note) * 1.1 + 40)
+        needed = needed_for(group)
         assert rect.width() >= needed, f"{group.text(0)} note would be cut at {rect.width()} px"
         assert view.tree.columnWidth(1) < needed, "the old Value-column placement would have elided it"
     view.close()

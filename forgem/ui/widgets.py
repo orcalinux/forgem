@@ -17,7 +17,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter
 from PySide6.QtWidgets import (QAbstractItemView, QAbstractSpinBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QPushButton, QStyle, QStyledItemDelegate, QStyleOptionFrame, QTreeWidget,
                                QVBoxLayout, QWidget)
-from forgem.ui.design import SPACE
+from forgem.ui.design import SPACE, raised_hover
 
 
 def menu_section(menu, title: str):
@@ -120,9 +120,12 @@ class ElidedLabel(QLabel):
     can force a dock (and the window) to be wider than the screen.  This label asks
     for no minimum width and shows the full text as its tooltip when it is cut."""
 
-    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, text: str = "", parent: QWidget | None = None, mode=Qt.ElideRight) -> None:
         super().__init__(text, parent)
         self.setTextFormat(Qt.PlainText)
+        #: ``Qt.ElideMiddle`` for paths: the folder start and the file name both stay readable.
+        self.elide_mode = mode
+        self._auto_tip = ""
 
     def minimumSizeHint(self) -> QSize:
         return QSize(0, super().minimumSizeHint().height())
@@ -135,8 +138,16 @@ class ElidedLabel(QLabel):
         rect = self.contentsRect()
         p.setPen(self.palette().color(self.foregroundRole()))
         p.setFont(self.font())
-        text = self.fontMetrics().elidedText(self.text(), Qt.ElideRight, rect.width())
+        text = self.fontMetrics().elidedText(self.text(), self.elide_mode, rect.width())
         p.drawText(rect, int(self.alignment() | Qt.AlignVCenter), text)
+        # The full text on hover, only while it is cut; an explicit tooltip is never replaced.
+        cut = text != self.text()
+        if cut and self.toolTip() in ("", self._auto_tip) and self._auto_tip != self.text():
+            self._auto_tip = self.text()
+            self.setToolTip(self._auto_tip)
+        elif not cut and self._auto_tip and self.toolTip() == self._auto_tip:
+            self._auto_tip = ""
+            self.setToolTip("")
 
 
 class FittedLineEdit(QLineEdit):
@@ -460,6 +471,164 @@ class EmptyState(QWidget):
         super().showEvent(event)
 
 
+#: Status words and their tone + icon.  Every status chip in ForgeM uses one of these, so
+#: "Installed" or "Failed" looks the same in the Tool Manager, Preferences and the panels.
+STATUS_TONES = {
+    "installed": ("success", "ok"), "succeeded": ("success", "ok"), "connected": ("success", "ok"),
+    "running": ("success", "run"), "available": ("info", "info"), "update": ("info", "download_file"),
+    "warning": ("warning", "warning"), "repair": ("warning", "warning"), "incompatible": ("warning", "warning"),
+    "missing": ("neutral", "pending"), "not_installed": ("neutral", "pending"), "disconnected": ("neutral", "pending"),
+    "stopped": ("neutral", "square"), "paused": ("warning", "halt"), "unsupported": ("neutral", "minus"),
+    "error": ("error", "error"), "failed": ("error", "error"), "busy": ("accent", "refresh"),
+    "cancelled": ("neutral", "minus"), "unavailable": ("neutral", "minus"),
+}
+
+
+class StatusChip(QWidget):
+    """Icon + word on a soft tinted surface.  The word carries the meaning, the colour only
+    reinforces it, so the chip reads correctly without colour (and in high contrast)."""
+
+    def __init__(self, kind: str = "missing", text: str = "", parent: QWidget | None = None) -> None:
+        from PySide6.QtWidgets import QFrame
+        super().__init__(parent)
+        self.frame = QFrame(self)
+        self.frame.setObjectName("statusChip")
+        self.icon = QLabel(self.frame)
+        self.icon.setObjectName("statusChipIcon")
+        self.label = QLabel(self.frame)
+        self.label.setObjectName("statusChipText")
+        inner = QHBoxLayout(self.frame)
+        inner.setContentsMargins(SPACE["sm"], SPACE["xxs"], SPACE["md"], SPACE["xxs"])
+        inner.setSpacing(SPACE["xs"])
+        inner.addWidget(self.icon)
+        inner.addWidget(self.label)
+        outer = QHBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.frame)
+        self.kind = ""
+        self.set_status(kind, text)
+
+    def set_status(self, kind: str, text: str = "") -> None:
+        from forgem.ui.icons import icon
+        tone, icon_name = STATUS_TONES.get(kind, ("neutral", "info"))
+        self.kind = kind
+        self.label.setText(text or kind.replace("_", " ").capitalize())
+        self.icon.setPixmap(icon(icon_name).pixmap(12, 12))
+        self.icon.setFixedSize(12, 12)
+        set_state(self.frame, "tone", tone)
+        self.setAccessibleName(f"Status: {self.label.text()}")
+
+    def text(self) -> str:
+        return self.label.text()
+
+
+class Stepper(QWidget):
+    """A whole-number setting as [−] value [+]: for preferences people nudge (font size,
+    zoom, tab width), where two large, separate targets beat two tiny stacked arrows.
+
+    The value stays a real :class:`QSpinBox` (typing, arrow keys, wheel, validation, range
+    and suffix all keep working); the buttons only step it.  A button at its limit is
+    disabled, so the control shows when a value cannot go further.  The three parts keep
+    a fixed ``SPACE["xs"]`` gap and never move when their state changes."""
+
+    valueChanged = Signal(int)
+
+    def __init__(self, minimum: int, maximum: int, step: int = 1, suffix: str = "", special: str = "",
+                 name: str = "", parent: QWidget | None = None) -> None:
+        from PySide6.QtWidgets import QSpinBox
+        super().__init__(parent)
+        self.setObjectName("stepper")
+        self.spin = QSpinBox()
+        # Not NoButtons: with the theme's ::up-button rules, Qt's stylesheet style then gives the
+        # value's line edit a 1 px width and the number is not drawn.  The theme shrinks the
+        # built-in buttons to nothing inside #stepper instead (themes.py, "steppers").
+        self.spin.setRange(minimum, maximum)
+        self.spin.setSingleStep(step)
+        self.spin.setSuffix(suffix)
+        if special:
+            self.spin.setSpecialValueText(special)
+        self.spin.setAlignment(Qt.AlignCenter)
+        self.spin.setAccessibleName(name)
+        metrics = self.spin.fontMetrics()
+        widest = max(metrics.horizontalAdvance(f"{v}{suffix}") for v in (minimum, maximum))
+        widest = max(widest, metrics.horizontalAdvance(special) if special else 0)
+        self.spin.setMinimumWidth(widest + 4 * SPACE["md"])
+        self.minus = icon_button("minus", f"Decrease {name}".strip())
+        self.plus = icon_button("plus", f"Increase {name}".strip())
+        for button, sign in ((self.minus, -1), (self.plus, 1)):
+            button.setObjectName("stepperButton")
+            button.setAutoRepeat(True)
+            button.clicked.connect(lambda _=False, s=sign: self.spin.stepBy(s))
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(SPACE["xs"])
+        lay.addWidget(self.minus)
+        lay.addWidget(self.spin)
+        lay.addWidget(self.plus)
+        lay.addStretch(1)
+        self.setFocusProxy(self.spin)
+        self.spin.valueChanged.connect(self._changed)
+        self._sync()
+
+    def _changed(self, value: int) -> None:
+        self._sync()
+        self.valueChanged.emit(value)
+
+    def _sync(self) -> None:
+        value = self.spin.value()
+        self.minus.setEnabled(self.isEnabled() and value > self.spin.minimum())
+        self.plus.setEnabled(self.isEnabled() and value < self.spin.maximum())
+
+    def changeEvent(self, event) -> None:  # noqa: N802
+        super().changeEvent(event)
+        if event.type() == QEvent.EnabledChange:
+            self._sync()
+
+    def value(self) -> int:
+        return self.spin.value()
+
+    def setValue(self, value: int) -> None:  # noqa: N802 - Qt naming, like QSpinBox
+        self.spin.setValue(value)
+
+
+#: Keys that move keyboard focus or selection: after one of them the person is navigating
+#: with the keyboard, so the next focus change must be visible.
+_NAVIGATION_KEYS = {Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Up, Qt.Key_Down, Qt.Key_Left, Qt.Key_Right,
+                    Qt.Key_Home, Qt.Key_End, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Space}
+_KEYBOARD_REASONS = {Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason}
+#: Whether the most recent pointer-or-key input was keyboard navigation.
+_keyboard_modality = {"active": False}
+
+
+def wants_focus_ring(widget: QWidget) -> bool:
+    """Controls whose focus is shown with a ring only during keyboard navigation.
+
+    Text-entry controls are left out on purpose: their editing focus is always shown
+    (``QLineEdit:focus``), because a person typing must see where the text goes."""
+    from PySide6.QtWidgets import QAbstractButton, QFrame
+    if isinstance(widget, QAbstractButton):
+        return True
+    if isinstance(widget, QComboBox):
+        return not widget.isEditable()
+    return isinstance(widget, QFrame) and widget.objectName() in ("actionCard", "recentCard", "toolRow")
+
+
+def focus_reason_is_visible(reason) -> bool:
+    """The focus-visible rule: a mnemonic always shows the ring; every other reason shows
+    it only while the person is navigating with keys.  Mouse clicks, window activation
+    and a dialog's automatic first focus never do.
+
+    Tab/Shift+Tab are *not* trusted on their own: when a focused button is disabled
+    (Detect Again while tools are being detected), Qt moves focus on with
+    ``TabFocusReason`` although no key was pressed.  The Tab key itself sets the keyboard
+    modality before focus moves, so real Tab navigation still shows the ring."""
+    if reason == Qt.ShortcutFocusReason:
+        return True
+    if reason in (Qt.MouseFocusReason, Qt.ActiveWindowFocusReason, Qt.PopupFocusReason):
+        return False
+    return _keyboard_modality["active"]
+
+
 class DialogPolisher(QObject):
     """Gives every dialog the same form rhythm the first time it is shown.
 
@@ -470,8 +639,18 @@ class DialogPolisher(QObject):
     """
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
-        if event.type() == QEvent.Polish:
+        kind = event.type()
+        if kind == QEvent.Polish:
             self.prepare(obj)
+        elif kind == QEvent.KeyPress:
+            if event.key() in _NAVIGATION_KEYS:
+                _keyboard_modality["active"] = True
+        elif kind in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick):
+            _keyboard_modality["active"] = False
+        elif kind == QEvent.FocusIn and isinstance(obj, QWidget) and wants_focus_ring(obj):
+            set_state(obj, "focusVisible", focus_reason_is_visible(event.reason()))
+        elif kind == QEvent.FocusOut and isinstance(obj, QWidget) and obj.property("focusVisible"):
+            set_state(obj, "focusVisible", False)
         return False
 
     def prepare(self, obj) -> None:
@@ -655,7 +834,7 @@ class ComboPopupDelegate(QStyledItemDelegate):
             surface = QRectF(r.x() + self.INSET, r.y() + 1, r.width() - 2 * self.INSET, r.height() - 2)
             if hot:
                 painter.setPen(Qt.NoPen)
-                painter.setBrush(QColor(p.pressed if themes.current().dark else p.hover))
+                painter.setBrush(QColor(raised_hover(p.elevated, p.accent, themes.current().dark)))
                 painter.drawRoundedRect(surface, RADIUS["sm"] + 1, RADIUS["sm"] + 1)
             current = index.row() == self.combo.currentIndex()
             check_w = self.CHECK
@@ -721,7 +900,8 @@ class PopupFrame(QObject):
         if et == QEvent.Resize:
             # Qt clears the mask in its own resizeEvent (list mode); set ours after it
             from PySide6.QtCore import QTimer
-            QTimer.singleShot(0, self._shape)
+            # the container is the context: Qt drops the call if the popup is destroyed first
+            QTimer.singleShot(0, self.container, self._shape)
         elif et == QEvent.Show:
             self._frame()
             self._fit_rows()
@@ -880,9 +1060,12 @@ _polisher: DialogPolisher | None = None
 
 
 def install_dialog_polisher(app) -> None:
-    """Watch Widgets only; application-wide Python filters cannot safely wrap Quick internals."""
+    """Create the shared polisher.  It is attached per widget by ``ForgeStyle.polish``.
+
+    Do not walk ``app.allWidgets()`` here: wrapping a widget that is being destroyed
+    corrupted the heap on Windows/Python 3.10 (CI, 0xc0000374).  ``apply_theme`` creates
+    the polisher before it sets the style sheet, and setting a style sheet re-polishes
+    every live widget, so widgets that already exist are covered too."""
     global _polisher
     if _polisher is None or _polisher.parent() is not app:
         _polisher = DialogPolisher(app)
-    for widget in app.allWidgets():
-        widget.installEventFilter(_polisher)

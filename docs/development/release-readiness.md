@@ -1,0 +1,40 @@
+# Release readiness
+
+Run every row before tagging a release, from `app/`, and record the date and result here. A row is only
+green when its command passed on the commit being released.
+
+## Automated
+
+| Check | Command | Last result |
+|---|---|---|
+| Test suite, Python 3.13 | `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` | See the latest entry below |
+| Test suite, Python 3.10 | same with a 3.10 virtual environment | See the latest entry below |
+| UI contract check | `.venv/bin/python scripts/check_ui_contracts.py` | See the latest entry below |
+| Strict documentation build | `scripts/build-docs.sh` | See the latest entry below |
+| Help Center offline check | `.venv/bin/python scripts/verify_help.py` | See the latest entry below |
+| Window presentation (no flash) | `.venv/bin/python scripts/verify_render_stability.py` | See the latest entry below |
+| Command reference is current | `.venv/bin/python scripts/gen_commands_doc.py` produces no diff | See the latest entry below |
+| Debian package builds | `scripts/build-deb.sh` | See the latest entry below |
+| Package installs and runs in clean containers | `scripts/test-deb.sh` (Debian 13, Ubuntu 26.04) | See the latest entry below |
+| CI on Ubuntu, macOS, Windows | GitHub Actions `ci.yml` | Checked on GitHub after push |
+
+## Manual
+
+- Launch the installed package from the desktop menu; the M logo shows in the launcher and title bar.
+- Open every menu with the mouse and with the keyboard; hover and focus are visible.
+- Open Preferences, change one setting per category, Cancel, reopen: nothing changed.
+- Open the Tool Manager and the Simulator Manager; every row's action matches its state.
+- Start the FreeRTOS example in the simulator; hit a breakpoint, step, read Locals, Watch and RTOS Tasks.
+- Open Help (F1) with the network off; search finds "breakpoint".
+
+## Needs hardware (not verifiable here)
+
+- Flashing through OpenOCD and pyOCD on an ST-LINK and a CMSIS-DAP probe.
+- Hardware breakpoint and watchpoint resource exhaustion on a real Cortex-M core.
+- Live Logic Analyzer and RTOS graph rates over a real probe.
+
+## Log
+
+| Date | Commit | Result |
+|---|---|---|
+| 2026-12-01 | uncommitted on `bd1a857` | Python 3.13: 810 passed, exit 0. Python 3.10: 810 passed, exit 0 (both suites run at the same time, which also proves they no longer share a QEMU port). UI contract check and strict documentation build pass. `verify_help.py` on this machine: 404 checks, 0 failures. `build-deb.sh` passes. `test-deb.sh debian:13`: install, Lintian, desktop file, CLI, GCC build, About, settings, context Help, upgrade and purge (user data kept) pass; its offline Help check failed. Cause, proven in a Debian 13 container: Qt WebEngine 6.8.2's renderer (Chromium) crashed intermittently under heavy CPU load (`CrashedTerminationStatus`, exit code 5), the load failed and the page's JavaScript never answered. Not shared memory: `/dev/shm` peaked at about 2 MB of 64 MB. Fixes: Help reveals the page from a Qt timer, and reloads the page by itself after a renderer crash (at most twice). With the rebuilt package, under load: 9 offline Help runs, 3 renderer crashes, all recovered; 8 runs passed 404/404, and 1 failed on a light-theme screenshot reported loaded with no width (see [known issues](known-issues.md)). A full `test-deb.sh debian:13` re-run with these fixes: not run. `test-deb.sh ubuntu:26.04`: not verified, because `archive.ubuntu.com` was unreachable from the test machine (a network failure, not a package defect). CI: not run |

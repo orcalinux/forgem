@@ -13,13 +13,14 @@ Nothing here needs hardware or a real toolchain:
 
 from __future__ import annotations
 
+import gc
 import os
 import shutil
 import stat
 import sys
 
 import pytest
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 
 QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
 
@@ -41,6 +42,35 @@ def isolated_config(tmp_path, monkeypatch):
     cfg.mkdir()
     monkeypatch.setenv("FORGEM_CONFIG_DIR", str(cfg))
     return cfg
+
+
+@pytest.fixture(autouse=True)
+def collect_widgets_between_tests():
+    """Free the widgets a test left behind here, between tests, rather than at a random
+    moment inside the next test while Qt is walking every widget (a font or style
+    broadcast); a collection there was seen to crash the interpreter."""
+    yield
+    if QCoreApplication.instance() is not None:
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    gc.collect()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def delete_leftover_windows_at_session_end():
+    """Tests leave parentless dialogs alive (the application never does: it parents
+    them and calls ``deleteLater``). Left to interpreter shutdown, PySide6 6.12's own
+    cleanup crashed deleting them (segfault after every test had passed), so they are
+    deleted here while QApplication exists, after detection threads have finished."""
+    yield
+    if QCoreApplication.instance() is None:
+        return
+    from PySide6.QtWidgets import QApplication
+    from forgem.ui.tool_manager import DetectWorker
+    DetectWorker.wait_all()
+    for widget in QApplication.topLevelWidgets():
+        widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    gc.collect()
 
 
 def _executable_copy(src: str, dest: str) -> None:

@@ -31,10 +31,9 @@ from collections import defaultdict
 from PySide6.QtCore import QByteArray, QProcess, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel,
-                               QListWidget, QListWidgetItem, QMainWindow, QMenu, QPushButton, QStackedWidget, QTabWidget,
-                               QToolBar, QVBoxLayout, QWidget)
+                               QMainWindow, QMenu, QStackedWidget, QTabWidget, QToolBar, QWidget)
 
-from forgem import APP_NAME, __version__
+from forgem import APP_NAME
 from forgem.core import builder, flasher
 from forgem.core.project import Project, ProjectError
 from forgem.core.settings import Settings
@@ -43,7 +42,7 @@ from forgem.core.toolchain import Toolchain, detect
 from forgem.ui import message, themes, transient
 from forgem.ui.debug_session import DebugSession
 from forgem.ui.debug_views import CallStackView, MemoryView, PeripheralView, RegistersView, RtosView, WatchView
-from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog, SettingsDialog
+from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog
 from forgem.ui.editor import EditorTabs
 from forgem.ui.icons import icon
 from forgem.ui.panels import BuildPanel, DebugConsole, OutputPanel
@@ -129,8 +128,12 @@ class MainWindow(QMainWindow):
             6000))
         self.editors.apply_settings(self.settings.editor_font_family, self.settings.editor_font_size,
                                     self.settings.tab_width, self.settings.editor_zoom)
+        from forgem.ui.editor import EditorOptions
+        self.editors.set_options(EditorOptions.from_settings(self.settings))
         self.editors.set_word_wrap(self.settings.editor_word_wrap)
         self.editors.set_show_whitespace(self.settings.editor_show_whitespace)
+        #: Interface size in use since startup (a new size needs a restart).
+        self.running_ui_scale = self.settings.ui_scale
         self.editors.zoomChanged.connect(self._editor_zoom_changed)
         self.editors.project_provider = lambda: self.project
         from forgem.ui.breakpoint_manager import BreakpointManager
@@ -497,14 +500,14 @@ class MainWindow(QMainWindow):
         self.a_run_to_cursor = A("Run to Cursor", self.run_to_cursor, "Ctrl+F10", "run")
         for key, action in self.breakpoint_panel.commands.items():
             setattr(self, "a_bp_" + key, action)
-        self.a_settings = A("&Settings…", self.show_settings, None, "settings")
+        self.a_settings = A("&Preferences…", lambda: self.show_settings(), "Ctrl+,", "settings")
         self.a_packs = A("Device &Packs…", self.show_pack_manager, None, "pack")
         self.a_theme = A("Switch &Light/Dark Theme", self.toggle_theme, "Ctrl+Alt+T")
         self.a_reset_layout = A("&Reset Layout to Default", self.reset_layout, None, "layout_reset",
                                 "Put every panel back where it starts: places, sizes, tab groups. "
                                 "Open files, the project and settings are not changed.")
-        self.a_tools = A("&Toolchain Status", self.show_toolchain)
-        self.a_install_sim = A("Install &Simulators (Renode, QEMU)…", self.install_simulators)
+        self.a_tools = A("&Tool Manager…", self.open_tool_manager, None, "tools")
+        self.a_install_sim = A("&Simulator Manager…", self.install_simulators, None, "simulate")
         self.a_rtos = A("&RTOS Tasks", lambda: (self.docks["rtos"].show(), self.docks["rtos"].raise_(),
                                                  self.rtos.refresh()), None, "rtos", "FreeRTOS tasks and tick")
         self.a_analyzer = A("&Logic Analyzer", self.show_analyzer, "Ctrl+Shift+L", "analyzer")
@@ -565,7 +568,7 @@ class MainWindow(QMainWindow):
                 "zoom_in": "zoom_in", "zoom_out": "zoom_out", "zoom_reset": "zoom_reset",
                 "word_wrap": "wrap", "whitespace": "whitespace"}),
             "Tools": ("tools", "getting-started", {
-                "settings": "settings", "packs": "pack", "tools": "terminal", "install_sim": "simulate",
+                "settings": "settings", "packs": "pack", "tools": "tools", "install_sim": "simulate",
                 "check": "ok", "check_board": "download", "shortcuts": "keyboard"}),
             "Help": ("help", "getting-started", {
                 "help": "doc_start", "guide": "help", "debug_help": "bug", "logic_help": "analyzer",
@@ -573,12 +576,14 @@ class MainWindow(QMainWindow):
                 "licenses": "doc_legal", "issue": "report", "about": "app"}),
         }
         editor_scoped = {"duplicate", "line_up", "line_down", "delete_line", "indent", "outdent", "bracket"}
+        topic_overrides = {"tools.settings": "preferences", "tools.tools": "tools", "tools.install_sim": "tools",
+                           "tools.shortcuts": "shortcuts", "view.theme": "appearance"}
         for category, (prefix, documentation, entries) in groups.items():
             for attribute, icon_name in entries.items():
                 action = getattr(self, "a_" + attribute)
                 topic = ("breakpoints" if prefix == "debug" and (
                     attribute.startswith("bp_") or attribute in ("toggle_bp", "clear_bps", "enable_bp", "run_to_cursor"))
-                    else documentation)
+                    else topic_overrides.get(prefix + "." + attribute, documentation))
                 self.action_registry.register(prefix + "." + attribute, action, category, icon_name, topic,
                                       "engineering" if category in ("Build", "Debug") else "neutral",
                                       editor_scoped=category == "Edit" and attribute in editor_scoped)
@@ -665,13 +670,13 @@ class MainWindow(QMainWindow):
         m = mb.addMenu("&Tools")
         m.addAction(self.a_settings)
         m.addAction(self.a_shortcuts)
-        m.addAction(self.a_packs)
+        m.addSeparator()
         m.addAction(self.a_tools)
+        m.addAction(self.a_install_sim)
+        m.addAction(self.a_packs)
         m.addSeparator()
         m.addAction(self.a_check)
         m.addAction(self.a_check_board)
-        m.addSeparator()
-        m.addAction(self.a_install_sim)
         m = mb.addMenu("&Help")
         for action in (self.a_help, self.a_guide, self.a_debug_help, self.a_logic_help, self.a_rtos_help, None,
                        self.a_shortcuts, self.a_troubleshoot, self.a_release_notes, None,
@@ -1062,13 +1067,8 @@ class MainWindow(QMainWindow):
         self.project_tree.refresh()
 
     def show_shortcuts(self) -> None:
-        from forgem.ui.actions import ShortcutDialog
-        def save(overrides):
-            self.settings.shortcuts = overrides
-            self.settings.save()
-        dialog = ShortcutDialog(self.action_registry, save, self)
-        dialog.exec()
-        dialog.deleteLater()
+        """Help › Keyboard Shortcuts: the keymap page of Preferences."""
+        self.show_settings("keymap")
 
     def show_help(self, page: str = "getting-started") -> None:
         from forgem.ui.help import HelpCenter
@@ -1666,25 +1666,45 @@ class MainWindow(QMainWindow):
         if ok:
             ed.go_to_line(line)
 
-    def show_settings(self) -> None:
-        dlg = SettingsDialog(self.settings, self)
-        if dlg.exec() != SettingsDialog.Accepted:
-            return
-        new = dlg.result_settings()
-        theme_changed = new.theme != self.settings.theme
-        scale_changed = new.ui_scale != self.settings.ui_scale
-        self.settings = new
+    def show_settings(self, page: str | None = None) -> None:
+        """Tools › Preferences (Ctrl+,), optionally opened on one category."""
+        from forgem.ui.preferences import PreferencesDialog
+        dlg = PreferencesDialog(self.settings, self, registry=self.action_registry,
+                                actions={"tools": self.open_tool_manager, "simulators": self.install_simulators,
+                                         "packs": self.show_pack_manager},
+                                running_scale=self.running_ui_scale)
+        dlg.applied.connect(self.apply_preferences)
+        if page:
+            dlg.show_category(page)
+        dlg.exec()
+        dlg.deleteLater()
+
+    def apply_preferences(self, new: Settings) -> None:
+        """Use the values Preferences applied.  Only preference keys and shortcuts are
+        taken, so the window layout and recent projects saved meanwhile are kept."""
+        from forgem.ui.editor import EditorOptions
+        from forgem.ui.preferences import PREF_KEYS
+        old = self.settings.copy()
+        for key in PREF_KEYS:
+            setattr(self.settings, key, getattr(new, key))
+        self.settings.shortcuts = self.action_registry.apply_keymap(new.shortcuts)
+        self.settings.validated()
         self.settings.save()
         self.tc = detect(self.settings)
         self._update_tool_status()
-        self.editors.apply_settings(new.editor_font_family, new.editor_font_size, new.tab_width,
-                                    new.editor_zoom)
-        if theme_changed:
-            self.apply_theme(new.theme)
-        if scale_changed:
-            message.info(self, f"Interface size set to {new.ui_scale}%",
-                         "Close ForgeM and start it again to apply the new size.",
-                         window_title="Interface size")
+        s = self.settings
+        self.editors.apply_settings(s.editor_font_family, s.editor_font_size, s.tab_width, s.editor_zoom)
+        self.editors.set_options(EditorOptions.from_settings(s))
+        if s.editor_word_wrap != old.editor_word_wrap:
+            self.a_word_wrap.setChecked(s.editor_word_wrap)
+            self.editors.set_word_wrap(s.editor_word_wrap)
+        if s.editor_show_whitespace != old.editor_show_whitespace:
+            self.a_whitespace.setChecked(s.editor_show_whitespace)
+            self.editors.set_show_whitespace(s.editor_show_whitespace)
+        if s.theme != old.theme:
+            self.apply_theme(s.theme)
+        if s.ui_scale != self.running_ui_scale:
+            self.statusBar().showMessage(f"Interface size {s.ui_scale}% is used the next time ForgeM starts.", 10000)
 
     def toggle_theme(self) -> None:
         """Ctrl+Alt+T: switch between dark and light (an explicit choice, no longer "system")."""
@@ -1777,12 +1797,24 @@ class MainWindow(QMainWindow):
         self.start_build(False, then=lambda r: self._start_debug() if r.success else None)
 
     def install_simulators(self) -> None:
-        """Open the download window (progress bars, speed, cancel)."""
-        from forgem.ui.install_dialog import InstallDialog
-        dlg = InstallDialog(self)
-        dlg.installed.connect(self._simulators_installed)
+        """Tools › Simulator Manager: the Tool Manager limited to Renode and QEMU."""
+        from forgem.ui.tool_manager import simulator_manager
+        self._run_tool_manager(simulator_manager(self.settings, self))
+
+    def open_tool_manager(self) -> None:
+        """Tools › Tool Manager: every program ForgeM drives, with state-aware actions."""
+        from forgem.ui.tool_manager import ToolManagerDialog
+        self._run_tool_manager(ToolManagerDialog(self.settings, self))
+
+    def _run_tool_manager(self, dlg) -> None:
+        dlg.toolsChanged.connect(self._simulators_installed)
         self.install_dialog = dlg
         dlg.exec()
+        dlg.deleteLater()
+        self.install_dialog = None
+        self._simulators_installed()
+
+    show_toolchain = open_tool_manager
 
     def _simulators_installed(self) -> None:
         self.tc = detect(self.settings)
@@ -1844,30 +1876,6 @@ class MainWindow(QMainWindow):
     def show_pack_manager(self) -> None:
         dlg = PackManagerDialog(self.settings, self)
         dlg.exec()
-
-    def show_toolchain(self) -> None:
-        self.tc = detect(self.settings)
-        self._update_tool_status()
-        from forgem.core.toolchain import tool_version
-        pal = themes.current().p
-        from forgem.ui.design import code_family
-        lines = []
-        for n, p in self.tc.summary():
-            found = p != "not found"
-            where = (f"<span style='font-family:\"{code_family()}\"; color:{pal.text_secondary}'>{p}</span>"
-                     if found else f"<span style='color:{pal.text_muted}'>not found</span>")
-            ver = tool_version(p) if found else ""
-            dot = pal.success if found else pal.text_muted
-            lines.append(f"<tr><td style='color:{dot}'>●</td><td><b>{n}</b></td><td>{where}</td><td width=16></td>"
-                         f"<td style='color:{pal.text_secondary}'>{ver}</td></tr>")
-        probs = "".join(f"<li>{p}</li>" for p in self.tc.problems)
-        ok = not self.tc.problems
-        message.ask(self, "success" if ok else "warning",
-                    "Toolchain ready" if ok else "Some tools are missing",
-                    f"<table cellspacing=0 cellpadding=3>{''.join(lines)}</table>"
-                    + (f"<ul style='margin-left:-24px'>{probs}</ul>" if probs else ""),
-                    buttons=(message.Button("ok", "Close", "primary"),), window_title="Toolchain status",
-                    rich=True)
 
     def about(self) -> None:
         from forgem.ui.about import AboutDialog

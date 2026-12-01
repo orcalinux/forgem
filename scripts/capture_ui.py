@@ -23,7 +23,7 @@ os.environ["FORGEM_CONFIG_DIR"] = tempfile.mkdtemp(prefix="forgem-visual-")
 from PySide6.QtCore import QCoreApplication, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog, QMenu, QTabWidget
+from PySide6.QtWidgets import QApplication, QMenu
 
 
 SCENES = ("start", "workspace", "toolbar", "toolbar-hover", "toolbar-pressed", "tab-close",
@@ -35,7 +35,9 @@ SCENES = ("start", "workspace", "toolbar", "toolbar-hover", "toolbar-pressed", "
           "peripheral-bits", "tree", "new-file", "find-replace", "search-panel", "replace-preview",
           "tab-menu", "appearance", "rtos-snapshot", "debug-vars", "context-vars", "analyzer-states", "engineering-empty",
           "breakpoints", "breakpoint-properties", "gutter-menu", "gutter-sequence", "rtos-graphs", "debug-menu",
-          "debug-breakpoints", "help-menu")
+          "debug-breakpoints", "help-menu", "simulators", "menu-hover", "menubar-hover", "tools", "tools-busy",
+          "tools-menu", "prefs-editor", "prefs-keymap", "prefs-search", "prefs-restart", "prefs-font",
+          "prefs-toolchains")
 
 
 def main() -> int:
@@ -391,6 +393,53 @@ def main() -> int:
                     menu.popup(window.menuBar().mapToGlobal(window.menuBar().actionGeometry(action).bottomLeft()))
                     grab(scene, menu.frameGeometry().adjusted(-20, -20, 20, 20))
                     menu.hide()
+                elif scene in ("menu-hover", "menubar-hover"):
+                    bar = window.menuBar()
+                    action = next(action for action in bar.actions()
+                                  if action.text().replace("&", "").lower() == "build")
+                    if scene == "menubar-hover":
+                        QTest.mouseMove(bar, bar.actionGeometry(action).center())
+                        settle(200)
+                        grab(scene, QRect(bar.mapToGlobal(QPoint(0, 0)), bar.size()).adjusted(0, 0, -bar.width() // 2, 4))
+                    else:
+                        menu = action.menu()
+                        menu.popup(bar.mapToGlobal(bar.actionGeometry(action).bottomLeft()))
+                        settle(150)
+                        items = [item for item in menu.actions() if not item.isSeparator() and item.isEnabled()]
+                        target = items[1] if len(items) > 1 else menu.actions()[0]
+                        QTest.mouseMove(menu, menu.actionGeometry(target).center())
+                        menu.setActiveAction(target)
+                        settle(200)
+                        grab(scene, menu.frameGeometry().adjusted(-20, -20, 20, 20))
+                        menu.hide()
+                elif scene == "simulators":
+                    modal(scene, window.install_simulators)
+                elif scene == "tools":
+                    modal(scene, window.open_tool_manager)
+                elif scene == "tools-busy":
+                    def prepare_busy(dialog):
+                        # A real row in the middle of an installation (no download is started):
+                        # the stage word, the progress bar in the detail slot, Cancel as the action.
+                        # Detection first: a row in Detecting refuses to start an installation.
+                        dialog.wait_for_detection()
+                        row = dialog.rows["pyocd"]
+                        if not row.move("reinstall" if row.status.present else "start"):
+                            print(f"tools-busy: pyOCD cannot start from {row.status.state.value}", file=sys.stderr)
+                        row.show_progress(13 * 1048576, 30 * 1048576)
+                        dialog._update_header()
+                        dialog.scroll.ensureWidgetVisible(row, 0, 8)
+                        settle(150)
+                    modal(scene, window.open_tool_manager, prepare_busy)
+                elif scene == "tools-menu":
+                    def prepare_tools_menu(dialog):
+                        row = dialog.rows["renode"]
+                        QTimer.singleShot(250, lambda: (grab(scene, QApplication.activePopupWidget().frameGeometry()
+                                                             .united(row.frameGeometry().translated(
+                                                                 row.mapToGlobal(QPoint(0, 0)) - row.pos()))
+                                                             .adjusted(-20, -20, 20, 20)),
+                                                        QApplication.activePopupWidget().hide()))
+                        dialog._row_menu("renode", row.more)
+                    modal("tools-menu-dialog", window.open_tool_manager, prepare_tools_menu)
                 elif scene == "about":
                     modal(scene, window.about)
                 elif scene == "about-system":
@@ -471,10 +520,10 @@ def main() -> int:
                     if scene == "settings":
                         modal(scene, window.show_settings)
                     else:
-                        from forgem.ui.dialogs import SettingsDialog
-                        dialog = SettingsDialog(settings, window)
+                        from forgem.ui.preferences import PreferencesDialog
+                        dialog = PreferencesDialog(settings, window)
                         dialog.show()
-                        dialog.findChild(QTabWidget).setCurrentIndex(1)
+                        dialog.show_category("appearance")
                         settle()
                         dropdown(scene, dialog.theme)
                         dialog.close()
@@ -535,9 +584,29 @@ def main() -> int:
                     bar = window.editors.tabs.tabBar()
                     window.editors._tab_context_menu(bar.tabRect(0).center())
                 elif scene == "appearance":
-                    def prepare_appearance(dialog):
-                        dialog.findChild(QTabWidget).setCurrentIndex(1)
-                    modal(scene, window.show_settings, prepare_appearance)
+                    modal(scene, lambda: window.show_settings("appearance"))
+                elif scene.startswith("prefs-"):
+                    def prepare_prefs(dialog):
+                        if scene == "prefs-editor":
+                            dialog.show_category("editor")
+                        elif scene == "prefs-keymap":
+                            dialog.show_category("keymap")
+                            dialog.keymap.search.setText("breakpoint")
+                            settle(150)
+                        elif scene == "prefs-search":
+                            dialog.search.setText("crlf")
+                            settle(150)
+                        elif scene == "prefs-restart":
+                            dialog.show_category("appearance")
+                            combo = dialog.ui_scale
+                            combo.setCurrentIndex(combo.findData(125))
+                            settle(150)
+                        elif scene == "prefs-font":
+                            dialog.show_category("appearance")
+                        elif scene == "prefs-toolchains":
+                            dialog.show_category("toolchains")
+                            settle(1500)
+                    modal(scene, window.show_settings, prepare_prefs)
                 elif scene == "context-menu":
                     tree = window.project_tree.tree
                     point = tree.visualItemRect(tree.topLevelItem(0)).center()

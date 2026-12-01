@@ -39,6 +39,9 @@ not have corrected this.
 
 ![Three original directions](brand/concepts.png)
 
+> **Superseded.** This section records an earlier phase. The current mark is the
+> **Wireline M over Cobalt**; see [PRODUCT_REFINEMENT.md](PRODUCT_REFINEMENT.md).
+
 The selected **Rising Edge** combines an F monogram with the geometry of a digital
 signal and a cyan probe arm. **Crosspoint** explores a digital interconnect; **Forged
 Joint** explores two pieces joining around negative space. The selected concept has

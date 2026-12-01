@@ -36,6 +36,8 @@ ROUTES: dict[str, str] = {
     "freertos": "user-guide/freertos.html",
     "examples": "user-guide/examples.html",
     "shortcuts": "user-guide/keyboard-shortcuts.html",
+    "preferences": "user-guide/preferences.html",
+    "tools": "user-guide/tools.html",
     "appearance": "tutorials/customize.html",
     "targets": "reference/targets.html",
     "commands": "reference/commands.html",
@@ -55,7 +57,6 @@ PAGE_ICONS = {
     "tutorials/index": "lightbulb", "tutorials/first-firmware": "hammer",
     "tutorials/first-debug-session": "bug-play", "tutorials/visualize-variables": "activity",
     "tutorials/peripheral-registers": "cpu", "tutorials/freertos": "list-tree",
-    "tutorials/customize": "settings",
     "user-guide/index": "book-open", "user-guide/workspace": "layout-template",
     "user-guide/editor": "file-code", "user-guide/find-replace": "search",
     "user-guide/build-and-flash": "hammer", "user-guide/debugging": "bug",
@@ -63,6 +64,8 @@ PAGE_ICONS = {
     "user-guide/registers-memory": "cpu", "user-guide/firmware-analysis": "chart-no-axes-column",
     "user-guide/freertos": "list-tree", "user-guide/examples": "circuit-board",
     "user-guide/keyboard-shortcuts": "keyboard", "reference/index": "files",
+    "user-guide/preferences": "sliders-horizontal", "user-guide/tools": "wrench",
+    "tutorials/customize": "palette",
     "reference/targets": "cpu", "reference/toolchains": "settings", "reference/cli": "terminal",
     "reference/commands": "command", "reference/file-types": "file-code",
     "reference/capabilities": "circle-check", "troubleshooting/index": "wrench",
@@ -70,13 +73,18 @@ PAGE_ICONS = {
     "development/ui-quality-standard": "layout-template", "development/documentation": "book-open",
     "development/packaging": "package", "development/testing": "circle-check",
     "development/roadmap": "activity", "development/ui-module-registry": "layout-template",
+    "development/product-capabilities": "chart-no-axes-column", "development/known-issues": "triangle-alert",
+    "development/release-readiness": "circle-check",
     "releases/index": "history", "legal/index": "scale",
 }
+
+#: Icon for a page that has no entry above.
+FALLBACK_PAGE_ICON = "file"
 
 
 def documentation_icon(page_or_route: str) -> str:
     page = ROUTES.get(page_or_route, page_or_route).split("#")[0]
-    return PAGE_ICONS.get(page.removesuffix(".html").removesuffix(".md"), "file")
+    return PAGE_ICONS.get(page.removesuffix(".html").removesuffix(".md"), FALLBACK_PAGE_ICON)
 
 #: Folder name of the generated site, next to the ``forgem`` package (source checkout and
 #: the Debian package both use this layout).

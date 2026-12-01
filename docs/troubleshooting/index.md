@@ -6,7 +6,7 @@ versions without environment variables, project data or tool paths.
 
 | Problem | Check |
 |---|---|
-| Compiler not found | Settings: directory/prefix; Toolchain Status: GCC, objcopy, size; restart after PATH changes |
+| Compiler not found | **Tools → Tool Manager**: install or repair Arm GNU Toolchain and binutils; check **Preferences → Toolchains** folder and prefix; restart after PATH changes |
 | Probe not detected | Power, cable, permissions/drivers, interface script and compatible target |
 | OpenOCD connection fails | Interface/target scripts, transport, adapter speed, port conflicts and server output |
 | Target will not halt | Reset wiring, power and low-power/debug configuration |

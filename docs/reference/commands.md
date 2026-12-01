@@ -1,6 +1,6 @@
 # Registered command reference
 
-Generated from the production registry on November 30, 2026 by `scripts/gen_commands_doc.py`.
+Generated from the production registry on December 1, 2026 by `scripts/gen_commands_doc.py`.
 These are default shortcuts; Ctrl+Alt+K opens searchable, conflict-checked customization.
 Ctrl+Shift+P searches commands. Actions enable according to project, editor and debugger
 context. See the packaged guides for prerequisites.
@@ -81,7 +81,7 @@ context. See the packaged guides for prerequisites.
 | `debug.bp_properties` | Breakpoint Properties… | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
 | `debug.run_to_cursor` | Run to Cursor | Ctrl+F10 | Debug | [breakpoints](../user-guide/breakpoints.md) |
 | `debug.bp_add` | Add Breakpoint… | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
-| `debug.bp_edit` | Breakpoint Properties… | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
+| `debug.bp_edit` | Edit Selected Breakpoint… | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
 | `debug.bp_remove` | Remove Selected Breakpoints | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
 | `debug.bp_enable_all` | Enable All Breakpoints | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
 | `debug.bp_disable_all` | Disable All Breakpoints | — | Debug | [breakpoints](../user-guide/breakpoints.md) |
@@ -90,7 +90,7 @@ context. See the packaged guides for prerequisites.
 | `debug.rtos` | RTOS Tasks | — | Debug | [debugging](../user-guide/debugging.md) |
 | `debug.analyzer` | Logic Analyzer | Ctrl+Shift+L | Debug | [debugging](../user-guide/debugging.md) |
 | `debug.rtos_live` | RTOS Live Graphs | — | Debug | [debugging](../user-guide/debugging.md) |
-| `view.theme` | Switch Light/Dark Theme | Ctrl+Alt+T | View | [workspace](../user-guide/workspace.md) |
+| `view.theme` | Switch Light/Dark Theme | Ctrl+Alt+T | View | [appearance](../tutorials/customize.md) |
 | `view.reset_layout` | Reset Layout to Default | — | View | [workspace](../user-guide/workspace.md) |
 | `view.commands` | Command Palette… | Ctrl+Shift+P | View | [workspace](../user-guide/workspace.md) |
 | `view.zoom_in` | Zoom In | Ctrl++, Ctrl+= | View | [workspace](../user-guide/workspace.md) |
@@ -98,13 +98,13 @@ context. See the packaged guides for prerequisites.
 | `view.zoom_reset` | Reset Zoom | Ctrl+0 | View | [workspace](../user-guide/workspace.md) |
 | `view.word_wrap` | Word Wrap | Alt+Z | View | [workspace](../user-guide/workspace.md) |
 | `view.whitespace` | Show Whitespace | — | View | [workspace](../user-guide/workspace.md) |
-| `tools.settings` | Settings… | — | Tools | [getting-started](../getting-started/index.md) |
+| `tools.settings` | Preferences… | Ctrl+, | Tools | [preferences](../user-guide/preferences.md) |
 | `tools.packs` | Device Packs… | — | Tools | [getting-started](../getting-started/index.md) |
-| `tools.tools` | Toolchain Status | — | Tools | [getting-started](../getting-started/index.md) |
-| `tools.install_sim` | Install Simulators (Renode, QEMU)… | — | Tools | [getting-started](../getting-started/index.md) |
+| `tools.tools` | Tool Manager… | — | Tools | [tools](../user-guide/tools.md) |
+| `tools.install_sim` | Simulator Manager… | — | Tools | [tools](../user-guide/tools.md) |
 | `tools.check` | Check Project | — | Tools | [getting-started](../getting-started/index.md) |
 | `tools.check_board` | Check Project on Board | — | Tools | [getting-started](../getting-started/index.md) |
-| `tools.shortcuts` | Keyboard Shortcuts… | Ctrl+Alt+K | Tools | [getting-started](../getting-started/index.md) |
+| `tools.shortcuts` | Keyboard Shortcuts… | Ctrl+Alt+K | Tools | [shortcuts](../user-guide/keyboard-shortcuts.md) |
 | `help.help` | Getting Started | F1 | Help | [getting-started](../getting-started/index.md) |
 | `help.guide` | User Guide | — | Help | [getting-started](../getting-started/index.md) |
 | `help.debug_help` | Debugging Guide | — | Help | [getting-started](../getting-started/index.md) |

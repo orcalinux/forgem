@@ -2,7 +2,7 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QComboBox, QDialogButtonBox
+from PySide6.QtWidgets import QApplication, QComboBox, QDialogButtonBox, QPushButton
 
 from forgem.core.settings import Settings
 from forgem.ui.dialogs import SettingsDialog
@@ -60,17 +60,29 @@ def test_help_opened_from_a_modal_dialog_is_usable_and_returns_home(monkeypatch,
     home.close()
 
 
-def test_settings_shows_every_detected_tool_without_an_inner_scroll():
+def test_tool_manager_lists_every_registered_tool_and_fits_the_screen():
+    """Preferences › Toolchains hands tools to the Tool Manager, which shows every tool
+    ForgeM drives (one row each) and never opens taller than the screen."""
+    from forgem.core import tools
+    from forgem.core.tools import ToolState, ToolStatus
+    from forgem.ui.tool_manager import ToolManagerDialog
+
     app = QApplication.instance() or QApplication([])
-    dialog = SettingsDialog(Settings())
+    prefs = SettingsDialog(Settings(), actions={"tools": lambda: None})
+    prefs.show_category("toolchains")
+    button = next(b for b in prefs.pages["toolchains"].findChildren(QPushButton) if "Tool Manager" in b.text())
+    assert button.isEnabled()
+    prefs.reject()
+
+    def discover(ids=None):
+        return [ToolStatus(s, state=ToolState.NOT_DETECTED) for s in tools.TOOLS if ids is None or s.id in ids]
+    dialog = ToolManagerDialog(Settings(), discover=discover, save=lambda: None)
+    dialog.wait_for_detection(10000)
     dialog.show()
     app.processEvents()
-    tree = dialog.found
-    rows = tree.topLevelItemCount()
-    assert rows == 11
-    assert tree.verticalScrollBar().maximum() == 0
-    last = tree.visualItemRect(tree.topLevelItem(rows - 1))
-    assert tree.viewport().rect().contains(last)
+    assert list(dialog.rows) == [s.id for s in tools.TOOLS if s.category in dialog.categories]
+    assert set(dialog.rows) == set(tools.SPEC)
+    assert dialog.scroll.horizontalScrollBar().maximum() == 0
     screen = dialog.screen().availableGeometry()
-    assert dialog.height() <= max(480, int(screen.height() * 0.9))
+    assert dialog.height() <= screen.height()
     dialog.reject()

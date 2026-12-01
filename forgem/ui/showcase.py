@@ -328,6 +328,52 @@ class Showcase(QWidget):
         dock.setFixedSize(300, 70)
         put("PANEL HEADER", dock)
 
+        # status chips: a word and an icon for every state, never a progress bar as a label
+        from forgem.ui.widgets import StatusChip, Stepper
+        put("STATUS", *(StatusChip(kind, text) for kind, text in (
+            ("installed", "Installed"), ("not_installed", "Not installed"), ("update", "Update available"),
+            ("repair", "Repair required"), ("busy", "Installing"), ("failed", "Failed"))))
+
+        # steppers: two separate targets around a real spin box; at a limit the button is disabled
+        mid = Stepper(1, 16, 1, " columns", name="Tab width")
+        mid.setValue(4)
+        at_limit = Stepper(60, 250, 10, "%", name="Editor zoom")
+        at_limit.setValue(250)
+        off = Stepper(0, 128, 1, "", "Automatic", "Parallel jobs")
+        off.setEnabled(False)
+        _hover(mid.plus)
+        put("STEPPERS", mid, at_limit, off)
+
+        # preference rows exactly as Preferences builds them: default, modified, invalid
+        from forgem.ui.preferences import PrefRow, category
+        prefs = {p.key: p for p in category("editor").prefs + category("toolchains").prefs}
+        plain = PrefRow(prefs["editor_auto_indent"], True, True)
+        changed = PrefRow(prefs["tab_width"], 4, 4)
+        changed.set_value(2, emit=True)
+        invalid = PrefRow(prefs["toolchain_prefix"], "", "arm-none-eabi-")
+        invalid.refresh_state()
+        rows = QWidget()
+        col = QVBoxLayout(rows)
+        col.setContentsMargins(0, 0, 0, 0)
+        for pref_row in (plain, changed, invalid):
+            col.addWidget(pref_row)
+        rows.setFixedWidth(560)
+        put("PREFERENCE ROWS", rows)
+
+        # Tool Manager rows: an installed system package and a missing installable tool
+        from forgem.core import tools
+        from forgem.ui.tool_manager import ToolRow
+        installed = tools.ToolStatus(tools.SPEC["gdb"], "/usr/bin/gdb-multiarch", "16.3", tools.Ownership.SYSTEM,
+                                     tools.ToolState.INSTALLED)
+        missing = tools.ToolStatus(tools.SPEC["pyocd"])
+        tool_rows = QWidget()
+        col = QVBoxLayout(tool_rows)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.addWidget(ToolRow(installed, True))
+        col.addWidget(ToolRow(missing, True, offer="Install adds the system package python3-pyocd"))
+        tool_rows.setFixedWidth(720)
+        put("TOOL ROWS", tool_rows)
+
         link = QPushButton("github.com/orcalinux/forgem")
         link.setProperty("link", True)
         put("LINK", link)

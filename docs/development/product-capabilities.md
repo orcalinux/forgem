@@ -1,0 +1,120 @@
+# Product capability matrix
+
+Last reviewed: December 1, 2026, against the 0.4.0 source plus the Preferences / Tool Manager work.
+This is the single place that says what ForgeM really does today. Update it in the same change that
+adds, removes or re-verifies a feature. A feature is not "Implemented and verified" because a menu
+item, dialog or backend class exists: the whole user workflow must have been exercised.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| **Verified** | Implemented and verified: automated tests on the production component *and* inspected in the running application |
+| **Under-verified** | Implemented, but one of those two kinds of evidence is missing |
+| **Partial** | Part of the workflow exists; the gap is named |
+| **Visually incomplete** | Works, but does not yet meet the [UI quality standard](ui-quality-standard.md) |
+| **Functionally incomplete** | Looks finished, but an expected behaviour is missing |
+| **Missing** | Not implemented |
+| **Hardware-dependent** | Implemented, but only a physical probe and board can verify it; none is connected here |
+| **Blocked** | Cannot progress without an external change |
+| **Planned** | Scheduled in the [roadmap](roadmap.md); not started |
+
+Evidence kinds are kept apart: **sim** = real GDB against Renode or QEMU, **gdb** = real GDB without a
+target, **unit** = automated test of production code, **visual** = capture under `shots/` reviewed by a
+person. Nothing here was run against physical hardware.
+
+## Editor and workspace
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Syntax highlighting (C, C++, assembly) | Under-verified | Editor | visual only | Add a `CodeHighlighter` format test |
+| Editor zoom (Ctrl+=/−/0, Ctrl+wheel) | Verified | View menu | unit `test_editor_zoom.py`, visual | — |
+| Stable tab geometry, independent close hover | Verified | Tab strip | unit `test_tab_commands.py`, `test_ui_precision.py`; sequential captures | — |
+| Tab context menu (close others/left/right/saved, reopen, copy path, reveal) | Verified | Right-click tab | unit `test_tab_commands.py` | — |
+| Unified gutter (breakpoint lane, numbers, shared width) | Verified | Editor | unit `test_gutter_graphs.py`, visual | — |
+| Duplicate / move / delete line, indent, bracket jump | Verified | Edit menu | unit `test_editor_lines.py` | — |
+| Toggle comment (`//`, `@` in assembly) | Verified | Ctrl+/ | unit `test_editor_lines.py::test_toggle_comment_*` | — |
+| Word wrap, show whitespace | Verified | View menu, Preferences › Editor | unit `test_editor_lines.py`, `test_settings.py` | — |
+| Completion, hover info, Go to Definition, back/forward | Under-verified | Ctrl+Space, F12, Alt+←/→ | unit `test_code_intel.py` | ForgeM's own statement scanner (`core/symbols.py`), not a compiler front end or language server |
+| Code folding | Missing | — | — | Needs a fold model in the gutter's reserved lane |
+| Minimap, multi-cursor | Missing | — | — | Not planned for 0.5 |
+| File and folder icon theme | Verified | Explorer, tabs | unit `test_filetypes.py`, visual | — |
+| Workspace persistence, Reset Layout to Default | Verified | View menu | unit `test_ui_production.py` | — |
+| Start page, recent projects with remove (×) | Verified | Start page | unit `test_examples_ui.py` (real click) | — |
+
+## Search
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Find / Replace in editor (case, word, regex, selection, capture groups) | Verified | Ctrl+F, Ctrl+H | unit `test_editor_search.py`, visual | — |
+| Find in Files with include/exclude, cancellation | Verified | Ctrl+Shift+F | unit `test_project_search.py`, visual | — |
+| Replace in Files with preview, selection, unsaved-buffer protection | Verified | Ctrl+Shift+H | unit `test_project_search.py`, visual | Undo across files is a recovery copy under `.forgem/backups`, not one undo step |
+
+## Build, flash and projects
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Build / Rebuild / Clean with GCC | Verified | Build menu, F7 | unit `test_build.py`; real `test_real_toolchain.py` | — |
+| µVision `.uvprojx` import, Makefile export | Verified | File › Import .uvprojx…, Project › Generate Makefile… | unit `test_uvprojx.py`, `test_cli.py` | — |
+| CMSIS-Pack install and device selection | Verified | Tools › Device Packs… | unit `test_devices_packs.py`, `test_rte_packs.py` | Network required for new packs |
+| Firmware memory analysis (ELF sections, symbols) | Verified | Build › Firmware Memory Analysis… (Ctrl+Alt+M) | unit `test_product_foundation.py`, visual | — |
+| Flash programming (OpenOCD, pyOCD) | Hardware-dependent | Build › Download | unit `test_flasher.py` (command lines only) | Needs a probe and board |
+| CMake / Ninja projects | Missing | — | Tool Manager lists them as "not integrated" | — |
+
+## Debugging
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Simulator debug session (Renode, QEMU) | Verified | Debug › Start in Simulator (Ctrl+Shift+F5) | sim `test_real_simulation.py` | Only the modelled machines |
+| Hardware debug session (OpenOCD, pyOCD) | Hardware-dependent | Debug › Start | unit `test_gdb_controller.py` | Needs a probe |
+| Run / halt / step / run to cursor | Verified | Debug toolbar | sim `test_real_simulation.py`, unit `test_breakpoints.py` | — |
+| Arguments, Locals, Autos, Watch, Globals & Statics | Verified | Variables panel | sim + unit `test_debugger_variables.py`, `test_context_variables.py` | — |
+| Call stack with frame selection | Verified | Call Stack panel | unit `test_debugger_variables.py`, `test_gdb_controller.py` | — |
+| Breakpoints: line, function, temporary, conditional, ignore count, enable/disable, persistence | Verified | Gutter, Breakpoints panel | sim `test_breakpoints_real.py`, unit `test_breakpoints.py` | — |
+| Watchpoints (write / read / access) | Verified in simulator | Breakpoints panel | sim `test_breakpoints_real.py` | Hardware comparator limits are hardware-dependent |
+| Hardware breakpoints | Hardware-dependent | Breakpoints panel | unit `test_breakpoints.py` | Resource exhaustion only seen on a real core |
+| Registers, peripherals (CMSIS-SVD), memory view | Verified | Debug panels | unit `test_svd.py`, `test_debugger_variables.py`, visual | — |
+| Disassembly view | Missing | — | — | `objdump` is available; no view yet |
+| SWO / ITM / ETM trace | Planned | — | [roadmap](roadmap.md) | Needs trace-capable probe |
+
+## Visualization and RTOS
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Logic Analyzer (sampled variables, Pause View, export) | Verified | Debug › Logic Analyzer (Ctrl+Shift+L) | unit `test_live.py`, `test_gutter_graphs.py`, visual | Sampled, not traced: short pulses can be missed |
+| FreeRTOS task inspector | Verified | Debug › RTOS Tasks | sim `test_real_simulation.py::test_gui_debug_session_in_simulator_with_rtos_view`, unit `test_freertos_reader.py` | FreeRTOS only |
+| RTOS live graphs | Verified | Debug › RTOS Live Graphs | unit `test_gutter_graphs.py`, `test_live.py`, visual | Sampled observations, not a scheduling trace |
+
+## Preferences, tools and help
+
+| Feature | Status | Access | Evidence | Limits / next action |
+|---|---|---|---|---|
+| Preferences Center: categories, search, Apply/OK/Cancel, reset, validation, restart notice | Verified | Tools › Preferences (Ctrl+,) | unit `test_settings.py`, visual `prefs-*` | — |
+| Keymap editor: search by name or key, conflicts, reset, import/export | Verified | Preferences › Keyboard Shortcuts | unit `test_settings.py::test_keymap_*` | — |
+| Tool registry, discovery, run-to-verify, ownership | Verified | Tools › Tool Manager | unit `test_tool_manager.py`, visual | — |
+| Install missing tools through APT (`pkexec`) | Under-verified | Tool Manager | unit (plan, command validation, error paths) | Never run end-to-end against a real `pkexec` prompt |
+| Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are SHA-256 checked; Renode only over HTTPS |
+| Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
+| Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
+| CI (Ubuntu, macOS, Windows) | Verified | GitHub Actions | `.github/workflows/ci.yml` | — |
+
+## Settings inventory
+
+Every row below is read by the application; `test_settings.py::test_every_preference_is_read_by_the_application`
+fails if one is not. Settings that only make sense per project (target, optimisation, defines, probe,
+linker script) live in **Project › Options**, not here.
+
+| Category | Settings | Applied |
+|---|---|---|
+| General | Reopen last project | Next start |
+| Appearance | Theme, interface size, editor font, font size, editor zoom | Immediately; interface size after restart |
+| Editor | Tab width, spaces/tabs, auto-indent, wrap, whitespace, current line, indent guides, brackets, cursor width, completion and its delay, hover info, line endings, trim trailing spaces, final newline | Immediately |
+| Keyboard Shortcuts | Every registered command | Immediately |
+| Build | Save before build, parallel jobs | Next build |
+| Toolchains | Toolchain folder, prefix, GDB, OpenOCD, OpenOCD scripts, pyOCD | Next build or session |
+| Debugger | Values on hover while halted | Immediately |
+| Simulation | Renode, QEMU paths | Next session |
+| Devices and Packs | Pack index URL | Next refresh |
+
+Deliberately **not** preferences: Logic Analyzer sample rate and time window (per session, in the panel),
+gutter lane widths (design tokens), and internal timeouts with no user-visible meaning.

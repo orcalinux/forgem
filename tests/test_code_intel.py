@@ -243,38 +243,57 @@ def test_completion_popup_and_parameter_hint(editor_env, app):
 
 
 # ------------------------------------------------ install window / hover help
-def test_install_dialog_progress_and_cancel(app, monkeypatch):
-    from forgem.ui import install_dialog
+def test_simulator_manager_progress_and_cancel(app, monkeypatch, tmp_path):
+    """The Simulator Manager installs through the shared Tool Manager: real progress, an
+    Installed chip (never a full progress bar used as a label) and an honest Cancelled state."""
+    from forgem.core import tools
+    from forgem.core.settings import Settings
+    from forgem.core.tools import ToolState, ToolStatus
+    from forgem.ui.tool_manager import simulator_manager
+
+    installed = {}
 
     def fake_ok(progress=None, status=None):
         status("Downloading")
         for done in (0, 5_000_000, 10_000_000):
             progress(done, 10_000_000)
         status("Unpacking")
+        installed["renode"] = "/opt/fake/renode"
         return "/opt/fake/renode"
 
     def fake_cancelled(progress=None, status=None):
         status("Downloading")
         progress(1, 100)
-        raise install_dialog.Cancelled()
+        raise tools.Cancelled()
 
-    monkeypatch.setattr(install_dialog, "TOOLS", [
-        ("renode", "Renode", "70 MB", "whole chip", fake_ok),
-        ("qemu", "QEMU", "25 MB", "core", fake_cancelled)])
-    monkeypatch.setattr(install_dialog, "detect", lambda: type("T", (), {"renode": "", "qemu": ""})())
-    dlg = install_dialog.InstallDialog()
-    assert dlg.start_btn.isEnabled() and dlg.rows["renode"]["check"].isChecked()
-    done = []
-    dlg.installed.connect(lambda: done.append(1))
-    dlg.start()
-    import time
-    end = time.monotonic() + 10
-    while not done and time.monotonic() < end:
+    def discover(ids=None):
+        out = []
+        for spec in tools.TOOLS:
+            if ids is not None and spec.id not in ids:
+                continue
+            path = installed.get(spec.id, "")
+            st = ToolStatus(spec, path=path, ownership=tools.Ownership.MANAGED if path else tools.Ownership.NONE)
+            st.state, st.version = (ToolState.INSTALLED, "1.17.1") if path else (ToolState.NOT_DETECTED, "")
+            out.append(st)
+        return out
+
+    monkeypatch.setattr(tools, "MANAGED_INSTALLERS", {"renode": fake_ok, "qemu": fake_cancelled})
+    dlg = simulator_manager(Settings(), discover=discover, info=("linux", "x86_64"), save=lambda: None)
+    assert set(dlg.rows) == {"renode", "qemu"}
+    assert dlg.install_button.isVisibleTo(dlg) and dlg.install_button.text() == "Install All (2)"
+    assert dlg.rows["renode"].primary.text() == "Install"
+    assert dlg.install(["renode", "qemu"], confirm=False)
+    dlg.wait_for_install(10000)
+    for _ in range(20):
         app.processEvents()
-    assert done
-    assert dlg.rows["renode"]["bar"].format() == "installed ✓" and "/opt/fake/renode" in dlg.rows["renode"]["state"].text()
-    assert dlg.rows["qemu"]["bar"].format() == "cancelled"
-    assert dlg.close_btn.isEnabled()
+        dlg.wait_for_detection(2000)
+    renode, qemu = dlg.rows["renode"], dlg.rows["qemu"]
+    assert renode.status.state is ToolState.INSTALLED and renode.chip.text() == "Installed"
+    assert renode.primary.text() == "Verify" and renode.slot.currentIndex() == 0      # no bar once done
+    assert "/opt/fake/renode" in renode.meta.text()
+    assert qemu.status.state is ToolState.CANCELLED and "Cancelled" in qemu.detail.text()
+    assert qemu.primary.text() == "Install" and dlg.detect_button.isEnabled()
+    dlg.deleteLater()
 
 
 def test_every_action_and_panel_has_hover_help(app):
@@ -295,7 +314,7 @@ def test_every_action_and_panel_has_hover_help(app):
 def test_dialog_fields_have_help(app, proj):
     from forgem.core.settings import Settings
     from forgem.ui.dialogs import NewProjectDialog, ProjectOptionsDialog, SettingsDialog
-    for dlg in (NewProjectDialog(Settings()), ProjectOptionsDialog(proj), SettingsDialog(Settings())):
+    for dlg in (NewProjectDialog(Settings()), ProjectOptionsDialog(proj)):
         from PySide6.QtWidgets import QFormLayout
         rows = helped = 0
         for form in dlg.findChildren(QFormLayout):
@@ -305,6 +324,14 @@ def test_dialog_fields_have_help(app, proj):
                     rows += 1
                     helped += bool(item.widget().toolTip())
         assert rows and helped == rows, (type(dlg).__name__, helped, rows)
+    # Preferences explains every setting under it, and gives screen readers the same words.
+    prefs = SettingsDialog(Settings())
+    assert prefs.rows
+    for key, row in prefs.rows.items():
+        assert row.desc.text() == row.pref.description and row.desc.wordWrap(), key
+        assert row.control.accessibleDescription() == row.pref.description, key
+        focusable = getattr(row, "font_combo", None) or row.control.focusProxy() or row.control
+        assert focusable.accessibleName() or row.pref.kind == "bool", key
 
 
 def test_project_tree_tooltips(app, proj):

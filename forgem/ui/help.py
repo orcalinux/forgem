@@ -178,6 +178,12 @@ class HelpCenter(QWidget):
         self._ready_poll.setSingleShot(True)
         self._ready_poll.setInterval(16)
         self._ready_poll.timeout.connect(lambda: self._reveal_when_ready(self._navigation_generation))
+        # The deadline is also enforced from Qt: a runJavaScript reply that never arrives
+        # (seen with Qt WebEngine 6.8 under load) must not leave the cover up for good.
+        self._ready_fallback = QTimer(self)
+        self._ready_fallback.setSingleShot(True)
+        self._ready_fallback.timeout.connect(self._reveal_at_deadline)
+        self._renderer_reloads = 0
         self._find_timer = QTimer(self)
         self._find_timer.setSingleShot(True)
         self._find_timer.timeout.connect(lambda: self.find_next(restart=True))
@@ -331,11 +337,14 @@ class HelpCenter(QWidget):
         self.view.titleChanged.connect(self._title_changed)
         self.view.loadFinished.connect(self._loaded)
         self.view.loadStarted.connect(self._navigation_started)
+        self.page.renderProcessTerminated.connect(self._renderer_ended)
         self.page.findTextFinished.connect(self._find_finished)
         self.view.installEventFilter(self)
         self.stack.addWidget(self.view)
 
-    def _loaded(self, _ok: bool) -> None:
+    def _loaded(self, ok: bool) -> None:
+        if ok:
+            self._renderer_reloads = 0
         for child in self.view.findChildren(QWidget):
             child.installEventFilter(self)
         restore, self._restore = self._restore, None
@@ -345,6 +354,7 @@ class HelpCenter(QWidget):
 
         generation = self._navigation_generation
         self._ready_deadline = time.monotonic() + READY_FALLBACK_SECONDS
+        self._ready_fallback.start(round(READY_FALLBACK_SECONDS * 1000))
         self.page.runJavaScript(
             "window.__forgemPaintReady=false;"
             "Promise.resolve(document.fonts ? document.fonts.ready : null).then(function(){"
@@ -364,6 +374,7 @@ class HelpCenter(QWidget):
         self._navigation_generation += 1
         self._ready_deadline = float("inf")
         self._ready_poll.stop()
+        self._ready_fallback.stop()
         self.reading_surface.setGeometry(self.view.rect())
         if self._reading_ready and not self.reading_surface.isVisible():
             self.reading_surface.snapshot = self.view.grab()
@@ -382,13 +393,39 @@ class HelpCenter(QWidget):
             if ready or time.monotonic() >= self._ready_deadline:
                 # Past the deadline (failed load, error page without scripts) the page is
                 # shown as it is: the cover must never hide the reader indefinitely.
-                self._reading_ready = True
-                self.reading_surface.hide()
-                self.reading_surface.snapshot = QPixmap()
+                self._reveal_reader()
             elif self.isVisible():
                 self._ready_poll.start()
 
         self.page.runJavaScript("window.__forgemPaintReady === true", checked)
+
+    def _reveal_reader(self) -> None:
+        self._ready_poll.stop()
+        self._ready_fallback.stop()
+        self._reading_ready = True
+        self.reading_surface.hide()
+        self.reading_surface.snapshot = QPixmap()
+
+    def _reveal_at_deadline(self) -> None:
+        if not self._reading_ready:
+            self._reveal_reader()
+
+    def _renderer_ended(self, status, _exit_code: int) -> None:
+        """Chromium's page process can crash (seen with Qt WebEngine 6.8 on Debian 13 under
+        heavy load); the reader would stay blank. Load the page again, which starts a new
+        process. Two attempts in a row at most, so a page that always crashes cannot loop."""
+        from PySide6.QtWebEngineCore import QWebEnginePage
+        url = self.view.url()
+        if (status == QWebEnginePage.RenderProcessTerminationStatus.NormalTerminationStatus
+                or url.isEmpty() or self._renderer_reloads >= 2):
+            return
+        self._renderer_reloads += 1
+
+        def load_again():
+            from shiboken6 import isValid
+            if isValid(self) and self.view is not None:
+                self.view.load(url)
+        QTimer.singleShot(0, load_again)
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -598,6 +635,7 @@ class HelpCenter(QWidget):
         self.remember_reading_position()
         self._navigation_generation += 1
         self._ready_poll.stop()
+        self._ready_fallback.stop()
         self.setAttribute(Qt.WA_DeleteOnClose, True)
         super().closeEvent(event)
 

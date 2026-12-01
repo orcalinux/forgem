@@ -122,7 +122,12 @@ def test_start_page_cards_search_and_remove(app, tmp_path):
     page.search.setText("nrf52")
     assert [c.isVisibleTo(page) for c in page.cards] == [True, False, False]
     page.search.clear()
-    page._remove(page.cards[2].path)
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    QTest.mouseClick(gone.remove_button, Qt.LeftButton)          # the ×, not the card behind it
+    app.processEvents()
+    assert QApplication.activeModalWidget() is None             # no "Project not found" prompt
     assert len(page.cards) == 2 and str(tmp_path / "gone" / "gone.forgem") not in s.recent_projects
     page.cards[0].clicked.emit()                                 # opens the project
     for _ in range(5):

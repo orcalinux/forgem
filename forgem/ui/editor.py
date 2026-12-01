@@ -21,11 +21,11 @@ import re
 
 from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont, QFontDatabase, QKeySequence, QPainter,
-                           QPolygonF, QShortcut, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat,
+                           QPolygonF, QShortcut, QTextCharFormat, QTextCursor, QTextFormat,
                            QTextOption)
 from PySide6.QtCore import QPointF, QRegularExpression
-from PySide6.QtWidgets import (QApplication, QCheckBox, QCompleter, QFrame, QHBoxLayout, QLabel, QLineEdit,
-                               QMenu, QPlainTextEdit, QPushButton, QTabWidget, QTextEdit, QToolButton,
+from PySide6.QtWidgets import (QApplication, QCompleter, QFrame, QHBoxLayout, QLabel, QLineEdit,
+                               QMenu, QPlainTextEdit, QPushButton, QTextEdit, QToolButton,
                                QVBoxLayout, QWidget)
 
 from forgem.ui import message, themes, transient
@@ -33,6 +33,49 @@ from forgem.ui.design import SPACE
 from forgem.ui.highlighter import CodeHighlighter, language_for
 from forgem.ui.icons import file_icon, icon
 from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint
+
+class EditorOptions:
+    """Editing and display behaviour every open editor follows (Preferences > Editor).
+
+    Each attribute is read where the behaviour happens, so a change applies to all open
+    editors at once and never touches document text by itself.  Defaults keep the
+    editor's previous behaviour."""
+
+    LINE_ENDINGS = ("preserve", "lf", "crlf")
+
+    def __init__(self, **values) -> None:
+        self.insert_spaces = True
+        self.auto_indent = True
+        self.highlight_current_line = True
+        self.indent_guides = True
+        self.match_brackets = True
+        self.cursor_width = 2
+        self.hover_info = True
+        self.debug_hover_values = True
+        self.auto_completion = True
+        self.completion_delay = 140
+        self.line_endings = "preserve"
+        self.trim_trailing_whitespace = False
+        self.final_newline = False
+        for key, value in values.items():
+            if not hasattr(self, key):
+                raise AttributeError(key)
+            setattr(self, key, value)
+
+    @classmethod
+    def from_settings(cls, s) -> "EditorOptions":
+        return cls(insert_spaces=s.editor_insert_spaces, auto_indent=s.editor_auto_indent,
+                   highlight_current_line=s.editor_highlight_current_line,
+                   indent_guides=s.editor_indent_guides, match_brackets=s.editor_match_brackets,
+                   cursor_width=s.editor_cursor_width, hover_info=s.editor_hover_info,
+                   debug_hover_values=s.debug_hover_values, auto_completion=s.editor_auto_completion,
+                   completion_delay=s.editor_completion_delay, line_endings=s.editor_line_endings,
+                   trim_trailing_whitespace=s.editor_trim_trailing_whitespace,
+                   final_newline=s.editor_final_newline)
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, EditorOptions) and vars(self) == vars(other)
+
 
 def editor_font(family: str = "", size: int = 11) -> QFont:
     """The code font: the person's choice, else the design system's (JetBrains Mono, Cascadia...)."""
@@ -161,6 +204,9 @@ class CodeEditor(QPlainTextEdit):
         super().__init__(parent)
         self.path = path
         self.tab_width = tab_width
+        self.options = EditorOptions()
+        #: the file's own line ending, kept when line endings are preserved on save
+        self.line_ending = "\n"
         self.breakpoints: set[int] = set()
         self.breakpoint_manager = None
         self.gutter_digits = 3
@@ -210,6 +256,7 @@ class CodeEditor(QPlainTextEdit):
         with open(path, "r", encoding="utf-8", errors="replace", newline="") as fh:
             text = fh.read()
         self.path = path
+        self.line_ending = "\r\n" if "\r\n" in text else "\n"
         self.setPlainText(text.replace("\r\n", "\n"))
         self._block_count = self.blockCount()
         self.document().setModified(False)
@@ -217,10 +264,50 @@ class CodeEditor(QPlainTextEdit):
 
     def save(self, path: str | None = None) -> None:
         path = path or self.path
+        self._tidy_before_save()
+        ending = {"lf": "\n", "crlf": "\r\n"}.get(self.options.line_endings, self.line_ending)
+        text = self.toPlainText()
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(self.toPlainText())
+            fh.write(text.replace("\n", ending) if ending != "\n" else text)
+        self.line_ending = ending
         self.path = path
         self.document().setModified(False)
+
+    def _tidy_before_save(self) -> None:
+        """Trim trailing whitespace and add a final newline when the person asked for it.
+
+        Both happen in the buffer as one undo step (so the editor shows what is on disk
+        and Ctrl+Z restores it) and keep the cursor on the same text."""
+        o = self.options
+        if not (o.trim_trailing_whitespace or o.final_newline):
+            return
+        doc = self.document()
+        edit = QTextCursor(doc)
+        edit.beginEditBlock()
+        if o.trim_trailing_whitespace:
+            block = doc.begin()
+            while block.isValid():
+                text = block.text()
+                kept = len(text.rstrip(" \t"))
+                if kept < len(text):
+                    edit.setPosition(block.position() + kept)
+                    edit.setPosition(block.position() + len(text), QTextCursor.KeepAnchor)
+                    edit.removeSelectedText()
+                block = block.next()
+        if o.final_newline and doc.characterCount() > 1 and not self.toPlainText().endswith("\n"):
+            edit.movePosition(QTextCursor.End)
+            edit.insertText("\n")
+        edit.endEditBlock()
+
+    def apply_options(self, options: "EditorOptions") -> None:
+        self.options = options
+        self.setCursorWidth(max(1, min(4, int(options.cursor_width))))
+        self._complete_timer.setInterval(max(0, int(options.completion_delay)))
+        self.refresh_selections()
+        self.viewport().update()
+
+    def indent_unit(self) -> str:
+        return " " * self.tab_width if self.options.insert_spaces else "\t"
 
     @property
     def is_modified(self) -> bool:
@@ -401,7 +488,7 @@ class CodeEditor(QPlainTextEdit):
         """Current-line, execution-line and diagnostic underline highlights."""
         t = themes.current()
         sels = []
-        if not self.isReadOnly():
+        if not self.isReadOnly() and self.options.highlight_current_line:
             s = QTextEdit.ExtraSelection()
             s.format.setBackground(QColor(t.current_line))
             s.format.setProperty(QTextFormat.FullWidthSelection, True)
@@ -443,7 +530,7 @@ class CodeEditor(QPlainTextEdit):
             cur.setPosition(end, QTextCursor.KeepAnchor)
             s.cursor = cur
             sels.append(s)
-        for pos in self._matching_brackets():
+        for pos in self._matching_brackets() if self.options.match_brackets else []:
             s = QTextEdit.ExtraSelection()
             s.format.setBackground(QColor(t.p.bracket_match))
             cur = QTextCursor(self.document())
@@ -495,7 +582,8 @@ class CodeEditor(QPlainTextEdit):
 
     def paintEvent(self, event) -> None:  # noqa: N802
         super().paintEvent(event)
-        self._paint_indent_guides(event)
+        if self.options.indent_guides:
+            self._paint_indent_guides(event)
 
     def _paint_indent_guides(self, event) -> None:
         """Thin vertical guides at each indentation level of the visible lines."""
@@ -578,7 +666,8 @@ class CodeEditor(QPlainTextEdit):
                 self.show_completions(auto=False, keep_open=True)
             else:
                 popup.hide()
-        elif text and (text.isalnum() or text in "_.>") and not event.modifiers() & (Qt.ControlModifier | Qt.AltModifier):
+        elif (self.options.auto_completion and text and (text.isalnum() or text in "_.>")
+              and not event.modifiers() & (Qt.ControlModifier | Qt.AltModifier)):
             self._complete_timer.start()
         if text == "(":
             self._show_parameter_hint()
@@ -602,22 +691,25 @@ class CodeEditor(QPlainTextEdit):
             self.indent_lines()
             return
         if key == Qt.Key_Tab and not event.modifiers():
-            self.insertPlainText(" " * self.tab_width)
+            self.insertPlainText(self.indent_unit())
             return
-        if key in (Qt.Key_Return, Qt.Key_Enter) and not event.modifiers():
+        if key in (Qt.Key_Return, Qt.Key_Enter) and not event.modifiers() and self.options.auto_indent:
             text = self.textCursor().block().text()
             indent = text[: len(text) - len(text.lstrip())]
             if text.rstrip().endswith("{"):
-                indent += " " * self.tab_width
+                indent += self.indent_unit()
             super().keyPressEvent(event)
             self.insertPlainText(indent)
             return
-        if key == Qt.Key_BraceRight:
+        if key == Qt.Key_BraceRight and self.options.auto_indent:
             cur = self.textCursor()
             line = cur.block().text()
-            if not line.strip() and len(line) >= self.tab_width and cur.positionInBlock() == len(line):
-                for _ in range(self.tab_width):
+            if not line.strip() and cur.positionInBlock() == len(line):
+                if line.endswith("\t"):
                     cur.deletePreviousChar()
+                elif len(line) >= self.tab_width and line.endswith(" " * self.tab_width):
+                    for _ in range(self.tab_width):
+                        cur.deletePreviousChar()
         super().keyPressEvent(event)
 
     # -------------------------------------------------------- line editing
@@ -771,7 +863,7 @@ class CodeEditor(QPlainTextEdit):
                     edit.removeSelectedText()
             elif text.strip() or first == last:
                 edit.setPosition(block.position())
-                edit.insertText(" " * self.tab_width)
+                edit.insertText(self.indent_unit())
         edit.endEditBlock()
         if whole_lines:
             start = doc.findBlockByNumber(first).position()
@@ -779,7 +871,7 @@ class CodeEditor(QPlainTextEdit):
             self._restore_cursor(start, end_block.position() + end_block.length() - 1)
 
     def indent_lines(self) -> None:
-        """Indent the current lines by one tab width (spaces)."""
+        """Indent the current lines by one level (spaces or a tab, per Preferences)."""
         self._shift_indent(False)
 
     def outdent_lines(self) -> None:
@@ -1025,8 +1117,9 @@ class CodeEditor(QPlainTextEdit):
     def viewportEvent(self, event) -> bool:  # noqa: N802
         if event.type() == QEvent.ToolTip:
             tok = transient.token()               # a dismissal while we compute makes this stale
-            tip = self.hover_text(event.pos())
-            word = self._debug_word_at(event.pos()) if self.evaluator else ""
+            tip = self.hover_text(event.pos()) if self.options.hover_info else ""
+            word = (self._debug_word_at(event.pos())
+                    if self.evaluator and self.options.debug_hover_values else "")
             if word and not tip:
                 import html as _html
                 tip = f"<code>{_html.escape(word)}</code>"
@@ -1707,6 +1800,7 @@ class EditorTabs(QWidget):
         self.zoom_percent = 100
         self.word_wrap = False
         self.show_whitespace = False
+        self.options = EditorOptions()
         #: CodeIntel shared by every editor (set by the main window)
         self.intel = None
         #: where Go to Definition jumped from - Alt+Left goes back
@@ -1829,6 +1923,7 @@ class EditorTabs(QWidget):
                 return None
             ed.set_word_wrap(self.word_wrap)
             ed.set_show_whitespace(self.show_whitespace)
+            ed.apply_options(self.options)
             ed.set_breakpoints(self.breakpoints.get(path, set()))
             ed.breakpoint_manager = self.breakpoint_manager
             ed.gutter_digits = self._gutter_digits
@@ -1901,6 +1996,12 @@ class EditorTabs(QWidget):
         self.intel = intel
         for ed in self.editors():
             ed.intel = intel
+
+    def set_options(self, options: EditorOptions) -> None:
+        """Apply Preferences > Editor behaviour to every open editor and to new ones."""
+        self.options = options
+        for ed in self.editors():
+            ed.apply_options(options)
 
     def set_evaluator(self, fn) -> None:
         """Debugger value hover: ``fn(expr, callback)`` while halted, None otherwise."""

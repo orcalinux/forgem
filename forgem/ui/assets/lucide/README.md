@@ -15,3 +15,6 @@ The line-editing icons (`copy-plus`, `move-up`, `move-down`, `list-x`, `braces`,
 `rocket`, `wrench`, `history` and `scale` (semantic Help menu and documentation icons for
 Getting Started, Troubleshooting, Release Notes and Licences) are from `lucide-static`
 1.84.0, unchanged, each with its ISC notice.
+`palette`, `sliders-horizontal` and `circle-dashed` (Preferences categories and the Tool
+Manager's pending status) are from `lucide-static` 1.84.0, unchanged, each with its
+ISC notice.

@@ -1,9 +1,54 @@
 # Keyboard shortcuts
 
-**Tools → Keyboard Shortcuts** (++ctrl+alt+k++) is the authoritative searchable list
-on your platform. Choose a command, enter a binding and Assign. Conflicting
-registered shortcuts are refused; an empty binding unbinds it. Restore defaults
-changes shortcuts only. Operating-system bindings can still take precedence.
+Every command in ForgeM can be found and rebound in **Tools → Preferences → Keyboard
+Shortcuts**. To open that page directly, use **Help → Keyboard Shortcuts** or
+**Tools → Keyboard Shortcuts** (++ctrl+alt+k++).
+
+![The keymap filtered to breakpoint commands](../assets/screenshots/prefs-keymap-dark.png#only-dark)
+![The keymap filtered to breakpoint commands](../assets/screenshots/prefs-keymap-light.png#only-light)
+
+## Find a command
+
+Type a command name (`breakpoint`) or a key (`ctrl+shift+f`) in the search field. Commands
+are grouped by menu, and the count on the right says how many match.
+
+## Change a shortcut
+
+1. Select the command.
+2. Click the shortcut field and press the new keys.
+3. Click **Assign**.
+
+If another command already uses those keys, ForgeM names it and asks before **moving** the
+shortcut. The other command is left without one, so two commands never share a key.
+
+- **Remove** leaves the selected command without a shortcut.
+- **Reset** gives the selected command its default back. If the default key was given to
+  another command in the meantime, that command loses it.
+- **Reset All Shortcuts** puts every command back to its default.
+
+Changed shortcuts are shown in the accent colour. Like every preference, they take effect
+with **Apply** or **OK**, and **Cancel** discards them. Shortcuts from your desktop or
+window manager can still take priority over ForgeM's.
+
+## Share a keymap
+
+**Export…** writes your changes, and only your changes, to a JSON file:
+
+```json title="forgem-keymap.json"
+{
+  "forgem-keymap": 1,
+  "shortcuts": {
+    "debug.enable_bp": "Ctrl+Shift+F9",
+    "edit.goto": "Ctrl+L"
+  }
+}
+```
+
+**Import…** loads such a file into the editor so you can review it before applying.
+Commands this version does not have are skipped and listed. A file in which two commands
+would share a key is refused as a whole, so nothing is changed.
+
+## Default shortcuts
 
 | Action | Default |
 |---|---|
@@ -32,6 +77,8 @@ changes shortcuts only. Operating-system bindings can still take precedence.
 | Logic Analyzer | ++ctrl+shift+l++ |
 | Firmware analysis | ++ctrl+alt+m++ |
 | Switch theme | ++ctrl+alt+t++ |
+| Preferences | ++ctrl+comma++ |
+| Keyboard shortcuts | ++ctrl+alt+k++ |
 
 Ctrl+Equals and Ctrl+mouse wheel also zoom the editor. Ordinary wheel scrolling is
 unchanged. See [line editing](editor.md) and the generated

@@ -72,10 +72,11 @@ ACTIONS = {
     "a_bp_properties": "Edit the breakpoint's condition, ignore count and enabled state.",
     "a_run_to_cursor": "Install a resolved temporary breakpoint and continue; remove it at the next stop.",
     "a_clear_bps": "Remove all breakpoints.",
-    "a_settings": "Tool paths (GCC, GDB, OpenOCD, pyOCD, simulators), editor font and theme.",
+    "a_settings": "Every preference, searchable: appearance, editor, keyboard shortcuts, build, toolchains, "
+                  "debugger and simulation.",
     "a_packs": "Browse and install CMSIS packs: more chips, SVD register files and software components.",
-    "a_tools": "Which tools were found and their versions.",
-    "a_install_sim": "Download Renode and QEMU so programs can run without a board (with progress bars).",
+    "a_tools": "Find, verify, install and update the compiler, debugger, probe tools and simulators.",
+    "a_install_sim": "Install, update or verify Renode and QEMU so programs run without a board.",
     "a_check": "Build every target from scratch and check the firmware: vector table, memory use, "
                ".hex/.bin. Results appear in Output.",
     "a_check_board": "Like Check Project, then program the board and run to main().",

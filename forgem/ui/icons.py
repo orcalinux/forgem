@@ -1278,6 +1278,9 @@ LUCIDE = {
     "whitespace": ("pilcrow", None, False), "indent": ("indent-increase", None, False),
     "outdent": ("indent-decrease", None, False),
     "home": ("house", None, False), "external": ("external-link", None, False),
+    "palette": ("palette", None, False), "sliders": ("sliders-horizontal", None, False),
+    "tools": ("wrench", None, False), "pending": ("circle-dashed", "muted", False),
+    "install": ("hard-drive-download", None, False),
 }
 #: Colour roles that are a hue (not the outline colour): a disabled icon drops them for grey.
 HUE_ROLES = ("accent", "success", "error", "warning", "info", "brand", "brand_signal", "act_build", "act_flash",

@@ -156,6 +156,8 @@ nav:
       - Firmware memory analysis: user-guide/firmware-analysis.md
       - FreeRTOS inspection: user-guide/freertos.md
       - Keil projects and examples: user-guide/examples.md
+      - Preferences: user-guide/preferences.md
+      - Tool Manager and simulators: user-guide/tools.md
       - Keyboard shortcuts: user-guide/keyboard-shortcuts.md
   - Reference:
       - reference/index.md
@@ -168,6 +170,9 @@ nav:
   - Troubleshooting: troubleshooting/index.md
   - Developers:
       - development/index.md
+      - Capability matrix: development/product-capabilities.md
+      - Known issues: development/known-issues.md
+      - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md
       - UI module registry: development/ui-module-registry.md

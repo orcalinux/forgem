@@ -136,7 +136,7 @@ def main():
     from forgem.core.templates import create_project
     from forgem.ui.file_dialogs import NewFileDialog
     from forgem.ui.firmware_analysis import FirmwareAnalysisDialog
-    from forgem.ui.install_dialog import InstallDialog
+    from forgem.ui.tool_manager import simulator_manager
     from forgem.ui.message import ForgeMessage
     from forgem.ui.debug_views import WatchView
     project = create_project(str(Path(os.environ["FORGEM_CONFIG_DIR"]) / "sample"), "sample", "STM32F407VG")
@@ -145,7 +145,7 @@ def main():
         "new-file": lambda: NewFileDialog(project, parent=owner),
         "project-options": lambda: ProjectOptionsDialog(project, owner),
         "pack-manager": lambda: PackManagerDialog(Settings(), owner),
-        "simulators": lambda: InstallDialog(owner),
+        "simulators": lambda: simulator_manager(Settings(), owner),
         "firmware-analysis": lambda: FirmwareAnalysisDialog(project, owner),
         "confirmation": lambda: ForgeMessage(owner, "warning", "Keep your changes?", "Opening and closing is safe."),
     }

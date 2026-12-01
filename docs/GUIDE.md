@@ -223,8 +223,8 @@ No board is needed. About 330 tests in these layers:
   tab group (floating panels dock again); open files, the project and settings are untouched.
   The View menu lists every panel by group (Workspace, Output, Debugging) with a check for
   the ones that are open, plus the tool bar.
-* **Themes.** Dark, Light, or *Match the system* (Tools › Settings › Appearance;
-  follows the desktop when it switches). Ctrl+Shift+T toggles dark/light.
+* **Themes.** Dark, Light, or *Match the system* (Tools › Preferences › Appearance;
+  follows the desktop when it switches). Ctrl+Alt+T toggles dark/light.
 * **Projects.** *Project › New Project…* picks a device and writes a C startup
   file, a linker script and a minimal `main.c`. Right-click the project tree to
   add files, create/rename groups, exclude a file from a target or remove it.
@@ -284,9 +284,11 @@ No board is needed. About 330 tests in these layers:
 * **Packs.** *Tools › Device Packs…* reads the public pack index, downloads a
   `.pack`, or installs one from disk. Its devices then appear in the New Project
   wizard with their SVD file attached.
-* **Settings.** *Tools › Settings…* sets the toolchain folder/prefix, GDB,
-  OpenOCD (and its scripts folder), pyOCD, editor font and parallel jobs; *Detect*
-  re-scans the `PATH` and common install folders.
+* **Preferences.** *Tools › Preferences…* (Ctrl+,) holds every application-wide
+  setting in searchable categories: appearance, editor, keyboard shortcuts, build,
+  toolchain paths, debugger, simulation and packs. *Tools › Tool Manager…* shows
+  each program ForgeM drives, re-scans the `PATH` and common install folders, and
+  installs what is missing.
 
 ---
 
@@ -475,12 +477,13 @@ check, with interrupt handlers in the right vector slots.
 * `start_page.py` — the welcome screen: gradient banner with tool status,
   action cards, searchable recent-project cards (chip, target, last change,
   remove button). It gets the whole window; panels return with a project.
-* `dialogs.py` — New Project wizard, Project Options, Settings, Pack Manager.
+* `dialogs.py` — New Project wizard, Project Options, Pack Manager.
+* `preferences.py` — the Preferences Center (`CATEGORIES`, `PrefRow`, keymap page).
 * `code_intel.py` — background indexing (`CodeIntel`) and the suggestion popup;
   the scanner itself is `forgem/core/symbols.py` (Qt-free: comments/strings
   blanked, statements split at brace depth 0 and classified; `#include`
   resolution; `ProjectIndex` rescans only changed files).
-* `install_dialog.py` — the simulator download window (thread, progress, cancel).
+* `tool_manager.py` — Tool Manager and Simulator Manager: discovery, state-aware actions, install plans, progress and cancel (model in `core/tools.py`).
 * `analyzer.py` — the Logic Analyzer (`LogicAnalyzer`, `ScopeView`), the RTOS
   live graphs (`RtosGraphs`) and `LiveHub`, which opens the session's side
   channel and shares it between them.

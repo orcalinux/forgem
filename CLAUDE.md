@@ -5,6 +5,8 @@ Apply the user's premium-ui skill when it is available.
 Preserve existing engineering behavior and unrelated working-tree changes.
 
 Track acceptance evidence in `docs/development/PRODUCTION_READINESS_QUEUE.md`.
+Keep `docs/development/product-capabilities.md` (what really works, with evidence),
+`known-issues.md` and `release-readiness.md` current in the same change as the feature.
 Do not call a feature verified merely because a widget exists or a page loads.
 Use private `FORGEM_CONFIG_DIR` profiles and Xvfb for real rendered QA.
 
@@ -79,3 +81,16 @@ Globals catalogue on expansion. RTOS readers must cancel between requests.
 - Help icon semantics belong to `docs_site.PAGE_ICONS`; bundle local assets and
   validate the actual navigation and search rendering.
   Help menu entries reuse the icon of the page they open, and no two entries share one.
+
+## Preferences, tools and component states
+
+- Add a preference only to `preferences.CATEGORIES`, and only if the application reads it;
+  give it a description and keep its restart flag honest. Project-specific settings
+  belong in Project › Options.
+- Tool knowledge (names, versions, packages, sources) lives in `core/tools.py`. The UI
+  derives one primary action from state and ownership; never modify a tool ForgeM did
+  not install, never run downloaded scripts as root, never fake progress.
+- Show status with `StatusChip`, numbers with `widgets.Stepper` (never `NoButtons`),
+  and add every new shared component and its states to the gallery in `ui/showcase.py`.
+- Command names are unique per category and point at their own Help page; regenerate
+  `docs/reference/commands.md` with `scripts/gen_commands_doc.py` after changing them.

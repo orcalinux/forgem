@@ -6,7 +6,7 @@ from dataclasses import replace
 import os
 
 from PySide6.QtCore import QItemSelectionModel, QSize, Qt, Signal
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFileDialog, QFormLayout, QHeaderView, QLabel, QLineEdit, QMenu,
                                QPushButton, QSpinBox, QToolButton, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -197,7 +197,7 @@ class BreakpointsPanel(QWidget):
         self.commands: dict[str, QAction] = {}
         for key, title, glyph, callback in (
             ("add", "Add Breakpoint…", "plus", self.add),
-            ("edit", "Breakpoint Properties…", "edit", self.edit),
+            ("edit", "Edit Selected Breakpoint…", "edit", self.edit),
             ("remove", "Remove Selected Breakpoints", "clear", self.remove_selected),
             ("enable_all", "Enable All Breakpoints", "check", lambda: manager.set_all_enabled(True)),
             ("disable_all", "Disable All Breakpoints", "halt", lambda: manager.set_all_enabled(False)),

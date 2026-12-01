@@ -277,6 +277,24 @@ def alpha(color: str, a: float) -> str:
     return f"rgba({r}, {g}, {b}, {a:.3f})"
 
 
+def raised_hover(base: str, accent: str, dark: bool, pressed: bool = False) -> str:
+    """Hover (or pressed) surface for items on a raised surface: menus, popups, lists.
+
+    The general ``hover`` token is tuned for panels.  On a menu it can be *darker* than
+    the menu itself (dark theme: hover #1E2028 on elevated #1F2129), which made the item
+    under the pointer almost impossible to see.  This tints the actual surface towards
+    the accent, so the row stays clearly visible on any base colour without becoming a
+    saturated selection."""
+    amount = (0.30 if pressed else 0.21) if dark else (0.24 if pressed else 0.16)
+    return mix(base, accent, amount)
+
+
+def channel_distance(a: str, b: str) -> int:
+    """Largest RGB channel difference between two colours (tests use it for visibility)."""
+    a, b = a.lstrip("#"), b.lstrip("#")
+    return max(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (0, 2, 4))
+
+
 def contrast(fg: str, bg: str) -> float:
     """WCAG contrast ratio (used by the tests to keep text readable)."""
     def lum(c: str) -> float:

@@ -37,15 +37,24 @@ def pause(milliseconds=100):
     loop.exec()
 
 
+LOST_REPLIES = []
+
+
 def evaluate(page, script):
-    result = []
-    page.runJavaScript("JSON.stringify(" + script + ")", 0, lambda value: result.append(value))
-    deadline = time.monotonic() + 8
-    while not result and time.monotonic() < deadline:
-        pause(20)
-    if not result:
-        raise AssertionError("JavaScript callback timed out")
-    return json.loads(result[0]) if result[0] else None
+    """Qt WebEngine 6.8 occasionally never delivers a runJavaScript reply. One lost reply
+    is re-asked and recorded in the report (``lost_replies``); a page that does not answer
+    twice is a failure."""
+    for attempt in (1, 2):
+        result = []
+        page.runJavaScript("JSON.stringify(" + script + ")", 0, lambda value: result.append(value))
+        deadline = time.monotonic() + 8
+        while not result and time.monotonic() < deadline:
+            pause(20)
+        if result:
+            return json.loads(result[0]) if result[0] else None
+        LOST_REPLIES.append({"url": page.url().toString(), "attempt": attempt,
+                             "script": " ".join(script.split())[:80]})
+    raise AssertionError(f"JavaScript callback timed out twice on {page.url().toString()}")
 
 
 def reader_grab(window):
@@ -119,7 +128,7 @@ SEARCH = """(() => {
 })()"""
 
 
-def verify(out: Path, root=None):
+def verify(out: Path, root=None, report=None):
     app = QApplication.instance() or QApplication([])
     app.setApplicationName("ForgeM")
     themes.apply_theme(app, "dark")
@@ -132,7 +141,16 @@ def verify(out: Path, root=None):
     window.activateWindow()
     if not QTest.qWaitForWindowActive(window, 5000):
         raise AssertionError("The Xvfb window must be active for native shortcut verification")
-    report = {"pages": [], "checks": {}, "failures": [], "navigations": []}
+    if report is None:
+        report = {}
+    report.update({"pages": [], "checks": {}, "failures": [], "navigations": [], "lost_replies": LOST_REPLIES,
+                   "renderer_terminations": []})
+    # Live lists: kept in the report even when verification stops with an exception.
+    report["blocked"] = window.page.interceptor.blocked
+    report["console"] = window.page.console
+    window.page.renderProcessTerminated.connect(
+        lambda status, code: report["renderer_terminations"].append(
+            {"url": window.page.url().toString(), "status": getattr(status, "name", str(status)), "code": code}))
 
     def check(name, value):
         report["checks"][name] = bool(value)
@@ -145,6 +163,8 @@ def verify(out: Path, root=None):
         expected = docs_site.page_path(route, window.root)[0]
         loaded = []
         events = []
+        crashes_before = len(report["renderer_terminations"])
+        failed_at = []
 
         def handler(info):
             status = info.status()
@@ -155,13 +175,27 @@ def verify(out: Path, root=None):
                     QWebEngineLoadingInfo.LoadSucceededStatus, QWebEngineLoadingInfo.LoadFailedStatus):
                 loaded.append(status == QWebEngineLoadingInfo.LoadSucceededStatus)
 
+        def settled():
+            # Help reloads the page itself after its renderer crashes (at most twice), so a
+            # failed load followed by a crash is waited out; a plain failure is final once
+            # no crash has been reported for 2 s.
+            if not loaded:
+                return False
+            if loaded[-1]:
+                return True
+            if len(report["renderer_terminations"]) > crashes_before:
+                return loaded.count(False) >= 3
+            if not failed_at:
+                failed_at.append(time.monotonic())
+            return time.monotonic() - failed_at[0] > 2
+
         window.page.loadingChanged.connect(handler)
         if action:
             action()
         else:
             window.open_page(route)
         try:
-            until(lambda: bool(loaded), timeout=40)
+            until(settled, timeout=40)
         except AssertionError as error:
             history = window.view.history()
             details = {"route": route, "url": window.url().toString(),
@@ -171,9 +205,14 @@ def verify(out: Path, root=None):
             raise AssertionError("Navigation failed: " + json.dumps(details)) from error
         finally:
             window.page.loadingChanged.disconnect(handler)
-            report["navigations"].append({"route": route, "events": events})
+            report["navigations"].append({
+                "route": route, "events": events,
+                "recovered_after_renderer_crash": bool(loaded) and loaded[-1] and False in loaded})
         check(f"load:{route}", loaded[-1])
         pause(350)
+        # A broken image is also "complete" (with no natural width), so this waits only
+        # for decoding to finish under load; the image check below still fails it.
+        until(lambda: evaluate(window.page, "Array.from(document.images).every(i => i.complete)"), timeout=10)
         return evaluate(window.page, DOM)
 
     routes = ("home", "getting-started", "first-project", "install", "workspace", "editor", "find-replace",
@@ -350,8 +389,6 @@ def verify(out: Path, root=None):
     window.view.setUrl(QUrl("file:///etc/passwd"))
     pause(300)
     check("blocks-outside-files", window.url().toString() == before)
-    report["blocked"] = window.page.interceptor.blocked
-    report["console"] = window.page.console
     themes.apply_theme(app, "dark")
     window.set_dark(True)
     window.showMaximized()
@@ -373,6 +410,11 @@ def verify(out: Path, root=None):
     window = HelpCenter(root=root)
     window.resize(1360, 900)
     window.show()
+    report["blocked_after_reopen"] = window.page.interceptor.blocked
+    report["console_after_reopen"] = window.page.console
+    window.page.renderProcessTerminated.connect(
+        lambda status, code: report["renderer_terminations"].append(
+            {"url": window.page.url().toString(), "status": getattr(status, "name", str(status)), "code": code}))
     navigate("logic-analyzer")
     try:
         until(lambda: abs(evaluate(window.page, "window.scrollY") - scrolled) < 2, timeout=5)
@@ -399,15 +441,19 @@ def main():
     parser.add_argument("--root", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    report = {}
     try:
-        report = verify(args.out, args.root)
+        verify(args.out, args.root, report)
     except Exception as error:
         for widget in QApplication.topLevelWidgets():
             if widget.objectName() == "helpCenter":
                 widget.grab().save(str(args.out / "failure.png"))
-        report = {"failures": [str(error)], "traceback": traceback.format_exc()}
+        report.setdefault("failures", []).append(str(error))
+        report["traceback"] = traceback.format_exc()
     (args.out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"checks": len(report.get("checks", {})), "failures": report["failures"]}))
+    print(json.dumps({"checks": len(report.get("checks", {})), "failures": report["failures"],
+                      "lost_replies": len(LOST_REPLIES),
+                      "renderer_terminations": report.get("renderer_terminations", [])}))
     return 1 if report["failures"] else 0
 
 

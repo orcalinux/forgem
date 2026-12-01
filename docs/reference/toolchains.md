@@ -15,8 +15,9 @@
 MkDocs, Material, Pymdown Extensions and Pygments are **build-time documentation
 dependencies**. End users open the generated site without executing these tools.
 
-Tool paths can be discovered through **Tools → Settings → Detect tools now**.
-An explicit path overrides discovery. `forgem toolchain` reports CLI detection.
+**Tools → Tool Manager** detects every tool, runs it to confirm it works and shows its
+version and owner. An explicit path in **Preferences → Toolchains** overrides
+discovery. `forgem toolchain` reports CLI detection.
 
 !!! note "Version compatibility"
     The project metadata constrains affected PySide6 releases on older Python

@@ -45,7 +45,11 @@ docker exec "$CONTAINER" sh -ec '
   python3 -c "import sys, PySide6; from PySide6.QtCore import qVersion; print(sys.version); print(\"PySide6\", PySide6.__version__, \"Qt\", qVersion())"
   desktop-file-validate /usr/share/applications/forgem.desktop && echo "desktop-file-validate: ok"
   useradd -m qa
-' > "$OUT/setup.log" 2>&1 || { echo "setup failed; see $OUT/setup.log" >&2; exit 1; }
+' > "$OUT/setup.log" 2>&1 || {
+    docker cp "$CONTAINER:/tmp/install.log" "$OUT/install.log" >/dev/null 2>&1 || true
+    echo "setup failed; see $OUT/setup.log and $OUT/install.log (other files there may be from an earlier run)" >&2
+    exit 1
+}
 docker exec -u qa "$CONTAINER" lintian --info --display-info --fail-on error \
     /tmp/forgem.deb > "$OUT/lintian.log" 2>&1 || status=$?
 

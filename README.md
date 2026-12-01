@@ -52,6 +52,8 @@ ForgeM is not affiliated with Arm. It contains no code, artwork or files from Ke
 | **Devices** | Built-in device list plus CMSIS-Pack install (`.pack` / `.pdsc`) |
 | **Project check** | Build and verify a whole folder of projects (vector table, entry point, memory layout), optionally in the simulator |
 | **Workspace** | Dockable, tabbable, floatable panels; **View › Reset Layout to Default**; dark and light themes |
+| **Preferences** | Searchable Preferences Center (`Ctrl+,`) for appearance, editor behaviour, keyboard shortcuts (with conflict checks and import/export), build, toolchains, debugger, simulation and packs |
+| **Tool Manager** | Finds GCC, GDB, OpenOCD, pyOCD, Make, Renode and QEMU, shows version and owner, and installs missing ones through APT or a ForgeM-managed download (QEMU checksum-verified) |
 | **Discovery and Help** | Command Palette, configurable shortcuts and a searchable offline documentation site in a lazy Qt WebEngine Help Center, with semantic icons shared by the Help menu and the documentation |
 
 <table>
@@ -82,7 +84,7 @@ distribution PySide6 WebEngine module. This is a local build command,
 not a claim that a binary release has been published. See
 [packaging](docs/development/packaging.md) for dependency policy and verification limits.
 
-ForgeM needs **Python 3.10 or newer**. The tools it drives are installed separately, and any you leave out simply turn the matching feature off. **Tools › Settings** shows what ForgeM found and where.
+ForgeM needs **Python 3.10 or newer**. The tools it drives are installed separately, and any you leave out simply turn the matching feature off. **Tools › Tool Manager** shows what ForgeM found and where, and installs what is missing.
 
 From a source checkout on Linux or macOS, the easy launcher creates the local Python
 environment and installs dependencies on first use:
@@ -122,7 +124,7 @@ pip install -e .
 forgem
 ```
 
-On Linux x86-64, ForgeM can install Renode and QEMU for you: run `forgem tools install renode qemu`, or use **Tools › Install Simulators (Renode, QEMU)…**.
+On Linux x86-64, ForgeM can install Renode and QEMU for you: run `forgem tools install renode qemu`, or use **Tools › Simulator Manager…**.
 </details>
 
 <details>
@@ -214,6 +216,7 @@ Exit status is `0` on success, `1` when a build or flash fails, and `2` for a us
 | Find / Replace in Files | `Ctrl+Shift+F` / `Ctrl+Shift+H` |
 | Zoom in, out, reset | `Ctrl++` (or `Ctrl+=`), `Ctrl+-`, `Ctrl+0` |
 | Command Palette | `Ctrl+Shift+P` |
+| Preferences, keyboard shortcuts | `Ctrl+,`, `Ctrl+Alt+K` |
 | Completion, go to definition | `Ctrl+Space`, `F12` |
 
 Every action's shortcut is shown in its menu entry and tooltip.

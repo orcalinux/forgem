@@ -134,7 +134,7 @@ def serialize(specs: list[BreakpointSpec], root: str) -> dict:
             continue
         row = asdict(spec)
         if row["file"]:
-            row["file"] = os.path.relpath(row["file"], root)
+            row["file"] = os.path.relpath(row["file"], root).replace(os.sep, "/")   # portable project files
         rows.append(row)
     return {"version": 1, "items": rows}
 

@@ -16,7 +16,8 @@ configuration to build.
 | Firmware Memory Analysis | Inspect actual ELF sections, symbols and region allocation |
 
 Build diagnostics retain source locations. Double-click an error to navigate.
-Save-before-build behavior is controlled in Settings.
+Save-before-build and the number of parallel compile jobs are set in
+**Preferences → Build**.
 
 ```mermaid
 flowchart TB

@@ -12,6 +12,9 @@ import json
 import os
 from dataclasses import asdict, dataclass, field, fields
 
+#: Version of the settings file written by this ForgeM (bumped when a migration is needed).
+SETTINGS_VERSION = 2
+
 
 def default_config_dir(platform: str | None = None, env: dict | None = None) -> str:
     """The platform's usual place for application settings.
@@ -76,6 +79,29 @@ class Settings:
     #: Show spaces and tabs as faint marks (View > Show Whitespace).
     editor_show_whitespace: bool = False
     tab_width: int = 4
+    #: Tab and indentation insert spaces (False: a tab character).
+    editor_insert_spaces: bool = True
+    #: Enter keeps the indentation of the line above (and indents after ``{``).
+    editor_auto_indent: bool = True
+    editor_highlight_current_line: bool = True
+    editor_indent_guides: bool = True
+    editor_match_brackets: bool = True
+    #: Text cursor width in pixels (1-4).
+    editor_cursor_width: int = 2
+    #: Hover a name for its declaration and documentation.
+    editor_hover_info: bool = True
+    #: Show suggestions while typing (Ctrl+Space always works).
+    editor_auto_completion: bool = True
+    #: Pause before automatic suggestions, in milliseconds.
+    editor_completion_delay: int = 140
+    #: ``"preserve"`` (keep each file's own), ``"lf"`` or ``"crlf"`` when saving.
+    editor_line_endings: str = "preserve"
+    editor_trim_trailing_whitespace: bool = False
+    editor_final_newline: bool = False
+    #: While halted, hovering a variable in the editor shows its current value.
+    debug_hover_values: bool = True
+    #: Open the most recent project when ForgeM starts without a project argument.
+    reopen_last_project: bool = True
     #: Save open editors automatically before building.
     save_before_build: bool = True
     #: Number of parallel compile jobs (0 = number of CPUs).
@@ -84,6 +110,70 @@ class Settings:
     shortcuts: dict[str, str] = field(default_factory=dict)
     #: Public CMSIS-Pack index used by the pack manager.
     pack_index_url: str = "https://www.keil.com/pack/index.pidx"
+    #: Schema version of this file (see :data:`SETTINGS_VERSION` and :meth:`migrate`).
+    settings_version: int = 0
+
+    # ---------------------------------------------------------------- schema
+    @classmethod
+    def defaults(cls) -> "Settings":
+        return cls(settings_version=SETTINGS_VERSION)
+
+    @staticmethod
+    def migrate(data: dict) -> dict:
+        """Bring an older settings file up to :data:`SETTINGS_VERSION`.
+
+        Version 0/1 files (ForgeM 0.4.0 and earlier) have no version field; their
+        values are kept as they are and the new preferences take their defaults."""
+        data = dict(data)
+        version = data.get("settings_version", 0)
+        if not isinstance(version, int) or version < 2:
+            data["settings_version"] = 2
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Settings":
+        """Settings from a (possibly old, hand-edited or damaged) dictionary.
+
+        Unknown keys are ignored; a value of the wrong type falls back to the default
+        for that key alone, so one bad entry never discards the rest."""
+        base = cls.defaults()
+        data = cls.migrate(data)
+        values = {}
+        for f in fields(cls):
+            if f.name not in data:
+                continue
+            value, default = data[f.name], getattr(base, f.name)
+            if isinstance(default, bool):
+                ok = isinstance(value, bool)
+            elif isinstance(default, int):
+                ok = isinstance(value, int) and not isinstance(value, bool)
+            else:
+                ok = isinstance(value, type(default))
+            if ok:
+                values[f.name] = value
+        result = cls(**{**{f.name: getattr(base, f.name) for f in fields(cls)}, **values})
+        result.settings_version = SETTINGS_VERSION
+        return result.validated()
+
+    def validated(self) -> "Settings":
+        """Clamp numeric preferences and reset impossible choices to their default."""
+        d = Settings()
+        self.ui_scale = min(200, max(75, self.ui_scale))
+        self.editor_font_size = min(40, max(6, self.editor_font_size))
+        self.editor_zoom = min(250, max(60, self.editor_zoom))
+        self.tab_width = min(16, max(1, self.tab_width))
+        self.editor_cursor_width = min(4, max(1, self.editor_cursor_width))
+        self.editor_completion_delay = min(2000, max(0, self.editor_completion_delay))
+        self.parallel_jobs = min(128, max(0, self.parallel_jobs))
+        if self.theme not in ("system", "dark", "light"):
+            self.theme = d.theme
+        if self.editor_line_endings not in ("preserve", "lf", "crlf"):
+            self.editor_line_endings = d.editor_line_endings
+        return self
+
+    def copy(self) -> "Settings":
+        import copy
+        return copy.deepcopy(self)
 
     # ------------------------------------------------------------------ I/O
     @staticmethod
@@ -96,13 +186,19 @@ class Settings:
             with open(cls.file_path(), "r", encoding="utf-8") as fh:
                 data = json.load(fh)
         except (OSError, json.JSONDecodeError):
-            return cls()
-        names = {f.name for f in fields(cls)}
-        return cls(**{k: v for k, v in data.items() if k in names})
+            return cls.defaults()
+        if not isinstance(data, dict):
+            return cls.defaults()
+        return cls.from_dict(data)
 
     def save(self) -> None:
-        with open(self.file_path(), "w", encoding="utf-8") as fh:
+        """Write atomically: a crash mid-save never leaves a truncated settings file."""
+        self.settings_version = SETTINGS_VERSION
+        path = self.file_path()
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(asdict(self), fh, indent=2)
+        os.replace(tmp, path)
 
     def add_recent(self, path: str, limit: int = 10) -> None:
         path = os.path.abspath(path)

@@ -16,7 +16,7 @@ OUT="$ROOT/docs/assets/screenshots"
 PY="$ROOT/.venv/bin/python"
 SCENES=(start workspace analyzer find-replace search-panel replace-preview peripheral-bits
         firmware-analysis firmware-symbols new-project project-options settings appearance
-        commands shortcuts tree)
+        commands shortcuts tree prefs-editor prefs-keymap prefs-restart tools simulators)
 
 SOURCE=""
 if [ "${1:-}" = "--from" ]; then

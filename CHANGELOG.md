@@ -2,6 +2,57 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Preferences Center and tool management:
+  - **Tools › Preferences** (Ctrl+,) replaces Settings: searchable categories
+    (General, Appearance, Editor, Keyboard Shortcuts, Build, Toolchains, Debugger,
+    Simulation, Devices and Packs), a description and Help link on every row,
+    Apply/OK/Cancel, Reset Category, Restore Defaults and a restart notice that
+    appears only while a value differs from the running one. Every setting is
+    read by the application; there are no decorative options.
+  - New editor preferences: spaces or tabs, automatic indentation, current-line
+    highlight, indentation guides, bracket matching, cursor width, suggestions and
+    their delay, hover information, line endings on save (CRLF files stay CRLF
+    unless you choose otherwise), trim trailing spaces and final newline.
+  - The keymap page searches by command or by key, warns before taking a key
+    from another command, resets one or all shortcuts, and imports or exports JSON.
+  - **Tools › Tool Manager** lists every program ForgeM drives (Arm GCC, binutils, GDB,
+    OpenOCD, pyOCD, Make, Renode, QEMU, plus G++ for C++) with its version, path and owner (system,
+    ForgeM-managed or your own). Each row offers one action that matches its state.
+    Missing tools install through APT with a plan shown first and the system's own
+    password prompt. ForgeM never removes or changes a tool it did not install.
+  - **Tools › Simulator Manager** replaces Install Simulators. Installed simulators
+    show a status, not a checkbox and a full progress bar; progress appears only
+    while a download or install runs.
+- Interaction fixes:
+  - Number fields in Preferences showed no value (the spin box's text area was one
+    pixel wide). They now always show their number.
+  - Preferences category rows no longer collapse when the dialog opens on a page.
+  - Menu hover is clearly visible in the light theme as well.
+  - Focus rings show for keyboard navigation only, not after a click or when a
+    dialog opens.
+  - The Breakpoints panel's edit command is now "Edit Selected Breakpoint…", so the
+    keymap no longer lists two commands called "Breakpoint Properties…".
+  - Preferences, Tool Manager, Simulator Manager, Keyboard Shortcuts and Theme now
+    open their own Help page instead of Getting Started.
+  - Closing Preferences, the Tool Manager or the Simulator Manager while tools were
+    still being detected froze the window for up to 20 seconds. If the window was
+    destroyed some other way, the whole application aborted. Detection now outlives
+    its window, and closing is immediate.
+  - The Preferences category list is as wide as its longest title, so "Keyboard
+    Shortcuts" is no longer cut off.
+  - Changing the theme no longer lets Python's garbage collector free a widget while
+    Qt is restyling every window, which could crash the application.
+  - Help could stay stuck on the previous page's picture if Qt WebEngine (seen with
+    6.8 on Debian 13) never answered the page's "ready to show" query. A Qt timer
+    now shows the page 2 seconds after it loads, whatever the page reports.
+  - If Help's page renderer (Chromium) crashes, Help loads the same page again by
+    itself, at most twice in a row. Before, the reader stayed blank until you
+    navigated. Crashes were seen on Debian 13 (Qt 6.8.2) under heavy CPU load.
+  - The test suite no longer crashes Python 3.13 at exit after every test has
+    passed: windows left open by tests are deleted while Qt still runs, and
+    tool-detection threads are awaited at interpreter exit.
+- Continuous integration: Linux jobs install the XCB libraries Qt needs; Windows
+  skips the POSIX-shell test; breakpoint files always store `/` separators.
 - Design-system enforcement and professional breakpoint management:
   - Audit all UI modules, migrate production spacing to shared tokens, and add an
     architecture check with exact reviewed exceptions and CI coverage.

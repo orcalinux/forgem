@@ -3,6 +3,9 @@
 Keep engineering logic separate from presentation. User workflows are documented
 in the [User guide](../user-guide/index.md); internal contracts belong here.
 
+- [Capability matrix](product-capabilities.md): what is verified, partial, missing or hardware-dependent.
+- [Known issues](known-issues.md): open gaps a user can meet today, with workarounds.
+- [Release readiness](release-readiness.md): the checks to run before tagging a release.
 - [Architecture](architecture.md): application layers, commands and visualization.
 - [UI quality standard](ui-quality-standard.md): component acceptance contracts.
 - [UI module registry](ui-module-registry.md): adoption matrix, exceptions and breakpoint architecture.
