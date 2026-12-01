@@ -5,8 +5,8 @@ wide, in the colour the syntax highlighter gave it.  A soft slider marks the par
 file on screen; click or drag it to scroll.  Breakpoints, errors, warnings and the
 execution line keep a coloured mark, so they can be found in a long file.
 
-Only the lines that fall inside the widget are painted, so the cost of a repaint does not
-grow with the length of the file.
+Only the lines that fall inside the widget are painted, and each line's coloured runs are
+kept until the text changes, so scrolling costs the same however long the file is.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ class Minimap(QWidget):
         self.setCursor(Qt.ArrowCursor)
         self.setAttribute(Qt.WA_OpaquePaintEvent)
         self._lines: list[int] | None = None
+        self._runs: dict[int, list[tuple[int, int, QColor]]] = {}    # block -> coloured runs
         self._hover = False
         self._drag: tuple[float, int] | None = None      # (press y, first line index then)
         self._timer = QTimer(self)
@@ -52,6 +53,7 @@ class Minimap(QWidget):
     def invalidate(self) -> None:
         self._timer.stop()
         self._lines = None
+        self._runs.clear()
         self.update()
 
     def lines(self) -> list[int]:
@@ -145,6 +147,7 @@ class Minimap(QWidget):
 
     def changeEvent(self, event) -> None:  # noqa: N802
         super().changeEvent(event)
+        self._runs.clear()
         self.update()
 
     # ------------------------------------------------------------ painting
@@ -163,10 +166,16 @@ class Minimap(QWidget):
         limit = self.width() - left
         plain = QColor(t.text)
         for index in range(first, last):
-            block = document.findBlockByNumber(lines[index])
-            if not block.isValid():
-                continue
-            self._paint_line(p, block, index * LINE_PITCH - offset, left, limit, tab, plain)
+            number = lines[index]
+            runs = self._runs.get(number)
+            if runs is None:
+                block = document.findBlockByNumber(number)
+                if not block.isValid():
+                    continue
+                runs = self._runs[number] = self._line_runs(block, limit, tab, plain)
+            y = index * LINE_PITCH - offset
+            for column, width, colour in runs:
+                p.fillRect(left + column * CHAR_WIDTH, y, width * CHAR_WIDTH, INK_HEIGHT, colour)
         self._paint_marks(p, t, lines, offset)
         slider = QColor(t.text)
         slider.setAlpha(40 if self._drag else 30 if self._hover else 18)
@@ -174,10 +183,11 @@ class Minimap(QWidget):
         p.end()
 
     @staticmethod
-    def _paint_line(p, block, y: int, left: int, limit: int, tab: int, plain: QColor) -> None:
+    def _line_runs(block, limit: int, tab: int, plain: QColor) -> list[tuple[int, int, QColor]]:
+        """``(column, width, colour)`` for each stretch of same-coloured ink on a line."""
         text = block.text()[:limit]
         if not text.strip():
-            return
+            return []
         colours: list[QColor] = [plain] * len(text)
         for span in block.layout().formats():
             brush = span.format.foreground()
@@ -186,8 +196,8 @@ class Minimap(QWidget):
             colour = brush.color()
             for position in range(max(0, span.start), min(len(text), span.start + span.length)):
                 colours[position] = colour
-        column = 0
-        run_start, run_colour = -1, None
+        runs = []
+        column, run_start, run_colour = 0, -1, None
         for position, char in enumerate(text + " "):
             ink = not char.isspace()
             colour = colours[position] if ink else None
@@ -196,13 +206,14 @@ class Minimap(QWidget):
                 faded.setAlpha(175)
                 width = min(column, limit) - run_start
                 if width > 0:
-                    p.fillRect(left + run_start * CHAR_WIDTH, y, width * CHAR_WIDTH, INK_HEIGHT, faded)
+                    runs.append((run_start, width, faded))
                 run_start = -1
             if ink and run_start < 0:
+                if column >= limit:
+                    break
                 run_start, run_colour = column, colour
             column += tab - column % tab if char == "\t" else 1
-            if column > limit and run_start < 0:
-                break
+        return runs
 
     def marks(self) -> dict[int, str]:
         """Block number -> kind of mark; the most urgent kind wins a line."""

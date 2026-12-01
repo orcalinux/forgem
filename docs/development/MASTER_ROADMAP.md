@@ -110,12 +110,12 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [x] Scaled document overview with syntax colours and visible-range indicator
 - [x] Click and drag scroll the editor
 - [x] Preference to show or hide it, applied live
-- [x] Rendering is cached and rebuilt off keystrokes
+- [x] Repaint cost does not grow with file length; rebuilt off keystrokes on a debounce
 - [x] Tests and a real render
 
 ### USER-04 — Multi-cursor editing
 
-- [ ] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Ctrl+D adds the next occurrence
+- [ ] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences
 - [ ] Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret
 - [ ] Escape returns to one caret
 - [ ] All edits of one keystroke are one undo step

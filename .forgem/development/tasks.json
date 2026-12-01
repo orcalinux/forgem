@@ -69,14 +69,14 @@
     "Scaled document overview with syntax colours and visible-range indicator",
     "Click and drag scroll the editor",
     "Preference to show or hide it, applied live",
-    "Rendering is cached and rebuilt off keystrokes",
+    "Repaint cost does not grow with file length; rebuilt off keystrokes on a debounce",
     "Tests and a real render"
    ],
    "evidence": [
     "tests/test_editor_minimap.py",
     "offscreen renders in both themes, 2026-12-01"
    ],
-   "notes": ""
+   "notes": "Offscreen: repaint about 3.5 ms at 2,000 to 100,000 lines; line index 74 ms at 100,000 lines."
   },
   {
    "id": "USER-04",
@@ -86,7 +86,7 @@
    "priority": "P0",
    "subsystem": "editor",
    "acceptance": [
-    "Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Ctrl+D adds the next occurrence",
+    "Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences",
     "Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret",
     "Escape returns to one caret",
     "All edits of one keystroke are one undo step",
