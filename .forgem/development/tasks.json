@@ -142,41 +142,51 @@
    "id": "AUD-01",
    "title": "Repository audit (docs/architecture/REPOSITORY_AUDIT.md)",
    "section": "§3",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P0",
    "subsystem": "architecture",
    "acceptance": [
     "Every subsystem classified with file and test evidence",
     "Technical debt, duplicates and placeholders listed"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "docs/architecture/REPOSITORY_AUDIT.md",
+    "strict mkdocs build"
+   ],
+   "notes": "Every subsystem classified with file evidence; found and fixed the QEMU QMP reconnect bug"
   },
   {
    "id": "AUD-02",
    "title": "Renode capability matrix",
    "section": "§7",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "simulation",
    "acceptance": [
     "docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "docs/capabilities/RENODE_CAPABILITY_MATRIX.md",
+    "official readthedocs URLs"
+   ],
+   "notes": "Each row cites docs, ForgeM status, GUI/CLI access, tests and queue task"
   },
   {
    "id": "AUD-03",
    "title": "QEMU capability matrix",
    "section": "§8",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "simulation",
    "acceptance": [
     "docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "docs/capabilities/QEMU_CAPABILITY_MATRIX.md",
+    "all QEMU URLs HTTP 200",
+    "tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp"
+   ],
+   "notes": "QMP reconnect fixed in forgem/debug/live.py"
   },
   {
    "id": "AUD-04",

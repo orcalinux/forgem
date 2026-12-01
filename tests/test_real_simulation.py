@@ -243,6 +243,63 @@ def test_gpio_blink_on_simulated_stm32f103(tmp_path):
         proc.wait(10)
 
 
+COUNTER = r"""
+#include <stdint.h>
+volatile uint32_t g_count;
+int main(void)
+{
+    for (;;) { g_count++; for (volatile int i = 0; i < 2000; i++) { } }
+}
+"""
+
+
+@needs_qemu
+def test_live_memory_through_real_qemu_qmp(tmp_path):
+    """The Logic Analyzer's QEMU path: QMP reads a counter while the CPU runs (no GDB halt).
+
+    The sampler opens a second QMP connection after the first is closed, as restarting
+    acquisition does; QEMU serves one QMP client at a time, so a leaked descriptor blocks it.
+    """
+    from forgem.core.elfinfo import read_elf
+    from forgem.core.simulator import plan_simulation
+    from forgem.debug import live
+    from forgem.debug.gdb_controller import GdbProcess
+    import subprocess
+
+    p = create_project(str(tmp_path / "p"), "count", "STM32F103C8", with_release=False)
+    write_main(p, COUNTER)
+    tc = toolchain(renode=False)
+    assert builder.build(p, tc, lambda k, t: None).success
+    port = checker._free_port()
+    plan = plan_simulation(p, p.target(), tc, port)
+    assert plan.backend == "qemu" and plan.live and plan.live[0] == "qemu"
+    proc = subprocess.Popen(plan.argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(0.6)
+        elf = read_elf(p.elf_path())
+        with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", p.elf_path()]) as g:
+            g.ctl.setup()
+            assert not g.call(f"-target-select remote 127.0.0.1:{port}", 30).is_error
+            mem = live.connect(*plan.live)
+            try:
+                sp = int.from_bytes(elf.read(elf.lma_of(elf.section(".isr_vector").addr), 4), "little")
+                assert mem.read_u32(0x08000000) == sp       # the halted image is the built ELF
+            finally:
+                mem.close()
+            g.ctl.exec_continue()
+            smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=200)
+            smp.add(live.resolve_signal("g_count", elf))
+            smp.start()
+            time.sleep(1.0)
+            smp.stop()
+            assert not smp.error, smp.error
+            _t, count = smp.snapshot("g_count")
+            assert len(count) > 20 and count[-1] > count[0] > 0
+    finally:
+        proc.terminate()
+        proc.wait(10)
+
+
 # ------------------------------------------------------ failures found
 FAULT = r"""
 int main(void)

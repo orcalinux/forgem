@@ -6,6 +6,13 @@
   ("Build. Simulate. Debug. Verify. Engineer."). README, About, start page, CLI help,
   package metadata, desktop entry and documentation home use it. Today's scope is
   still Arm Cortex-M firmware; the wider studios are roadmap items, not features.
+- Logic Analyzer and RTOS Live Graphs in the QEMU simulator: stopping and starting
+  them again timed out, because the old QMP connection stayed half-open and QEMU serves
+  one client at a time. The connection is now fully closed. A new test reads live
+  memory through a real QEMU and reconnects.
+- Developer documentation: a repository audit (every subsystem classified with
+  evidence) and Renode and QEMU capability matrices that link each feature to the
+  official documentation, its status in ForgeM, its tests and its queue task.
 - About: closing ForgeM while the About dialog's version probes ran printed a
   Python traceback. Late probe results are now ignored.
 - Disassembly panel (**View → Disassembly**): the halted function's instructions with

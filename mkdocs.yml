@@ -173,6 +173,9 @@ nav:
       - Master roadmap and task queue: development/MASTER_ROADMAP.md
       - Capability matrix: development/product-capabilities.md
       - Known issues: development/known-issues.md
+      - Repository audit: architecture/REPOSITORY_AUDIT.md
+      - Renode capability matrix: capabilities/RENODE_CAPABILITY_MATRIX.md
+      - QEMU capability matrix: capabilities/QEMU_CAPABILITY_MATRIX.md
       - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md

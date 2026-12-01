@@ -1,4 +1,4 @@
-"""Run firmware without a board: the QEMU-based simulator.
+"""Run firmware without a board: the QEMU and Renode simulators.
 
 Arm-based Cortex-M boards that upstream QEMU emulates (``qemu-system-arm
 -machine help``) give a real CPU, NVIC, SysTick and memory, which is enough

@@ -82,7 +82,7 @@ person. Nothing here was run against physical hardware.
 
 | Feature | Status | Access | Evidence | Limits / next action |
 |---|---|---|---|---|
-| Logic Analyzer (sampled variables, Pause View, export) | Verified | Debug › Logic Analyzer (Ctrl+Shift+L) | unit `test_live.py`, `test_gutter_graphs.py`, visual | Sampled, not traced: short pulses can be missed |
+| Logic Analyzer (sampled variables, Pause View, export) | Verified | Debug › Logic Analyzer (Ctrl+Shift+L) | unit `test_live.py`, `test_gutter_graphs.py`, visual; sim: live memory read and reconnect through real QEMU QMP (`test_live_memory_through_real_qemu_qmp`) | Sampled, not traced: short pulses can be missed |
 | FreeRTOS task inspector | Verified | Debug › RTOS Tasks | sim `test_real_simulation.py::test_gui_debug_session_in_simulator_with_rtos_view`, unit `test_freertos_reader.py` | FreeRTOS only |
 | RTOS live graphs | Verified | Debug › RTOS Live Graphs | unit `test_gutter_graphs.py`, `test_live.py`, visual | Sampled observations, not a scheduling trace |
 

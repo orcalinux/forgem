@@ -5,6 +5,8 @@ in the [User guide](../user-guide/index.md); internal contracts belong here.
 
 - [Capability matrix](product-capabilities.md): what is verified, partial, missing or hardware-dependent.
 - [Known issues](known-issues.md): open gaps a user can meet today, with workarounds.
+- [Repository audit](../architecture/REPOSITORY_AUDIT.md): every subsystem classified with code and test evidence, technical debt.
+- [Master roadmap and task queue](MASTER_ROADMAP.md): every task from the product direction, with status and evidence.
 - [Release readiness](release-readiness.md): the checks to run before tagging a release.
 - [Architecture](architecture.md): application layers, commands and visualization.
 - [UI quality standard](ui-quality-standard.md): component acceptance contracts.

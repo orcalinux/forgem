@@ -112,10 +112,13 @@ class QmpMemory(LiveMemory):
         return words[:count]
 
     def close(self) -> None:
-        try:
-            self.sock.close()
-        except OSError:
-            pass
+        # The makefile() wrapper holds its own reference to the descriptor: closing only the
+        # socket would leave the connection open, and QEMU serves one QMP client at a time.
+        for handle in (self.f, self.sock):
+            try:
+                handle.close()
+            except OSError:
+                pass
 
 
 class RenodeMemory(LiveMemory):

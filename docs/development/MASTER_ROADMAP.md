@@ -7,10 +7,10 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | Status | Tasks |
 |---|---|
-| DISCOVERED | 40 |
+| DISCOVERED | 37 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 2 |
-| VERIFIED | 7 |
+| VERIFIED | 10 |
 
 ## Rules
 
@@ -22,11 +22,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
-| AUD-01 | P0 | DISCOVERED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | — |
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
 | ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
-| AUD-02 | P1 | DISCOVERED | Renode capability matrix | §7 | — |
-| AUD-03 | P1 | DISCOVERED | QEMU capability matrix | §8 | — |
 | ENG-01 | P1 | DISCOVERED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | — |
 | ENG-02 | P1 | DISCOVERED | Renode and QEMU behind the adapter framework | §6-8 | Today: forgem/core/simulator.py starts both engines directly; Verified via test_real_simulation.py. |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
@@ -80,12 +77,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
+| AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
 | TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | tests/test_task_queue.py; scripts/task_queue.py check |
 | USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
 | USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
 | USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
 | USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
 | USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
+| AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
+| AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
 
 ## Acceptance criteria
@@ -135,16 +135,16 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### AUD-01 — Repository audit (docs/architecture/REPOSITORY_AUDIT.md)
 
-- [ ] Every subsystem classified with file and test evidence
-- [ ] Technical debt, duplicates and placeholders listed
+- [x] Every subsystem classified with file and test evidence
+- [x] Technical debt, duplicates and placeholders listed
 
 ### AUD-02 — Renode capability matrix
 
-- [ ] docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence
+- [x] docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence
 
 ### AUD-03 — QEMU capability matrix
 
-- [ ] docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence
+- [x] docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence
 
 ### AUD-04 — Open-source ecosystem evaluation registry
 
