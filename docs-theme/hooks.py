@@ -63,7 +63,12 @@ def _svg(name):
     source = ROOT / "forgem/ui/assets/lucide" / f"{name}.svg"
     if not source.is_file():
         raise SystemExit(f"Missing documentation icon: {source.name}")
-    return re.sub(r"<svg\b", '<svg aria-hidden="true"', source.read_text(), count=1)
+    # Lucide ships each attribute on its own line.  Markdown ends a raw HTML block at a
+    # newline inside a list item or table row and escapes the rest, so the icon is flattened
+    # to a single line before it is placed in the page source.
+    text = re.sub(r"<!--.*?-->", "", source.read_text(), flags=re.S)
+    text = re.sub(r"\s+", " ", text).replace("> <", "><").replace(" >", ">").replace(" />", "/>").strip()
+    return re.sub(r"<svg\b", '<svg aria-hidden="true"', text, count=1)
 
 
 def on_env(env, config, files):

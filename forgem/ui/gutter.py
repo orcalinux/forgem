@@ -15,6 +15,7 @@ class GutterGeometry:
     execution: QRectF
     numbers: QRectF
     diagnostics: QRectF
+    folding: QRectF
     width: int
 
 
@@ -26,7 +27,30 @@ def geometry(metrics, digits: int) -> GutterGeometry:
     execution = QRectF(first.right(), 0, lane, 0)
     numbers = QRectF(execution.right() + inset, 0, number_width, 0)
     diagnostics = QRectF(numbers.right() + inset, 0, lane, 0)
-    return GutterGeometry(first, execution, numbers, diagnostics, int(diagnostics.right() + inset))
+    # The fold lane sits next to the text, like the chevrons of most IDEs.
+    folding = QRectF(diagnostics.right(), 0, lane, 0)
+    return GutterGeometry(first, execution, numbers, diagnostics, folding, int(folding.right() + inset))
+
+
+def paint_fold_marker(painter: QPainter, rect: QRectF, folded: bool, color: QColor) -> None:
+    """A chevron: pointing right when the region is folded, down when it is open."""
+    side = min(rect.width(), rect.height()) * 0.32
+    center = rect.center()
+    painter.save()
+    painter.setRenderHint(QPainter.Antialiasing)
+    pen = QPen(color, 1.5)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    painter.setPen(pen)
+    painter.setBrush(Qt.NoBrush)
+    if folded:
+        points = [QPointF(center.x() - side / 2, center.y() - side), QPointF(center.x() + side / 2, center.y()),
+                  QPointF(center.x() - side / 2, center.y() + side)]
+    else:
+        points = [QPointF(center.x() - side, center.y() - side / 2), QPointF(center.x(), center.y() + side / 2),
+                  QPointF(center.x() + side, center.y() - side / 2)]
+    painter.drawPolyline(points)
+    painter.restore()
 
 
 def paint_breakpoint(painter: QPainter, rect: QRectF, spec=None, status: str = "saved",

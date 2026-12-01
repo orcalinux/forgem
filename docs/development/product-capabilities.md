@@ -36,8 +36,8 @@ person. Nothing here was run against physical hardware.
 | Toggle comment (`//`, `@` in assembly) | Verified | Ctrl+/ | unit `test_editor_lines.py::test_toggle_comment_*` | — |
 | Word wrap, show whitespace | Verified | View menu, Preferences › Editor | unit `test_editor_lines.py`, `test_settings.py` | — |
 | Completion, hover info, Go to Definition, back/forward | Under-verified | Ctrl+Space, F12, Alt+←/→ | unit `test_code_intel.py` | ForgeM's own statement scanner (`core/symbols.py`), not a compiler front end or language server |
-| Code folding | Missing | — | — | Needs a fold model in the gutter's reserved lane |
-| Minimap, multi-cursor | Missing | — | — | Not planned for 0.5 |
+| Code folding | Verified | Gutter lane, Edit ▸ Folding, context menu | unit and widget `test_editor_folding.py`, visual | Folds are not saved across reopen |
+| Minimap, multi-cursor | Missing | — | — | Queued: USER-03, USER-04 |
 | File and folder icon theme | Verified | Explorer, tabs | unit `test_filetypes.py`, visual | — |
 | Workspace persistence, Reset Layout to Default | Verified | View menu | unit `test_ui_production.py` | — |
 | Start page, recent projects with remove (×) | Verified | Start page | unit `test_examples_ui.py` (real click) | — |

@@ -6,7 +6,6 @@ under [release readiness](release-readiness.md), not as a defect.
 
 | Area | Issue | Effect on the user | Workaround | Next action |
 |---|---|---|---|---|
-| Editor | No code folding | Long files cannot be collapsed | Use Go to Definition (F12) and the Explorer | Fold model drawn in the gutter's reserved lane |
 | Debugging | No disassembly view | Cannot step by instruction in a view | `arm-none-eabi-objdump -d` from a terminal | Disassembly panel fed by `-data-disassemble` |
 | Search | Replace in Files is not one undo step across files | Undo restores each open file separately | Copies of every changed file are kept under `.forgem/backups` | Document-level transaction across open editors |
 | Tool Manager | APT installs through `pkexec` have not been run end-to-end | A desktop without a polkit agent may fail at the prompt | Run the shown `apt install` command in a terminal | Manual run in a clean VM with GNOME and KDE |

@@ -74,7 +74,7 @@ PAGE_ICONS = {
     "development/packaging": "package", "development/testing": "circle-check",
     "development/roadmap": "activity", "development/ui-module-registry": "layout-template",
     "development/product-capabilities": "chart-no-axes-column", "development/known-issues": "triangle-alert",
-    "development/release-readiness": "circle-check",
+    "development/release-readiness": "circle-check", "development/MASTER_ROADMAP": "history",
     "releases/index": "history", "legal/index": "scale",
 }
 

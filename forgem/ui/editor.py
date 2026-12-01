@@ -32,7 +32,8 @@ from forgem.ui import message, themes, transient
 from forgem.ui.design import SPACE
 from forgem.ui.highlighter import CodeHighlighter, language_for
 from forgem.ui.icons import file_icon, icon
-from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint
+from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint, paint_fold_marker
+from forgem.ui.editor_folding import Folding
 
 class EditorOptions:
     """Editing and display behaviour every open editor follows (Preferences > Editor).
@@ -120,6 +121,8 @@ class _Gutter(QWidget):
                 lanes = self.editor.gutter_geometry()
                 if lanes.breakpoint.left() <= event.position().x() < lanes.breakpoint.right():
                     self.editor.toggle_breakpoint(line)
+                elif lanes.folding.left() <= event.position().x() < lanes.folding.right():
+                    self.editor.folding.toggle(line - 1)
                 elif lanes.numbers.left() <= event.position().x() < lanes.numbers.right():
                     cursor = QTextCursor(self.editor.document().findBlockByNumber(line - 1))
                     cursor.select(QTextCursor.LineUnderCursor)
@@ -135,6 +138,20 @@ class _Gutter(QWidget):
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         line = self.editor.line_at_y(event.position().y())
         lanes = self.editor.gutter_geometry()
+        if not getattr(self, "_inside", False):
+            self._inside = True
+            self.update()
+        foldable = line and (line - 1) in self.editor.folding.regions
+        in_fold = lanes.folding.left() <= event.position().x() < lanes.folding.right()
+        self.setCursor(Qt.PointingHandCursor if foldable and in_fold else Qt.ArrowCursor)
+        if foldable and in_fold:
+            if self._card is None:
+                self._card = transient.HoverCard(self)
+            folded = self.editor.folding.is_folded(line - 1)
+            last = self.editor.folding.regions[line - 1] + 1
+            self._card.show_text(event.globalPosition().toPoint(),
+                                 ("Unfold" if folded else "Fold") + f" lines {line + 1}–{last}")
+            return
         in_breakpoint = lanes.breakpoint.left() <= event.position().x() < lanes.breakpoint.right()
         hover = line if in_breakpoint else 0
         if getattr(self, "_hover_line", 0) != hover:
@@ -152,7 +169,7 @@ class _Gutter(QWidget):
                 msgs.append(f"Ignore next {spec.ignore_count} hits")
             if installation and installation.error:
                 msgs.append(installation.error)
-        elif event.position().x() >= lanes.diagnostics.left():
+        elif lanes.diagnostics.left() <= event.position().x() < lanes.diagnostics.right():
             msgs = [m for (ln, _sev, m) in self.editor.diagnostics if ln == line]
         else:
             msgs = []
@@ -170,6 +187,7 @@ class _Gutter(QWidget):
 
     def leaveEvent(self, event) -> None:  # noqa: N802
         self._hover_line = 0
+        self._inside = False
         self.update()
         if self._card:
             self._card.hide()
@@ -243,6 +261,14 @@ class CodeEditor(QPlainTextEdit):
         self.setFrameShape(QPlainTextEdit.NoFrame)
         self.gutter = _Gutter(self)
         self.highlighter = CodeHighlighter(self.document(), language_for(path))
+        self.minimap = None
+        self.folding = Folding(self)
+        self._fold_timer = QTimer(self)
+        self._fold_timer.setSingleShot(True)
+        self._fold_timer.setInterval(300)
+        self._fold_timer.timeout.connect(self.refresh_folding)
+        self.textChanged.connect(self._fold_timer.start)
+        self.cursorPositionChanged.connect(self._reveal_cursor)
         self.blockCountChanged.connect(self._update_gutter_width)
         self.updateRequest.connect(self._update_gutter)
         self.cursorPositionChanged.connect(self.refresh_selections)
@@ -257,10 +283,12 @@ class CodeEditor(QPlainTextEdit):
             text = fh.read()
         self.path = path
         self.line_ending = "\r\n" if "\r\n" in text else "\n"
+        self.folding.unfold_all()               # folds belong to the text being replaced
         self.setPlainText(text.replace("\r\n", "\n"))
         self._block_count = self.blockCount()
         self.document().setModified(False)
         self.highlighter.set_language(language_for(path))
+        self.refresh_folding()
 
     def save(self, path: str | None = None) -> None:
         path = path or self.path
@@ -319,6 +347,69 @@ class CodeEditor(QPlainTextEdit):
         self.tab_width = tab_width
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * tab_width)
         self._update_gutter_width()
+
+    # ------------------------------------------------------------ folding
+    def refresh_folding(self) -> None:
+        self._fold_timer.stop()
+        self.folding.recompute(self.highlighter.language)
+
+    def _current_line_index(self) -> int:
+        return self.textCursor().blockNumber()
+
+    def fold_current(self) -> bool:
+        self.refresh_folding()
+        return self.folding.fold_at(self._current_line_index())
+
+    def unfold_current(self) -> bool:
+        self.refresh_folding()
+        return self.folding.unfold_at(self._current_line_index())
+
+    def fold_all(self) -> None:
+        self.refresh_folding()
+        self.folding.fold_all()
+
+    def unfold_all(self) -> None:
+        self.folding.unfold_all()
+
+    def reveal_line(self, line: int) -> None:
+        """Unfold whatever hides 1-based ``line`` (go to line, search, execution point)."""
+        if line > 0:
+            self.folding.reveal(line - 1)
+
+    def _reveal_cursor(self) -> None:
+        if not self.textCursor().block().isVisible():
+            self.folding.reveal(self.textCursor().blockNumber())
+
+    def _fold_pill_rect(self, header: int) -> QRectF | None:
+        block = self.document().findBlockByNumber(header)
+        if not block.isValid() or not block.isVisible():
+            return None
+        cursor = QTextCursor(block)
+        cursor.movePosition(QTextCursor.EndOfBlock)
+        end = self.cursorRect(cursor)
+        height = self.fontMetrics().height()
+        width = self.fontMetrics().horizontalAdvance("⋯") + SPACE["md"]
+        return QRectF(end.right() + SPACE["sm"], end.top() + (end.height() - height) / 2 + 1,
+                      width, height - 2)
+
+    def _paint_fold_pills(self) -> None:
+        headers = self.folding.folded_headers()
+        if not headers:
+            return
+        t = themes.current()
+        p = QPainter(self.viewport())
+        p.setRenderHint(QPainter.Antialiasing)
+        visible = self.viewport().rect()
+        for header in headers:
+            rect = self._fold_pill_rect(header)
+            if rect is None or not visible.intersects(rect.toAlignedRect()):
+                continue
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(t.border))
+            p.drawRoundedRect(rect, SPACE["xs"], SPACE["xs"])
+            p.setPen(QColor(t.gutter_fg))
+            p.drawText(rect, Qt.AlignCenter, "⋯")
+        p.end()
 
     def wheelEvent(self, event) -> None:  # noqa: N802
         """Ctrl+wheel zooms editor text; ordinary wheel scrolling is untouched."""
@@ -393,10 +484,16 @@ class CodeEditor(QPlainTextEdit):
             if diag_lines.get(ln) != "error":
                 diag_lines[ln] = sev
         cur = self.textCursor().blockNumber() + 1
+        show_chevrons = getattr(self.gutter, "_inside", False)
+        folded = self.folding.folded_headers()
         while block.isValid() and top <= event.rect().bottom():
             line = block.blockNumber() + 1
             if block.isVisible():
                 cy = top + h / 2
+                if line - 1 in self.folding.regions and (show_chevrons or line - 1 in folded):
+                    paint_fold_marker(p, QRectF(lanes.folding.left(), top, lanes.folding.width(), h),
+                                      line - 1 in folded,
+                                      QColor(t.accent if line - 1 in folded else t.gutter_fg))
                 spec = self.breakpoint_manager.at(self.path, line) if self.breakpoint_manager else None
                 marker_rect = QRectF(lanes.breakpoint.left(), top, lanes.breakpoint.width(), h)
                 if line in self.breakpoints:
@@ -453,6 +550,7 @@ class CodeEditor(QPlainTextEdit):
 
     def set_exec_line(self, line: int) -> None:
         self.exec_line = line
+        self.reveal_line(line)
         self.refresh_selections()
         self.gutter.update()
         if line:
@@ -584,6 +682,7 @@ class CodeEditor(QPlainTextEdit):
         super().paintEvent(event)
         if self.options.indent_guides:
             self._paint_indent_guides(event)
+        self._paint_fold_pills()
 
     def _paint_indent_guides(self, event) -> None:
         """Thin vertical guides at each indentation level of the visible lines."""
@@ -620,6 +719,7 @@ class CodeEditor(QPlainTextEdit):
         block = self.document().findBlockByNumber(max(0, line - 1))
         if not block.isValid():
             return
+        self.reveal_line(line)
         cur = QTextCursor(block)
         if column > 1:
             cur.movePosition(QTextCursor.Right, QTextCursor.MoveAnchor, min(column - 1, block.length() - 1))
@@ -1054,6 +1154,13 @@ class CodeEditor(QPlainTextEdit):
         super().mouseMoveEvent(event)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.LeftButton and not event.modifiers():
+            for header in self.folding.folded_headers():
+                rect = self._fold_pill_rect(header)
+                if rect is not None and rect.contains(event.position()):
+                    self.folding.unfold(header)
+                    event.accept()
+                    return
         if event.button() == Qt.LeftButton and event.modifiers() & Qt.ControlModifier:
             t = self.target_at(event.position().toPoint())
             if t:
@@ -1273,7 +1380,8 @@ class CodeEditor(QPlainTextEdit):
             return
         menu = QMenu(self)
         for key in ("edit.undo", "edit.redo", "", "edit.cut", "edit.copy", "edit.paste", "",
-                    "edit.goto_def", "edit.comment"):
+                    "edit.goto_def", "edit.comment", "", "edit.fold", "edit.unfold", "edit.fold_all",
+                    "edit.unfold_all"):
             menu.addAction(registry.commands[key].action) if key else menu.addSeparator()
         cursor = self.textCursor()
         expression = cursor.selectedText().strip() or self._debug_word_at(event.pos())

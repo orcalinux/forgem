@@ -2,6 +2,11 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Code folding: braces, block comments, preprocessor sections and regions fold from a
+  new gutter lane, **Edit → Folding**, the context menu or the keyboard. Folding never
+  edits the file; Go to Line, search and the execution point unfold what hides them.
+- Help: icons on the home page cards and in the User guide table showed their SVG
+  source as text. They render as icons again.
 - Preferences Center and tool management:
   - **Tools › Preferences** (Ctrl+,) replaces Settings: searchable categories
     (General, Appearance, Editor, Keyboard Shortcuts, Build, Toolchains, Debugger,

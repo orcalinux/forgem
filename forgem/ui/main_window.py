@@ -455,6 +455,14 @@ class MainWindow(QMainWindow):
                            "Remove one indentation level (also Shift+Tab)")
         self.a_bracket = A("Go to &Matching Bracket", ed("go_to_matching_bracket"), "Ctrl+Shift+M", "bracket",
                            "Jump between a bracket and its partner")
+        self.a_fold = A("&Fold", ed("fold_current"), "Ctrl+Alt+[", "chevron_right",
+                        "Fold the block that starts on, or contains, the current line")
+        self.a_unfold = A("&Unfold", ed("unfold_current"), "Ctrl+Alt+]", "chevron_down",
+                          "Unfold the block at the current line")
+        self.a_fold_all = A("Fold &All", ed("fold_all"), "Ctrl+K, Ctrl+0", "collapse_all",
+                            "Fold every block in this file")
+        self.a_unfold_all = A("U&nfold All", ed("unfold_all"), "Ctrl+K, Ctrl+J", "expand_all",
+                              "Show every folded line again")
         self.a_word_wrap = A("&Word Wrap", self._set_word_wrap, "Alt+Z", "wrap",
                              "Wrap long lines at the editor width")
         self.a_word_wrap.setCheckable(True)
@@ -548,7 +556,9 @@ class MainWindow(QMainWindow):
                 "goto": "goto", "complete": "suggest", "goto_def": "target", "go_back": "back",
                 "go_forward": "forward", "comment": "comment", "duplicate": "duplicate",
                 "line_up": "line_up", "line_down": "line_down", "delete_line": "delete_line",
-                "indent": "indent", "outdent": "outdent", "bracket": "bracket"}),
+                "indent": "indent", "outdent": "outdent", "bracket": "bracket",
+                "fold": "chevron_right", "unfold": "chevron_down", "fold_all": "collapse_all",
+                "unfold_all": "expand_all"}),
             "Project": ("project", "getting-started", {
                 "add_files": "new", "add_group": "folder", "options": "settings", "add_target": "chip",
                 "makefile": "export", "capabilities": "chip"}),
@@ -575,7 +585,8 @@ class MainWindow(QMainWindow):
                 "rtos_help": "rtos", "troubleshoot": "doc_troubleshoot", "release_notes": "doc_releases",
                 "licenses": "doc_legal", "issue": "report", "about": "app"}),
         }
-        editor_scoped = {"duplicate", "line_up", "line_down", "delete_line", "indent", "outdent", "bracket"}
+        editor_scoped = {"duplicate", "line_up", "line_down", "delete_line", "indent", "outdent", "bracket",
+                         "fold", "unfold", "fold_all", "unfold_all"}
         topic_overrides = {"tools.settings": "preferences", "tools.tools": "tools", "tools.install_sim": "tools",
                            "tools.shortcuts": "shortcuts", "view.theme": "appearance"}
         for category, (prefix, documentation, entries) in groups.items():
@@ -618,6 +629,10 @@ class MainWindow(QMainWindow):
                   self.a_comment, self.a_duplicate, self.a_line_up, self.a_line_down, self.a_delete_line,
                   self.a_indent, self.a_outdent):
             m.addAction(a) if a else m.addSeparator()
+        folding = m.addMenu("Fol&ding")
+        folding.addActions([self.a_fold, self.a_unfold])
+        folding.addSeparator()
+        folding.addActions([self.a_fold_all, self.a_unfold_all])
         m = mb.addMenu("&Project")
         for a in (self.a_add_files, self.a_add_group, None, self.a_options, self.a_add_target,
                   self.a_capabilities, None, self.a_makefile):
@@ -975,7 +990,8 @@ class MainWindow(QMainWindow):
         for action in (self.a_save, self.a_close_file, self.a_cut, self.a_copy, self.a_paste, self.a_find,
                        self.a_replace, self.a_find_next, self.a_find_prev, self.a_goto, self.a_complete,
                        self.a_goto_def, self.a_comment, self.a_toggle_bp, self.a_duplicate, self.a_line_up,
-                       self.a_line_down, self.a_delete_line, self.a_indent, self.a_outdent, self.a_bracket):
+                       self.a_line_down, self.a_delete_line, self.a_indent, self.a_outdent, self.a_bracket,
+                       self.a_fold, self.a_unfold, self.a_fold_all, self.a_unfold_all):
             action.setEnabled(editor is not None)
             action.setProperty("unavailableReason", "Open a source file first.")
         self.a_undo.setEnabled(bool(document and document.isUndoAvailable()))

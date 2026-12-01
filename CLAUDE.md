@@ -5,6 +5,10 @@ Apply the user's premium-ui skill when it is available.
 Preserve existing engineering behavior and unrelated working-tree changes.
 
 Track acceptance evidence in `docs/development/PRODUCTION_READINESS_QUEUE.md`.
+Start every session with `python3 scripts/task_queue.py next`: `.forgem/development/tasks.json`
+is the queue for the platform directive. Update a task's status and evidence in the same change
+as the work, then run `python3 scripts/task_queue.py render` (a test fails on a stale roadmap).
+Never push to GitHub without the user's explicit go-ahead for that push.
 Keep `docs/development/product-capabilities.md` (what really works, with evidence),
 `known-issues.md` and `release-readiness.md` current in the same change as the feature.
 Do not call a feature verified merely because a widget exists or a page loads.

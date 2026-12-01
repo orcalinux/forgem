@@ -64,6 +64,8 @@ would share a key is refused as a whole, so nothing is changed.
 | Go to Line / Definition | ++ctrl+g++ / ++f12++ |
 | Back / Forward | ++alt+left++ / ++alt+right++ |
 | Suggestions / Comment | ++ctrl+space++ / ++ctrl+slash++ |
+| Fold / Unfold | ++ctrl+alt+bracket-left++ / ++ctrl+alt+bracket-right++ |
+| Fold All / Unfold All | ++ctrl+k++ ++ctrl+0++ / ++ctrl+k++ ++ctrl+j++ |
 | Editor zoom in / out / reset | ++ctrl+plus++ / ++ctrl+minus++ / ++ctrl+0++ |
 | Build / Rebuild | ++f7++ / ++ctrl+alt+f7++ |
 | Program board | ++f8++ |

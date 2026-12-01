@@ -1,0 +1,872 @@
+{
+ "schema": 1,
+ "updated": "2026-12-01",
+ "statuses": [
+  "DISCOVERED",
+  "RESEARCHING",
+  "DESIGNED",
+  "IMPLEMENTING",
+  "IMPLEMENTED",
+  "TESTED",
+  "VERIFIED",
+  "BLOCKED",
+  "DEFERRED",
+  "UNSUPPORTED"
+ ],
+ "rules": [
+  "Only VERIFIED with evidence; implemented is not verified",
+  "Never push without explicit authorization",
+  "Update this file and regenerate MASTER_ROADMAP.md in the same change as the work"
+ ],
+ "tasks": [
+  {
+   "id": "USER-01",
+   "title": "Documentation icons render as raw SVG code in cards and tables",
+   "section": "user 2026-12-01",
+   "status": "VERIFIED",
+   "priority": "P0",
+   "subsystem": "documentation",
+   "acceptance": [
+    "No generated page shows escaped markup outside code samples",
+    "Home cards and User guide table show icons in real Chromium"
+   ],
+   "evidence": [
+    "tests/test_docs_site.py::test_no_page_shows_markup_as_text",
+    "Chromium renders of the home page and User guide, 2026-12-01"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "USER-02",
+   "title": "Code folding in the source editor",
+   "section": "user 2026-12-01 / §18",
+   "status": "VERIFIED",
+   "priority": "P0",
+   "subsystem": "editor",
+   "acceptance": [
+    "Fold lane in the shared gutter",
+    "Brace and #if regions fold and unfold",
+    "Fold/Unfold/Fold All/Unfold All commands with shortcuts",
+    "Execution line, search and go-to-line unfold hidden lines",
+    "Folding never edits the document or undo history",
+    "Tests on the production editor and a real render"
+   ],
+   "evidence": [
+    "tests/test_editor_folding.py",
+    "tests/test_gutter_graphs.py",
+    "offscreen renders in both themes, 2026-12-01"
+   ],
+   "notes": "Folds are not persisted across reopen."
+  },
+  {
+   "id": "USER-03",
+   "title": "Editor minimap",
+   "section": "user 2026-12-01 / §18",
+   "status": "DESIGNED",
+   "priority": "P0",
+   "subsystem": "editor",
+   "acceptance": [
+    "Scaled document overview with syntax colours and visible-range indicator",
+    "Click and drag scroll the editor",
+    "Preference to show or hide it, applied live",
+    "Rendering is cached and rebuilt off keystrokes",
+    "Tests and a real render"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "USER-04",
+   "title": "Multi-cursor editing",
+   "section": "user 2026-12-01 / §18",
+   "status": "DESIGNED",
+   "priority": "P0",
+   "subsystem": "editor",
+   "acceptance": [
+    "Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Ctrl+D adds the next occurrence",
+    "Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret",
+    "Escape returns to one caret",
+    "All edits of one keystroke are one undo step",
+    "Tests on the production editor"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "USER-05",
+   "title": "Disassembly view",
+   "section": "user 2026-12-01 / §17",
+   "status": "DESIGNED",
+   "priority": "P0",
+   "subsystem": "debugger",
+   "acceptance": [
+    "Disassembly panel around the PC from GDB/MI -data-disassemble (source+asm)",
+    "Current instruction highlighted, follows every stop",
+    "Instruction step (Step Into/Over Instruction) available while halted",
+    "Honest states: no session, running, unavailable",
+    "Real GDB against a simulator test"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "ID-01",
+   "title": "Product identity: Open Embedded Systems Engineering Platform",
+   "section": "§1",
+   "status": "DESIGNED",
+   "priority": "P0",
+   "subsystem": "product",
+   "acceptance": [
+    "README, About, start page, app metadata, Debian package, desktop entry, docs home and GitHub description use the new identity",
+    "No claim of an unimplemented studio"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "AUD-01",
+   "title": "Repository audit (docs/architecture/REPOSITORY_AUDIT.md)",
+   "section": "§3",
+   "status": "DISCOVERED",
+   "priority": "P0",
+   "subsystem": "architecture",
+   "acceptance": [
+    "Every subsystem classified with file and test evidence",
+    "Technical debt, duplicates and placeholders listed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "AUD-02",
+   "title": "Renode capability matrix",
+   "section": "§7",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation",
+   "acceptance": [
+    "docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "AUD-03",
+   "title": "QEMU capability matrix",
+   "section": "§8",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation",
+   "acceptance": [
+    "docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "AUD-04",
+   "title": "Open-source ecosystem evaluation registry",
+   "section": "§9, §37",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "integrations",
+   "acceptance": [
+    "docs/integrations/OPEN_SOURCE_ECOSYSTEM.md: website, repo, license, interface, decision for each candidate, sources verified"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "TRK-01",
+   "title": "Persistent task registry and roadmap",
+   "section": "§38, §44",
+   "status": "VERIFIED",
+   "priority": "P0",
+   "subsystem": "process",
+   "acceptance": [
+    ".forgem/development/tasks.json validated by scripts/task_queue.py",
+    "docs/development/MASTER_ROADMAP.md generated and checked by a test"
+   ],
+   "evidence": [
+    "tests/test_task_queue.py",
+    "scripts/task_queue.py check"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "ARCH-01",
+   "title": "Modular platform architecture and decision records",
+   "section": "§4, §5",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "architecture",
+   "acceptance": [
+    "docs/decisions/ ADRs for the modular monolith, engine adapters and event model",
+    "Dependency direction checked by a test"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "ENG-01",
+   "title": "Engine adapter framework (contracts, capabilities, registry, session state machine)",
+   "section": "§6",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation",
+   "acceptance": [
+    "Typed SimulationEngine protocol and granular capability interfaces",
+    "Session states CREATED..DISPOSED with tested transitions",
+    "Registry, port allocation, timeouts, process cleanup",
+    "Contract tests every adapter must pass"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "ENG-02",
+   "title": "Renode and QEMU behind the adapter framework",
+   "section": "§6-8",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation",
+   "acceptance": [
+    "Existing simulator sessions run through adapters with no behaviour loss",
+    "Real-engine integration tests still pass"
+   ],
+   "evidence": [],
+   "notes": "Today: forgem/core/simulator.py starts both engines directly; Verified via test_real_simulation.py."
+  },
+  {
+   "id": "REN-01",
+   "title": "Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting)",
+   "section": "§7.1",
+   "status": "IMPLEMENTED",
+   "priority": "P1",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": "Discovery, version detection and managed HTTPS download exist; no checksum for Renode archives."
+  },
+  {
+   "id": "REN-02",
+   "title": "Renode platform management and graphical platform editor",
+   "section": "§7.2",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-03",
+   "title": "Renode machines and firmware (multi-machine, multi-image, symbols)",
+   "section": "§7.3",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-04",
+   "title": "Renode execution control, virtual time, snapshots",
+   "section": "§7.4",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-05",
+   "title": "Renode Monitor console and RESC/REPL editing",
+   "section": "§7.5",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-06",
+   "title": "Renode peripheral modelling workspace",
+   "section": "§7.6",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-07",
+   "title": "Renode GDB debugging",
+   "section": "§7.7",
+   "status": "VERIFIED",
+   "priority": "P1",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [
+    "tests/test_real_simulation.py (real GDB against Renode)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "REN-08",
+   "title": "Renode execution tracing, profiling and coverage",
+   "section": "§7.8",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-09",
+   "title": "Renode sensor data (RESD) and virtual environment",
+   "section": "§7.9",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-10",
+   "title": "Renode networking and communication",
+   "section": "§7.10",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-11",
+   "title": "Renode Robot Framework testing",
+   "section": "§7.11",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-12",
+   "title": "Renode HDL co-simulation with Verilator",
+   "section": "§7.12",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REN-13",
+   "title": "Renode external control interfaces",
+   "section": "§7.13",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "simulation/renode",
+   "acceptance": [
+    "Implemented against official Renode documentation",
+    "Real-engine integration test",
+    "User guide page"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "QEMU-01",
+   "title": "QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots",
+   "section": "§8",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation/qemu",
+   "acceptance": [
+    "Structured QMP client with async events",
+    "Machine discovery from the installed binary",
+    "QEMU Monitor in ForgeM",
+    "Real-engine tests"
+   ],
+   "evidence": [],
+   "notes": "QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py)."
+  },
+  {
+   "id": "PKG-01",
+   "title": "Engine and package manager: manifests, checksums, multiple versions, pinning, repair",
+   "section": "§10",
+   "status": "IMPLEMENTING",
+   "priority": "P1",
+   "subsystem": "packages",
+   "acceptance": [
+    "Package manifests with license, checksum and strategy",
+    "Multiple installed versions and project selection"
+   ],
+   "evidence": [],
+   "notes": "Tool Manager and Simulator Manager exist (0.4.0); manifests/multi-version missing."
+  },
+  {
+   "id": "DEV-01",
+   "title": "Device database and board packages with capability levels",
+   "section": "§11",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "devices",
+   "acceptance": [
+    "Known/build/debug/simulation support distinguished per MCU",
+    "Custom board packages"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "VHL-01",
+   "title": "Virtual Hardware Lab (board canvas, components bound to real models)",
+   "section": "§12",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "hardware",
+   "acceptance": [
+    "See directive §12; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "LA-01",
+   "title": "Logic Analyzer triggers, cursors, measurements and protocol decoders",
+   "section": "§13",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "instruments",
+   "acceptance": [
+    "See directive §13; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "WAVE-01",
+   "title": "Waveform Studio (VCD/FST, streaming, level-of-detail)",
+   "section": "§14",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "instruments",
+   "acceptance": [
+    "See directive §14; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "INST-01",
+   "title": "Virtual oscilloscope and instrument framework",
+   "section": "§15",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "instruments",
+   "acceptance": [
+    "See directive §15; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "RTOS-01",
+   "title": "RTOS Trace Studio (event-based timeline, kernel objects, metrics)",
+   "section": "§16",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "trace",
+   "acceptance": [
+    "See directive §16; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "DBG-01",
+   "title": "Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps",
+   "section": "§17",
+   "status": "IMPLEMENTING",
+   "priority": "P1",
+   "subsystem": "debugger",
+   "acceptance": [
+    "See directive §17; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "EDIT-01",
+   "title": "Language support: LSP (clangd), outline, rename, more languages",
+   "section": "§18",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "editor",
+   "acceptance": [
+    "See directive §18; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "BUILD-01",
+   "title": "Build Studio: history, profiles, map/DWARF views, size diffs",
+   "section": "§19",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "build",
+   "acceptance": [
+    "See directive §19; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "VER-01",
+   "title": "Verification Studio: test runners, coverage, scenarios, reports",
+   "section": "§20",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "verification",
+   "acceptance": [
+    "See directive §20; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "FI-01",
+   "title": "Fault injection and resilience testing",
+   "section": "§21",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "verification",
+   "acceptance": [
+    "See directive §21; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "HW-01",
+   "title": "Hardware/software co-design studio (HDL projects, Verilator)",
+   "section": "§22",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "fpga",
+   "acceptance": [
+    "See directive §22; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "EL-01",
+   "title": "Electronics Lab with ngspice",
+   "section": "§23",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "electronics",
+   "acceptance": [
+    "See directive §23; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "NET-01",
+   "title": "Network and multi-device simulation lab",
+   "section": "§24",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "networking",
+   "acceptance": [
+    "See directive §24; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "PHY-01",
+   "title": "Physical Hardware Lab and HIL",
+   "section": "§25",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "hardware",
+   "acceptance": [
+    "See directive §25; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "PERF-01",
+   "title": "Performance and profiling studio",
+   "section": "§26",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "performance",
+   "acceptance": [
+    "See directive §26; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "EVT-01",
+   "title": "Unified event and trace infrastructure",
+   "section": "§27",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "core",
+   "acceptance": [
+    "See directive §27; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "UX-01",
+   "title": "Application shell: studio switcher, workspace presets, distraction-free mode",
+   "section": "§28.3-28.4",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "ui",
+   "acceptance": [
+    "See directive §28.3-28.4; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "UX-02",
+   "title": "Start page as engineering workflow launcher reflecting installed capabilities",
+   "section": "§28.5",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "ui",
+   "acceptance": [
+    "See directive §28.5; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "UX-03",
+   "title": "Settings Center: workspace/project scopes, import/export, more categories",
+   "section": "§28.8",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "ui",
+   "acceptance": [
+    "See directive §28.8; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "CMD-01",
+   "title": "Unified command registry shared by GUI, palette and CLI (doctor, tools, devices)",
+   "section": "§29",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "core",
+   "acceptance": [
+    "See directive §29; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "EXT-01",
+   "title": "Extension and plugin SDK",
+   "section": "§30",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "extensions",
+   "acceptance": [
+    "See directive §30; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "PERF-02",
+   "title": "Performance budgets and benchmarks",
+   "section": "§31",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "performance",
+   "acceptance": [
+    "See directive §31; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "SEC-01",
+   "title": "Threat model and workspace trust",
+   "section": "§32",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "security",
+   "acceptance": [
+    "See directive §32; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "LIC-01",
+   "title": "Dependency license inventory and SPDX SBOM",
+   "section": "§33",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "licensing",
+   "acceptance": [
+    "See directive §33; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "QA-01",
+   "title": "Testing architecture and golden end-to-end workflows",
+   "section": "§34",
+   "status": "IMPLEMENTING",
+   "priority": "P1",
+   "subsystem": "qa",
+   "acceptance": [
+    "See directive §34; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "REL-01",
+   "title": "CI/CD: lint, types, security scan, AppImage/Flatpak evaluation",
+   "section": "§35",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "release",
+   "acceptance": [
+    "See directive §35; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "DOC-01",
+   "title": "Documentation Center expansion (engine guides, tutorials, API)",
+   "section": "§36",
+   "status": "IMPLEMENTING",
+   "priority": "P2",
+   "subsystem": "documentation",
+   "acceptance": [
+    "See directive §36; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "VS-01",
+   "title": "Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts",
+   "section": "§41",
+   "status": "DISCOVERED",
+   "priority": "P1",
+   "subsystem": "simulation",
+   "acceptance": [
+    "See directive §41; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "VS-02",
+   "title": "Vertical slice 2: FreeRTOS event trace → timeline → validated metrics → export",
+   "section": "§42",
+   "status": "DISCOVERED",
+   "priority": "P2",
+   "subsystem": "trace",
+   "acceptance": [
+    "See directive §42; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "VS-03",
+   "title": "Vertical slice 3: Verilator RTL peripheral co-simulated with Renode",
+   "section": "§43",
+   "status": "DISCOVERED",
+   "priority": "P3",
+   "subsystem": "fpga",
+   "acceptance": [
+    "See directive §43; acceptance refined when designed"
+   ],
+   "evidence": [],
+   "notes": ""
+  }
+ ]
+}

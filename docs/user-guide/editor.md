@@ -7,7 +7,7 @@ See [appearance and zoom](../tutorials/customize.md) for sizing.
 ## Gutter and source alignment
 
 From left to right, the gutter reserves separate lanes for **breakpoints**, the
-**execution arrow**, **line numbers**, and **diagnostics**. Click the breakpoint lane
+**execution arrow**, **line numbers**, **diagnostics** and **folding**. Click the breakpoint lane
 to toggle a stop, or press ++f9++. Clicking a line number selects its line.
 Right-click a marker to enable/disable it, edit its properties or Run to Cursor.
 See [Breakpoint management](breakpoints.md) for conditions, persistence and limitations.
@@ -38,6 +38,30 @@ Tab indents a multiline selection; Shift+Tab outdents. Line operations are one U
 step and apply only when a source editor has keyboard focus, so other controls keep
 their own keys. **View → Show Whitespace** displays spaces/tabs without changing files.
 
+## Fold code
+
+A chevron in the folding lane marks a line that starts a block. Chevrons appear while
+the pointer is over the gutter; a folded line always shows one, plus a **⋯** marker
+after its text. Click either to fold or unfold.
+
+| Operation | Default shortcut |
+|---|---|
+| Fold the block on, or around, the current line | ++ctrl+alt+bracket-left++ |
+| Unfold it | ++ctrl+alt+bracket-right++ |
+| Fold All | ++ctrl+k++ then ++ctrl+0++ |
+| Unfold All | ++ctrl+k++ then ++ctrl+j++ |
+
+The same commands are in **Edit → Folding** and the editor's context menu.
+
+In C, C++ and linker scripts, ForgeM folds `{ }` blocks (a brace on its own line folds
+from the declaration above it), multi-line comments, `#if` / `#else` / `#endif`
+sections and `#pragma region`. Assembly files fold block comments, preprocessor
+sections and region comments.
+
+Folding only hides lines. It does not change the file, its modified mark or Undo.
+Go to Line, Find, a search result and the debugger's execution line unfold whatever
+hides them. Folds are not saved: reopening a file shows it unfolded.
+
 ## Inspect and navigate
 
 Right-click a source variable or selection to add a watch, request a plot or inspect
@@ -48,7 +72,7 @@ Hover cards, completion and signature hints dismiss when their context disappear
 tab switch, editor close, application deactivation, minimization or Escape.
 
 !!! note "Current limits"
-    Code folding, Find References and hiding line numbers are not currently available.
+    Find References and hiding line numbers are not currently available.
     The indexed completion system is not a complete C/C++ language server.
 
 Search is documented separately in [Find and Replace](find-replace.md).

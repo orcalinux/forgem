@@ -118,6 +118,23 @@ def test_strict_site_contains_rich_content(site):
     assert '"search": "/' not in missing
 
 
+def test_no_page_shows_markup_as_text(site):
+    """Inline icons and HTML must render, never appear escaped as visible source text."""
+    leaked = []
+    for page in site.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        text = re.sub(r"<(code|pre)\b.*?</\1>", "", text, flags=re.S)
+        for marker in ("&lt;svg", "&lt;path", "&lt;/svg", "stroke-linejoin=&quot;", "&lt;span class"):
+            if marker in text:
+                leaked.append(f"{page.relative_to(site)}: {marker}")
+                break
+    assert not leaked, leaked
+    home = (site / "index.html").read_text(encoding="utf-8")
+    assert home.count('<span class="fm-doc-icon"><svg aria-hidden="true"') >= 6
+    guide = (site / "user-guide/index.html").read_text(encoding="utf-8")
+    assert guide.count('<td><span class="fm-doc-icon"><svg') >= 10
+
+
 def test_webengine_security_and_missing_site_do_not_need_webengine(app=None):
     from PySide6.QtCore import QUrl
     from forgem.ui.help import allowed_url, theme_script
