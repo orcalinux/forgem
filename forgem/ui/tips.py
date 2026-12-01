@@ -99,6 +99,8 @@ DOCKS = {
     "breakpoints": "Configured source, function, address and data breakpoints. Enable or disable a row, "
                    "edit conditions and ignore counts, or inspect GDB installation status and hit counts.",
     "memory": "Raw memory as hex and text, from any address or expression.",
+    "disassembly": "Machine instructions around the selected frame, with source lines in between. The "
+                   "arrow marks the program counter; Step Instruction runs one instruction at a time.",
     "peripherals": "The chip's peripheral registers and their bit fields, from its SVD file. Expand a "
                    "peripheral to read it; double-click a value to change it.",
     "rtos": "FreeRTOS: the system tick, the scheduler and every task with its state, priority and stack use; "

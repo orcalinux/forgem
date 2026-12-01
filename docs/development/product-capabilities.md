@@ -75,7 +75,7 @@ person. Nothing here was run against physical hardware.
 | Watchpoints (write / read / access) | Verified in simulator | Breakpoints panel | sim `test_breakpoints_real.py` | Hardware comparator limits are hardware-dependent |
 | Hardware breakpoints | Hardware-dependent | Breakpoints panel | unit `test_breakpoints.py` | Resource exhaustion only seen on a real core |
 | Registers, peripherals (CMSIS-SVD), memory view | Verified | Debug panels | unit `test_svd.py`, `test_debugger_variables.py`, visual | — |
-| Disassembly view | Missing | — | — | `objdump` is available; no view yet |
+| Disassembly view | Verified | View ▸ Disassembly, Debug ▸ Step Into/Over Instruction | real GDB 16 + QEMU `test_disassembly.py`, widget, visual | Simulator only (no hardware run); literal pools decode as instructions; no breakpoints set from the listing; no default shortcuts for instruction steps |
 | SWO / ITM / ETM trace | Planned | — | [roadmap](roadmap.md) | Needs trace-capable probe |
 
 ## Visualization and RTOS

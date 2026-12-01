@@ -8,10 +8,10 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | Status | Tasks |
 |---|---|
 | DISCOVERED | 40 |
-| DESIGNED | 2 |
+| DESIGNED | 1 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 1 |
-| VERIFIED | 6 |
+| VERIFIED | 7 |
 
 ## Rules
 
@@ -25,7 +25,6 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DISCOVERED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | — |
 | ID-01 | P0 | DESIGNED | Product identity: Open Embedded Systems Engineering Platform | §1 | — |
-| USER-05 | P0 | DESIGNED | Disassembly view | user 2026-12-01 / §17 | — |
 | ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
 | AUD-02 | P1 | DISCOVERED | Renode capability matrix | §7 | — |
 | AUD-03 | P1 | DISCOVERED | QEMU capability matrix | §8 | — |
@@ -87,6 +86,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
 | USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
 | USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
+| USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
 
 ## Acceptance criteria
@@ -123,11 +123,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### USER-05 — Disassembly view
 
-- [ ] Disassembly panel around the PC from GDB/MI -data-disassemble (source+asm)
-- [ ] Current instruction highlighted, follows every stop
-- [ ] Instruction step (Step Into/Over Instruction) available while halted
-- [ ] Honest states: no session, running, unavailable
-- [ ] Real GDB against a simulator test
+- [x] Disassembly panel around the PC from GDB/MI -data-disassemble (source+asm)
+- [x] Current instruction highlighted, follows every stop
+- [x] Instruction step (Step Into/Over Instruction) available while halted
+- [x] Honest states: no session, running, unavailable
+- [x] Real GDB against a simulator test
 
 ### ID-01 — Product identity: Open Embedded Systems Engineering Platform
 

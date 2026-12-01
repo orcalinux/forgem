@@ -140,6 +140,35 @@ Continue: ++f5++. Halt: ++shift+f5++. Step over/into/out:
 ++f10++ / ++f11++ / ++shift+f11++. Toggle breakpoint: ++f9++.
 ++ctrl+f5++ starts or ends hardware debugging; ++ctrl+shift+f5++ starts simulation.
 
+**Debug → Step Into Instruction** runs one machine instruction (GDB `stepi`).
+**Step Over Instruction** does the same but runs a called function to its return
+(`nexti`). Neither has a default shortcut; assign one in
+**Preferences → Keyboard Shortcuts**.
+
+## Disassembly
+
+**View → Disassembly** (or **Debug → Disassembly**) shows the machine instructions of
+the function the program halted in, with each instruction's address and bytes. The
+source line each group came from is shown above it in grey; the file-code button in
+the panel toggles those lines.
+
+- The green arrow marks the program counter. Select an outer frame in **Call Stack**
+  and the arrow marks that frame's return address instead; the header then says
+  *Frame #N* and instruction stepping waits until you select frame #0 again.
+- The two step buttons in the panel are Step Into and Step Over Instruction.
+- Double-click an instruction or source line to open the source. Right-click to copy
+  the address, the instruction or the whole listing, or to inspect that address in
+  **Memory**.
+
+Stepping inside the same function only moves the arrow: ForgeM asks GDB again only
+when execution leaves the listed function. Code that no symbol covers, such as a vector
+table or a stripped library, is shown as 64 bytes of raw instructions from the program
+counter, and the header says so. While the program runs, the arrow is removed and the
+header marks the listing as belonging to the last halt.
+
+GDB decodes whatever bytes sit at an address. Literal pools (constants after a
+function's last instruction) therefore show up as instructions that never run.
+
 ## Simulation and live data
 
 Renode is preferred for supported whole-chip models; QEMU supports selected machines.

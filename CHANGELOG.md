@@ -2,6 +2,10 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Disassembly panel (**View → Disassembly**): the halted function's instructions with
+  their source lines, the program counter marked, and Step Into / Step Over Instruction
+  (also in the **Debug** menu). Selecting an outer Call Stack frame marks its return
+  address.
 - Multiple cursors: Alt+click, Add Cursor Above/Below, Add Next Occurrence and Select All
   Occurrences (**Edit → Multiple Cursors**). Typing, deleting, Enter, movement and the
   clipboard act on every caret; breakpoints stay on their lines.

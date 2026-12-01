@@ -304,6 +304,14 @@ class DebugSession(QObject):
         if self.state == "stopped":
             self.ctl.exec_finish()
 
+    def step_instruction(self, over: bool = False) -> None:
+        """One machine instruction; ``over`` runs a called function to its return."""
+        if self.state == "stopped":
+            if over:
+                self.ctl.exec_next_instruction()
+            else:
+                self.ctl.exec_step_instruction()
+
     def reset(self) -> None:
         if self.state == "running":
             self.ctl.exec_interrupt()

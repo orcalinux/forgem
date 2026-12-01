@@ -77,6 +77,7 @@ would share a key is refused as a whole, so nothing is changed.
 | Start simulator | ++ctrl+shift+f5++ |
 | Run / Halt | ++f5++ / ++shift+f5++ |
 | Step Over / Into / Out | ++f10++ / ++f11++ / ++shift+f11++ |
+| Step Into / Over Instruction | none by default (Debug menu, Disassembly panel) |
 | Toggle breakpoint | ++f9++ |
 | Enable/disable breakpoint at cursor | ++ctrl+f9++ |
 | Run to Cursor (halted target) | ++ctrl+f10++ |

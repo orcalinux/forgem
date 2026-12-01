@@ -167,6 +167,8 @@ class MainWindow(QMainWindow):
         self.memory = MemoryView()
         self.peripherals = PeripheralView()
         self.rtos = RtosView()
+        from forgem.ui.disassembly_view import DisassemblyView
+        self.disassembly = DisassemblyView()
         from forgem.ui.analyzer import LiveHub, LogicAnalyzer, RtosGraphs
         self.live_hub = LiveHub(self)
         self.analyzer = LogicAnalyzer(self.live_hub, svd_provider=lambda: self.peripherals.device,
@@ -178,7 +180,8 @@ class MainWindow(QMainWindow):
         self.rtos_tabs.addTab(self.rtos_graphs, "Live graphs")
         self.rtos_tabs.setTabToolTip(0, "Every task with its state, priority and stack, read when the program halts")
         self.rtos_tabs.setTabToolTip(1, "Sampled running-task observations and tick rate — not CPU utilization or a scheduling trace")
-        self.debug_views = [self.registers, self.watch, self.stack, self.memory, self.peripherals, self.rtos]
+        self.debug_views = [self.registers, self.watch, self.stack, self.memory, self.peripherals, self.rtos,
+                            self.disassembly]
         self.docks: dict[str, QDockWidget] = {}
         self._make_docks()
         self._make_actions()
@@ -226,7 +229,7 @@ class MainWindow(QMainWindow):
     DEFAULT_LAYOUT = [
         ("left", [["project", "search"]]),
         ("bottom", [["build", "output", "console", "analyzer"]]),
-        ("right", [["watch", "stack", "breakpoints", "rtos"], ["registers", "peripherals", "memory"]]),
+        ("right", [["watch", "stack", "breakpoints", "rtos"], ["registers", "peripherals", "memory", "disassembly"]]),
     ]
 
     def _schedule_header_sync(self, *_args) -> None:
@@ -282,6 +285,7 @@ class MainWindow(QMainWindow):
         self._dock("breakpoints", "Breakpoints", self.breakpoint_panel, R)
         self._dock("memory", "Memory", self.memory, R)
         self._dock("rtos", "RTOS", self.rtos_tabs, R)
+        self._dock("disassembly", "Disassembly", self.disassembly, R)
         # Floor widths so the window manager's first resize can't squeeze the side panels.
         self.project_tree.setMinimumWidth(230)
         self.search_panel.setMinimumWidth(260)
@@ -515,6 +519,12 @@ class MainWindow(QMainWindow):
         self.a_step_over = A("Step &Over", lambda: self.session and self.session.step_over(), "F10", "step_over")
         self.a_step_into = A("Step &Into", lambda: self.session and self.session.step_into(), "F11", "step_into")
         self.a_step_out = A("Step O&ut", lambda: self.session and self.session.step_out(), "Shift+F11", "step_out")
+        self.a_step_insn = A("Step Into I&nstruction", lambda: self.step_instruction(False), None, "step_instruction",
+                             "Run one machine instruction (stepi)")
+        self.a_next_insn = A("Step Over Instr&uction", lambda: self.step_instruction(True), None, "step_over",
+                             "Run one machine instruction; a call runs to its return (nexti)")
+        self.a_disassembly = A("&Disassembly", self.show_disassembly, None, "disassembly",
+                               "The machine instructions around the program counter")
         self.a_reset_target = A("Reset &Target", lambda: self.session and self.session.reset(), None, "reset")
         self.a_toggle_bp = A("Toggle &Breakpoint", self.toggle_breakpoint_at_cursor, "F9", "breakpoint")
         self.a_clear_bps = self.breakpoint_panel.commands["remove_all"]
@@ -584,6 +594,7 @@ class MainWindow(QMainWindow):
             "Debug": ("debug", "debugging", {
                 "debug": "debug", "simulate": "simulate", "run": "run", "halt": "halt",
                 "step_over": "step_over", "step_into": "step_into", "step_out": "step_out",
+                "step_insn": "step_instruction", "next_insn": "step_over", "disassembly": "disassembly",
                 "reset_target": "reset", "toggle_bp": "breakpoint", "clear_bps": "clear",
                 "enable_bp": "breakpoint", "bp_properties": "edit", "run_to_cursor": "run",
                 "bp_add": "plus", "bp_edit": "edit", "bp_remove": "clear",
@@ -665,12 +676,14 @@ class MainWindow(QMainWindow):
         m = mb.addMenu("&Debug")
         for a in (self.a_debug, self.a_simulate, None, self.a_analyzer, self.a_rtos, self.a_rtos_live, None,
                   self.a_run, self.a_halt, self.a_step_over, self.a_step_into, self.a_step_out,
+                  self.a_step_insn, self.a_next_insn, self.a_disassembly, None,
                   self.a_reset_target, self.a_run_to_cursor, None, self.a_toggle_bp, self.a_enable_bp,
                   self.a_bp_properties, self.a_bp_add, self.a_bp_enable_all, self.a_bp_disable_all, self.a_clear_bps):
             m.addAction(a) if a else m.addSeparator()
         self.view_menu = vm = mb.addMenu("&View")
         sections = [("Workspace", ["project", "search"]), ("Output", ["build", "output", "console"]),
-                    ("Debugging", ["registers", "watch", "stack", "breakpoints", "memory", "peripherals", "rtos", "analyzer"])]
+                    ("Debugging", ["registers", "watch", "stack", "breakpoints", "memory", "disassembly", "peripherals", "rtos",
+                                   "analyzer"])]
         from forgem.ui.widgets import menu_section
         vm.addAction(self.a_commands)
         for title, keys in sections:
@@ -940,6 +953,9 @@ class MainWindow(QMainWindow):
         self.editors.breakpointToggled.connect(self._breakpoint_toggled)
         self.breakpoint_manager.changed.connect(self._update_edit_actions)
         self.stack.frameSelected.connect(self._frame_selected)
+        self.disassembly.sourceRequested.connect(lambda path, line: self.editors.open_file(path, line))
+        self.disassembly.memoryRequested.connect(self.inspect_memory)
+        self.disassembly.stepRequested.connect(self.step_instruction)
         self.watch.elf_provider = self.live_hub.elf
         self.console.commandEntered.connect(self._console_command)
         self.peripherals.svdLoaded.connect(self._svd_loaded)
@@ -968,7 +984,7 @@ class MainWindow(QMainWindow):
         state = self.session.state if self.session else "none"
         self.a_run.setEnabled(state == "stopped")
         self.a_halt.setEnabled(state == "running")
-        for a in (self.a_step_over, self.a_step_into, self.a_step_out):
+        for a in (self.a_step_over, self.a_step_into, self.a_step_out, self.a_step_insn, self.a_next_insn):
             a.setEnabled(state == "stopped")
         self.a_reset_target.setEnabled(state in ("stopped", "running"))
         self.a_run_to_cursor.setEnabled(self.breakpoint_manager.can_run_to and self.editors.current_editor() is not None)
@@ -1592,8 +1608,9 @@ class MainWindow(QMainWindow):
         where = f"{frame.get('func', '??')} at {os.path.basename(path)}:{line}" if path else frame.get("addr", "")
         self.statusBar().showMessage(f"Halted ({reason or 'stopped'}) in {where}", 10000)
         self.watch.set_frame(frame, force=True)
+        self.disassembly.set_frame(frame, 0)
         for v in self.debug_views:
-            if v is not self.watch:
+            if v not in (self.watch, self.disassembly):
                 v.refresh()
         self._update_actions()
 
@@ -1608,6 +1625,14 @@ class MainWindow(QMainWindow):
                 self.analyzer._say("Saved signals need compatible ELF/SVD symbols. Build first, then reopen this panel.")
             else:
                 self._pending_visualization = None
+
+    def show_disassembly(self) -> None:
+        self.docks["disassembly"].show()
+        self.docks["disassembly"].raise_()
+
+    def step_instruction(self, over: bool = False) -> None:
+        if self.session:
+            self.session.step_instruction(over)
 
     def show_rtos_graphs(self) -> None:
         self.docks["rtos"].show()
@@ -1681,6 +1706,7 @@ class MainWindow(QMainWindow):
     def _frame_selected(self, level: int, file: str, line: int, frame: dict | None = None) -> None:
         if self.session and self.session.state == "stopped":
             self.watch.set_frame(frame or {"level": level, "file": file, "line": line})
+            self.disassembly.set_frame(frame or {}, level)
         if file and line and os.path.isfile(file):
             self.editors.open_file(file, line)
 

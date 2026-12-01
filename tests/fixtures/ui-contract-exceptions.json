@@ -5,6 +5,7 @@
   {"module":"forgem/ui/code_intel.py","rule":"literal-spacing","expression":"lay.setSpacing(0)","count":1,"reason":"Completion list and its details footer form one composite vertical popup."},
   {"module":"forgem/ui/debug_views.py","rule":"literal-spacing","expression":"lay.setSpacing(0)","count":4,"reason":"Vertical inspector chrome/content stacks; inner action rows own semantic spacing."},
   {"module":"forgem/ui/debug_views.py","rule":"literal-spacing","expression":"grid.setVerticalSpacing(0)","count":1,"reason":"System-tick value and caption are one typographic fact, not separate controls."},
+  {"module":"forgem/ui/disassembly_view.py","rule":"literal-spacing","expression":"lay.setSpacing(0)","count":1,"reason":"Vertical inspector chrome/content stack; the ControlFlowLayout action row owns semantic spacing."},
   {"module":"forgem/ui/editor.py","rule":"fixed-geometry","expression":"self.status.setFixedWidth(longest + 2 * SPACE['xs'] + 2)","count":1,"reason":"Match counter reserves font-measured maximum text width to avoid search-state jitter."},
   {"module":"forgem/ui/editor.py","rule":"fixed-geometry","expression":"self._find_tools.setFixedWidth(width)","count":1,"reason":"Find and Replace action slots share a measured width; resizing does not shift the inputs."},
   {"module":"forgem/ui/editor.py","rule":"fixed-geometry","expression":"self._replace_tools.setFixedWidth(width)","count":1,"reason":"Find and Replace action slots share a measured width; resizing does not shift the inputs."},

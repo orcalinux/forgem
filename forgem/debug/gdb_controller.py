@@ -200,6 +200,19 @@ class GdbController:
     def exec_next_instruction(self) -> int:
         return self.send("-exec-next-instruction")
 
+    def exec_step_instruction(self) -> int:
+        return self.send("-exec-step-instruction")
+
+    def disassemble_function(self, address: int | str, cb: Callback) -> int:
+        """The whole function containing ``address``, with its source lines (mode 5)."""
+        addr = f"0x{address:x}" if isinstance(address, int) else str(address)
+        return self.send(f"-data-disassemble -a {addr} -- 5", cb)
+
+    def disassemble_range(self, start: int | str, length: int, cb: Callback) -> int:
+        """Raw instructions from ``start`` for ``length`` bytes (code no symbol covers)."""
+        addr = f"0x{start:x}" if isinstance(start, int) else str(start)
+        return self.send(f"-data-disassemble -s {addr} -e {addr}+{int(length)} -- 2", cb)
+
     def break_insert(self, location: str, cb: Callback | None = None, temporary: bool = False) -> int:
         flag = "-t " if temporary else ""
         return self.send(f"-break-insert {flag}{mi_quote(location)}", cb)
@@ -312,6 +325,37 @@ def breakpoint_from(rec_or_dict: MiRecord | dict[str, Any]) -> Breakpoint:
                       fullname=str(d.get("fullname", "")), line=_int(d.get("line", 0)),
                       address=str(d.get("addr", "")), enabled=d.get("enabled", "y") == "y",
                       hits=_int(d.get("times", 0)))
+
+
+@dataclass
+class Instruction:
+    address: int
+    function: str
+    offset: int
+    opcodes: str
+    text: str
+    file: str = ""
+    line: int = 0
+
+
+def instructions_from(rec: MiRecord) -> list[Instruction]:
+    """Decode ``-data-disassemble``: plain (modes 0/2) and source-interleaved (modes 4/5) shapes."""
+    out: list[Instruction] = []
+
+    def add(item: dict[str, Any], file: str = "", line: int = 0) -> None:
+        if isinstance(item, dict) and "address" in item:
+            out.append(Instruction(_int(item["address"]), str(item.get("func-name", "")),
+                                   _int(item.get("offset", 0)), str(item.get("opcodes", "")),
+                                   str(item.get("inst", "")).replace("\t", " "), file, line))
+
+    for entry in rec.results.get("asm_insns", []) or []:
+        if isinstance(entry, dict) and "line_asm_insn" in entry:
+            file = str(entry.get("fullname") or entry.get("file") or "")
+            for item in entry.get("line_asm_insn") or []:
+                add(item, file, _int(entry.get("line", 0)))
+        else:
+            add(entry)
+    return out
 
 
 def register_names_from(rec: MiRecord) -> list[str]:

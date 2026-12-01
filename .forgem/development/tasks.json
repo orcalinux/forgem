@@ -103,7 +103,7 @@
    "id": "USER-05",
    "title": "Disassembly view",
    "section": "user 2026-12-01 / §17",
-   "status": "DESIGNED",
+   "status": "VERIFIED",
    "priority": "P0",
    "subsystem": "debugger",
    "acceptance": [
@@ -113,8 +113,12 @@
     "Honest states: no session, running, unavailable",
     "Real GDB against a simulator test"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end)",
+    "offscreen dark/light screenshots",
+    "scripts/check_ui_contracts.py clean"
+   ],
+   "notes": "Simulator-verified only; no physical hardware run. Instruction step disabled above frame #0."
   },
   {
    "id": "ID-01",

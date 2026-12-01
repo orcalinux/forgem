@@ -6,7 +6,7 @@ under [release readiness](release-readiness.md), not as a defect.
 
 | Area | Issue | Effect on the user | Workaround | Next action |
 |---|---|---|---|---|
-| Debugging | No disassembly view | Cannot step by instruction in a view | `arm-none-eabi-objdump -d` from a terminal | Disassembly panel fed by `-data-disassemble` |
+| Debugging | Breakpoints cannot be set from the Disassembly listing | Address breakpoints need the Debug Console (`break *0x…`) | Type `break *ADDRESS` in the Debug Console | Breakpoint lane in the Disassembly panel |
 | Search | Replace in Files is not one undo step across files | Undo restores each open file separately | Copies of every changed file are kept under `.forgem/backups` | Document-level transaction across open editors |
 | Tool Manager | APT installs through `pkexec` have not been run end-to-end | A desktop without a polkit agent may fail at the prompt | Run the shown `apt install` command in a terminal | Manual run in a clean VM with GNOME and KDE |
 | Simulator Manager | Renode downloads are checked by HTTPS only; QEMU archives are SHA-256 checked | Weaker integrity check for Renode | Install Renode from its official package | Pin Renode release checksums |

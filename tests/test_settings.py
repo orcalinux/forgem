@@ -304,7 +304,7 @@ def test_keymap_search_matches_shortcuts_and_main_search_reaches_it(window):
     keymap = dlg.keymap
     keymap.search.setText("ctrl+shift+f")
     assert keymap.current_id() == "edit.find_in_files"
-    assert "of 131 commands" in keymap.matches.text()
+    assert "of 135 commands" in keymap.matches.text()
     keymap.search.clear()
     dlg.search.setText("ctrl+g")
     keymap_item = next(dlg.list.item(i) for i in range(dlg.list.count())
