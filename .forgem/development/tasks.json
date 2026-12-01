@@ -82,7 +82,7 @@
    "id": "USER-04",
    "title": "Multi-cursor editing",
    "section": "user 2026-12-01 / §18",
-   "status": "DESIGNED",
+   "status": "VERIFIED",
    "priority": "P0",
    "subsystem": "editor",
    "acceptance": [
@@ -92,8 +92,12 @@
     "All edits of one keystroke are one undo step",
     "Tests on the production editor"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "tests/test_editor_multicursor.py (11 pass)",
+    "editor suites 113 pass",
+    "offscreen screenshots dark+light"
+   ],
+   "notes": "Alt+click, Add Cursor Above/Below, Next/All Occurrences; word-level undo; no box selection"
   },
   {
    "id": "USER-05",

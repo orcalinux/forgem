@@ -8,10 +8,10 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | Status | Tasks |
 |---|---|
 | DISCOVERED | 40 |
-| DESIGNED | 3 |
+| DESIGNED | 2 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 1 |
-| VERIFIED | 5 |
+| VERIFIED | 6 |
 
 ## Rules
 
@@ -25,7 +25,6 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DISCOVERED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | — |
 | ID-01 | P0 | DESIGNED | Product identity: Open Embedded Systems Engineering Platform | §1 | — |
-| USER-04 | P0 | DESIGNED | Multi-cursor editing | user 2026-12-01 / §18 | — |
 | USER-05 | P0 | DESIGNED | Disassembly view | user 2026-12-01 / §17 | — |
 | ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
 | AUD-02 | P1 | DISCOVERED | Renode capability matrix | §7 | — |
@@ -87,6 +86,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
 | USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
 | USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
+| USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
 
 ## Acceptance criteria
@@ -115,11 +115,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### USER-04 — Multi-cursor editing
 
-- [ ] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences
-- [ ] Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret
-- [ ] Escape returns to one caret
-- [ ] All edits of one keystroke are one undo step
-- [ ] Tests on the production editor
+- [x] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences
+- [x] Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret
+- [x] Escape returns to one caret
+- [x] All edits of one keystroke are one undo step
+- [x] Tests on the production editor
 
 ### USER-05 — Disassembly view
 

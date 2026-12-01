@@ -463,6 +463,17 @@ class MainWindow(QMainWindow):
                             "Fold every block in this file")
         self.a_unfold_all = A("U&nfold All", ed("unfold_all"), "Ctrl+K, Ctrl+J", "expand_all",
                               "Show every folded line again")
+        self.a_cursor_above = A("Add Cursor &Above", ed("add_cursor_above"), "Alt+Shift+Up", "line_up",
+                                "Add a caret on the line above; typing then edits every caret")
+        self.a_cursor_above.setShortcuts([QKeySequence("Alt+Shift+Up"), QKeySequence("Ctrl+Alt+Up")])
+        self.a_cursor_below = A("Add Cursor &Below", ed("add_cursor_below"), "Alt+Shift+Down", "line_down",
+                                "Add a caret on the line below; typing then edits every caret")
+        self.a_cursor_below.setShortcuts([QKeySequence("Alt+Shift+Down"), QKeySequence("Ctrl+Alt+Down")])
+        self.a_next_occurrence = A("Add &Next Occurrence", ed("add_next_occurrence"), "Alt+J", "multi_cursor",
+                                   "Select the word, then add a caret at each further occurrence")
+        self.a_all_occurrences = A("Select All &Occurrences", ed("select_all_occurrences"),
+                                   "Ctrl+Alt+Shift+J", "select_all",
+                                   "A caret on every occurrence of the selection or word")
         self.a_word_wrap = A("&Word Wrap", self._set_word_wrap, "Alt+Z", "wrap",
                              "Wrap long lines at the editor width")
         self.a_word_wrap.setCheckable(True)
@@ -562,7 +573,8 @@ class MainWindow(QMainWindow):
                 "line_up": "line_up", "line_down": "line_down", "delete_line": "delete_line",
                 "indent": "indent", "outdent": "outdent", "bracket": "bracket",
                 "fold": "chevron_right", "unfold": "chevron_down", "fold_all": "collapse_all",
-                "unfold_all": "expand_all"}),
+                "unfold_all": "expand_all", "cursor_above": "line_up", "cursor_below": "line_down",
+                "next_occurrence": "multi_cursor", "all_occurrences": "select_all"}),
             "Project": ("project", "getting-started", {
                 "add_files": "new", "add_group": "folder", "options": "settings", "add_target": "chip",
                 "makefile": "export", "capabilities": "chip"}),
@@ -590,7 +602,8 @@ class MainWindow(QMainWindow):
                 "licenses": "doc_legal", "issue": "report", "about": "app"}),
         }
         editor_scoped = {"duplicate", "line_up", "line_down", "delete_line", "indent", "outdent", "bracket",
-                         "fold", "unfold", "fold_all", "unfold_all"}
+                         "fold", "unfold", "fold_all", "unfold_all", "cursor_above", "cursor_below",
+                         "next_occurrence", "all_occurrences"}
         topic_overrides = {"tools.settings": "preferences", "tools.tools": "tools", "tools.install_sim": "tools",
                            "tools.shortcuts": "shortcuts", "view.theme": "appearance"}
         for category, (prefix, documentation, entries) in groups.items():
@@ -637,6 +650,10 @@ class MainWindow(QMainWindow):
         folding.addActions([self.a_fold, self.a_unfold])
         folding.addSeparator()
         folding.addActions([self.a_fold_all, self.a_unfold_all])
+        carets = m.addMenu("&Multiple Cursors")
+        carets.addActions([self.a_cursor_above, self.a_cursor_below])
+        carets.addSeparator()
+        carets.addActions([self.a_next_occurrence, self.a_all_occurrences])
         m = mb.addMenu("&Project")
         for a in (self.a_add_files, self.a_add_group, None, self.a_options, self.a_add_target,
                   self.a_capabilities, None, self.a_makefile):
@@ -996,7 +1013,8 @@ class MainWindow(QMainWindow):
                        self.a_replace, self.a_find_next, self.a_find_prev, self.a_goto, self.a_complete,
                        self.a_goto_def, self.a_comment, self.a_toggle_bp, self.a_duplicate, self.a_line_up,
                        self.a_line_down, self.a_delete_line, self.a_indent, self.a_outdent, self.a_bracket,
-                       self.a_fold, self.a_unfold, self.a_fold_all, self.a_unfold_all):
+                       self.a_fold, self.a_unfold, self.a_fold_all, self.a_unfold_all, self.a_cursor_above,
+                       self.a_cursor_below, self.a_next_occurrence, self.a_all_occurrences):
             action.setEnabled(editor is not None)
             action.setProperty("unavailableReason", "Open a source file first.")
         self.a_undo.setEnabled(bool(document and document.isUndoAvailable()))

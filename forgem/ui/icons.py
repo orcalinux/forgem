@@ -1281,6 +1281,8 @@ LUCIDE = {
     "palette": ("palette", None, False), "sliders": ("sliders-horizontal", None, False),
     "tools": ("wrench", None, False), "pending": ("circle-dashed", "muted", False),
     "install": ("hard-drive-download", None, False),
+    "multi_cursor": ("text-cursor-input", None, False), "select_all": ("text-select", None, False),
+    "disassembly": ("binary", None, False), "step_instruction": ("step-forward", None, False),
 }
 #: Colour roles that are a hue (not the outline colour): a disabled icon drops them for grey.
 HUE_ROLES = ("accent", "success", "error", "warning", "info", "brand", "brand_signal", "act_build", "act_flash",

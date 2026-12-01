@@ -38,7 +38,7 @@ person. Nothing here was run against physical hardware.
 | Completion, hover info, Go to Definition, back/forward | Under-verified | Ctrl+Space, F12, Alt+←/→ | unit `test_code_intel.py` | ForgeM's own statement scanner (`core/symbols.py`), not a compiler front end or language server |
 | Code folding | Verified | Gutter lane, Edit ▸ Folding, context menu | unit and widget `test_editor_folding.py`, visual | Folds are not saved across reopen |
 | Minimap | Verified | View ▸ Minimap, Preferences › Editor | widget `test_editor_minimap.py`, visual | Hides below about 48 code columns |
-| Multi-cursor editing | Missing | — | — | Queued: USER-04 |
+| Multi-cursor editing | Verified | Edit ▸ Multiple Cursors, Alt+click | widget `test_editor_multicursor.py`, visual | Some desktops reserve Alt+click or Ctrl+Alt+Up/Down; alternates provided. No column (box) selection |
 | File and folder icon theme | Verified | Explorer, tabs | unit `test_filetypes.py`, visual | — |
 | Workspace persistence, Reset Layout to Default | Verified | View menu | unit `test_ui_production.py` | — |
 | Start page, recent projects with remove (×) | Verified | Start page | unit `test_examples_ui.py` (real click) | — |

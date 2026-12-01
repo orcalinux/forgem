@@ -66,6 +66,10 @@ would share a key is refused as a whole, so nothing is changed.
 | Suggestions / Comment | ++ctrl+space++ / ++ctrl+slash++ |
 | Fold / Unfold | ++ctrl+alt+bracket-left++ / ++ctrl+alt+bracket-right++ |
 | Fold All / Unfold All | ++ctrl+k++ ++ctrl+0++ / ++ctrl+k++ ++ctrl+j++ |
+| Add Cursor Above / Below | ++alt+shift+up++ / ++alt+shift+down++ |
+| Add Next Occurrence | ++alt+j++ |
+| Select All Occurrences | ++ctrl+alt+shift+j++ |
+| Add or remove a caret | ++alt++ + click |
 | Editor zoom in / out / reset | ++ctrl+plus++ / ++ctrl+minus++ / ++ctrl+0++ |
 | Build / Rebuild | ++f7++ / ++ctrl+alt+f7++ |
 | Program board | ++f8++ |

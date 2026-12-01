@@ -62,6 +62,31 @@ Folding only hides lines. It does not change the file, its modified mark or Undo
 Go to Line, Find, a search result and the debugger's execution line unfold whatever
 hides them. Folds are not saved: reopening a file shows it unfolded.
 
+## Multiple cursors
+
+Several carets edit several places at once. While there is more than one, typing,
+Backspace, Delete, Enter, Tab, the arrow keys, Home/End and the clipboard act on all of
+them, and each typed word is a single Undo step.
+
+| Operation | Default shortcut |
+|---|---|
+| Add or remove a caret at the pointer | ++alt++ + click |
+| Add a caret on the line above / below | ++alt+shift+up++ / ++alt+shift+down++ (also ++ctrl+alt+up++ / ++ctrl+alt+down++) |
+| Select the word, then add its next occurrence | ++alt+j++ |
+| A caret on every occurrence of the selection or word | ++ctrl+alt+shift+j++ |
+| Back to one caret | ++escape++ or a plain click |
+
+The same commands are in **Edit → Multiple Cursors**.
+
+**Copy** joins every caret's selection, one per line. **Paste** puts one clipboard line at
+each caret when the line count matches the caret count, otherwise the whole clipboard at
+each. Breakpoints stay on their own lines while carets add or remove lines around them.
+
+Undo, Replace, a line command or folding over a caret returns to a single caret, so no
+hidden or out-of-date caret ever receives text. Some desktops reserve ++alt++ + click to
+move windows, or ++ctrl+alt+up++ / ++ctrl+alt+down++ to switch workspaces. Use the
+other shortcut, or change it in **Preferences → Keyboard Shortcuts**.
+
 ## Minimap
 
 The strip beside the scroll bar shows the file in miniature, in its syntax colours.

@@ -35,6 +35,7 @@ from forgem.ui.icons import file_icon, icon
 from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint, paint_fold_marker
 from forgem.ui.editor_folding import Folding
 from forgem.ui.minimap import Minimap, minimap_width
+from forgem.ui.multi_cursor import MultiCursor
 
 class EditorOptions:
     """Editing and display behaviour every open editor follows (Preferences > Editor).
@@ -247,6 +248,7 @@ class CodeEditor(QPlainTextEdit):
         self._hint = None                      # transient.HoverCard for parameter hints
         self.search_ranges: list[tuple[int, int]] = []
         self.search_current = -1
+        self.multi = MultiCursor(self)         # extra carets (Alt+Click, Add Cursor Below, …)
         self._complete_timer = QTimer(self)
         self._complete_timer.setSingleShot(True)
         self._complete_timer.setInterval(140)
@@ -286,6 +288,7 @@ class CodeEditor(QPlainTextEdit):
             text = fh.read()
         self.path = path
         self.line_ending = "\r\n" if "\r\n" in text else "\n"
+        self.multi.clear()
         self.folding.unfold_all()               # folds belong to the text being replaced
         self.setPlainText(text.replace("\r\n", "\n"))
         self._block_count = self.blockCount()
@@ -379,6 +382,73 @@ class CodeEditor(QPlainTextEdit):
         """Unfold whatever hides 1-based ``line`` (go to line, search, execution point)."""
         if line > 0:
             self.folding.reveal(line - 1)
+
+    # ------------------------------------------------------------ multiple carets
+    def add_cursor_above(self) -> bool:
+        return self.multi.add_line(-1)
+
+    def add_cursor_below(self) -> bool:
+        return self.multi.add_line(1)
+
+    def add_next_occurrence(self) -> bool:
+        return self.multi.add_next_occurrence()
+
+    def select_all_occurrences(self) -> int:
+        return self.multi.select_all_occurrences()
+
+    def clear_extra_cursors(self) -> None:
+        self.multi.clear()
+
+    def copy(self) -> None:
+        if self.multi:
+            self.multi.copy()
+        else:
+            super().copy()
+
+    def cut(self) -> None:
+        if self.multi:
+            self.multi.cut()
+        else:
+            super().cut()
+
+    def paste(self) -> None:
+        if self.multi:
+            self.multi.paste(QApplication.clipboard().text())
+        else:
+            super().paste()
+
+    def insertFromMimeData(self, source) -> None:  # noqa: N802
+        if self.multi and source.hasText():
+            self.multi.paste(source.text())
+        else:
+            super().insertFromMimeData(source)
+
+    def inputMethodEvent(self, event) -> None:  # noqa: N802
+        if self.multi and event.commitString() and not event.preeditString():
+            self.multi.insert(event.commitString())
+            event.accept()
+            return
+        super().inputMethodEvent(event)
+
+    def event(self, event) -> bool:  # noqa: A003
+        if (event.type() == QEvent.ShortcutOverride and self.multi
+                and event.key() == Qt.Key_Escape):
+            event.accept()                       # Escape first drops the extra carets
+            return True
+        return super().event(event)
+
+    def _paint_extra_carets(self) -> None:
+        if not self.multi:
+            return
+        p = QPainter(self.viewport())
+        colour = self.palette().text().color()
+        width = max(1, min(4, int(self.options.cursor_width)))
+        for cursor in self.multi.extras:
+            if not cursor.block().isVisible():
+                continue
+            rect = self.cursorRect(cursor)
+            p.fillRect(QRectF(rect.left(), rect.top(), width, rect.height()), colour)
+        p.end()
 
     def _reveal_cursor(self) -> None:
         if not self.textCursor().block().isVisible():
@@ -667,6 +737,14 @@ class CodeEditor(QPlainTextEdit):
             cur.setPosition(self._link[1], QTextCursor.KeepAnchor)
             s.cursor = cur
             sels.append(s)
+        for cursor in self.multi.extras if self.multi is not None else []:
+            if not cursor.hasSelection():
+                continue
+            s = QTextEdit.ExtraSelection()
+            s.format.setBackground(self.palette().highlight())
+            s.format.setForeground(self.palette().highlightedText())
+            s.cursor = QTextCursor(cursor)
+            sels.append(s)
         self.setExtraSelections(sels)
 
     _PAIRS = {"(": ")", "[": "]", "{": "}"}
@@ -705,6 +783,7 @@ class CodeEditor(QPlainTextEdit):
         if self.options.indent_guides:
             self._paint_indent_guides(event)
         self._paint_fold_pills()
+        self._paint_extra_carets()
 
     def _paint_indent_guides(self, event) -> None:
         """Thin vertical guides at each indentation level of the visible lines."""
@@ -741,6 +820,7 @@ class CodeEditor(QPlainTextEdit):
         block = self.document().findBlockByNumber(max(0, line - 1))
         if not block.isValid():
             return
+        self.multi.clear()               # jumping elsewhere ends multi-caret editing
         self.reveal_line(line)
         cur = QTextCursor(block)
         if column > 1:
@@ -777,6 +857,8 @@ class CodeEditor(QPlainTextEdit):
                 return
         if key == Qt.Key_Escape and (self._hint_open or self.hover_visible()):
             self.hide_popups()
+            return
+        if self.multi and self.multi.handle_key(event):
             return
         if key == Qt.Key_Control:
             self._update_link(self.viewport().mapFromGlobal(self.cursor().pos()), True)
@@ -1176,6 +1258,15 @@ class CodeEditor(QPlainTextEdit):
         super().mouseMoveEvent(event)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.LeftButton and event.modifiers() & Qt.AltModifier \
+                and not event.modifiers() & Qt.ControlModifier:
+            self.hide_popups()
+            self.multi.toggle_at(self.cursorForPosition(event.position().toPoint()).position())
+            self.setFocus()
+            event.accept()
+            return
+        if event.button() == Qt.LeftButton:
+            self.multi.clear()
         if event.button() == Qt.LeftButton and not event.modifiers():
             for header in self.folding.folded_headers():
                 rect = self._fold_pill_rect(header)

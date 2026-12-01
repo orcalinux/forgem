@@ -288,6 +288,9 @@ class Folding:
             self.editor.setTextCursor(cursor)
 
     def _refresh(self) -> None:
+        multi = getattr(self.editor, "multi", None)
+        if multi:
+            multi.drop_hidden()                  # a caret on a hidden line could type unseen
         self.editor.viewport().update()
         self.editor.gutter.update()
         self.editor.updateGeometry()

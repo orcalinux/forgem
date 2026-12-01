@@ -2,6 +2,9 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Multiple cursors: Alt+click, Add Cursor Above/Below, Add Next Occurrence and Select All
+  Occurrences (**Edit → Multiple Cursors**). Typing, deleting, Enter, movement and the
+  clipboard act on every caret; breakpoints stay on their lines.
 - Minimap beside the scroll bar: syntax colours, click and drag navigation, marks for
   breakpoints, problems and the execution line. **View → Minimap** turns it off.
 - Code folding: braces, block comments, preprocessor sections and regions fold from a
