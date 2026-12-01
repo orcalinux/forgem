@@ -8,9 +8,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | Status | Tasks |
 |---|---|
 | DISCOVERED | 40 |
-| DESIGNED | 1 |
 | IMPLEMENTING | 11 |
-| IMPLEMENTED | 1 |
+| IMPLEMENTED | 2 |
 | VERIFIED | 7 |
 
 ## Rules
@@ -24,7 +23,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DISCOVERED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | — |
-| ID-01 | P0 | DESIGNED | Product identity: Open Embedded Systems Engineering Platform | §1 | — |
+| ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
 | ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
 | AUD-02 | P1 | DISCOVERED | Renode capability matrix | §7 | — |
 | AUD-03 | P1 | DISCOVERED | QEMU capability matrix | §8 | — |

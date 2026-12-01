@@ -3,8 +3,8 @@
 The full user and developer guide. For an overview, screenshots and per-platform
 installation, see the [README](../README.md).
 
-**ForgeM** is a free, open-source (MIT) desktop IDE for **Arm Cortex-M**
-microcontrollers for Linux, macOS and Windows, written in Python 3 and PySide6 (Qt 6).
+**ForgeM** is a free, open-source (MIT) embedded systems engineering platform. Today it
+covers **Arm Cortex-M** firmware on Linux, macOS and Windows, written in Python 3 and PySide6 (Qt 6).
 
 It drives only open tools and public formats:
 

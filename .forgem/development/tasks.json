@@ -124,15 +124,19 @@
    "id": "ID-01",
    "title": "Product identity: Open Embedded Systems Engineering Platform",
    "section": "§1",
-   "status": "DESIGNED",
+   "status": "IMPLEMENTED",
    "priority": "P0",
    "subsystem": "product",
    "acceptance": [
     "README, About, start page, app metadata, Debian package, desktop entry, docs home and GitHub description use the new identity",
     "No claim of an unimplemented studio"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started",
+    "offscreen start page 1100/760 px dark+light",
+    "106 identity/UI/CLI/docs tests pass"
+   ],
+   "notes": "GitHub repository description is updated at push time. Roadmap studios are named only as roadmap items."
   },
   {
    "id": "AUD-01",

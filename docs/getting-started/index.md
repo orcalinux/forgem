@@ -3,9 +3,10 @@ description: Install ForgeM, choose a toolchain and build a real Cortex-M projec
 ---
 # Get started
 
-ForgeM is an independent, MIT-licensed desktop IDE for Arm Cortex-M firmware.
-It brings editing, GCC builds, GDB debugging and engineering views into one
-workspace. You can begin with a simulator; a physical board is optional.
+ForgeM is an independent, MIT-licensed embedded systems engineering platform.
+For Arm Cortex-M firmware it brings editing, GCC builds, GDB debugging, simulation
+and engineering views into one workspace. You can begin with a simulator; a physical
+board is optional.
 
 <div class="grid cards" markdown>
 

@@ -4,8 +4,9 @@
 
 # ForgeM
 
-**The open-source, cross-platform IDE for Arm Cortex-M.**<br>
-Edit, build, flash, debug and simulate firmware from one window on Linux, macOS and Windows.
+**Open Embedded Systems Engineering Platform**<br>
+**Build. Simulate. Debug. Verify. Engineer.**<br>
+Firmware editing, builds, flashing, debugging, simulation and analysis for Arm Cortex-M in one MIT-licensed desktop application.
 
 [![CI](https://github.com/orcalinux/forgem/actions/workflows/ci.yml/badge.svg)](https://github.com/orcalinux/forgem/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4E5CEB.svg)](LICENSE)
@@ -23,8 +24,12 @@ Edit, build, flash, debug and simulate firmware from one window on Linux, macOS 
 
 ## Why ForgeM
 
-Keil µVision is a capable embedded IDE, but it runs only on Windows and it is proprietary.
-ForgeM is an independent, MIT-licensed alternative for the same everyday workflow:
+ForgeM is an original, open-source engineering platform for embedded systems. Its goal is one coherent desktop
+environment for firmware development, debugging, virtual hardware, simulation, instrumentation and verification,
+built on open tools rather than locked to one vendor.
+
+**What exists today** is a complete Arm Cortex-M firmware workflow. Larger studios (virtual hardware lab, RTOS trace,
+HDL co-simulation, electronics) are on the [roadmap](docs/development/MASTER_ROADMAP.md) and are not part of this release.
 
 - **Runs where you work.** One Python/Qt 6 application for Linux, macOS and Windows.
 - **Brings your projects with it.** Import your existing `.uvprojx` projects in one step.
@@ -32,17 +37,18 @@ ForgeM is an independent, MIT-licensed alternative for the same everyday workflo
 - **No board needed to start.** Run and debug firmware in the Renode or QEMU simulator, including a FreeRTOS example.
 - **Scriptable.** Build, flash, import, check and simulate from a headless CLI, ready for CI pipelines.
 
-ForgeM is not affiliated with Arm. It contains no code, artwork or files from Keil or any other commercial IDE.
+ForgeM is not affiliated with Arm. It contains no code, artwork or files from Keil or any other commercial IDE;
+Keil compatibility (project import, CMSIS-Packs) is one feature, not the product's definition.
 
 ## Features
 
 | | |
 |---|---|
-| **Editor** | Syntax highlighting, code completion (`Ctrl+Space`), go to definition (`F12` / `Ctrl+click`), in-editor find and replace with regex and selection scope, editor zoom, a shared gutter whose marker lanes never shift the source, embedded file-type icons, variable values on hover while debugging |
+| **Editor** | Syntax highlighting, code completion (`Ctrl+Space`), go to definition (`F12` / `Ctrl+click`), in-editor find and replace with regex and selection scope, code folding, a minimap, multiple cursors (`Alt+click`, `Alt+J`), editor zoom, a shared gutter whose marker lanes never shift the source, embedded file-type icons, variable values on hover while debugging |
 | **Search** | Find in Files and Replace in Files with include/exclude patterns, build-output exclusions, a replacement preview and cancellation |
 | **Build** | `arm-none-eabi-gcc` with Debug and Release targets, parallel builds, clickable errors, Flash and RAM usage after every build, GNU Makefile export |
 | **Flash** | OpenOCD or pyOCD: download, erase, verify, reset (ST-LINK, CMSIS-DAP/DAPLink, J-Link and more, through those tools) |
-| **Debug** | GDB/MI: run, halt, step into, over and out, Run to Cursor, call stack, core registers, memory; Variables inspector with Autos, Arguments, Locals, Watches and a searchable Globals & Statics catalogue |
+| **Debug** | GDB/MI: run, halt, step into, over and out, Run to Cursor, call stack, core registers, memory; Disassembly with interleaved source and instruction stepping; Variables inspector with Autos, Arguments, Locals, Watches and a searchable Globals & Statics catalogue |
 | **Breakpoints** | Dockable Breakpoints panel with counters; enable/disable without losing settings; conditions, ignore counts, function, address and temporary breakpoints; hardware breakpoints and watchpoints where the debugger accepts them; saved per project |
 | **Peripherals** | CMSIS-SVD register and bit-field view, read live while halted |
 | **RTOS** | FreeRTOS task snapshots with state, priority and stack estimates, plus RTOS Live Graphs of sampled running-task observations (not CPU utilization or a scheduler trace) |

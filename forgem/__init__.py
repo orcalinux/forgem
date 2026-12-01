@@ -1,4 +1,4 @@
-"""ForgeM - an open-source IDE for ARM Cortex-M microcontrollers.
+"""ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M today).
 
 The package is split into layers so that everything except ``forgem.ui`` can be
 used (and unit-tested) without Qt:

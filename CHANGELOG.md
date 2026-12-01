@@ -2,6 +2,12 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- New product identity: **ForgeM — Open Embedded Systems Engineering Platform**
+  ("Build. Simulate. Debug. Verify. Engineer."). README, About, start page, CLI help,
+  package metadata, desktop entry and documentation home use it. Today's scope is
+  still Arm Cortex-M firmware; the wider studios are roadmap items, not features.
+- About: closing ForgeM while the About dialog's version probes ran printed a
+  Python traceback. Late probe results are now ignored.
 - Disassembly panel (**View → Disassembly**): the halted function's instructions with
   their source lines, the program counter marked, and Step Into / Step Over Instruction
   (also in the **Debug** menu). Selecting an outer Call Stack frame marks its return

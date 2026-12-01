@@ -4,7 +4,7 @@ Layout (all ForgeM's own design)::
 
     ┌──────────────────────────── hero banner ─────────────────────────────┐
     │  logo  ForgeM                                  GCC ✓  GDB ✓  Sim ✓     │
-    │        Open-source IDE for Arm Cortex-M                                │
+    │        Open Embedded Systems Engineering Platform                      │
     └────────────────────────────────────────────────────────────────────────┘
     Get started                              Recent projects   [search…]
     ┌──────────┐ ┌──────────┐                ┌─────────────────────────────┐
@@ -90,8 +90,10 @@ class Banner(QWidget):
         logo.setPixmap(icon("logo_mark").pixmap(72, 72))
         title = QLabel(f"{APP_NAME}")
         title.setObjectName("bannerTitle")
-        sub = QLabel("Open-source IDE for Arm Cortex-M  ·  build · flash · debug · simulate")
+        sub = QLabel("Open Embedded Systems Engineering Platform")
         sub.setObjectName("bannerSub")
+        motto = QLabel("Build · Simulate · Debug · Verify · Engineer")
+        motto.setObjectName("bannerSub")
         ver = QLabel(f"v{__version__}")
         ver.setObjectName("bannerChip")
         text = QVBoxLayout()
@@ -103,6 +105,7 @@ class Banner(QWidget):
         text.addStretch(1)
         text.addLayout(row)
         text.addWidget(sub)
+        text.addWidget(motto)
         text.addStretch(1)
         self.status = QHBoxLayout()
         self.status.setSpacing(SPACE["sm"])

@@ -64,8 +64,8 @@ class AboutDialog(QDialog):
         head.addWidget(logo)
         head.addLayout(head_text, 1)
 
-        body = QLabel("An open-source IDE for Arm Cortex-M microcontrollers: edit, build, program, "
-                      "debug and simulate firmware from one window.")
+        body = QLabel("Open Embedded Systems Engineering Platform. Build, simulate, debug and verify "
+                      "Arm Cortex-M firmware from one window.")
         body.setObjectName("aboutBody")
         body.setWordWrap(True)
 

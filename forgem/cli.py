@@ -325,7 +325,8 @@ def cmd_gui(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="forgem", description="ForgeM - open-source IDE for ARM Cortex-M")
+    ap = argparse.ArgumentParser(prog="forgem",
+                                 description="ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)")
     ap.add_argument("--version", action="version", version=f"ForgeM {__version__}")
     ap.add_argument("--screenshot", metavar="PNG", help="open the IDE, save a picture of the window and exit")
     sub = ap.add_subparsers(dest="command")

@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=ForgeM
-GenericName=Embedded Development Environment
-Comment=Edit, build, flash, debug and simulate Arm Cortex-M firmware
+GenericName=Embedded Systems Engineering Platform
+Comment=Build, simulate, debug and verify Arm Cortex-M firmware
 Exec=forgem %f
 Icon=forgem
 Terminal=false

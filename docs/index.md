@@ -1,6 +1,6 @@
 ---
 title: ForgeM Documentation
-description: Learn to build, flash, debug, simulate and analyze Arm Cortex-M firmware with ForgeM.
+description: ForgeM, the open embedded systems engineering platform. Build, simulate, debug and verify Arm Cortex-M firmware.
 hide:
   - navigation
   - toc
@@ -17,7 +17,8 @@ search:
 
 <h1>Firmware work, end to end.</h1>
 
-ForgeM is an open-source desktop IDE for Arm Cortex-M. Write C and assembly, build with
+ForgeM is an open embedded systems engineering platform: **Build. Simulate. Debug. Verify.
+Engineer.** Today it covers Arm Cortex-M firmware. Write C and assembly, build with
 GCC, program a board, debug through GDB, run in Renode or QEMU, and watch variables
 change while the firmware runs. Linux is the primary platform and has a Debian package.
 ForgeM is designed to run from source on macOS and Windows too; see the

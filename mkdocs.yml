@@ -2,7 +2,7 @@
 # The generated site (documentation-site/) is bundled with the application and opened
 # offline by the Help Center; nothing on it may load from the network.
 site_name: ForgeM Documentation
-site_description: User guide, tutorials and reference for ForgeM, an open-source IDE for Arm Cortex-M firmware.
+site_description: User guide, tutorials and reference for ForgeM, the open embedded systems engineering platform. Build, simulate, debug and verify Arm Cortex-M firmware.
 site_author: ForgeM contributors
 copyright: Copyright &copy; 2026 ForgeM contributors &middot; MIT License
 docs_dir: docs

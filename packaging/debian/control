@@ -12,7 +12,7 @@ Architecture: all
 Depends: python3 (>= 3.10), python3-pyside6.qtcore (>= 6.5), python3-pyside6.qtgui (>= 6.5), python3-pyside6.qtwidgets (>= 6.5), python3-pyside6.qtsvg (>= 6.5), python3-pyside6.qtquick (>= 6.5), python3-pyside6.qtquickwidgets (>= 6.5), python3-pyside6.qtwebenginecore (>= 6.5), python3-pyside6.qtwebenginewidgets (>= 6.5)
 Recommends: gcc-arm-none-eabi, binutils-arm-none-eabi, libnewlib-arm-none-eabi, gdb-multiarch, openocd
 Suggests: python3-pyocd, qemu-system-arm, libstdc++-arm-none-eabi-newlib
-Description: Integrated development environment for Arm Cortex-M firmware
+Description: Open embedded systems engineering platform for Arm Cortex-M
  ForgeM combines source editing, GCC builds, GDB/MI debugging, CMSIS-SVD
  inspection, sampled variable visualization and static ELF analysis.
  .

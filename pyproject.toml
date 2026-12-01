@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "forgem"
 version = "0.4.0"
-description = "ForgeM - an open-source, cross-platform desktop IDE for Arm Cortex-M microcontrollers (GCC, GDB, OpenOCD, pyOCD)"
+description = "ForgeM - Open Embedded Systems Engineering Platform: build, simulate, debug and verify Arm Cortex-M firmware (GCC, GDB, OpenOCD, pyOCD, Renode, QEMU)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

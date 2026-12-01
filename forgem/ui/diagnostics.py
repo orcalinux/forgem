@@ -31,13 +31,22 @@ class ToolDiagnostics(QObject):
                 timer.start()
 
     def _error(self, name, process, error) -> None:
+        if self._stopped:
+            return
         if error == QProcess.FailedToStart:
             self.versions[name] = "Detected; version unavailable (could not start)"
             self.changed.emit()
 
     def _finished(self, name, process, timer, code) -> None:
-        timer.stop()
-        raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+        if self._stopped:
+            return
+        try:
+            timer.stop()
+            raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+        except RuntimeError:
+            # The owner is being destroyed and QProcess reports the kill from its destructor.
+            self._stopped = True
+            return
         lines = [line.strip() for line in raw.splitlines() if line.strip()]
         self.versions[name] = (lines[0][:240] if code == 0 and lines
                                else "Detected; version unavailable (timeout or unsuccessful response)")
