@@ -2,6 +2,8 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Minimap beside the scroll bar: syntax colours, click and drag navigation, marks for
+  breakpoints, problems and the execution line. **View → Minimap** turns it off.
 - Code folding: braces, block comments, preprocessor sections and regions fold from a
   new gutter lane, **Edit → Folding**, the context menu or the keyboard. Folding never
   edits the file; Go to Line, search and the execution point unfold what hides them.

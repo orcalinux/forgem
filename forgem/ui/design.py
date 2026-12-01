@@ -32,6 +32,7 @@ SIZE = {
     "control_h": 28,        # buttons, inputs, combo boxes
     "control_h_sm": 24,     # compact controls inside panels (analyzer, filters)
     "row_h": 24,            # tree/table rows
+    "minimap_w": 88,        # editor minimap
     "tab_h": 35,            # editor tab strip (dock headers and tab strips match it)
     "panel_tab_h": 35,      # dock / bottom-panel tab strips
     "dock_header_h": 35,    # title row of a panel that stands alone

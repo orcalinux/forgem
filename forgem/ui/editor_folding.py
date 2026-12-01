@@ -291,5 +291,5 @@ class Folding:
         self.editor.viewport().update()
         self.editor.gutter.update()
         self.editor.updateGeometry()
-        if hasattr(self.editor, "minimap") and self.editor.minimap is not None:
-            self.editor.minimap.schedule()
+        if self.editor.minimap is not None:
+            self.editor.minimap.invalidate()

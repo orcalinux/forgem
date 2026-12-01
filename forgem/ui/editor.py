@@ -34,6 +34,7 @@ from forgem.ui.highlighter import CodeHighlighter, language_for
 from forgem.ui.icons import file_icon, icon
 from forgem.ui.gutter import geometry as gutter_geometry, paint_breakpoint, paint_fold_marker
 from forgem.ui.editor_folding import Folding
+from forgem.ui.minimap import Minimap, minimap_width
 
 class EditorOptions:
     """Editing and display behaviour every open editor follows (Preferences > Editor).
@@ -50,6 +51,7 @@ class EditorOptions:
         self.highlight_current_line = True
         self.indent_guides = True
         self.match_brackets = True
+        self.minimap = True
         self.cursor_width = 2
         self.hover_info = True
         self.debug_hover_values = True
@@ -68,6 +70,7 @@ class EditorOptions:
         return cls(insert_spaces=s.editor_insert_spaces, auto_indent=s.editor_auto_indent,
                    highlight_current_line=s.editor_highlight_current_line,
                    indent_guides=s.editor_indent_guides, match_brackets=s.editor_match_brackets,
+                   minimap=s.editor_minimap,
                    cursor_width=s.editor_cursor_width, hover_info=s.editor_hover_info,
                    debug_hover_values=s.debug_hover_values, auto_completion=s.editor_auto_completion,
                    completion_delay=s.editor_completion_delay, line_endings=s.editor_line_endings,
@@ -261,7 +264,6 @@ class CodeEditor(QPlainTextEdit):
         self.setFrameShape(QPlainTextEdit.NoFrame)
         self.gutter = _Gutter(self)
         self.highlighter = CodeHighlighter(self.document(), language_for(path))
-        self.minimap = None
         self.folding = Folding(self)
         self._fold_timer = QTimer(self)
         self._fold_timer.setSingleShot(True)
@@ -274,6 +276,7 @@ class CodeEditor(QPlainTextEdit):
         self.cursorPositionChanged.connect(self.refresh_selections)
         self.document().contentsChange.connect(self._on_contents_change)
         self.document().modificationChanged.connect(self.modifiedChanged)
+        self.minimap = Minimap(self)
         self._update_gutter_width()
         self.refresh_selections()
 
@@ -332,6 +335,7 @@ class CodeEditor(QPlainTextEdit):
         self.setCursorWidth(max(1, min(4, int(options.cursor_width))))
         self._complete_timer.setInterval(max(0, int(options.completion_delay)))
         self.refresh_selections()
+        self._update_gutter_width()
         self.viewport().update()
 
     def indent_unit(self) -> str:
@@ -424,6 +428,7 @@ class CodeEditor(QPlainTextEdit):
         self.highlighter.rehighlight()
         self.refresh_selections()
         self.gutter.update()
+        self.minimap.invalidate()
 
     def set_search_highlights(self, ranges, current: int = -1) -> None:
         """Transient search overlays; never part of the document or its undo history."""
@@ -440,10 +445,23 @@ class CodeEditor(QPlainTextEdit):
 
     def _update_gutter_width(self, *_args) -> None:
         width = self.gutter_width()
-        if self.viewportMargins().left() != width:
-            self.setViewportMargins(width, 0, 0, 0)
+        right = minimap_width(self) if self.options.minimap and self.minimap is not None else 0
+        margins = self.viewportMargins()
+        if (margins.left(), margins.right()) != (width, right):
+            self.setViewportMargins(width, 0, right, 0)
         cr = self.contentsRect()
         self.gutter.setGeometry(QRect(cr.left(), cr.top(), width, cr.height()))
+        self._place_minimap(right)
+
+    def _place_minimap(self, width: int) -> None:
+        """Between the text and the vertical scroll bar, as tall as the text."""
+        if self.minimap is None:
+            return
+        self.minimap.setVisible(width > 0)
+        if width:
+            view = self.viewport().geometry()
+            self.minimap.setGeometry(view.right() + 1, view.top(), width, view.height())
+            self.minimap.update()
 
     def _update_gutter(self, rect: QRect, dy: int) -> None:
         if dy:
@@ -455,8 +473,7 @@ class CodeEditor(QPlainTextEdit):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        cr = self.contentsRect()
-        self.gutter.setGeometry(QRect(cr.left(), cr.top(), self.gutter_width(), cr.height()))
+        self._update_gutter_width()
 
     def line_at_y(self, y: float) -> int:
         block = self.firstVisibleBlock()
@@ -533,7 +550,7 @@ class CodeEditor(QPlainTextEdit):
             return
         on = line not in self.breakpoints
         (self.breakpoints.add if on else self.breakpoints.discard)(line)
-        self.gutter.update()
+        self._markers_changed()
         self.breakpointToggled.emit(self.path, line, on)
 
     def set_breakpoints(self, lines: set[int], *, from_manager: bool = False) -> None:
@@ -541,18 +558,23 @@ class CodeEditor(QPlainTextEdit):
             self.breakpoint_manager.set_source_lines(self.path, set(lines))
             return
         self.breakpoints = set(lines)
+        self._markers_changed()
+
+    def _markers_changed(self) -> None:
+        """Breakpoints, diagnostics or the execution point moved: repaint where they show."""
         self.gutter.update()
+        self.minimap.update()
 
     def set_diagnostics(self, diags: list[tuple[int, str, str]]) -> None:
         self.diagnostics = list(diags)
         self.refresh_selections()
-        self.gutter.update()
+        self._markers_changed()
 
     def set_exec_line(self, line: int) -> None:
         self.exec_line = line
         self.reveal_line(line)
         self.refresh_selections()
-        self.gutter.update()
+        self._markers_changed()
         if line:
             self.go_to_line(line, focus=False)
 
@@ -580,7 +602,7 @@ class CodeEditor(QPlainTextEdit):
     def _map_breakpoints(self, mapping: dict) -> None:
         self.breakpoints = {mapping.get(b, b) for b in self.breakpoints if mapping.get(b, b)}
         self.breakpointsRemapped.emit(self.path, mapping)
-        self.gutter.update()
+        self._markers_changed()
 
     def refresh_selections(self) -> None:
         """Current-line, execution-line and diagnostic underline highlights."""

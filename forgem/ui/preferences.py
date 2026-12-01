@@ -114,6 +114,8 @@ CATEGORIES: tuple[Category, ...] = (
         Pref("editor_match_brackets", "Highlight matching brackets",
              "With the cursor beside a bracket, its partner is highlighted.", "bool", "Display",
              keywords="braces parentheses"),
+        Pref("editor_minimap", "Minimap", "A miniature of the file beside the scroll bar; click or drag it "
+             "to scroll. It gives way in narrow editors.", "bool", "Display", keywords="overview map"),
         Pref("editor_cursor_width", "Cursor width", "Width of the text cursor.", "number", "Display", 1, 4, 1,
              " px", keywords="caret"),
         Pref("editor_auto_completion", "Suggest while typing",

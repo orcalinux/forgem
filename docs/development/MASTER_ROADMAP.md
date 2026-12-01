@@ -8,10 +8,10 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | Status | Tasks |
 |---|---|
 | DISCOVERED | 40 |
-| DESIGNED | 4 |
+| DESIGNED | 3 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 1 |
-| VERIFIED | 4 |
+| VERIFIED | 5 |
 
 ## Rules
 
@@ -25,7 +25,6 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DISCOVERED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | — |
 | ID-01 | P0 | DESIGNED | Product identity: Open Embedded Systems Engineering Platform | §1 | — |
-| USER-03 | P0 | DESIGNED | Editor minimap | user 2026-12-01 / §18 | — |
 | USER-04 | P0 | DESIGNED | Multi-cursor editing | user 2026-12-01 / §18 | — |
 | USER-05 | P0 | DESIGNED | Disassembly view | user 2026-12-01 / §17 | — |
 | ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
@@ -87,6 +86,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | tests/test_task_queue.py; scripts/task_queue.py check |
 | USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
 | USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
+| USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
 
 ## Acceptance criteria
@@ -107,11 +107,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### USER-03 — Editor minimap
 
-- [ ] Scaled document overview with syntax colours and visible-range indicator
-- [ ] Click and drag scroll the editor
-- [ ] Preference to show or hide it, applied live
-- [ ] Rendering is cached and rebuilt off keystrokes
-- [ ] Tests and a real render
+- [x] Scaled document overview with syntax colours and visible-range indicator
+- [x] Click and drag scroll the editor
+- [x] Preference to show or hide it, applied live
+- [x] Rendering is cached and rebuilt off keystrokes
+- [x] Tests and a real render
 
 ### USER-04 — Multi-cursor editing
 

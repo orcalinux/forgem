@@ -86,6 +86,8 @@ class Settings:
     editor_highlight_current_line: bool = True
     editor_indent_guides: bool = True
     editor_match_brackets: bool = True
+    #: A miniature of the file beside the scroll bar.
+    editor_minimap: bool = True
     #: Text cursor width in pixels (1-4).
     editor_cursor_width: int = 2
     #: Hover a name for its declaration and documentation.

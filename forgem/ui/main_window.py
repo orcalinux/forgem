@@ -471,6 +471,10 @@ class MainWindow(QMainWindow):
                               "Show spaces and tabs as faint marks")
         self.a_whitespace.setCheckable(True)
         self.a_whitespace.setChecked(self.settings.editor_show_whitespace)
+        self.a_minimap = A("&Minimap", self._set_minimap, None, "panel_right",
+                           "Show a miniature of the file beside the scroll bar")
+        self.a_minimap.setCheckable(True)
+        self.a_minimap.setChecked(self.settings.editor_minimap)
         self.a_zoom_in = A("Zoom &In", self.editors.zoom_in, "Ctrl++", "zoom_in",
                            "Increase the source editor font size")
         self.a_zoom_in.setShortcuts([QKeySequence("Ctrl++"), QKeySequence("Ctrl+=")])
@@ -576,7 +580,7 @@ class MainWindow(QMainWindow):
             "View": ("view", "workspace", {
                 "theme": "settings", "reset_layout": "layout_reset", "commands": "command",
                 "zoom_in": "zoom_in", "zoom_out": "zoom_out", "zoom_reset": "zoom_reset",
-                "word_wrap": "wrap", "whitespace": "whitespace"}),
+                "word_wrap": "wrap", "whitespace": "whitespace", "minimap": "panel_right"}),
             "Tools": ("tools", "getting-started", {
                 "settings": "settings", "packs": "pack", "tools": "tools", "install_sim": "simulate",
                 "check": "ok", "check_board": "download", "shortcuts": "keyboard"}),
@@ -676,6 +680,7 @@ class MainWindow(QMainWindow):
         menu_section(vm, "Editor")
         vm.addAction(self.a_word_wrap)
         vm.addAction(self.a_whitespace)
+        vm.addAction(self.a_minimap)
         menu_section(vm, "Layout")
         vm.addAction(self.a_reset_layout)
         from forgem.ui.widgets import ensure_menu_check
@@ -1711,6 +1716,7 @@ class MainWindow(QMainWindow):
         s = self.settings
         self.editors.apply_settings(s.editor_font_family, s.editor_font_size, s.tab_width, s.editor_zoom)
         self.editors.set_options(EditorOptions.from_settings(s))
+        self.a_minimap.setChecked(s.editor_minimap)
         if s.editor_word_wrap != old.editor_word_wrap:
             self.a_word_wrap.setChecked(s.editor_word_wrap)
             self.editors.set_word_wrap(s.editor_word_wrap)
@@ -1796,6 +1802,12 @@ class MainWindow(QMainWindow):
     def _set_show_whitespace(self, on: bool) -> None:
         self.editors.set_show_whitespace(on)
         self.settings.editor_show_whitespace = bool(on)
+        self.settings.save()
+
+    def _set_minimap(self, on: bool) -> None:
+        from forgem.ui.editor import EditorOptions
+        self.settings.editor_minimap = bool(on)
+        self.editors.set_options(EditorOptions.from_settings(self.settings))
         self.settings.save()
 
     def _tool_pills(self) -> list[tuple[str, bool]]:

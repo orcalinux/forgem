@@ -62,6 +62,16 @@ Folding only hides lines. It does not change the file, its modified mark or Undo
 Go to Line, Find, a search result and the debugger's execution line unfold whatever
 hides them. Folds are not saved: reopening a file shows it unfolded.
 
+## Minimap
+
+The strip beside the scroll bar shows the file in miniature, in its syntax colours.
+The shaded slider is the part on screen. **Click** to jump there, **drag** the slider to
+scroll, or use the mouse wheel over it. Breakpoints show as a red tick; errors,
+warnings and the execution line as a coloured band. Folded lines are left out.
+
+Turn it off with **View → Minimap** or **Preferences → Editor → Minimap**. It also hides
+by itself when the editor is too narrow to show about 48 columns of code beside it.
+
 ## Inspect and navigate
 
 Right-click a source variable or selection to add a watch, request a plot or inspect
