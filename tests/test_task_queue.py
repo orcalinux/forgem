@@ -87,6 +87,14 @@ def test_verification_is_bound_to_source_contents_and_can_be_stale(tmp_path):
     assert "Verification STALE" in task_queue.render(data)
 
 
+def test_windows_line_endings_do_not_make_a_verification_stale(tmp_path):
+    data = verified_registry(tmp_path)
+    (tmp_path / "source.py").write_bytes(b"original\r\n")
+    assert task_queue.problems(data, tmp_path) == []
+    (tmp_path / "source.py").write_bytes(b"original \r\n")
+    assert any("stale verification" in error for error in task_queue.problems(data, tmp_path))
+
+
 def test_commit_bound_run_needs_a_manifest_to_be_current(tmp_path):
     data = verified_registry(tmp_path)
     run = data["verification_runs"]["test-run"]

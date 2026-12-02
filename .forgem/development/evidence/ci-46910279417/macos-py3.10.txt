@@ -1,0 +1,1059 @@
+﻿2026-12-02T15:15:17.1657600Z Current runner version: '2.338.2'
+2026-12-02T15:15:17.1674610Z ##[group]Runner Image Provisioner
+2026-12-02T15:15:17.1675210Z Hosted Compute Agent
+2026-12-02T15:15:17.1675620Z Version: 20261111.635
+2026-12-02T15:15:17.1676110Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T15:15:17.1676590Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T15:15:17.1677040Z Worker ID: {907d41ba-a0de-4d6d-811c-4917e4e8f73a}
+2026-12-02T15:15:17.1677520Z Region: westus
+2026-12-02T15:15:17.1677870Z Cloud: MacCloud
+2026-12-02T15:15:17.1678270Z ##[endgroup]
+2026-12-02T15:15:17.1679210Z ##[group]Operating System
+2026-12-02T15:15:17.1679600Z macOS
+2026-12-02T15:15:17.1679920Z 26.7.2
+2026-12-02T15:15:17.1680240Z 25G332
+2026-12-02T15:15:17.1680560Z ##[endgroup]
+2026-12-02T15:15:17.1680910Z ##[group]Runner Image
+2026-12-02T15:15:17.1681290Z Image: macos-26-arm64
+2026-12-02T15:15:17.1681670Z Version: 20261123.0526.1
+2026-12-02T15:15:17.1682500Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261123.0526/images/macos/macos-26-arm64-Readme.md
+2026-12-02T15:15:17.1683620Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261123.0526
+2026-12-02T15:15:17.1684280Z ##[endgroup]
+2026-12-02T15:15:17.1685710Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T15:15:17.1686910Z Contents: read
+2026-12-02T15:15:17.1687270Z Metadata: read
+2026-12-02T15:15:17.1687610Z Packages: read
+2026-12-02T15:15:17.1687960Z ##[endgroup]
+2026-12-02T15:15:17.1689290Z Secret source: Actions
+2026-12-02T15:15:17.1689840Z Cache mode: write
+2026-12-02T15:15:17.1690260Z Prepare workflow directory
+2026-12-02T15:15:17.1990950Z Prepare all required actions
+2026-12-02T15:15:17.2080910Z Getting action download info
+2026-12-02T15:15:17.4676980Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-02T15:15:17.7852280Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-02T15:15:18.1353820Z Complete job name: macos-latest · Python 3.10
+2026-12-02T15:15:18.1892680Z ##[group]Run actions/checkout@v4
+2026-12-02T15:15:18.1893290Z with:
+2026-12-02T15:15:18.1893680Z   repository: orcalinux/forgem
+2026-12-02T15:15:18.1896510Z   token: ***
+2026-12-02T15:15:18.1896850Z   ssh-strict: true
+2026-12-02T15:15:18.1897200Z   ssh-user: git
+2026-12-02T15:15:18.1897590Z   persist-credentials: true
+2026-12-02T15:15:18.1897990Z   clean: true
+2026-12-02T15:15:18.1898350Z   sparse-checkout-cone-mode: true
+2026-12-02T15:15:18.1898770Z   fetch-depth: 1
+2026-12-02T15:15:18.1899120Z   fetch-tags: false
+2026-12-02T15:15:18.1899480Z   show-progress: true
+2026-12-02T15:15:18.1899840Z   lfs: false
+2026-12-02T15:15:18.1900180Z   submodules: false
+2026-12-02T15:15:18.1900550Z   set-safe-directory: true
+2026-12-02T15:15:18.1900950Z   allow-unsafe-pr-checkout: false
+2026-12-02T15:15:18.1901470Z env:
+2026-12-02T15:15:18.1901820Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T15:15:18.1902300Z   PYTHONUTF8: 1
+2026-12-02T15:15:18.1902650Z ##[endgroup]
+2026-12-02T15:15:18.5746930Z Syncing repository: orcalinux/forgem
+2026-12-02T15:15:18.5748350Z ##[group]Getting Git version info
+2026-12-02T15:15:18.5748900Z Working directory is '/Users/runner/work/forgem/forgem'
+2026-12-02T15:15:18.5749770Z [command]/opt/homebrew/bin/git version
+2026-12-02T15:15:18.5976380Z git version 2.56.1
+2026-12-02T15:15:18.5990470Z ##[endgroup]
+2026-12-02T15:15:18.5996890Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/1940c292-d387-434b-9f6f-8ab18bf48278/.gitconfig'
+2026-12-02T15:15:18.6003500Z Temporarily overriding HOME='/Users/runner/work/_temp/1940c292-d387-434b-9f6f-8ab18bf48278' before making global git config changes
+2026-12-02T15:15:18.6004760Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:15:18.6006840Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/forgem/forgem
+2026-12-02T15:15:18.6107210Z Deleting the contents of '/Users/runner/work/forgem/forgem'
+2026-12-02T15:15:18.6110200Z ##[group]Initializing the repository
+2026-12-02T15:15:18.6113020Z [command]/opt/homebrew/bin/git init /Users/runner/work/forgem/forgem
+2026-12-02T15:15:18.7095590Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T15:15:18.7098680Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T15:15:18.7101230Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T15:15:18.7102730Z hint: call:
+2026-12-02T15:15:18.7104090Z hint:
+2026-12-02T15:15:18.7105300Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T15:15:18.7105900Z hint:
+2026-12-02T15:15:18.7106390Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T15:15:18.7108110Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T15:15:18.7109500Z hint:
+2026-12-02T15:15:18.7110170Z hint: 	git branch -m <name>
+2026-12-02T15:15:18.7110740Z hint:
+2026-12-02T15:15:18.7111430Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T15:15:18.7116340Z Initialized empty Git repository in /Users/runner/work/forgem/forgem/.git/
+2026-12-02T15:15:18.7130960Z [command]/opt/homebrew/bin/git remote add origin https://github.com/orcalinux/forgem
+2026-12-02T15:15:18.7226100Z ##[endgroup]
+2026-12-02T15:15:18.7227060Z ##[group]Disabling automatic garbage collection
+2026-12-02T15:15:18.7228860Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-02T15:15:18.7300060Z ##[endgroup]
+2026-12-02T15:15:18.7300750Z ##[group]Setting up auth
+2026-12-02T15:15:18.7307540Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:15:18.7381180Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:15:18.8528580Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:15:18.8599810Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:15:18.9322880Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T15:15:18.9382650Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T15:15:19.0157410Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T15:15:19.0217200Z ##[endgroup]
+2026-12-02T15:15:19.0218150Z ##[group]Fetching the repository
+2026-12-02T15:15:19.0222760Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6d618fd704be80b9d0f49a0c764f957f7cf1d050:refs/remotes/origin/main
+2026-12-02T15:15:22.7605510Z From https://github.com/orcalinux/forgem
+2026-12-02T15:15:22.7607130Z  * [new ref]         6d618fd704be80b9d0f49a0c764f957f7cf1d050 -> origin/main
+2026-12-02T15:15:22.7609600Z ##[endgroup]
+2026-12-02T15:15:22.7610270Z ##[group]Determining the checkout info
+2026-12-02T15:15:22.7610990Z ##[endgroup]
+2026-12-02T15:15:22.7614380Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-02T15:15:22.7714510Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T15:15:22.7788470Z ##[group]Checking out the ref
+2026-12-02T15:15:22.7791710Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T15:15:22.9826410Z Switched to a new branch 'main'
+2026-12-02T15:15:22.9832360Z branch 'main' set up to track 'origin/main'.
+2026-12-02T15:15:22.9842290Z ##[endgroup]
+2026-12-02T15:15:22.9985680Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-02T15:15:23.0101030Z 6d618fd704be80b9d0f49a0c764f957f7cf1d050
+2026-12-02T15:15:23.0490790Z ##[group]Run actions/setup-python@v5
+2026-12-02T15:15:23.0491200Z with:
+2026-12-02T15:15:23.0491470Z   python-version: 3.10
+2026-12-02T15:15:23.0491690Z   cache: pip
+2026-12-02T15:15:23.0491930Z   check-latest: false
+2026-12-02T15:15:23.0494680Z   token: ***
+2026-12-02T15:15:23.0494990Z   update-environment: true
+2026-12-02T15:15:23.0495260Z   allow-prereleases: false
+2026-12-02T15:15:23.0495520Z   freethreaded: false
+2026-12-02T15:15:23.0495750Z env:
+2026-12-02T15:15:23.0496010Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T15:15:23.0496330Z   PYTHONUTF8: 1
+2026-12-02T15:15:23.0496550Z ##[endgroup]
+2026-12-02T15:15:23.2556170Z ##[group]Installed versions
+2026-12-02T15:15:23.2622420Z Version 3.10 was not found in the local cache
+2026-12-02T15:15:23.3156770Z (node:1112) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T15:15:23.3194690Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T15:15:24.6255070Z Version 3.10 is available for downloading
+2026-12-02T15:15:24.6256140Z Download from "https://github.com/actions/python-versions/releases/download/3.10.11-11114431484/python-3.10.11-darwin-arm64.tar.gz"
+2026-12-02T15:15:25.3593780Z Extract downloaded archive
+2026-12-02T15:15:25.3798440Z [command]/usr/bin/tar xz -C /Users/runner/work/_temp/46de7c52-7f48-416f-8aa2-c64d13249d2b -f /Users/runner/work/_temp/c46d7f17-6a1e-4cbb-8e2a-b29d80c5ac11
+2026-12-02T15:15:25.4889000Z Execute installation script
+2026-12-02T15:15:25.5203870Z Check if Python hostedtoolcache folder exist...
+2026-12-02T15:15:25.5278390Z Install Python binaries from prebuilt package
+2026-12-02T15:15:41.3865930Z installer: Package name is Python
+2026-12-02T15:15:41.3874480Z installer: Upgrading at base path /
+2026-12-02T15:15:41.3874930Z installer: The upgrade was successful.
+2026-12-02T15:15:41.3901660Z Create hostedtoolcach symlinks (Required for the backward compatibility)
+2026-12-02T15:15:41.3907510Z Create Python 3.10.11 folder
+2026-12-02T15:15:41.4238710Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-02T15:15:41.4429810Z Upgrading pip...
+2026-12-02T15:15:42.8769360Z Looking in links: /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/tmpp4wjat67
+2026-12-02T15:15:42.8772610Z Requirement already satisfied: setuptools in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (65.5.0)
+2026-12-02T15:15:42.8776140Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (23.0.1)
+2026-12-02T15:15:43.3126850Z Collecting pip
+2026-12-02T15:15:43.3453820Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-02T15:15:43.3852350Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 51.8 MB/s eta 0:00:00
+2026-12-02T15:15:43.3852780Z 
+2026-12-02T15:15:43.4111080Z Installing collected packages: pip
+2026-12-02T15:15:43.4111600Z Attempting uninstall: pip
+2026-12-02T15:15:43.4113710Z Found existing installation: pip 23.0.1
+2026-12-02T15:15:43.5157390Z Uninstalling pip-23.0.1:
+2026-12-02T15:15:43.7356530Z Successfully uninstalled pip-23.0.1
+2026-12-02T15:15:44.4172200Z Successfully installed pip-26.3
+2026-12-02T15:15:44.4487940Z Install OpenSSL certificates
+2026-12-02T15:15:44.9066980Z Collecting certifi
+2026-12-02T15:15:44.9112790Z Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-02T15:15:44.9156780Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-02T15:15:44.9539250Z Installing collected packages: certifi
+2026-12-02T15:15:44.9598930Z Successfully installed certifi-2026.11.20
+2026-12-02T15:15:45.0052530Z -- pip install --upgrade certifi
+2026-12-02T15:15:45.0053420Z  -- removing any existing file or link
+2026-12-02T15:15:45.0053880Z  -- creating symlink to certifi certificate bundle
+2026-12-02T15:15:45.0054200Z  -- setting permissions
+2026-12-02T15:15:45.0054540Z  -- update complete
+2026-12-02T15:15:45.0094200Z Create complete file
+2026-12-02T15:15:45.0430180Z Successfully set up CPython (3.10.11)
+2026-12-02T15:15:45.0432410Z ##[endgroup]
+2026-12-02T15:15:45.1481770Z [command]/Users/runner/hostedtoolcache/Python/3.10.11/arm64/bin/pip cache dir
+2026-12-02T15:15:45.2699680Z /Users/runner/Library/Caches/pip
+2026-12-02T15:15:45.3810170Z Cache hit for: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-02T15:15:45.3909840Z (node:1112) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-02T15:15:46.4435270Z Received 138412032 of 911097408 (15.2%), 131.7 MBs/sec
+2026-12-02T15:15:47.4976680Z Received 268435456 of 911097408 (29.5%), 124.6 MBs/sec
+2026-12-02T15:15:48.4942170Z Received 406847488 of 911097408 (44.7%), 127.0 MBs/sec
+2026-12-02T15:15:49.4952670Z Received 566231040 of 911097408 (62.1%), 133.2 MBs/sec
+2026-12-02T15:15:50.4986570Z Received 759169024 of 911097408 (83.3%), 143.2 MBs/sec
+2026-12-02T15:15:51.4832360Z Received 911097408 of 911097408 (100.0%), 143.8 MBs/sec
+2026-12-02T15:15:51.4837510Z Cache Size: ~869 MB (911097408 B)
+2026-12-02T15:15:51.4931080Z [command]/opt/homebrew/bin/gtar -xf /Users/runner/work/_temp/512778fe-8f9d-4547-9ebb-b0d543591765/cache.tzst -P -C /Users/runner/work/forgem/forgem --delay-directory-restore --use-compress-program unzstd
+2026-12-02T15:15:54.5781420Z Cache restored successfully
+2026-12-02T15:15:54.6007280Z Cache restored from key: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-02T15:15:54.7141920Z ##[group]Run python -m pip install --upgrade pip
+2026-12-02T15:15:54.7142700Z [36;1mpython -m pip install --upgrade pip[0m
+2026-12-02T15:15:54.7143100Z [36;1mpip install -e ".[test]"[0m
+2026-12-02T15:15:54.7498590Z shell: /bin/bash -e {0}
+2026-12-02T15:15:54.7499300Z env:
+2026-12-02T15:15:54.7500170Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T15:15:54.7500770Z   PYTHONUTF8: 1
+2026-12-02T15:15:54.7501620Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:15:54.7503310Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-02T15:15:54.7504570Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:15:54.7505720Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:15:54.7506870Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:15:54.7507800Z ##[endgroup]
+2026-12-02T15:15:55.4867660Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (26.3)
+2026-12-02T15:15:56.2256260Z Obtaining file:///Users/runner/work/forgem/forgem
+2026-12-02T15:15:56.2674560Z   Installing build dependencies: started
+2026-12-02T15:15:56.7546200Z   Installing build dependencies: finished with status 'done'
+2026-12-02T15:15:56.7559300Z   Checking if build backend supports build_editable: started
+2026-12-02T15:15:56.9692180Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-02T15:15:56.9702570Z   Getting requirements to build editable: started
+2026-12-02T15:15:57.2273310Z   Getting requirements to build editable: finished with status 'done'
+2026-12-02T15:15:57.2288070Z   Preparing editable metadata (pyproject.toml): started
+2026-12-02T15:15:57.3880930Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-02T15:15:57.4630640Z Collecting PySide6<6.12,>=6.5 (from forgem==0.4.0)
+2026-12-02T15:15:57.4674800Z   Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (5.2 kB)
+2026-12-02T15:15:57.4978120Z Collecting pytest>=7 (from forgem==0.4.0)
+2026-12-02T15:15:57.5001070Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-02T15:15:57.5216050Z Collecting shiboken6==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-02T15:15:57.5236180Z   Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (2.4 kB)
+2026-12-02T15:15:57.5398270Z Collecting PySide6_Essentials==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-02T15:15:57.5417770Z   Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (3.6 kB)
+2026-12-02T15:15:57.5577160Z Collecting PySide6_Addons==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-02T15:15:57.5598160Z   Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (4.0 kB)
+2026-12-02T15:15:57.5772560Z Collecting tomli>=2.0.1 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-02T15:15:57.5792240Z   Using cached tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+2026-12-02T15:15:57.5898210Z Collecting exceptiongroup>=1 (from pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.5917400Z   Using cached exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+2026-12-02T15:15:57.5990350Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.6007030Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-02T15:15:57.6101270Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.6118780Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-02T15:15:57.6197150Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.6215530Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-02T15:15:57.6340850Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.6358480Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-02T15:15:57.6479690Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest>=7->forgem==0.4.0)
+2026-12-02T15:15:57.6497300Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-02T15:15:57.6531110Z Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (571 kB)
+2026-12-02T15:15:57.6562710Z Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (332.5 MB)
+2026-12-02T15:15:57.9530200Z Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (111.1 MB)
+2026-12-02T15:15:58.0276760Z Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (476 kB)
+2026-12-02T15:15:58.0312340Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-02T15:15:58.0335470Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-02T15:15:58.0370500Z Using cached exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+2026-12-02T15:15:58.0388190Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-02T15:15:58.0408570Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-02T15:15:58.0435700Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-02T15:15:58.0476920Z Using cached tomli-2.5.0-py3-none-any.whl (14 kB)
+2026-12-02T15:15:58.0497210Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-02T15:15:58.3382050Z Building wheels for collected packages: forgem
+2026-12-02T15:15:58.3388510Z   Building editable for forgem (pyproject.toml): started
+2026-12-02T15:15:58.5314280Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+2026-12-02T15:15:58.5323870Z   /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pip-build-env-6pdppvf_/overlay/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+2026-12-02T15:15:58.5326500Z   !!
+2026-12-02T15:15:58.5326970Z   
+2026-12-02T15:15:58.5327800Z           ********************************************************************************
+2026-12-02T15:15:58.5328940Z           Please be careful with folders in your working directory with the same
+2026-12-02T15:15:58.5330050Z           name as your package as they may take precedence during imports.
+2026-12-02T15:15:58.5331090Z           ********************************************************************************
+2026-12-02T15:15:58.5331830Z   
+2026-12-02T15:15:58.5333220Z   !!
+2026-12-02T15:15:58.5334010Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+2026-12-02T15:15:58.5336200Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10876 sha256=e9b6dfcabe2be3b944feac1cfaad0c9ce210b0e76f16424a04195a6ab2e1eba2
+2026-12-02T15:15:58.5339140Z   Stored in directory: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pip-ephem-wheel-cache-7fljvrbo/wheels/c3/85/c0/6ec6510e29d500fe3e7c778e2bf9a507a2d7dcd39398ca0eb7
+2026-12-02T15:15:58.5341920Z Successfully built forgem
+2026-12-02T15:15:58.5771280Z Installing collected packages: typing-extensions, tomli, shiboken6, pygments, pluggy, packaging, iniconfig, PySide6_Essentials, exceptiongroup, pytest, PySide6_Addons, PySide6, forgem
+2026-12-02T15:16:02.7715240Z 
+2026-12-02T15:16:02.7762380Z Successfully installed PySide6-6.11.3 PySide6_Addons-6.11.3 PySide6_Essentials-6.11.3 exceptiongroup-1.3.2 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.11.3 tomli-2.5.0 typing-extensions-4.16.0
+2026-12-02T15:16:02.8858210Z ##[group]Run forgem --help
+2026-12-02T15:16:02.8902550Z [36;1mforgem --help[0m
+2026-12-02T15:16:02.8946810Z shell: /bin/bash -e {0}
+2026-12-02T15:16:02.8946990Z env:
+2026-12-02T15:16:02.8947150Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T15:16:02.8947330Z   PYTHONUTF8: 1
+2026-12-02T15:16:02.8947570Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:02.8948090Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-02T15:16:02.8948580Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:02.8949050Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:02.8949420Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:02.8949760Z ##[endgroup]
+2026-12-02T15:16:03.0051050Z usage: forgem [-h] [--version] [--screenshot PNG]
+2026-12-02T15:16:03.0052620Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-02T15:16:03.0053860Z               ...
+2026-12-02T15:16:03.0054110Z 
+2026-12-02T15:16:03.0054600Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+2026-12-02T15:16:03.0055300Z 
+2026-12-02T15:16:03.0055640Z positional arguments:
+2026-12-02T15:16:03.0056570Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-02T15:16:03.0057730Z     gui                 open the IDE
+2026-12-02T15:16:03.0058470Z     build               build a project
+2026-12-02T15:16:03.0059230Z     flash               download the built image to the board
+2026-12-02T15:16:03.0059990Z     import              convert a .uvprojx project
+2026-12-02T15:16:03.0060820Z     packs               list or install CMSIS packs
+2026-12-02T15:16:03.0061700Z     check               build and verify projects (.forgem/.uvprojx files or
+2026-12-02T15:16:03.0062650Z                         folders of them)
+2026-12-02T15:16:03.0063330Z     new                 create a project from templates
+2026-12-02T15:16:03.0064100Z     simulate            build a project and run it in the simulator
+2026-12-02T15:16:03.0065120Z     engines             list simulation engines, their capabilities and boards
+2026-12-02T15:16:03.0066130Z     tools               list or install helper programs (simulators)
+2026-12-02T15:16:03.0066910Z     devices             list known devices
+2026-12-02T15:16:03.0067610Z     toolchain           show detected tools
+2026-12-02T15:16:03.0068010Z 
+2026-12-02T15:16:03.0068310Z options:
+2026-12-02T15:16:03.0069010Z   -h, --help            show this help message and exit
+2026-12-02T15:16:03.0069960Z   --version             show program's version number and exit
+2026-12-02T15:16:03.0070940Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+2026-12-02T15:16:03.0128300Z ##[group]Run pytest -q -rs -p no:cacheprovider
+2026-12-02T15:16:03.0128710Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+2026-12-02T15:16:03.0165750Z shell: /bin/bash -e {0}
+2026-12-02T15:16:03.0165990Z env:
+2026-12-02T15:16:03.0166230Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T15:16:03.0166440Z   PYTHONUTF8: 1
+2026-12-02T15:16:03.0166720Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:03.0167330Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-02T15:16:03.0167950Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:03.0168330Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:03.0168750Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-02T15:16:03.0169090Z ##[endgroup]
+2026-12-02T15:16:09.1231240Z ......................................s................................. [  6%]
+2026-12-02T15:16:25.3890620Z .........................s.............................................. [ 13%]
+2026-12-02T15:16:28.9507110Z ......................................................s................. [ 20%]
+2026-12-02T15:16:35.1518830Z .........................s.....ssss..s.................................. [ 27%]
+2026-12-02T15:16:45.3129140Z ......................................................FFFFFFFF.......... [ 34%]
+2026-12-02T15:16:49.0778130Z ........................................................................ [ 41%]
+2026-12-02T15:16:53.8353610Z .........................................sss.............sss............ [ 48%]
+2026-12-02T15:17:45.2241790Z ...................................sssss................................ [ 55%]
+2026-12-02T15:17:48.9457900Z .............................................sssssssssssssssssssssssssss [ 61%]
+2026-12-02T15:18:13.1816060Z ......ss........s...................................................sssF [ 68%]
+2026-12-02T15:18:26.4931150Z ........................................................................ [ 75%]
+2026-12-02T15:19:01.2762210Z ........................................................................ [ 82%]
+2026-12-02T15:21:16.5850290Z ........................................................................ [ 89%]
+2026-12-02T15:22:25.8902560Z ........................................................................ [ 96%]
+2026-12-02T15:22:56.8433910Z .......................................                                  [100%]
+2026-12-02T15:22:56.8435120Z =================================== FAILURES ===================================
+2026-12-02T15:22:56.8436330Z ____ test_session_full_lifecycle_cleans_up_process_group_ports_and_workdir _____
+2026-12-02T15:22:56.8437000Z 
+2026-12-02T15:22:56.8437460Z fake_plan = <function fake_plan.<locals>.make at 0x15a6c7520>
+2026-12-02T15:22:56.8439300Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_session_full_lifecycle_cl0')
+2026-12-02T15:22:56.8440580Z 
+2026-12-02T15:22:56.8440940Z     @posix_only
+2026-12-02T15:22:56.8441850Z     def test_session_full_lifecycle_cleans_up_process_group_ports_and_workdir(fake_plan, tmp_path):
+2026-12-02T15:22:56.8443110Z         lines = []
+2026-12-02T15:22:56.8443610Z         plan = fake_plan(owned=True)
+2026-12-02T15:22:56.8444540Z         session = SimulationSession("renode", on_line=lines.append)
+2026-12-02T15:22:56.8445410Z         session.use_plan(plan)
+2026-12-02T15:22:56.8446220Z         assert session.state is S.READY
+2026-12-02T15:22:56.8447160Z         assert ports.is_reserved(plan.gdb_port) and ports.is_reserved(plan.live[1])
+2026-12-02T15:22:56.8448690Z         assert simulator.free_port(plan.gdb_port) != plan.gdb_port      # a second session gets another port
+2026-12-02T15:22:56.8450320Z >       assert session.start(ready_timeout=20)
+2026-12-02T15:22:56.8450850Z 
+2026-12-02T15:22:56.8451040Z tests/test_engines.py:238: 
+2026-12-02T15:22:56.8454220Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8455240Z forgem/engines/session.py:229: in start
+2026-12-02T15:22:56.8455950Z     if not ready or not self.alive():
+2026-12-02T15:22:56.8468370Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8469010Z 
+2026-12-02T15:22:56.8469430Z self = <forgem.engines.session.SimulationSession object at 0x115ce1660>
+2026-12-02T15:22:56.8470220Z 
+2026-12-02T15:22:56.8471320Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8472390Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8473100Z             proc = self._proc
+2026-12-02T15:22:56.8474200Z             if proc is None:
+2026-12-02T15:22:56.8475020Z                 return False
+2026-12-02T15:22:56.8475770Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8476760Z                 code = proc.poll()
+2026-12-02T15:22:56.8477780Z             else:
+2026-12-02T15:22:56.8478770Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8480150Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8481170Z 
+2026-12-02T15:22:56.8481650Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8482860Z ________________________ test_stubborn_engine_is_killed ________________________
+2026-12-02T15:22:56.8483120Z 
+2026-12-02T15:22:56.8483410Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e40d0>
+2026-12-02T15:22:56.8484160Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_stubborn_engine_is_killed0')
+2026-12-02T15:22:56.8484700Z 
+2026-12-02T15:22:56.8484760Z     @posix_only
+2026-12-02T15:22:56.8485120Z     def test_stubborn_engine_is_killed(fake_plan, tmp_path):
+2026-12-02T15:22:56.8485490Z         with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8485820Z             session.use_plan(fake_plan("stubborn"))
+2026-12-02T15:22:56.8486230Z >           assert session.start(ready_timeout=20)
+2026-12-02T15:22:56.8486500Z 
+2026-12-02T15:22:56.8486950Z tests/test_engines.py:262: 
+2026-12-02T15:22:56.8487420Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8488130Z forgem/engines/session.py:229: in start
+2026-12-02T15:22:56.8488980Z     if not ready or not self.alive():
+2026-12-02T15:22:56.8490590Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8491130Z 
+2026-12-02T15:22:56.8491610Z self = <forgem.engines.session.SimulationSession object at 0x115d3b910>
+2026-12-02T15:22:56.8492310Z 
+2026-12-02T15:22:56.8492400Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8494510Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8496070Z             proc = self._proc
+2026-12-02T15:22:56.8496450Z             if proc is None:
+2026-12-02T15:22:56.8498410Z                 return False
+2026-12-02T15:22:56.8500360Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8500930Z                 code = proc.poll()
+2026-12-02T15:22:56.8502090Z             else:
+2026-12-02T15:22:56.8502930Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8504640Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8505700Z 
+2026-12-02T15:22:56.8506470Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8506850Z 
+2026-12-02T15:22:56.8507100Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8508450Z 
+2026-12-02T15:22:56.8509040Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e40d0>
+2026-12-02T15:22:56.8510510Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_stubborn_engine_is_killed0')
+2026-12-02T15:22:56.8511070Z 
+2026-12-02T15:22:56.8511530Z     @posix_only
+2026-12-02T15:22:56.8513350Z     def test_stubborn_engine_is_killed(fake_plan, tmp_path):
+2026-12-02T15:22:56.8514550Z >       with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8514780Z 
+2026-12-02T15:22:56.8516460Z tests/test_engines.py:260: 
+2026-12-02T15:22:56.8518060Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8520610Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.8521930Z     self.dispose()
+2026-12-02T15:22:56.8522820Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.8524010Z     self.stop()
+2026-12-02T15:22:56.8525170Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.8526180Z     self._kill_group(grace)
+2026-12-02T15:22:56.8527560Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.8530770Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.8532240Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8532550Z 
+2026-12-02T15:22:56.8533110Z self = <forgem.engines.session.SimulationSession object at 0x115d3b910>
+2026-12-02T15:22:56.8533570Z 
+2026-12-02T15:22:56.8533760Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8535240Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8536230Z             proc = self._proc
+2026-12-02T15:22:56.8538220Z             if proc is None:
+2026-12-02T15:22:56.8539970Z                 return False
+2026-12-02T15:22:56.8550930Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8552540Z                 code = proc.poll()
+2026-12-02T15:22:56.8553470Z             else:
+2026-12-02T15:22:56.8554360Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8555620Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8556560Z 
+2026-12-02T15:22:56.8556830Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8557680Z ______________________ test_ready_timeout_fails_and_kills ______________________
+2026-12-02T15:22:56.8558230Z 
+2026-12-02T15:22:56.8559400Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4e50>
+2026-12-02T15:22:56.8560620Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_ready_timeout_fails_and_k0')
+2026-12-02T15:22:56.8561250Z 
+2026-12-02T15:22:56.8561710Z     @posix_only
+2026-12-02T15:22:56.8563190Z     def test_ready_timeout_fails_and_kills(fake_plan, tmp_path):
+2026-12-02T15:22:56.8563920Z         with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8565020Z             session.use_plan(fake_plan("silent"))
+2026-12-02T15:22:56.8566100Z             started = time.monotonic()
+2026-12-02T15:22:56.8567100Z >           assert not session.start(ready_timeout=1.0)
+2026-12-02T15:22:56.8567680Z 
+2026-12-02T15:22:56.8568200Z tests/test_engines.py:274: 
+2026-12-02T15:22:56.8569210Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8569650Z forgem/engines/session.py:222: in start
+2026-12-02T15:22:56.8571690Z     if not self.alive():
+2026-12-02T15:22:56.8572100Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8572390Z 
+2026-12-02T15:22:56.8572960Z self = <forgem.engines.session.SimulationSession object at 0x1121e28f0>
+2026-12-02T15:22:56.8573680Z 
+2026-12-02T15:22:56.8575090Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8575720Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8576650Z             proc = self._proc
+2026-12-02T15:22:56.8577590Z             if proc is None:
+2026-12-02T15:22:56.8577930Z                 return False
+2026-12-02T15:22:56.8579110Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8580220Z                 code = proc.poll()
+2026-12-02T15:22:56.8581230Z             else:
+2026-12-02T15:22:56.8581770Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8584260Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8584940Z 
+2026-12-02T15:22:56.8585060Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8585960Z 
+2026-12-02T15:22:56.8586450Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8587160Z 
+2026-12-02T15:22:56.8587510Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4e50>
+2026-12-02T15:22:56.8588500Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_ready_timeout_fails_and_k0')
+2026-12-02T15:22:56.8590610Z 
+2026-12-02T15:22:56.8591050Z     @posix_only
+2026-12-02T15:22:56.8591380Z     def test_ready_timeout_fails_and_kills(fake_plan, tmp_path):
+2026-12-02T15:22:56.8591730Z >       with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8592800Z 
+2026-12-02T15:22:56.8592940Z tests/test_engines.py:271: 
+2026-12-02T15:22:56.8593260Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8593590Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.8593890Z     self.dispose()
+2026-12-02T15:22:56.8594110Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.8594420Z     self.stop()
+2026-12-02T15:22:56.8596080Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.8596500Z     self._kill_group(grace)
+2026-12-02T15:22:56.8596840Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.8597210Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.8597800Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8598390Z 
+2026-12-02T15:22:56.8598970Z self = <forgem.engines.session.SimulationSession object at 0x1121e28f0>
+2026-12-02T15:22:56.8599800Z 
+2026-12-02T15:22:56.8599910Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8600950Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8602320Z             proc = self._proc
+2026-12-02T15:22:56.8603080Z             if proc is None:
+2026-12-02T15:22:56.8603620Z                 return False
+2026-12-02T15:22:56.8607010Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8608940Z                 code = proc.poll()
+2026-12-02T15:22:56.8609250Z             else:
+2026-12-02T15:22:56.8609580Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8610150Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8610470Z 
+2026-12-02T15:22:56.8610830Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8611220Z _________ test_early_exit_is_reported_without_waiting_for_the_timeout __________
+2026-12-02T15:22:56.8611520Z 
+2026-12-02T15:22:56.8611730Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4430>
+2026-12-02T15:22:56.8611990Z 
+2026-12-02T15:22:56.8612700Z     @posix_only
+2026-12-02T15:22:56.8613020Z     def test_early_exit_is_reported_without_waiting_for_the_timeout(fake_plan):
+2026-12-02T15:22:56.8613480Z         with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8613830Z             session.use_plan(fake_plan("exit"))
+2026-12-02T15:22:56.8614120Z             started = time.monotonic()
+2026-12-02T15:22:56.8614460Z >           assert not session.start(ready_timeout=30)
+2026-12-02T15:22:56.8614710Z 
+2026-12-02T15:22:56.8614800Z tests/test_engines.py:287: 
+2026-12-02T15:22:56.8616480Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8616880Z forgem/engines/session.py:222: in start
+2026-12-02T15:22:56.8617140Z     if not self.alive():
+2026-12-02T15:22:56.8618310Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8618620Z 
+2026-12-02T15:22:56.8620400Z self = <forgem.engines.session.SimulationSession object at 0x1122bfdf0>
+2026-12-02T15:22:56.8620640Z 
+2026-12-02T15:22:56.8620780Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8621130Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8623480Z             proc = self._proc
+2026-12-02T15:22:56.8623930Z             if proc is None:
+2026-12-02T15:22:56.8624160Z                 return False
+2026-12-02T15:22:56.8626730Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8627530Z                 code = proc.poll()
+2026-12-02T15:22:56.8629420Z             else:
+2026-12-02T15:22:56.8630620Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8631550Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8632250Z 
+2026-12-02T15:22:56.8632510Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8633100Z 
+2026-12-02T15:22:56.8633710Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8634020Z 
+2026-12-02T15:22:56.8634250Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4430>
+2026-12-02T15:22:56.8634540Z 
+2026-12-02T15:22:56.8634870Z     @posix_only
+2026-12-02T15:22:56.8635810Z     def test_early_exit_is_reported_without_waiting_for_the_timeout(fake_plan):
+2026-12-02T15:22:56.8636560Z >       with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8637170Z 
+2026-12-02T15:22:56.8637600Z tests/test_engines.py:284: 
+2026-12-02T15:22:56.8638110Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8639750Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.8641100Z     self.dispose()
+2026-12-02T15:22:56.8641760Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.8642580Z     self.stop()
+2026-12-02T15:22:56.8697340Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.8697780Z     self._kill_group(grace)
+2026-12-02T15:22:56.8698050Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.8698380Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.8698710Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8698940Z 
+2026-12-02T15:22:56.8699110Z self = <forgem.engines.session.SimulationSession object at 0x1122bfdf0>
+2026-12-02T15:22:56.8699510Z 
+2026-12-02T15:22:56.8699680Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8699920Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8700170Z             proc = self._proc
+2026-12-02T15:22:56.8700490Z             if proc is None:
+2026-12-02T15:22:56.8700730Z                 return False
+2026-12-02T15:22:56.8701040Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8701380Z                 code = proc.poll()
+2026-12-02T15:22:56.8701610Z             else:
+2026-12-02T15:22:56.8702000Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8702570Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8702960Z 
+2026-12-02T15:22:56.8703050Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8703410Z ____________________ test_exit_after_ready_moves_to_failed _____________________
+2026-12-02T15:22:56.8703700Z 
+2026-12-02T15:22:56.8703880Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4f70>
+2026-12-02T15:22:56.8704130Z 
+2026-12-02T15:22:56.8704180Z     @posix_only
+2026-12-02T15:22:56.8704380Z     def test_exit_after_ready_moves_to_failed(fake_plan):
+2026-12-02T15:22:56.8704720Z         with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8705030Z             session.use_plan(fake_plan("die-later"))
+2026-12-02T15:22:56.8705380Z >           assert session.start(ready_timeout=20)
+2026-12-02T15:22:56.8705590Z 
+2026-12-02T15:22:56.8705710Z tests/test_engines.py:296: 
+2026-12-02T15:22:56.8706000Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8706420Z forgem/engines/session.py:229: in start
+2026-12-02T15:22:56.8706690Z     if not ready or not self.alive():
+2026-12-02T15:22:56.8708000Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8708360Z 
+2026-12-02T15:22:56.8708640Z self = <forgem.engines.session.SimulationSession object at 0x105cdc310>
+2026-12-02T15:22:56.8709240Z 
+2026-12-02T15:22:56.8709310Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8709600Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8709920Z             proc = self._proc
+2026-12-02T15:22:56.8710160Z             if proc is None:
+2026-12-02T15:22:56.8710440Z                 return False
+2026-12-02T15:22:56.8710830Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8711240Z                 code = proc.poll()
+2026-12-02T15:22:56.8711550Z             else:
+2026-12-02T15:22:56.8711860Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8712480Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8712820Z 
+2026-12-02T15:22:56.8712920Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8713080Z 
+2026-12-02T15:22:56.8713250Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8713540Z 
+2026-12-02T15:22:56.8713750Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e4f70>
+2026-12-02T15:22:56.8714010Z 
+2026-12-02T15:22:56.8714100Z     @posix_only
+2026-12-02T15:22:56.8714330Z     def test_exit_after_ready_moves_to_failed(fake_plan):
+2026-12-02T15:22:56.8714710Z >       with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8714880Z 
+2026-12-02T15:22:56.8714940Z tests/test_engines.py:294: 
+2026-12-02T15:22:56.8715170Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8715450Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.8715650Z     self.dispose()
+2026-12-02T15:22:56.8715820Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.8716020Z     self.stop()
+2026-12-02T15:22:56.8716170Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.8716380Z     self._kill_group(grace)
+2026-12-02T15:22:56.8716570Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.8716840Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.8717140Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8717330Z 
+2026-12-02T15:22:56.8717500Z self = <forgem.engines.session.SimulationSession object at 0x105cdc310>
+2026-12-02T15:22:56.8717740Z 
+2026-12-02T15:22:56.8717800Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8717990Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8718180Z             proc = self._proc
+2026-12-02T15:22:56.8718360Z             if proc is None:
+2026-12-02T15:22:56.8718520Z                 return False
+2026-12-02T15:22:56.8718730Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8718970Z                 code = proc.poll()
+2026-12-02T15:22:56.8719160Z             else:
+2026-12-02T15:22:56.8719420Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8719870Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8720140Z 
+2026-12-02T15:22:56.8720230Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8720530Z ____________________________ test_wall_clock_limit _____________________________
+2026-12-02T15:22:56.8720750Z 
+2026-12-02T15:22:56.8720860Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e41f0>
+2026-12-02T15:22:56.8721070Z 
+2026-12-02T15:22:56.8721120Z     @posix_only
+2026-12-02T15:22:56.8721280Z     def test_wall_clock_limit(fake_plan):
+2026-12-02T15:22:56.8721520Z         with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8721760Z             session.use_plan(fake_plan())
+2026-12-02T15:22:56.8722060Z >           assert session.start(ready_timeout=20, wall_clock_limit=0.8)
+2026-12-02T15:22:56.8722280Z 
+2026-12-02T15:22:56.8722350Z tests/test_engines.py:308: 
+2026-12-02T15:22:56.8723830Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8724170Z forgem/engines/session.py:229: in start
+2026-12-02T15:22:56.8724550Z     if not ready or not self.alive():
+2026-12-02T15:22:56.8724810Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8725010Z 
+2026-12-02T15:22:56.8725170Z self = <forgem.engines.session.SimulationSession object at 0x1126c3400>
+2026-12-02T15:22:56.8725420Z 
+2026-12-02T15:22:56.8725490Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8725670Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8725860Z             proc = self._proc
+2026-12-02T15:22:56.8726040Z             if proc is None:
+2026-12-02T15:22:56.8726210Z                 return False
+2026-12-02T15:22:56.8726410Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8726660Z                 code = proc.poll()
+2026-12-02T15:22:56.8726830Z             else:
+2026-12-02T15:22:56.8727090Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8727530Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8727810Z 
+2026-12-02T15:22:56.8727890Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8728060Z 
+2026-12-02T15:22:56.8728210Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8728430Z 
+2026-12-02T15:22:56.8728550Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e41f0>
+2026-12-02T15:22:56.8728740Z 
+2026-12-02T15:22:56.8728800Z     @posix_only
+2026-12-02T15:22:56.8728960Z     def test_wall_clock_limit(fake_plan):
+2026-12-02T15:22:56.8729200Z >       with SimulationSession("renode") as session:
+2026-12-02T15:22:56.8729370Z 
+2026-12-02T15:22:56.8729440Z tests/test_engines.py:306: 
+2026-12-02T15:22:56.8729660Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8729930Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.8730150Z     self.dispose()
+2026-12-02T15:22:56.8730320Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.8730510Z     self.stop()
+2026-12-02T15:22:56.8730680Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.8730880Z     self._kill_group(grace)
+2026-12-02T15:22:56.8731080Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.8731340Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.8731630Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8731820Z 
+2026-12-02T15:22:56.8731990Z self = <forgem.engines.session.SimulationSession object at 0x1126c3400>
+2026-12-02T15:22:56.8732220Z 
+2026-12-02T15:22:56.8732290Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8732480Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8732660Z             proc = self._proc
+2026-12-02T15:22:56.8732840Z             if proc is None:
+2026-12-02T15:22:56.8733010Z                 return False
+2026-12-02T15:22:56.8733220Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8733460Z                 code = proc.poll()
+2026-12-02T15:22:56.8733660Z             else:
+2026-12-02T15:22:56.8733990Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8734440Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8734710Z 
+2026-12-02T15:22:56.8734790Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8735110Z ____________ test_engine_without_ready_pattern_is_ready_when_alive _____________
+2026-12-02T15:22:56.8735400Z 
+2026-12-02T15:22:56.8735560Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e53f0>
+2026-12-02T15:22:56.8735770Z 
+2026-12-02T15:22:56.8735950Z     def test_engine_without_ready_pattern_is_ready_when_alive(fake_plan):
+2026-12-02T15:22:56.8736550Z         with SimulationSession("qemu") as session:
+2026-12-02T15:22:56.8736840Z             session.use_plan(fake_plan(ready=""))
+2026-12-02T15:22:56.8737190Z >           assert session.start() and session.state is S.PAUSED
+2026-12-02T15:22:56.8737900Z 
+2026-12-02T15:22:56.8737970Z tests/test_engines.py:318: 
+2026-12-02T15:22:56.8738200Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8738490Z forgem/engines/session.py:228: in start
+2026-12-02T15:22:56.8739550Z     ready = self.alive()
+2026-12-02T15:22:56.8740190Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.8740720Z 
+2026-12-02T15:22:56.8741140Z self = <forgem.engines.session.SimulationSession object at 0x1134a1ea0>
+2026-12-02T15:22:56.8741780Z 
+2026-12-02T15:22:56.8741980Z     def alive(self) -> bool:
+2026-12-02T15:22:56.8742490Z         with self._cleanup_lock:
+2026-12-02T15:22:56.8743000Z             proc = self._proc
+2026-12-02T15:22:56.8743500Z             if proc is None:
+2026-12-02T15:22:56.8744020Z                 return False
+2026-12-02T15:22:56.8744590Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.8745240Z                 code = proc.poll()
+2026-12-02T15:22:56.8745740Z             else:
+2026-12-02T15:22:56.8746440Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.8747610Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.8748320Z 
+2026-12-02T15:22:56.8748570Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.8749000Z 
+2026-12-02T15:22:56.8749390Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.8749980Z 
+2026-12-02T15:22:56.9097580Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e53f0>
+2026-12-02T15:22:56.9098280Z 
+2026-12-02T15:22:56.9098780Z     def test_engine_without_ready_pattern_is_ready_when_alive(fake_plan):
+2026-12-02T15:22:56.9099650Z >       with SimulationSession("qemu") as session:
+2026-12-02T15:22:56.9100090Z 
+2026-12-02T15:22:56.9100290Z tests/test_engines.py:316: 
+2026-12-02T15:22:56.9100910Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9101770Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.9102350Z     self.dispose()
+2026-12-02T15:22:56.9102820Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.9103390Z     self.stop()
+2026-12-02T15:22:56.9103910Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.9104700Z     self._kill_group(grace)
+2026-12-02T15:22:56.9105010Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.9105300Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.9105610Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9105810Z 
+2026-12-02T15:22:56.9105980Z self = <forgem.engines.session.SimulationSession object at 0x1134a1ea0>
+2026-12-02T15:22:56.9106230Z 
+2026-12-02T15:22:56.9106320Z     def alive(self) -> bool:
+2026-12-02T15:22:56.9106550Z         with self._cleanup_lock:
+2026-12-02T15:22:56.9106790Z             proc = self._proc
+2026-12-02T15:22:56.9107020Z             if proc is None:
+2026-12-02T15:22:56.9107240Z                 return False
+2026-12-02T15:22:56.9107480Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.9107730Z                 code = proc.poll()
+2026-12-02T15:22:56.9107910Z             else:
+2026-12-02T15:22:56.9108180Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9108640Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9108980Z 
+2026-12-02T15:22:56.9109110Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.9109430Z __________________ test_configure_failure_and_consumer_errors __________________
+2026-12-02T15:22:56.9109660Z 
+2026-12-02T15:22:56.9110960Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e5c60>
+2026-12-02T15:22:56.9111270Z 
+2026-12-02T15:22:56.9111420Z     def test_configure_failure_and_consumer_errors(fake_plan):
+2026-12-02T15:22:56.9112020Z         session = SimulationSession("renode")
+2026-12-02T15:22:56.9112270Z         with pytest.raises(SimulatorError):
+2026-12-02T15:22:56.9112630Z             session.configure(lambda: (_ for _ in ()).throw(SimulatorError("no board")))
+2026-12-02T15:22:56.9113070Z         assert session.state is S.FAILED and session.failure == "no board"
+2026-12-02T15:22:56.9113370Z         session.dispose()
+2026-12-02T15:22:56.9113570Z         assert session.state is S.DISPOSED
+2026-12-02T15:22:56.9113760Z     
+2026-12-02T15:22:56.9113890Z         def broken(_line):
+2026-12-02T15:22:56.9114080Z             raise RuntimeError("consumer bug")
+2026-12-02T15:22:56.9114380Z         with SimulationSession("renode", on_line=broken) as s2:
+2026-12-02T15:22:56.9114650Z             s2.use_plan(fake_plan())
+2026-12-02T15:22:56.9115000Z >           assert s2.start(ready_timeout=20)                 # the drain survives a failing consumer
+2026-12-02T15:22:56.9115340Z 
+2026-12-02T15:22:56.9115420Z tests/test_engines.py:333: 
+2026-12-02T15:22:56.9115660Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9115920Z forgem/engines/session.py:229: in start
+2026-12-02T15:22:56.9116160Z     if not ready or not self.alive():
+2026-12-02T15:22:56.9116440Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9116630Z 
+2026-12-02T15:22:56.9116790Z self = <forgem.engines.session.SimulationSession object at 0x115d74220>
+2026-12-02T15:22:56.9117030Z 
+2026-12-02T15:22:56.9117110Z     def alive(self) -> bool:
+2026-12-02T15:22:56.9117290Z         with self._cleanup_lock:
+2026-12-02T15:22:56.9117480Z             proc = self._proc
+2026-12-02T15:22:56.9117670Z             if proc is None:
+2026-12-02T15:22:56.9117840Z                 return False
+2026-12-02T15:22:56.9118050Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.9118290Z                 code = proc.poll()
+2026-12-02T15:22:56.9118480Z             else:
+2026-12-02T15:22:56.9118760Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9119330Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9119610Z 
+2026-12-02T15:22:56.9119700Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.9119870Z 
+2026-12-02T15:22:56.9120020Z During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.9120240Z 
+2026-12-02T15:22:56.9120380Z fake_plan = <function fake_plan.<locals>.make at 0x15a8e5c60>
+2026-12-02T15:22:56.9120590Z 
+2026-12-02T15:22:56.9120720Z     def test_configure_failure_and_consumer_errors(fake_plan):
+2026-12-02T15:22:56.9121010Z         session = SimulationSession("renode")
+2026-12-02T15:22:56.9121250Z         with pytest.raises(SimulatorError):
+2026-12-02T15:22:56.9121580Z             session.configure(lambda: (_ for _ in ()).throw(SimulatorError("no board")))
+2026-12-02T15:22:56.9121990Z         assert session.state is S.FAILED and session.failure == "no board"
+2026-12-02T15:22:56.9122280Z         session.dispose()
+2026-12-02T15:22:56.9122490Z         assert session.state is S.DISPOSED
+2026-12-02T15:22:56.9122680Z     
+2026-12-02T15:22:56.9122820Z         def broken(_line):
+2026-12-02T15:22:56.9123010Z             raise RuntimeError("consumer bug")
+2026-12-02T15:22:56.9123290Z >       with SimulationSession("renode", on_line=broken) as s2:
+2026-12-02T15:22:56.9123480Z 
+2026-12-02T15:22:56.9123550Z tests/test_engines.py:331: 
+2026-12-02T15:22:56.9123780Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9124060Z forgem/engines/session.py:391: in __exit__
+2026-12-02T15:22:56.9124280Z     self.dispose()
+2026-12-02T15:22:56.9124440Z forgem/engines/session.py:373: in dispose
+2026-12-02T15:22:56.9124940Z     self.stop()
+2026-12-02T15:22:56.9125140Z forgem/engines/session.py:361: in stop
+2026-12-02T15:22:56.9125370Z     self._kill_group(grace)
+2026-12-02T15:22:56.9125780Z forgem/engines/session.py:338: in _kill_group
+2026-12-02T15:22:56.9126090Z     while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.9126430Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-02T15:22:56.9126660Z 
+2026-12-02T15:22:56.9126830Z self = <forgem.engines.session.SimulationSession object at 0x115d74220>
+2026-12-02T15:22:56.9127200Z 
+2026-12-02T15:22:56.9127370Z     def alive(self) -> bool:
+2026-12-02T15:22:56.9127750Z         with self._cleanup_lock:
+2026-12-02T15:22:56.9128030Z             proc = self._proc
+2026-12-02T15:22:56.9134270Z             if proc is None:
+2026-12-02T15:22:56.9134490Z                 return False
+2026-12-02T15:22:56.9134700Z             if os.name != "posix" or self._leader_reaped:
+2026-12-02T15:22:56.9134950Z                 code = proc.poll()
+2026-12-02T15:22:56.9135130Z             else:
+2026-12-02T15:22:56.9135400Z >               status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9135850Z E               AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9136120Z 
+2026-12-02T15:22:56.9136220Z forgem/engines/session.py:280: AttributeError
+2026-12-02T15:22:56.9136740Z ___________ test_check_survives_a_simulator_that_never_stops_logging ___________
+2026-12-02T15:22:56.9137010Z 
+2026-12-02T15:22:56.9137170Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x15bd19060>
+2026-12-02T15:22:56.9137760Z tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/test_check_survives_a_simulato0')
+2026-12-02T15:22:56.9138190Z 
+2026-12-02T15:22:56.9138390Z     def test_check_survives_a_simulator_that_never_stops_logging(monkeypatch, tmp_path):
+2026-12-02T15:22:56.9138870Z         """A simulator that logs non-stop (Renode reporting unmodelled peripheral reads) once
+2026-12-02T15:22:56.9139330Z         kept ``forgem check --simulate`` waiting forever: the output loop only looked at its
+2026-12-02T15:22:56.9139690Z         deadline when no line was queued."""
+2026-12-02T15:22:56.9139920Z         import threading
+2026-12-02T15:22:56.9140110Z         from types import SimpleNamespace
+2026-12-02T15:22:56.9140330Z     
+2026-12-02T15:22:56.9140480Z         from forgem.core import checker
+2026-12-02T15:22:56.9140710Z         from forgem.debug import gdb_controller
+2026-12-02T15:22:56.9140920Z     
+2026-12-02T15:22:56.9141070Z         flood = ("import sys\nwhile True:\n"
+2026-12-02T15:22:56.9141450Z                  "    sys.stdout.write('[WARNING] sysbus: Read from non existing peripheral at 0x40012400\\n')\n")
+2026-12-02T15:22:56.9142020Z         plan = simulator.SimPlan(argv=[sys.executable, "-c", flood], backend="renode", board="test",
+2026-12-02T15:22:56.9142530Z                                  description="flooding stand-in", serial_logs={}, ready_pattern="")
+2026-12-02T15:22:56.9143010Z         # simulate_target asks the engine registry for a session; give it one engine whose plan is
+2026-12-02T15:22:56.9143550Z         # the flooding process, so the production SimulationSession runs it.
+2026-12-02T15:22:56.9143930Z         from forgem.engines import registry as engine_registry
+2026-12-02T15:22:56.9144200Z     
+2026-12-02T15:22:56.9144360Z         class FloodingEngine:
+2026-12-02T15:22:56.9144570Z             id = "renode"
+2026-12-02T15:22:56.9144780Z             display_name = "flooding stand-in"
+2026-12-02T15:22:56.9145000Z     
+2026-12-02T15:22:56.9145160Z             def plan(self, *a, **k):
+2026-12-02T15:22:56.9145380Z                 return plan
+2026-12-02T15:22:56.9145560Z     
+2026-12-02T15:22:56.9146010Z         class OneEngine:
+2026-12-02T15:22:56.9146360Z             def session(self, project, target, tc, gdb_port=None, engine_id="", on_line=None):
+2026-12-02T15:22:56.9147310Z                 from forgem.engines.session import SimulationSession
+2026-12-02T15:22:56.9147760Z                 session = SimulationSession("renode", project.directory, on_line=on_line)
+2026-12-02T15:22:56.9148400Z                 session.configure(lambda: FloodingEngine().plan())
+2026-12-02T15:22:56.9148770Z                 return session
+2026-12-02T15:22:56.9148950Z     
+2026-12-02T15:22:56.9149240Z         monkeypatch.setattr(engine_registry, "default_registry", lambda: OneEngine())
+2026-12-02T15:22:56.9149580Z     
+2026-12-02T15:22:56.9149710Z         class RefusingGdb:
+2026-12-02T15:22:56.9149890Z             def __init__(self, *a, **k):
+2026-12-02T15:22:56.9150170Z                 self.ctl = SimpleNamespace(setup=lambda: None)
+2026-12-02T15:22:56.9150440Z     
+2026-12-02T15:22:56.9150570Z             def __enter__(self):
+2026-12-02T15:22:56.9150770Z                 return self
+2026-12-02T15:22:56.9150930Z     
+2026-12-02T15:22:56.9151060Z             def __exit__(self, *exc):
+2026-12-02T15:22:56.9151280Z                 return False
+2026-12-02T15:22:56.9151460Z     
+2026-12-02T15:22:56.9151600Z             def call(self, *a, **k):
+2026-12-02T15:22:56.9151940Z                 return SimpleNamespace(is_error=True, error_message="connection refused")
+2026-12-02T15:22:56.9152270Z     
+2026-12-02T15:22:56.9152480Z         monkeypatch.setattr(gdb_controller, "GdbProcess", RefusingGdb)
+2026-12-02T15:22:56.9152810Z         tc = Toolchain(gdb="gdb")
+2026-12-02T15:22:56.9153010Z         tc.renode = "renode"
+2026-12-02T15:22:56.9153240Z         proj = Project(name="p", targets=[Target(name="t")])
+2026-12-02T15:22:56.9153540Z         proj.path = str(tmp_path / "p.forgem")
+2026-12-02T15:22:56.9153810Z         report = checker.TargetReport("t")
+2026-12-02T15:22:56.9154090Z         worker = threading.Thread(target=checker.simulate_target,
+2026-12-02T15:22:56.9154480Z                                   args=(proj, proj.targets[0], tc, report, lambda *a: None),
+2026-12-02T15:22:56.9154870Z                                   kwargs={"run_ms": 100, "timeout": 2.0}, daemon=True)
+2026-12-02T15:22:56.9155150Z         worker.start()
+2026-12-02T15:22:56.9155340Z         worker.join(20)
+2026-12-02T15:22:56.9155740Z         assert not worker.is_alive(), "simulate_target hung on continuous simulator output"
+2026-12-02T15:22:56.9156190Z >       assert [(c.name, c.status) for c in report.checks] == [("Simulator", checker.FAIL)]
+2026-12-02T15:22:56.9156600Z E       AssertionError: assert [] == [('Simulator', 'fail')]
+2026-12-02T15:22:56.9156860Z E         
+2026-12-02T15:22:56.9157070Z E         Right contains one more item: ('Simulator', 'fail')
+2026-12-02T15:22:56.9157300Z E         
+2026-12-02T15:22:56.9157540Z E         Full diff: (-: missing in left side, +: extra in left side)
+2026-12-02T15:22:56.9157810Z E         + []
+2026-12-02T15:22:56.9157950Z E         - [
+2026-12-02T15:22:56.9158080Z E         -     (
+2026-12-02T15:22:56.9158260Z E         -         'Simulator',
+2026-12-02T15:22:56.9158440Z E         -         'fail',
+2026-12-02T15:22:56.9158630Z E         -     ),
+2026-12-02T15:22:56.9158790Z E         - ]
+2026-12-02T15:22:56.9158870Z 
+2026-12-02T15:22:56.9158960Z tests/test_simulator.py:343: AssertionError
+2026-12-02T15:22:56.9159230Z =============================== warnings summary ===============================
+2026-12-02T15:22:56.9159900Z tests/test_engines.py::test_session_full_lifecycle_cleans_up_process_group_ports_and_workdir
+2026-12-02T15:22:56.9160320Z tests/test_engines.py::test_stubborn_engine_is_killed
+2026-12-02T15:22:56.9160640Z tests/test_engines.py::test_ready_timeout_fails_and_kills
+2026-12-02T15:22:56.9161030Z tests/test_engines.py::test_early_exit_is_reported_without_waiting_for_the_timeout
+2026-12-02T15:22:56.9161450Z tests/test_engines.py::test_exit_after_ready_moves_to_failed
+2026-12-02T15:22:56.9161850Z tests/test_engines.py::test_wall_clock_limit
+2026-12-02T15:22:56.9162200Z tests/test_engines.py::test_configure_failure_and_consumer_errors
+2026-12-02T15:22:56.9162900Z tests/test_simulator.py::test_check_survives_a_simulator_that_never_stops_logging
+2026-12-02T15:22:56.9163690Z   /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread renode-exit
+2026-12-02T15:22:56.9164680Z   
+2026-12-02T15:22:56.9164820Z   Traceback (most recent call last):
+2026-12-02T15:22:56.9177310Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+2026-12-02T15:22:56.9178220Z       self.run()
+2026-12-02T15:22:56.9178630Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 953, in run
+2026-12-02T15:22:56.9179180Z       self._target(*self._args, **self._kwargs)
+2026-12-02T15:22:56.9179620Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 261, in _wait_exit
+2026-12-02T15:22:56.9179990Z       while self.alive():
+2026-12-02T15:22:56.9180320Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 280, in alive
+2026-12-02T15:22:56.9180770Z       status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9181200Z   AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9181490Z   
+2026-12-02T15:22:56.9181710Z   Enable tracemalloc to get traceback where the object was allocated.
+2026-12-02T15:22:56.9182390Z   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+2026-12-02T15:22:56.9182890Z     warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+2026-12-02T15:22:56.9183130Z 
+2026-12-02T15:22:56.9183310Z tests/test_engines.py::test_engine_without_ready_pattern_is_ready_when_alive
+2026-12-02T15:22:56.9184120Z   /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread qemu-exit
+2026-12-02T15:22:56.9184800Z   
+2026-12-02T15:22:56.9184990Z   Traceback (most recent call last):
+2026-12-02T15:22:56.9187890Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+2026-12-02T15:22:56.9188370Z       self.run()
+2026-12-02T15:22:56.9188770Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 953, in run
+2026-12-02T15:22:56.9189250Z       self._target(*self._args, **self._kwargs)
+2026-12-02T15:22:56.9189690Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 261, in _wait_exit
+2026-12-02T15:22:56.9190080Z       while self.alive():
+2026-12-02T15:22:56.9190450Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 280, in alive
+2026-12-02T15:22:56.9190950Z       status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9191380Z   AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9191690Z   
+2026-12-02T15:22:56.9191920Z   Enable tracemalloc to get traceback where the object was allocated.
+2026-12-02T15:22:56.9192420Z   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+2026-12-02T15:22:56.9192930Z     warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+2026-12-02T15:22:56.9193170Z 
+2026-12-02T15:22:56.9193360Z tests/test_simulator.py::test_check_survives_a_simulator_that_never_stops_logging
+2026-12-02T15:22:56.9194170Z   /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-12 (simulate_target)
+2026-12-02T15:22:56.9194820Z   
+2026-12-02T15:22:56.9194970Z   Traceback (most recent call last):
+2026-12-02T15:22:56.9195700Z     File "/Users/runner/work/forgem/forgem/forgem/core/checker.py", line 546, in simulate_target
+2026-12-02T15:22:56.9196140Z       if not session.start(ready_timeout=60, wall_clock_limit=budget):
+2026-12-02T15:22:56.9197170Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 228, in start
+2026-12-02T15:22:56.9197520Z       ready = self.alive()
+2026-12-02T15:22:56.9198300Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 280, in alive
+2026-12-02T15:22:56.9198740Z       status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9199150Z   AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9199450Z   
+2026-12-02T15:22:56.9199660Z   During handling of the above exception, another exception occurred:
+2026-12-02T15:22:56.9199930Z   
+2026-12-02T15:22:56.9200070Z   Traceback (most recent call last):
+2026-12-02T15:22:56.9200520Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+2026-12-02T15:22:56.9200940Z       self.run()
+2026-12-02T15:22:56.9201290Z     File "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 953, in run
+2026-12-02T15:22:56.9201800Z       self._target(*self._args, **self._kwargs)
+2026-12-02T15:22:56.9202290Z     File "/Users/runner/work/forgem/forgem/forgem/core/checker.py", line 636, in simulate_target
+2026-12-02T15:22:56.9202650Z       session.dispose()
+2026-12-02T15:22:56.9202970Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 373, in dispose
+2026-12-02T15:22:56.9203300Z       self.stop()
+2026-12-02T15:22:56.9203600Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 361, in stop
+2026-12-02T15:22:56.9203940Z       self._kill_group(grace)
+2026-12-02T15:22:56.9204300Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 338, in _kill_group
+2026-12-02T15:22:56.9204700Z       while self.alive() and time.monotonic() < deadline:
+2026-12-02T15:22:56.9205080Z     File "/Users/runner/work/forgem/forgem/forgem/engines/session.py", line 280, in alive
+2026-12-02T15:22:56.9205520Z       status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2026-12-02T15:22:56.9205930Z   AttributeError: module 'os' has no attribute 'waitid'. Did you mean: 'waitpid'?
+2026-12-02T15:22:56.9206240Z   
+2026-12-02T15:22:56.9206450Z   Enable tracemalloc to get traceback where the object was allocated.
+2026-12-02T15:22:56.9206920Z   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+2026-12-02T15:22:56.9207520Z     warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+2026-12-02T15:22:56.9207820Z 
+2026-12-02T15:22:56.9208000Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-02T15:22:56.9208350Z =========================== short test summary info ============================
+2026-12-02T15:22:56.9208740Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-02T15:22:56.9209130Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+2026-12-02T15:22:56.9209730Z SKIPPED [1] tests/test_debugger_variables.py:696: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-02T15:22:56.9210360Z SKIPPED [1] tests/test_disassembly.py:244: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-02T15:22:56.9210920Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-02T15:22:56.9211410Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-02T15:22:56.9211920Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-02T15:22:56.9212500Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-02T15:22:56.9213020Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-02T15:22:56.9213490Z SKIPPED [3] tests/test_foundation_safety.py:211: checks real Linux process state
+2026-12-02T15:22:56.9214440Z SKIPPED [1] tests/test_foundation_safety.py:349: waitid PID ownership on Linux
+2026-12-02T15:22:56.9214940Z SKIPPED [1] tests/test_foundation_safety.py:367: requires native Windows Job Objects
+2026-12-02T15:22:56.9215540Z SKIPPED [1] tests/test_foundation_safety.py:399: checks real Linux process state
+2026-12-02T15:22:56.9215980Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+2026-12-02T15:22:56.9216410Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+2026-12-02T15:22:56.9216840Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+2026-12-02T15:22:56.9217250Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+2026-12-02T15:22:56.9217650Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+2026-12-02T15:22:56.9218090Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-02T15:22:56.9218580Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-02T15:22:56.9219070Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-02T15:22:56.9222940Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-02T15:22:56.9223650Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+2026-12-02T15:22:56.9224210Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+2026-12-02T15:22:56.9224700Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+2026-12-02T15:22:56.9225210Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+2026-12-02T15:22:56.9225700Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+2026-12-02T15:22:56.9226180Z SKIPPED [1] tests/test_real_simulation.py:471: QEMU, Arm GCC or GDB not installed
+2026-12-02T15:22:56.9226720Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9227190Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9227680Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9228600Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9230290Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9230900Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9231370Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9231910Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9232320Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-02T15:22:56.9233320Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+2026-12-02T15:22:56.9233910Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-02T15:22:56.9234390Z SKIPPED [1] tests/test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+2026-12-02T15:22:56.9235870Z SKIPPED [1] tests/test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+2026-12-02T15:22:56.9237060Z SKIPPED [1] tests/test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+2026-12-02T15:22:56.9237540Z 9 failed, 985 passed, 53 skipped, 10 warnings in 413.29s (0:06:53)
+2026-12-02T15:22:57.0962980Z ##[error]Process completed with exit code 1.
+2026-12-02T15:22:57.1284690Z Post job cleanup.
+2026-12-02T15:22:57.5601330Z [command]/opt/homebrew/bin/git version
+2026-12-02T15:22:57.5939330Z git version 2.56.1
+2026-12-02T15:22:57.5979660Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/705ac8e0-2b35-4b14-b4c4-512cd3cb6637/.gitconfig'
+2026-12-02T15:22:57.5993280Z Temporarily overriding HOME='/Users/runner/work/_temp/705ac8e0-2b35-4b14-b4c4-512cd3cb6637' before making global git config changes
+2026-12-02T15:22:57.5999680Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:22:57.6003400Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/forgem/forgem
+2026-12-02T15:22:57.6177740Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:22:57.7404200Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:22:58.0250060Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:22:58.0327710Z http.https://github.com/.extraheader
+2026-12-02T15:22:58.0336170Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T15:22:58.0428340Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:22:58.1549130Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T15:22:58.1624430Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T15:22:58.2840350Z Cleaning up orphan processes
+2026-12-02T15:23:00.5392430Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

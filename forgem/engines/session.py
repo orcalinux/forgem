@@ -21,6 +21,12 @@ States (``SessionState``)::
 
 The process runs in its own process group, so stopping it also stops any helper
 it started.  Stop sends SIGTERM to the group, waits, then SIGKILL.
+
+ForgeM does not reap the group leader until the group has been killed: the
+unreaped leader keeps its process-group ID reserved, so the group can still be
+signalled after the leader exits without hitting a recycled ID.  Linux watches
+the leader with ``waitid(WNOWAIT)``; macOS and the BSDs use a kqueue
+``NOTE_EXIT`` filter.  A POSIX system with neither refuses to start an engine.
 """
 
 from __future__ import annotations
@@ -28,14 +34,71 @@ from __future__ import annotations
 import enum
 import os
 import re
+import select
 import signal
 import subprocess
+import sys
 import threading
 import time
 from collections import deque
 from typing import Callable
 
 from forgem.engines import ports
+
+_HAVE_WAITID = hasattr(os, "waitid") and hasattr(os, "WNOWAIT")
+#: macOS only reports the exit status with NOTE_EXITSTATUS; the BSDs always do.
+_NOTE_EXITSTATUS = getattr(select, "KQ_NOTE_EXITSTATUS", 0x04000000 if sys.platform == "darwin" else 0)
+
+
+class LeaderWatch:
+    """Tell whether a child process has exited, without reaping it."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid = pid
+        self.exited = False
+        self.code: int | None = None
+        self._kq = None
+        if _HAVE_WAITID:
+            return
+        self._kq = select.kqueue()
+        event = select.kevent(pid, filter=select.KQ_FILTER_PROC, flags=select.KQ_EV_ADD,
+                              fflags=select.KQ_NOTE_EXIT | _NOTE_EXITSTATUS)
+        try:
+            self._kq.control([event], 0, 0)
+        except ProcessLookupError:       # already a zombie: exited, status unknown until reaped
+            self.exited = True
+        except BaseException:
+            self.close()
+            raise
+
+    @staticmethod
+    def supported() -> bool:
+        return _HAVE_WAITID or hasattr(select, "kqueue")
+
+    def peek(self) -> bool:
+        """True once the process has exited; :attr:`code` then holds its exit code if known."""
+        if self.exited:
+            return True
+        if self._kq is None:
+            status = os.waitid(os.P_PID, self.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if status is None:
+                return False
+            self.code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+        else:
+            events = self._kq.control(None, 1, 0)
+            if not events:
+                return False
+            try:
+                self.code = os.waitstatus_to_exitcode(events[0].data)
+            except ValueError:
+                self.code = None
+        self.exited = True
+        return True
+
+    def close(self) -> None:
+        if self._kq is not None:
+            self._kq.close()
+            self._kq = None
 
 
 class SessionState(str, enum.Enum):
@@ -134,6 +197,7 @@ class SimulationSession:
         self._cleanup_lock = threading.RLock()
         self._group_owned = False
         self._leader_reaped = False
+        self._watch: LeaderWatch | None = None
         self._exit_event = threading.Event()
         self._job = None
 
@@ -180,8 +244,8 @@ class SimulationSession:
         self.machine.advance(S.STARTING)
         self._ready_re = re.compile(plan.ready_pattern) if plan.ready_pattern else None
         try:
-            if os.name == "posix" and not hasattr(os, "WNOWAIT"):
-                raise OSError("safe process-group ownership requires waitid/WNOWAIT on this platform")
+            if os.name == "posix" and not LeaderWatch.supported():
+                raise OSError("safe process-group ownership requires waitid/WNOWAIT or kqueue on this platform")
             argv = plan.argv
             options = {}
             if os.name == "nt":
@@ -196,6 +260,13 @@ class SimulationSession:
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                 start_new_session=(os.name == "posix"), **options)
             self._group_owned = os.name == "posix"
+            if self._group_owned:
+                try:
+                    self._watch = LeaderWatch(self._proc.pid)
+                except OSError:
+                    os.killpg(self._proc.pid, signal.SIGKILL)   # leader not reaped yet: the group ID is still ours
+                    self._group_owned = False
+                    raise
             if self._job is not None:
                 self._job.assign(self._proc)
                 self._proc.stdin.write("start\n")
@@ -261,7 +332,12 @@ class SimulationSession:
         while self.alive():
             self._exit_event.wait(0.02)
         if self.state in ACTIVE:
-            why = "stopped by the wall-clock limit" if self.watchdog_fired else f"exited with code {self.exit_code}"
+            if self.watchdog_fired:
+                why = "stopped by the wall-clock limit"
+            elif self.exit_code is None:
+                why = "exited"
+            else:
+                why = f"exited with code {self.exit_code}"
             self._fail(f"{self.plan.backend} {why}")
 
     def _watchdog_kill(self) -> None:
@@ -274,15 +350,13 @@ class SimulationSession:
             proc = self._proc
             if proc is None:
                 return False
-            if os.name != "posix" or self._leader_reaped:
-                code = proc.poll()
-            else:
-                status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-                if status is None:
-                    return True
-                code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
-            self.exit_code = code
-            return code is None
+            if self._watch is None or self._leader_reaped:
+                self.exit_code = proc.poll()
+                return self.exit_code is None
+            if not self._watch.peek():
+                return True
+            self.exit_code = self._watch.code
+            return False
 
     @property
     def pid(self) -> int | None:
@@ -353,6 +427,8 @@ class SimulationSession:
                 self.exit_code = proc.wait(timeout=5)
             finally:
                 self._leader_reaped = proc.returncode is not None
+                if self._leader_reaped and self._watch is not None:
+                    self._watch.close()
                 self._exit_event.set()
 
     def stop(self, grace: float = 5.0) -> None:

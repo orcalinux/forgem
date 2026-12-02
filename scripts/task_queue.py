@@ -40,6 +40,15 @@ def phase_of(task: dict, data: dict) -> str:
     return task.get("phase") or data.get("task_phases", {}).get(task["id"], "99")
 
 
+def content_digest(data: bytes) -> str:
+    """SHA-256 of a file's content with CRLF line endings read as LF.
+
+    A Windows checkout may convert text files to CRLF; the same committed content
+    must still match the manifest recorded on another platform.
+    """
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def _local_file(value: str, root: Path) -> Path | None:
     if not isinstance(value, str):
         return None
@@ -133,7 +142,7 @@ def problems(data: dict, root: Path = ROOT) -> list[str]:
                     assert run.get("manifest"), "CURRENT needs a source manifest"
                     manifest = json.loads((root / run["manifest"]).read_text(encoding="utf-8"))
                     for reference in verification["sources"] + verification["tests"]:
-                        actual = hashlib.sha256((root / reference).read_bytes()).hexdigest()
+                        actual = content_digest((root / reference).read_bytes())
                         assert manifest["files"].get(reference) == actual, f"stale verification for {reference}"
             except (KeyError, TypeError, ValueError, OSError, AssertionError) as exc:
                 found.append(f"{name}: invalid verification metadata {exc}")

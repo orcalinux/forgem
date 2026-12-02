@@ -7,11 +7,19 @@ needs a new directive.
 ## Repository state
 
 - Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
-- Phase 01 is committed on `main` as the implementation commit that follows `0ba6ad2`
-  (commit and push authorized on 2 December 2026). Hosted CI evidence is recorded in a
-  separate, later evidence commit, never in the commit it tests.
-- The tested tree is bound to its results by the SHA-256 manifest
-  `.forgem/development/evidence/phase01/manifest.json` (32 files, hashed from the staged blobs).
+- Phase 01 is on `main` in two commits (push authorized on 2 December 2026): the
+  implementation `6d618fd`, and the portability fix that follows it. Hosted CI evidence for
+  a commit is recorded in a separate, later evidence commit, never in the commit it tests.
+- Hosted run `46910279417` on `6d618fd` failed: both macOS jobs (CPython on macOS has no
+  `os.waitid`, so every simulator session failed) and both Windows jobs (one registry check:
+  the CRLF checkout changed raw-byte evidence hashes). Ubuntu 3.10/3.12 and docs passed, and
+  the native Windows Job Object test ran without failure. The fix commit adds a kqueue
+  `NOTE_EXIT` leader watch (`LeaderWatch` in `forgem/engines/session.py`), hashes evidence with
+  CRLF read as LF, and runs the orphan-helper tests on every POSIX system. Logs:
+  `.forgem/development/evidence/ci-46910279417/`.
+- The tested fix tree is bound to its results by the SHA-256 manifest
+  `.forgem/development/evidence/phase01-fix1/manifest.json` (33 files, hashed from the staged
+  blobs with CRLF read as LF). The first run's manifest (`phase01/manifest.json`) is history.
   A `CURRENT` verification goes stale as soon as one of its listed files changes;
   `scripts/task_queue.py check` reports it.
 - Left uncommitted on purpose: the user's `/audit/` exclusion line in `mkdocs.yml` and the
@@ -25,10 +33,10 @@ needs a new directive.
 |---|---|---|
 | FND-01 CMSIS-Pack destinations | VERIFIED (local) | `forgem/packs/cmsis_pack.py`, new `forgem/core/paths.py`, atomic `save_user_devices` in `forgem/core/devices.py` |
 | FND-07 Clean and Rebuild | VERIFIED (local) | `forgem/core/builder.py` artifact record, `forgem/cli.py`, GUI Clean on a worker in `forgem/ui/main_window.py` |
-| FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal |
-| FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup, new `forgem/engines/windows_job.py` |
+| FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; the Windows jobs of run `46910279417` imported and ran it |
+| FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
 | TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
-| USER-08 Hosted CI matrix | IMPLEMENTED | Waits for a hosted run on the matching revision |
+| USER-08 Hosted CI matrix | IMPLEMENTED | Run `46910279417` on `6d618fd` failed (macOS, Windows); waits for a passing run on the fix commit |
 
 Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
 Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
@@ -42,12 +50,16 @@ boundaries 8, 13 and 14 and the "Not covered yet" list, and known issues.
 New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 `.forgem/development/evidence/phase01/`.
 
-## Test evidence (this working tree, Debian 13, Python 3.13.5)
+## Test evidence (Debian 13, Python 3.13.5)
 
 | Check | Result | Log |
 |---|---|---|
-| Full suite on the exported commit tree (`git checkout-index`, no `docs/audit/`) | 1047 collected: 1039 passed, 8 skipped, 0 failed, 485.21 s | `evidence/phase01/pytest-commit-tree.txt` |
-| The 7 docs-site skips re-run with the offline site built in that tree | 20 passed | `evidence/phase01/pytest-commit-tree-docs.txt` |
+| Fix commit: full suite on the exported staged tree | 1052 collected: 1044 passed, 8 skipped, 0 failed, 497.70 s | `evidence/phase01-fix1/pytest-commit-tree.txt` |
+| Fix commit: the 7 docs-site skips re-run with the site built | 20 passed | `evidence/phase01-fix1/pytest-commit-tree-docs.txt` |
+| Fix commit: strict docs, UI contracts, task queue, `git diff --cached --check` | Pass | `evidence/phase01-fix1/checks-commit-tree.txt` |
+| Hosted run `46910279417` on `6d618fd` | Ubuntu and docs pass; macOS 9 failed (no `waitid`); Windows 1 failed (CRLF hashes) | `evidence/ci-46910279417/` |
+| `6d618fd`: full suite on the exported commit tree (`git checkout-index`, no `docs/audit/`) | 1047 collected: 1039 passed, 8 skipped, 0 failed, 485.21 s | `evidence/phase01/pytest-commit-tree.txt` |
+| `6d618fd`: the 7 docs-site skips re-run with the offline site built in that tree | 20 passed | `evidence/phase01/pytest-commit-tree-docs.txt` |
 | Full suite in the working tree before the final validator edit | 1046 collected: 1045 passed, 1 skipped, 0 failed | `evidence/phase01/pytest-full-worktree-run2.txt` |
 | First full run of this phase | 7 failed: six real FreeRTOS Renode/QEMU runs refused a user-linked pack store; one Help icon missing. Both fixed, then re-run above | `evidence/phase01/pytest-full-run1-failed.txt` |
 | Real engines (`test_real_simulation`, `test_breakpoints_real`, `test_network_exposure`, `test_real_toolchain`) | 33 passed with Renode 1.17.1, QEMU 9.2.4, Arm GCC 14.2.1, GDB 16.3 | included in the full suite |
@@ -61,8 +73,8 @@ Evidence paths are relative to `.forgem/development/`. **Hosted CI results are r
 
 ## Pending hosted verification
 
-1. Commit and push are authorized and done for the implementation commit.
-2. Open GitHub Actions `ci.yml` for that exact commit and wait for every job.
+1. Commit and push are authorized. `6d618fd` failed hosted CI; the fix commit follows it.
+2. Open GitHub Actions `ci.yml` for the fix commit's exact SHA and wait for every job.
 3. If both Windows jobs and all others pass, record the run ID in USER-08 and FND-02, set FND-02 to
    VERIFIED and USER-08 to VERIFIED with a run bound to the commit (`identity_kind: commit`), then
    `python3 scripts/task_queue.py render` and `check`.
@@ -73,8 +85,10 @@ Evidence paths are relative to `.forgem/development/`. **Hosted CI results are r
 - Hostile same-user filesystem races during pack install or Clean are not defended (SEC-03).
 - Output folders outside the project build but are never cleaned automatically; older outputs
   without an artifact record are reported, not deleted.
-- The Windows Job Object path and Windows path validation run only as emulation on Linux.
-- macOS 3.10 CI was cancelled on the audited HEAD; macOS also waits for the hosted run.
+- Windows path validation runs as emulation on Linux. The native Windows Job Object test ran in
+  hosted run `46910279417`; a passing run on the fix commit is still needed for acceptance.
+- The macOS kqueue leader watch is unit-tested on Linux with a fake kqueue; native macOS
+  evidence comes only from the hosted run on the fix commit.
 - The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
   `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
 

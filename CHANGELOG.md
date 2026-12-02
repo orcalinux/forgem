@@ -2,6 +2,21 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Safety (Phase 01): installing a CMSIS-Pack no longer trusts the vendor, name or version
+  in its metadata as folder names. Each must be one plain path component, links below the
+  pack store are refused, and only installs ForgeM made are replaced, through a staged copy
+  that is rolled back if anything fails.
+- Safety (Phase 01): Clean and Rebuild delete only the files a build recorded, inside the
+  project's output folder. Linked, escaping or unrecorded locations are refused, and the Build
+  panel says why. Clean in the IDE runs off the GUI thread.
+- Simulator helpers no longer outlive a session. An engine that starts a helper and exits
+  first used to leave the helper running; the session now keeps the exited engine process
+  unreaped until it has stopped the whole process group. Linux uses `waitid`, macOS a kqueue
+  exit filter, and Windows a kill-on-close Job Object.
+- The isolation module imports on Windows again (the hosted Windows jobs failed on `fcntl`).
+- Development records: the task queue validates dependencies, evidence paths and SHA-256
+  source manifests (line endings normalized), so a verification goes stale when the files it
+  covers change. New `AGENTS.md`, product vision and current handoff documents.
 - Security: Renode now runs in a private network. Renode opens its GDB server and Monitor on
   every network interface; ForgeM starts it in its own Linux network namespace (no
   administrator rights needed) and makes those ports available on this computer only. Where

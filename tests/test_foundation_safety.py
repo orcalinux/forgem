@@ -81,11 +81,24 @@ def symlink(link, target):
         pytest.skip(f"symlink creation unavailable: {exc}")
 
 
-def linux_running(pid):
-    try:
-        return "\nState:\tZ" not in Path(f"/proc/{pid}/status").read_text()
-    except (FileNotFoundError, ProcessLookupError):
-        return False
+def process_state(pid):
+    """The one-letter POSIX process state (``Z`` for a zombie), or None if there is no such process."""
+    if sys.platform.startswith("linux"):
+        try:
+            status = Path(f"/proc/{pid}/status").read_text()
+        except (FileNotFoundError, ProcessLookupError):
+            return None
+        return status.split("\nState:\t", 1)[1][:1]
+    result = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True)
+    return result.stdout.strip()[:1] or None
+
+
+def pid_exists(pid):
+    return process_state(pid) is not None
+
+
+def posix_running(pid):
+    return process_state(pid) not in (None, "Z")
 
 
 @pytest.mark.parametrize("level", ["vendor", "name", "version"])
@@ -208,7 +221,7 @@ def test_isolation_module_imports_without_fcntl(monkeypatch):
         module.enter_namespace()
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="checks real Linux process state")
+@pytest.mark.skipif(os.name != "posix", reason="checks real POSIX process groups")
 @pytest.mark.parametrize("mode", ["early-exit", "crash", "cancel"])
 def test_disposal_kills_helpers_after_leader_exit(tmp_path, mode):
     pidfile = tmp_path / "helpers"
@@ -239,7 +252,7 @@ def test_disposal_kills_helpers_after_leader_exit(tmp_path, mode):
         session.dispose()
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
-            running = [pid for pid in helpers if linux_running(pid)]
+            running = [pid for pid in helpers if posix_running(pid)]
             if not running:
                 break
             time.sleep(0.02)
@@ -346,7 +359,7 @@ def test_session_start_failure_releases_resources_on_disposal(tmp_path):
     assert not ports.is_reserved(port)
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="waitid PID ownership on Linux")
+@pytest.mark.skipif(os.name != "posix", reason="unreaped-leader ownership is POSIX")
 def test_exited_leader_identity_is_held_until_cleanup(tmp_path):
     session = SimulationSession("test")
     session.use_plan(SimPlan([sys.executable, "-c", "print('READY',flush=True)"],
@@ -357,11 +370,86 @@ def test_exited_leader_identity_is_held_until_cleanup(tmp_path):
         while session.alive() and time.monotonic() < deadline:
             time.sleep(0.01)
         assert not session.alive()
-        assert Path(f"/proc/{session.pid}").exists()
+        assert pid_exists(session.pid)
         assert session._proc.returncode is None
     finally:
         session.dispose()
-    assert not Path(f"/proc/{session.pid}").exists()
+    assert not pid_exists(session.pid)
+
+
+class FakeKqueue:
+    def __init__(self, events=(), refuse=None):
+        self.events, self.refuse, self.closed, self.registered = list(events), refuse, False, []
+
+    def control(self, changes, count, timeout):
+        if changes:
+            if self.refuse:
+                raise self.refuse
+            self.registered.extend(changes)
+            return []
+        return [self.events.pop(0)] if self.events else []
+
+    def close(self):
+        self.closed = True
+
+
+def kqueue_watch(monkeypatch, queue):
+    from types import SimpleNamespace
+
+    from forgem.engines import session as session_module
+    fake_select = SimpleNamespace(
+        kqueue=lambda: queue, KQ_FILTER_PROC=-5, KQ_EV_ADD=1, KQ_NOTE_EXIT=0x80000000,
+        kevent=lambda ident, filter, flags, fflags: SimpleNamespace(
+            ident=ident, filter=filter, flags=flags, fflags=fflags))
+    monkeypatch.setattr(session_module, "_HAVE_WAITID", False)
+    monkeypatch.setattr(session_module, "select", fake_select)
+    monkeypatch.setattr(session_module, "_NOTE_EXITSTATUS", 0x04000000)
+    return session_module.LeaderWatch
+
+
+@pytest.mark.skipif(os.name != "posix", reason="wait statuses are POSIX")
+def test_kqueue_leader_watch_reports_exit_without_reaping(monkeypatch):
+    from types import SimpleNamespace
+    queue = FakeKqueue()
+    watch = kqueue_watch(monkeypatch, queue)(4242)
+    assert queue.registered[0].ident == 4242
+    assert queue.registered[0].fflags == 0x80000000 | 0x04000000
+    assert not watch.peek()
+    queue.events.append(SimpleNamespace(data=7 << 8))
+    assert watch.peek() and watch.code == 7
+    assert watch.peek() and watch.code == 7
+    watch.close()
+    assert queue.closed
+
+
+def test_kqueue_leader_that_already_exited_is_reported_with_unknown_status(monkeypatch):
+    watch = kqueue_watch(monkeypatch, FakeKqueue(refuse=ProcessLookupError()))(4242)
+    assert watch.peek() and watch.code is None
+
+
+def test_kqueue_registration_failure_closes_the_queue(monkeypatch):
+    queue = FakeKqueue(refuse=PermissionError())
+    with pytest.raises(PermissionError):
+        kqueue_watch(monkeypatch, queue)(4242)
+    assert queue.closed
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups are POSIX")
+def test_posix_without_waitid_or_kqueue_refuses_to_start(monkeypatch):
+    from types import SimpleNamespace
+
+    from forgem.engines import session as session_module
+    monkeypatch.setattr(session_module, "_HAVE_WAITID", False)
+    monkeypatch.setattr(session_module, "select", SimpleNamespace())
+    session = SimulationSession("test")
+    session.use_plan(SimPlan([sys.executable, "-c", "print('READY')"], "test", "test", "test", {},
+                             "READY", ""))
+    try:
+        assert not session.start(ready_timeout=1)
+        assert "waitid/WNOWAIT or kqueue" in session.failure
+        assert session.pid is None
+    finally:
+        session.dispose()
 
 
 @pytest.mark.skipif(os.name != "nt", reason="requires native Windows Job Objects")
@@ -396,7 +484,7 @@ def test_windows_job_terminates_helpers_after_launcher_exits(tmp_path):
             api.CloseHandle(handle)
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="checks real Linux process state")
+@pytest.mark.skipif(os.name != "posix", reason="checks real POSIX process groups")
 def test_ready_timeout_cleans_the_whole_session(tmp_path):
     pidfile = tmp_path / "helper"
     script = tmp_path / "never_ready.py"
@@ -416,13 +504,13 @@ def test_ready_timeout_cleans_the_whole_session(tmp_path):
         helper = int(pidfile.read_text())
         session.dispose()
         deadline = time.monotonic() + 3
-        while linux_running(helper) and time.monotonic() < deadline:
+        while posix_running(helper) and time.monotonic() < deadline:
             time.sleep(0.02)
-        assert not linux_running(helper)
-        assert not linux_running(session.pid)
+        assert not posix_running(helper)
+        assert not pid_exists(session.pid)
         assert not ports.is_reserved(port)
     finally:
-        if helper and linux_running(helper):
+        if helper and posix_running(helper):
             os.kill(helper, signal.SIGKILL)
         session.dispose()
 
