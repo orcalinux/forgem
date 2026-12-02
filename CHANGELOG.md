@@ -2,6 +2,14 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Editor tabs: closing a tab could leave its × button behind, floating where the tab used to be.
+  Opening a file created a close button that was then shifted past the last tab and never hidden.
+  Buttons for indices that no longer exist are now removed after every insert and close. A
+  regression test closes tabs and checks there is exactly one visible × per tab.
+- Start page is now a workflow launcher in three groups (Get started, Verify and analyse,
+  Environment), with Tool Manager and Documentation cards. Each card names what it needs from
+  the tools found (*Building needs Arm GCC*, *Needs Arm GCC*). A workflow that cannot run sends
+  you to the Tool Manager. The Simulator pill names the engines found.
 - New product identity: **ForgeM — Open Embedded Systems Engineering Platform**
   ("Build. Simulate. Debug. Verify. Engineer."). README, About, start page, CLI help,
   package metadata, desktop entry and documentation home use it. Today's scope is

@@ -159,12 +159,17 @@ class ModernTabBar(QTabBar):
         reserves.  We therefore place on selection, tab insertion/move, resize,
         and immediately before painting.  Every placement is synchronous; there
         is no timer or later correction that could show as a visible pop.
+
+        Buttons are created only in :meth:`tabInserted`.  Qt lays the tabs out
+        *inside* ``insertTab``, before ``tabInserted`` runs, so a button made here
+        for the not-yet-registered index was shifted one slot right by
+        ``tabInserted`` and left behind past the last tab: an orphan ``×`` that
+        stayed on screen where a closed tab used to be.
         """
         for i in range(self.count()):
             b = self._close_buttons.get(i)
             if b is None:
-                b = TabCloseButton(self)
-                self._close_buttons[i] = b
+                continue                       # mid-insert: tabInserted adds it right after
             r = self.tabRect(i)
             target = QRectF(
                 r.right() + 1 - self.PAD_R - b.width(),
@@ -176,11 +181,22 @@ class ModernTabBar(QTabBar):
             b.setVisible(r.intersects(self.rect()))
             b.raise_()
 
+    def _prune_buttons(self) -> None:
+        """Drop close controls that no longer belong to a tab (never more buttons than tabs).
+
+        Only valid once the keys are re-indexed (end of tabInserted/tabRemoved): during
+        ``removeTab`` Qt lays out with the new count before the keys shift."""
+        for index in [i for i in self._close_buttons if i >= self.count() or i < 0]:
+            button = self._close_buttons.pop(index)
+            button.hide()
+            button.deleteLater()
+
     def tabInserted(self, index: int) -> None:  # noqa: N802
         super().tabInserted(index)
         self._close_buttons = {(i + 1 if i >= index else i): button
                                for i, button in self._close_buttons.items()}
         self._close_buttons[index] = TabCloseButton(self)
+        self._prune_buttons()
         self._place_buttons()
 
     def tabMoved(self, from_index: int, to_index: int) -> None:  # noqa: N802
@@ -206,6 +222,7 @@ class ModernTabBar(QTabBar):
         if button is not None:
             button.hide()
             button.deleteLater()
+        self._prune_buttons()
         self._place_buttons()
 
     # Close controls are deliberately not registered through QTabBar.setTabButton:

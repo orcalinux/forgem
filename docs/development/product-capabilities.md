@@ -42,6 +42,7 @@ person. Nothing here was run against physical hardware.
 | File and folder icon theme | Verified | Explorer, tabs | unit `test_filetypes.py`, visual | — |
 | Workspace persistence, Reset Layout to Default | Verified | View menu | unit `test_ui_production.py` | — |
 | Start page, recent projects with remove (×) | Verified | Start page | unit `test_examples_ui.py` (real click) | — |
+| Start page workflow launcher with tool readiness | Verified | Start page | unit + widget `test_workflows.py`, visual | Checks executables are present, not versions; recent sessions/captures/traces wait for those studios |
 
 ## Search
 

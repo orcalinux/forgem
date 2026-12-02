@@ -923,6 +923,9 @@ def style_sheet(t: Theme) -> str:
     QLabel#cardTitle {{ font-weight: 600; color: {p.text}; }}
     QLabel#cardSub {{ color: {p.text_secondary}; }}
     QLabel#cardMissing {{ color: {p.error}; }}
+    QLabel#cardNote {{ color: {p.text_muted}; font-size: {TYPE['small']}pt; }}
+    QLabel#cardNote[blocked="true"] {{ color: {p.warning}; font-weight: 600; }}
+    QFrame#actionCard[blocked="true"] {{ border-style: dashed; }}
     QFrame#recentCard[missing="true"] {{ background: transparent; border-style: dashed; }}
     QFrame#recentCard[missing="true"] QLabel#cardTitle {{ color: {p.text_secondary}; }}
     QToolButton#cardRemove {{ color: {p.text_muted}; border-radius: {r_sm}px; padding: 2px 6px; }}

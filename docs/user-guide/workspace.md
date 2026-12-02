@@ -7,6 +7,29 @@ Search and Logic Analyzer are dockable tools.
 ![Workspace](../assets/screenshots/workspace-dark.png#only-dark)
 ![Workspace](../assets/screenshots/workspace-light.png#only-light)
 
+## Start page
+
+With no project open, ForgeM shows the start page. Its workflows are grouped:
+
+| Group | Workflows |
+|---|---|
+| Get started | New project, Open project, FreeRTOS example, Import Keil project |
+| Verify and analyse | Check projects, Device packs |
+| Environment | Tool Manager, Documentation |
+
+Each card checks the tools ForgeM found on this computer:
+
+- A muted note names a tool a **later step** needs. For example, *Building needs Arm GCC*
+  on New project: you can still create the project, but building it needs GCC.
+- A warning-colored **Needs …** note and a dashed border mean the workflow **cannot run**
+  without that tool. Check projects needs Arm GCC. Clicking a blocked card opens the
+  Tool Manager instead.
+
+The pills in the banner (GCC, GDB, Probe, Simulator) show what was found. The
+Simulator pill's tooltip names the engines found (Renode, QEMU). Click a pill for
+details, or to install a missing simulator. The recent-projects list on the right can
+be filtered by name, chip or folder.
+
 ## Show, hide and recover
 
 Drag dock headers to split, tabify or float. Every panel in **View** shows a

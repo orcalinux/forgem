@@ -196,6 +196,44 @@ def test_inserting_a_file_does_not_move_existing_close_buttons(app, editor_tabs,
     assert recorder.moves == [], recorder.moves
 
 
+def _visible_close_buttons(bar):
+    from forgem.ui.tabs import TabCloseButton
+    return [b for b in bar.findChildren(TabCloseButton) if b.isVisibleTo(bar)]
+
+
+def _assert_one_close_button_per_tab(bar):
+    visible = _visible_close_buttons(bar)
+    owners = sorted(bar.close_button_index(b) for b in visible)
+    assert owners == list(range(bar.count())), owners
+    for i in range(bar.count()):
+        assert bar.tabRect(i).contains(bar.close_button(i).geometry().center())
+
+
+def test_closing_tabs_never_leaves_a_ghost_close_button(app, editor_tabs, tmp_path):
+    """Reported: after closing a tab, its × stayed on the strip where the tab had been.
+
+    Qt lays the tabs out inside insertTab before tabInserted runs; a button created in that
+    layout was shifted past the last tab and never hidden again."""
+    tabs, _paths = editor_tabs
+    bar = tabs.tabs.tabBar()
+    _assert_one_close_button_per_tab(bar)
+    extra = tmp_path / "delta.c"
+    extra.write_text("int delta;\n", encoding="utf-8")
+    tabs.open_file(str(extra))
+    bar.moveTab(3, 1)                                           # a moved tab keeps its own ×
+    spin(app)
+    _assert_one_close_button_per_tab(bar)
+    for which in (bar.count() - 1, 0, 1, 0):                    # last, first, middle, the only one
+        button = bar.close_button(which)
+        point = button.rect().center()
+        QTest.mouseMove(button, point)
+        spin(app)
+        QTest.mouseClick(button, Qt.LeftButton, Qt.NoModifier, point)
+        spin(app)
+        _assert_one_close_button_per_tab(bar)
+    assert bar.count() == 0 and _visible_close_buttons(bar) == []
+
+
 def test_closed_dropdown_gives_its_label_all_the_room_up_to_the_chevron(app):
     """The style sheet used to reserve the arrow twice, clipping "Debug" in a narrow field."""
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox

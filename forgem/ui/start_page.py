@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEd
 from forgem import APP_NAME, __version__
 from forgem.ui import themes
 from forgem.ui.icons import icon
+from forgem.core import workflows
 from forgem.ui.design import SPACE
 
 
@@ -116,7 +117,7 @@ class Banner(QWidget):
         lay.addLayout(text, 1)
         lay.addLayout(self.status)
 
-    def set_tools(self, tools: list[tuple[str, bool]]) -> None:
+    def set_tools(self, tools: list[tuple[str, bool]], details: dict[str, str] | None = None) -> None:
         self.logo.setPixmap(icon("logo_mark").pixmap(72, 72))
         while self.status.count():
             w = self.status.takeAt(0).widget()
@@ -130,6 +131,8 @@ class Banner(QWidget):
             txt.setObjectName("pillText")
             pl.addWidget(txt)
             tip = TOOL_TIPS.get(name, name)
+            if details and details.get(name):
+                tip = f"{tip}<br>{details[name]}"
             pill.setToolTip(f"<b>{name}</b> - {'found' if ok else 'not installed'}<br>{tip}<br><i>Click: "
                             f"{'install it' if name == 'Simulator' and not ok else 'show tool details'}</i>")
             pill.clicked.connect(lambda name=name: self.pillClicked.emit(name))
@@ -180,6 +183,7 @@ class ClickCard(QFrame):
 def action_card(ic: str, title: str, subtitle: str, slot, tip: str = "") -> ClickCard:
     card = ClickCard("actionCard")
     card.setToolTip(f"<b>{title}</b><br>{tip or subtitle}")
+    card.base_tip = card.toolTip()
     card.setMinimumSize(QSize(230, 84))
     ico = QLabel()
     ico.setPixmap(icon(ic).pixmap(30, 30))
@@ -192,10 +196,17 @@ def action_card(ic: str, title: str, subtitle: str, slot, tip: str = "") -> Clic
     s = QLabel(subtitle)
     s.setObjectName("cardSub")
     s.setWordWrap(True)
+    note = QLabel()
+    note.setObjectName("cardNote")
+    note.setWordWrap(True)
+    note.setContentsMargins(0, SPACE["xxs"], 0, 0)
+    note.hide()
+    card.note = note
     text = QVBoxLayout()
     text.setSpacing(SPACE["xxs"])
     text.addWidget(t)
     text.addWidget(s)
+    text.addWidget(note)
     text.addStretch(1)
     lay = QHBoxLayout(card)
     lay.setContentsMargins(SPACE["xl"], SPACE["lg"], SPACE["xl"], SPACE["lg"])
@@ -278,40 +289,45 @@ class StartPage(QWidget):
             lambda name: window.install_simulators() if name == "Simulator" and hasattr(window, "install_simulators")
             else window.show_toolchain())
 
-        actions = [
-            ("new", "New project", "Pick a chip, get a ready-to-build project", window.new_project,
-             "Choose a microcontroller; ForgeM writes the startup code, linker script and a first main.c "
-             "(blinky or FreeRTOS).<br><i>Ctrl+Shift+N</i>"),
-            ("open", "Open project", "Open a .forgem project", window.open_project_dialog,
-             "Open an existing ForgeM project file.<br><i>Ctrl+Shift+O</i>"),
-            ("debug", "FreeRTOS example", "4 tasks + a queue, runs in the simulator",
-             getattr(window, "new_freertos_example", window.new_project),
-             "A ready FreeRTOS program: Blink, Producer, Consumer and Sleeper tasks.<br>Run it with "
-             "<b>Start in Simulator</b> and open the RTOS panel to watch the tick and every task."),
-            ("import", "Import Keil project", "Convert your own .uvprojx", window.import_uvprojx,
-             "Read a µVision project file (yours) and turn it into a GCC project: groups, files, defines, "
-             "include paths, Run-Time Environment and startup are converted."),
-            ("build", "Check projects", "Build + verify a whole folder",
-             getattr(window, "check_folder", window.open_project_dialog),
-             "Pick a folder: every project in it is built from scratch and its firmware checked "
-             "(vector table, memory, .hex/.bin). Your files are not changed."),
-            ("pack", "Device packs", "CMSIS devices, SVDs, RTOS", window.show_pack_manager,
-             "Download CMSIS packs: more chips, their register descriptions (SVD) and software such as "
-             "FreeRTOS."),
-        ]
-        grid = QGridLayout()
-        grid.setSpacing(SPACE["lg"])
-        for i, (ic, title, sub, slot, tip) in enumerate(actions):
-            grid.addWidget(action_card(ic, title, sub, slot, tip), i // 2, i % 2)
+        slots = {
+            "new": window.new_project,
+            "open": window.open_project_dialog,
+            "freertos": getattr(window, "new_freertos_example", window.new_project),
+            "import": window.import_uvprojx,
+            "check": getattr(window, "check_folder", window.open_project_dialog),
+            "packs": window.show_pack_manager,
+            "tools": getattr(window, "open_tool_manager", window.show_toolchain),
+            "docs": lambda: window.show_help("home"),
+        }
+        self.workflow_cards: dict[str, ClickCard] = {}
         left = QVBoxLayout()
-        h = QLabel("Get started")
-        h.setObjectName("sectionTitle")
-        lh = QHBoxLayout()                    # same row height as "Recent projects" and its search box
-        lh.addWidget(h)
-        lh.addStretch(1)
-        self._left_head = h
-        left.addLayout(lh)
-        left.addLayout(grid)
+        left.setSpacing(SPACE["sm"])
+        self._left_head = None
+        for gi, group in enumerate(workflows.GROUPS):
+            h = QLabel(group if gi else "Get started")
+            h.setObjectName("sectionTitle")
+            if gi:
+                h.setContentsMargins(0, SPACE["md"], 0, 0)
+            lh = QHBoxLayout()                # the first one shares its row height with "Recent projects"
+            lh.addWidget(h)
+            lh.addStretch(1)
+            if self._left_head is None:
+                self._left_head = h
+            left.addLayout(lh)
+            grid = QGridLayout()
+            grid.setSpacing(SPACE["lg"])
+            grid.setColumnStretch(0, 1)       # equal columns in every group, so the groups line up
+            grid.setColumnStretch(1, 1)
+            for i, wf in enumerate(w for w in workflows.WORKFLOWS if w.group == group):
+                card = action_card(wf.icon, wf.title, wf.subtitle, lambda wid=wf.id: self._launch(wid), wf.tip)
+                card.setProperty("workflow", wf.id)
+                card.setSizePolicy(QSizePolicy.Ignored, card.sizePolicy().verticalPolicy())
+                self.workflow_cards[wf.id] = card
+                grid.addWidget(card, i // 2, i % 2)
+            left.addLayout(grid)
+        self._slots = slots
+        self._readiness: dict[str, workflows.Readiness] = {}
+        h = self._left_head
         left.addStretch(1)
 
         self.search = QLineEdit(placeholderText="Search recent projects")
@@ -388,7 +404,8 @@ class StartPage(QWidget):
             if name:
                 label.setPixmap(icon(name).pixmap(30, 30))
         if tools is not None:
-            self.banner.set_tools(tools)
+            self.banner.set_tools(tools, self._tool_details())
+        self.apply_readiness()
         for c in self.cards:
             c.deleteLater()
         self.cards = []
@@ -411,6 +428,53 @@ class StartPage(QWidget):
         t = text.strip().lower()
         for c in self.cards:
             c.setVisible(not t or t in c.search_text)
+
+    # ------------------------------------------------------------ workflows
+    def _toolchain(self):
+        return getattr(self.window_, "tc", None)
+
+    def _tool_details(self) -> dict[str, str]:
+        tc = self._toolchain()
+        if tc is None:
+            return {}
+        engines = [row.name for row in workflows.environment(tc) if row.key in ("renode", "qemu") and row.found]
+        missing = [workflows.tool_name(k) for k in ("renode", "qemu") if not workflows.present(tc, k)]
+        text = ("Found: " + ", ".join(engines)) if engines else ""
+        if engines and missing:
+            text += " · not installed: " + ", ".join(missing)
+        return {"Simulator": text} if text else {}
+
+    def apply_readiness(self) -> None:
+        """Name what each workflow is missing, from the tools found right now."""
+        tc = self._toolchain()
+        if tc is None:
+            return
+        self._readiness = {r.workflow.id: r for r in workflows.readiness(tc)}
+        for wid, card in self.workflow_cards.items():
+            r = self._readiness.get(wid)
+            if r is None:
+                continue
+            card.note.setText(r.chip)
+            card.note.setVisible(bool(r.chip))
+            card.setProperty("blocked", not r.ready)
+            card.note.setProperty("blocked", not r.ready)
+            extra = ""
+            if not r.ready:
+                extra = (f"<br><br><b>{r.chip}.</b> Click to open the Tool Manager and install it.")
+            elif r.notes:
+                extra = "<br><br>" + "<br>".join(r.notes) + " (install it from the Tool Manager)."
+            card.setToolTip(card.base_tip + extra)
+            card.setAccessibleDescription(r.chip)
+            for w in (card, card.note):
+                w.style().unpolish(w)
+                w.style().polish(w)
+
+    def _launch(self, workflow_id: str) -> None:
+        r = self._readiness.get(workflow_id)
+        if r is not None and not r.ready:
+            self._slots["tools"]()
+            return
+        self._slots[workflow_id]()
 
     def _remove_missing(self, path: str) -> None:
         from forgem.ui import message

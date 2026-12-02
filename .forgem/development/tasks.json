@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "statuses": [
   "DISCOVERED",
   "RESEARCHING",
@@ -119,6 +119,21 @@
     "scripts/check_ui_contracts.py clean"
    ],
    "notes": "Simulator-verified only; no physical hardware run. Instruction step disabled above frame #0."
+  },
+  {
+   "id": "USER-06",
+   "title": "Closed editor tab leaves its × close button visible",
+   "section": "user 2026-12-02",
+   "status": "VERIFIED",
+   "priority": "P0",
+   "subsystem": "ui",
+   "acceptance": [
+    "Exactly one visible close button per open tab after any sequence of opening and closing tabs"
+   ],
+   "evidence": [
+    "tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix)"
+   ],
+   "notes": "Root cause: a lazily created button was shifted past count() in tabInserted; now pruned after insert/remove."
   },
   {
    "id": "ID-01",
@@ -745,14 +760,20 @@
    "id": "UX-02",
    "title": "Start page as engineering workflow launcher reflecting installed capabilities",
    "section": "§28.5",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "ui",
    "acceptance": [
-    "See directive §28.5; acceptance refined when designed"
+    "Workflows grouped (Get started, Verify and analyse, Environment), including Tool Manager and Documentation",
+    "Each card names a missing tool from the detected toolchain; a workflow that cannot run is marked blocked and opens the Tool Manager",
+    "The Simulator pill names the engines found",
+    "Groups share column geometry at 1000 and 1400 px; dark and light checked"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "tests/test_workflows.py (readiness, icons, blocked-card click, shared columns)",
+    "Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02"
+   ],
+   "notes": "Recent sessions, captures and traces are not shown: those studios do not exist yet (see roadmap)."
   },
   {
    "id": "UX-03",
