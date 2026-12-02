@@ -2,6 +2,9 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Tool ownership detection normalizes system paths using the same containment check as managed
+  installations. Windows paths no longer fail the system ownership check; trailing separators
+  and similarly named sibling folders are covered by a regression test.
 - Workspace trust. Some project settings make a tool run code from the project: compiler
   options such as `-wrapper`, `-fplugin` and `-B`, OpenOCD scripts in the project folder,
   pyOCD's automatic `pyocd_user.py`, and extra probe arguments. ForgeM now lists them and asks

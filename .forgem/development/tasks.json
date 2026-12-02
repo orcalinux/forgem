@@ -20,6 +20,39 @@
  ],
  "tasks": [
   {
+   "id": "USER-07",
+   "title": "Refresh GitHub README with screenshots of the current application",
+   "section": "user 2026-12-02",
+   "status": "IMPLEMENTING",
+   "priority": "P0",
+   "subsystem": "documentation",
+   "acceptance": [
+    "README uses fresh, inspected captures of the production UI in both themes",
+    "Debugger screenshots show real firmware and engine data",
+    "Record capture commands, source revision and screenshot provenance"
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "USER-08",
+   "title": "Fix repeated GitHub Actions failures and verify the full hosted matrix",
+   "section": "user 2026-12-02",
+   "status": "IMPLEMENTING",
+   "priority": "P0",
+   "subsystem": "release",
+   "acceptance": [
+    "Inspect actual failed job logs and fix their root causes",
+    "Keep the OS/Python matrix and failing assertions enabled",
+    "Latest pushed CI run succeeds, with skipped integration checks disclosed"
+   ],
+   "evidence": [
+    "GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd')",
+    "tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix"
+   ],
+   "notes": "Normalize both tool and system-prefix paths through the shared containment check; hosted verification pending."
+  },
+  {
    "id": "USER-01",
    "title": "Documentation icons render as raw SVG code in cards and tables",
    "section": "user 2026-12-01",

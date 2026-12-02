@@ -266,8 +266,7 @@ def ownership_of(path: str, explicit: str = "", system_prefixes: tuple[str, ...]
         return Ownership.MANAGED
     if explicit:
         return Ownership.CUSTOM
-    real = os.path.realpath(path)
-    if any(real.startswith(prefix + os.sep) for prefix in system_prefixes):
+    if any(_inside(path, prefix) for prefix in system_prefixes):
         return Ownership.SYSTEM
     return Ownership.USER
 

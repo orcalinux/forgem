@@ -107,6 +107,16 @@ def test_ownership_tells_system_managed_custom_and_user_apart(tmp_path):
     assert tools.ownership_of("") is Ownership.NONE
 
 
+def test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries(tmp_path):
+    prefix = tmp_path / "system" / "bin"
+    executable = str(prefix / "openocd")
+    prefixes = (str(prefix) + os.sep,)
+    assert tools.ownership_of(executable, system_prefixes=prefixes) is Ownership.SYSTEM
+    sibling = str(tmp_path / "system" / "bin-custom" / "openocd")
+    assert tools.ownership_of(sibling, system_prefixes=prefixes) is Ownership.USER
+    assert tools.ownership_of(executable, explicit=executable, system_prefixes=prefixes) is Ownership.CUSTOM
+
+
 def test_a_path_that_does_not_run_is_never_installed():
     st = status("openocd", path="/usr/bin/openocd", ownership=Ownership.SYSTEM)
     tools.verify(st, runner=lambda argv, timeout: (0, "Open On-Chip Debugger 0.12.0\n"))

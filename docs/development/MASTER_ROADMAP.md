@@ -9,7 +9,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 |---|---|
 | DISCOVERED | 32 |
 | RESEARCHING | 1 |
-| IMPLEMENTING | 11 |
+| IMPLEMENTING | 13 |
 | IMPLEMENTED | 2 |
 | VERIFIED | 16 |
 
@@ -24,6 +24,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | SEC-02 | P0 | RESEARCHING | Renode GDB server and Monitor listen on all network interfaces | §32 | tests/test_network_exposure.py::test_renode_ports_are_exactly_the_declared_exposed_ones (measures 0.0.0.0 today) |
+| USER-07 | P0 | IMPLEMENTING | Refresh GitHub README with screenshots of the current application | user 2026-12-02 | — |
+| USER-08 | P0 | IMPLEMENTING | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix |
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
@@ -92,6 +94,18 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
 
 ## Acceptance criteria
+
+### USER-07 — Refresh GitHub README with screenshots of the current application
+
+- [ ] README uses fresh, inspected captures of the production UI in both themes
+- [ ] Debugger screenshots show real firmware and engine data
+- [ ] Record capture commands, source revision and screenshot provenance
+
+### USER-08 — Fix repeated GitHub Actions failures and verify the full hosted matrix
+
+- [ ] Inspect actual failed job logs and fix their root causes
+- [ ] Keep the OS/Python matrix and failing assertions enabled
+- [ ] Latest pushed CI run succeeds, with skipped integration checks disclosed
 
 ### USER-01 — Documentation icons render as raw SVG code in cards and tables
 
