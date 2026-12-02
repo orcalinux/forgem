@@ -9,7 +9,8 @@ needs a new directive.
 - Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
 - Phase 01 is on `main` as the implementation `6d618fd` and hosted-CI fixes: `bb2e726`
   (macOS leader watch, CRLF-safe evidence hashes), `f46a3b5` (Windows test fixture) and the
-  macOS `killpg` EPERM fix after it (push authorized on 2 December 2026). Hosted CI evidence for
+  macOS `killpg` EPERM fix `0cac988`, then the Breakpoints panel use-after-free fix after it
+  (push authorized on 2 December 2026). Hosted CI evidence for
   a commit is recorded in a separate, later evidence commit, never in the commit it tests.
 - Hosted run `46910279417` on `6d618fd` failed: both macOS jobs (CPython on macOS has no
   `os.waitid`, so every simulator session failed) and both Windows jobs (one registry check:
@@ -29,6 +30,13 @@ needs a new directive.
   early-exit/crash helper kills passed natively. The next commit treats EPERM like ESRCH
   (`signal_group` in `session.py`); FND-01/02/03/07 are rebound to run `phase01-fix3`.
   Logs: `evidence/ci-46922313478/`.
+- Hosted run `46926713678` on `0cac988`: both macOS jobs passed (1004 passed, 50 skipped; every
+  native POSIX orphan-cleanup test ran), as did Ubuntu, Windows 3.10 (Job Object test ran) and
+  docs. Windows 3.12 died with an access violation in `tests/test_breakpoints.py`: the Breakpoints
+  panel's `itemChanged` handler rebuilt the tree and freed the row still inside `setData`
+  (pre-existing since `bd1a857`, reproduced on Linux as SIGSEGV). The next commit defers the row
+  rebuild to the next event-loop turn (`forgem/ui/breakpoint_panel.py`) with a child-process
+  regression test; local run `phase01-fix4`. Logs: `evidence/ci-46926713678/`.
 - The tested fix tree is bound to its results by the SHA-256 manifest
   `.forgem/development/evidence/phase01-fix1/manifest.json` (33 files, hashed from the staged
   blobs with CRLF read as LF). The first run's manifest (`phase01/manifest.json`) is history.
@@ -48,7 +56,7 @@ needs a new directive.
 | FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; the Windows jobs of run `46910279417` imported and ran it |
 | FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
 | TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
-| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`), `46918874169` (`bb2e726`) and `46922313478` (`f46a3b5`) failed; waits for one commit whose run passes every job |
+| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`), `46918874169` (`bb2e726`), `46922313478` (`f46a3b5`) and `46926713678` (`0cac988`) failed; waits for one commit whose run passes every job |
 
 Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
 Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
@@ -66,6 +74,8 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 
 | Check | Result | Log |
 |---|---|---|
+| Breakpoints panel fix: full suite on the exported staged tree | 1055 collected: 1047 passed, 8 skipped, 0 failed, 474.22 s; docs re-run 20 passed; new subprocess test SIGSEGV before the fix, 35 breakpoint tests pass after | `evidence/phase01-fix4/` |
+| Hosted run `46926713678` on `0cac988` | macOS, Ubuntu, Windows 3.10 and docs pass; Windows 3.12 access violation (Breakpoints panel) | `evidence/ci-46926713678/` |
 | macOS EPERM fix: full suite on the exported staged tree | 1054 collected: 1046 passed, 8 skipped, 0 failed, 459.63 s; docs re-run 20 passed; EPERM emulation 2 failed before the fix, 2 passed after | `evidence/phase01-fix3/` |
 | `bb2e726`: full suite on the exported staged tree | 1052 collected: 1044 passed, 8 skipped, 0 failed, 497.70 s | `evidence/phase01-fix1/pytest-commit-tree.txt` |
 | `bb2e726`: the 7 docs-site skips re-run with the site built | 20 passed | `evidence/phase01-fix1/pytest-commit-tree-docs.txt` |
@@ -103,8 +113,8 @@ Evidence paths are relative to `.forgem/development/`. **Hosted CI results are r
   without an artifact record are reported, not deleted.
 - Windows path validation runs as emulation on Linux. The native Windows Job Object test passed
   in hosted runs `46910279417` and `46922313478`.
-- The macOS kqueue leader watch passed natively in run `46922313478`; macOS `killpg` EPERM
-  handling is emulated on Linux and needs the hosted run on the latest fix commit.
+- The macOS kqueue leader watch, `killpg` EPERM handling and every POSIX orphan-cleanup test
+  passed natively in run `46926713678` (`0cac988`).
 - The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
   `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
 

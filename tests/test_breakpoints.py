@@ -277,3 +277,40 @@ def test_panel_checkbox_and_gutter_use_the_same_logical_owner(app, manager, tmp_
     tabs.close()
     panel.deleteLater()
     tabs.deleteLater()
+
+
+def test_toggling_a_row_checkbox_never_frees_the_row_inside_its_own_change_signal(tmp_path):
+    import subprocess
+    import sys
+    import textwrap
+    import forgem
+    script = textwrap.dedent("""
+        import sys
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
+        app = QApplication(sys.argv)
+        from forgem.ui.breakpoint_manager import BreakpointManager
+        from forgem.ui.breakpoint_panel import BreakpointsPanel
+        manager = BreakpointManager()
+        manager.restore(None, sys.argv[1], [("main.c", 2)])
+        panel = BreakpointsPanel(manager)
+        seen = []
+        panel.tree.itemChanged.connect(lambda item, column: seen.append(item.data(0, Qt.UserRole)))
+        row = panel.tree.topLevelItem(0)
+        row.setCheckState(0, Qt.Unchecked)
+        spec = next(iter(manager.specs.values()))
+        assert not spec.enabled and seen == [spec.id], seen
+        assert "1 disabled" in panel.summary.text()
+        for _ in range(3):
+            app.processEvents()
+        assert panel.tree.topLevelItemCount() == 1
+        assert panel.tree.topLevelItem(0).checkState(0) == Qt.Unchecked
+        print("row-survived")
+    """)
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen",
+               PYTHONPATH=os.pathsep.join(filter(None, [os.path.dirname(os.path.dirname(forgem.__file__)),
+                                                        os.environ.get("PYTHONPATH")])))
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], env=env, capture_output=True,
+                            text=True, timeout=120)
+    assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
+    assert "row-survived" in result.stdout

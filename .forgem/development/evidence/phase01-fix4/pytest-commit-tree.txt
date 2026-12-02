@@ -1,0 +1,26 @@
+$ git checkout-index -a --prefix=<export>/ ; cd <export>; PYTHONPATH=<export> QT_QPA_PLATFORM=offscreen <repo>/.venv/bin/python -m pytest -q -rs -p no:cacheprovider
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+................................ssss..s................................. [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+.................................................................s...... [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+.............ss......................................................... [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+...............................................                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+1047 passed, 8 skipped in 474.22s (0:07:54)
+exit=0

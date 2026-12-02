@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 import os
 
-from PySide6.QtCore import QItemSelectionModel, QSize, Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFileDialog, QFormLayout, QHeaderView, QLabel, QLineEdit, QMenu,
@@ -178,6 +178,8 @@ class BreakpointsPanel(QWidget):
         super().__init__(parent)
         self.manager = manager
         self._filling = False
+        self._item_change_depth = 0
+        self._rows_refresh_queued = False
         self.summary = ElidedLabel()
         self.summary.setAccessibleName("Breakpoint summary")
         self.tree = flat_tree(["Location", "Type", "Condition", "Hits", "Status"])
@@ -253,6 +255,12 @@ class BreakpointsPanel(QWidget):
                 if item.data(0, Qt.UserRole) in self.manager.specs]
 
     def refresh(self) -> None:
+        if self._item_change_depth:
+            if not self._rows_refresh_queued:
+                self._rows_refresh_queued = True
+                QTimer.singleShot(0, self, self._queued_refresh)
+            self._refresh_status()
+            return
         selected = {s.id for s in self.selected()}
         current = self.tree.currentItem()
         current_id = current.data(0, Qt.UserRole) if current else None
@@ -285,6 +293,13 @@ class BreakpointsPanel(QWidget):
                 self.tree.setCurrentItem(row, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
         self._filling = False
         self.tree.verticalScrollBar().setValue(scroll)
+        self._refresh_status()
+
+    def _queued_refresh(self) -> None:
+        self._rows_refresh_queued = False
+        self.refresh()
+
+    def _refresh_status(self) -> None:
         counts = self.manager.summary()
         self.summary.setText(f"{counts['total']} total · {counts['enabled']} enabled · "
                              f"{counts['disabled']} disabled · {counts['installed']} installed · "
@@ -321,7 +336,11 @@ class BreakpointsPanel(QWidget):
         if self._filling or column:
             return
         identifier = item.data(0, Qt.UserRole)
-        self.manager.edit(identifier, enabled=item.checkState(0) == Qt.Checked)
+        self._item_change_depth += 1
+        try:
+            self.manager.edit(identifier, enabled=item.checkState(0) == Qt.Checked)
+        finally:
+            self._item_change_depth -= 1
 
     def _context(self, pos) -> None:
         item = self.tree.itemAt(pos)

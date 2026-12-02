@@ -15,6 +15,10 @@
   exit filter, and Windows a kill-on-close Job Object. On macOS, stopping a group whose
   processes have all exited no longer fails with "Operation not permitted".
 - The isolation module imports on Windows again (the hosted Windows jobs failed on `fcntl`).
+- Breakpoints panel: ticking or unticking a row's checkbox could crash ForgeM. The panel
+  rebuilt its rows while the row being changed was still reporting the change, so the row
+  was freed in use (it crashed hosted Windows CI once). The model and summary still update
+  at once; the rows are rebuilt on the next event-loop turn.
 - Development records: the task queue validates dependencies, evidence paths and SHA-256
   source manifests (line endings normalized), so a verification goes stale when the files it
   covers change. New `AGENTS.md`, product vision and current handoff documents.

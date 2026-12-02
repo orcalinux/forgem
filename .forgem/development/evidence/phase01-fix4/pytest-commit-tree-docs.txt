@@ -1,0 +1,4 @@
+$ PYTHONPATH=<export> QT_QPA_PLATFORM=offscreen xvfb-run -a <repo>/.venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_docs_site.py tests/test_docs_controls.py tests/test_render_stability.py  (after mkdocs build --strict in <export>)
+....................                                                     [100%]
+20 passed in 94.50s (0:01:34)
+exit=0
