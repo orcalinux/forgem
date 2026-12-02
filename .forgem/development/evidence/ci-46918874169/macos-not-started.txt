@@ -1,0 +1,24 @@
+# macOS jobs of run 46918874169 (bb2e726) — never started, no log exists
+
+$ gh api repos/orcalinux/forgem/check-runs/143594412311
+name: macos-latest · Python 3.10
+conclusion: cancelled
+started_at: 2026-12-02T15:47:23Z
+completed_at: 2026-12-02T16:02:25Z
+$ gh api repos/orcalinux/forgem/check-runs/143594412311/annotations
+failure: The job was not acquired by Runner of type hosted even after multiple attempts
+notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+$ gh api repos/orcalinux/forgem/actions/jobs/143594412311/logs
+HTTP 404 BlobNotFound (the job acquired no runner, so no log was written)
+
+$ gh api repos/orcalinux/forgem/check-runs/143594412357
+name: macos-latest · Python 3.12
+conclusion: cancelled
+started_at: 2026-12-02T15:47:24Z
+completed_at: 2026-12-02T16:02:25Z
+$ gh api repos/orcalinux/forgem/check-runs/143594412357/annotations
+failure: The job was not acquired by Runner of type hosted even after multiple attempts
+notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+$ gh api repos/orcalinux/forgem/actions/jobs/143594412357/logs
+HTTP 404 BlobNotFound (the job acquired no runner, so no log was written)
+

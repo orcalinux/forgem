@@ -1,0 +1,22 @@
+$ git checkout-index -a --prefix=<export>/ ; cd <export>
+$ PYTHONPATH=<export> QT_QPA_PLATFORM=offscreen <repo>/.venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_task_queue.py tests/test_foundation_safety.py
+........................................................................ [ 72%]
+.........................s..                                             [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:455: requires native Windows Job Objects
+99 passed, 1 skipped in 2.95s
+EXIT 0
+$ (Windows emulation: Path.write_text writes CRLF) pytest -q -p crlf_write -k 'stale or manifest or line_endings' on bb2e726's tests/test_task_queue.py
+FAILED tests/test_crlf_probe.py::test_verification_is_bound_to_source_contents_and_can_be_stale
+FAILED tests/test_crlf_probe.py::test_windows_line_endings_do_not_make_a_verification_stale
+FAILED tests/test_crlf_probe.py::test_commit_bound_run_needs_a_manifest_to_be_current
+3 failed, 1 passed, 20 deselected in 0.06s
+EXIT 1
+$ (Windows emulation: Path.write_text writes CRLF) pytest -q -p crlf_write -k 'stale or manifest or line_endings' on the staged tests/test_task_queue.py
+4 passed, 20 deselected in 0.05s
+EXIT 0
+$ python3 scripts/task_queue.py check
+82 tasks valid; roadmap current
+EXIT 0
+$ git diff --cached --check  (in the repository)
+EXIT 0

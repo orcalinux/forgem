@@ -2,7 +2,6 @@
 
 import importlib.util
 import copy
-import hashlib
 import json
 from pathlib import Path
 
@@ -62,7 +61,7 @@ def verified_registry(tmp_path):
     source = tmp_path / "source.py"
     source.write_text("original\n")
     manifest = {"revision": "a" * 40,
-                "files": {"source.py": hashlib.sha256(source.read_bytes()).hexdigest()}}
+                "files": {"source.py": task_queue.content_digest(source.read_bytes())}}
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
     (tmp_path / "evidence.txt").write_text("1 passed")
     data = registry()

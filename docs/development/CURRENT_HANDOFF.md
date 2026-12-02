@@ -7,8 +7,9 @@ needs a new directive.
 ## Repository state
 
 - Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
-- Phase 01 is on `main` in two commits (push authorized on 2 December 2026): the
-  implementation `6d618fd`, and the portability fix that follows it. Hosted CI evidence for
+- Phase 01 is on `main` as the implementation `6d618fd` and two hosted-CI fixes: `bb2e726`
+  (macOS leader watch, CRLF-safe evidence hashes) and the Windows test-fixture fix after it
+  (push authorized on 2 December 2026). Hosted CI evidence for
   a commit is recorded in a separate, later evidence commit, never in the commit it tests.
 - Hosted run `46910279417` on `6d618fd` failed: both macOS jobs (CPython on macOS has no
   `os.waitid`, so every simulator session failed) and both Windows jobs (one registry check:
@@ -17,6 +18,11 @@ needs a new directive.
   `NOTE_EXIT` leader watch (`LeaderWatch` in `forgem/engines/session.py`), hashes evidence with
   CRLF read as LF, and runs the orphan-helper tests on every POSIX system. Logs:
   `.forgem/development/evidence/ci-46910279417/`.
+- Hosted run `46918874169` on `bb2e726`: Ubuntu and docs passed; the real registry check now
+  passed on Windows, but three task-queue fixture tests failed there (the fixture hashed raw
+  CRLF bytes). Both macOS jobs were cancelled before any step ran because no hosted macOS runner
+  was acquired (GitHub capacity). The next commit fixes the fixture; TRK-01 is rebound to run
+  `phase01-fix2` (targeted, `evidence/phase01-fix2/`). Logs: `evidence/ci-46918874169/`.
 - The tested fix tree is bound to its results by the SHA-256 manifest
   `.forgem/development/evidence/phase01-fix1/manifest.json` (33 files, hashed from the staged
   blobs with CRLF read as LF). The first run's manifest (`phase01/manifest.json`) is history.
@@ -36,7 +42,7 @@ needs a new directive.
 | FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; the Windows jobs of run `46910279417` imported and ran it |
 | FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
 | TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
-| USER-08 Hosted CI matrix | IMPLEMENTED | Run `46910279417` on `6d618fd` failed (macOS, Windows); waits for a passing run on the fix commit |
+| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`) and `46918874169` (`bb2e726`) failed; waits for one commit whose run passes every job |
 
 Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
 Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
@@ -57,6 +63,8 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 | Fix commit: full suite on the exported staged tree | 1052 collected: 1044 passed, 8 skipped, 0 failed, 497.70 s | `evidence/phase01-fix1/pytest-commit-tree.txt` |
 | Fix commit: the 7 docs-site skips re-run with the site built | 20 passed | `evidence/phase01-fix1/pytest-commit-tree-docs.txt` |
 | Fix commit: strict docs, UI contracts, task queue, `git diff --cached --check` | Pass | `evidence/phase01-fix1/checks-commit-tree.txt` |
+| Windows fixture fix: `test_task_queue` + `test_foundation_safety` on the exported staged tree; CRLF emulation before/after | 99 passed, 1 skipped; emulation 3 failed before, 4 passed after | `evidence/phase01-fix2/pytest-task-queue.txt` |
+| Hosted run `46918874169` on `bb2e726` | Ubuntu and docs pass; Windows 3 fixture failures; macOS no runner acquired | `evidence/ci-46918874169/` |
 | Hosted run `46910279417` on `6d618fd` | Ubuntu and docs pass; macOS 9 failed (no `waitid`); Windows 1 failed (CRLF hashes) | `evidence/ci-46910279417/` |
 | `6d618fd`: full suite on the exported commit tree (`git checkout-index`, no `docs/audit/`) | 1047 collected: 1039 passed, 8 skipped, 0 failed, 485.21 s | `evidence/phase01/pytest-commit-tree.txt` |
 | `6d618fd`: the 7 docs-site skips re-run with the offline site built in that tree | 20 passed | `evidence/phase01/pytest-commit-tree-docs.txt` |
