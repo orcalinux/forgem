@@ -92,6 +92,28 @@ A device that Renode does not model falls back to QEMU, so only core code runs. 
 x86-64 both are installed into ForgeM's own folder without a password. The command line can
 do the same: `forgem tools install renode qemu`.
 
+### Which simulator runs your firmware
+
+ForgeM picks the simulator when a debug session or check starts:
+
+1. If the project names a board, that simulator is used. Boards starting with `renode:`
+   belong to Renode; other names (such as `netduino2`) are QEMU machines.
+2. Otherwise Renode is used when it is installed and models your chip.
+3. Otherwise QEMU is used when the firmware fits one of its boards.
+
+When none can run it, the message lists each simulator's reason (for example "Renode has no
+model for LPC1768"). From the command line you can force one, and list what each offers:
+
+```sh
+forgem simulate ./uart/uart.forgem --engine qemu
+forgem engines
+```
+
+`forgem engines` prints each simulator's path and version, what ForgeM uses it for (serial
+output, live memory, chip peripherals and so on) and the boards it offers. When a session
+ends, ForgeM stops the simulator and any helper it started, and deletes the scripts it
+generated for Renode.
+
 ## Tools ForgeM does not use
 
 CMake, Ninja and clangd are listed as **not integrated**, not as missing. ForgeM builds with

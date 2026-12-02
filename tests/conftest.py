@@ -56,6 +56,17 @@ def collect_widgets_between_tests():
 
 
 @pytest.fixture(scope="session", autouse=True)
+def private_temp_folder(tmp_path_factory):
+    """Temporary folders the code under test creates (Renode work folders, check
+    builds) go under pytest's own temp tree instead of piling up in /tmp."""
+    import tempfile
+    previous = tempfile.tempdir
+    tempfile.tempdir = str(tmp_path_factory.mktemp("systmp"))
+    yield
+    tempfile.tempdir = previous
+
+
+@pytest.fixture(scope="session", autouse=True)
 def delete_leftover_windows_at_session_end():
     """Tests leave parentless dialogs alive (the application never does: it parents
     them and calls ``deleteLater``). Left to interpreter shutdown, PySide6 6.12's own

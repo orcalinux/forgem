@@ -11,7 +11,8 @@ Usage::
     forgem packs  list | install <Vendor.Name[.version] | URL | file.pack>...
     forgem new    <folder> --device NAME [--name NAME] [--probe openocd|pyocd|simulator]
                   [--example blinky|freertos] [--fetch-packs]
-    forgem simulate <project> [--run-ms N]     build and run it in the simulator
+    forgem simulate <project> [--run-ms N] [--engine renode|qemu]   build and run it in the simulator
+    forgem engines                 list simulation engines, their capabilities and boards
     forgem tools  list | install [renode] [qemu]
     forgem devices                 list known devices
     forgem toolchain               show which tools were found
@@ -219,7 +220,8 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     reports = checker.check_many(args.paths, tc, work, emit, targets=args.target or None, strict=args.strict,
                                  on_board=args.on_board, settings=settings, jobs=args.jobs,
-                                 simulate=args.simulate, run_ms=args.run_ms)
+                                 simulate=args.simulate, run_ms=args.run_ms,
+                                 engine=getattr(args, "engine", "") or "")
     print()
     print(checker.render_text(reports))
     print(f"\nWork folder (build output): {work}")
@@ -266,6 +268,25 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     args.verbose = False
     args.jobs = 0
     return cmd_check(args)
+
+
+def cmd_engines(_args: argparse.Namespace) -> int:
+    """List the simulation engine adapters: installation, capabilities and boards."""
+    from forgem.core.toolchain import detect
+    from forgem.engines.contracts import CAPABILITY_LABELS
+    from forgem.engines.registry import default_registry
+
+    tc = detect()
+    for engine in default_registry().engines():
+        exe = engine.executable(tc)
+        version = engine.version(exe) if exe else ""
+        state = f"{exe} ({version or 'version unknown'})" if exe else "not installed"
+        print(f"{engine.display_name} [{engine.id}]: {state}")
+        caps = sorted(CAPABILITY_LABELS[c] for c in engine.capabilities())
+        print("  capabilities: " + ", ".join(caps))
+        for target in engine.targets(tc):
+            print(f"  board {target.id:<18} {target.description}")
+    return 0
 
 
 def cmd_tools(args: argparse.Namespace) -> int:
@@ -400,7 +421,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-t", "--target", action="append")
     p.add_argument("--run-ms", type=int, default=2000)
     p.add_argument("--work", metavar="DIR")
+    p.add_argument("--engine", choices=["renode", "qemu"],
+                   help="use this simulator instead of choosing one (Renode when it models the chip)")
     p.set_defaults(func=cmd_simulate)
+
+    sub.add_parser("engines", help="list simulation engines, their capabilities and boards").set_defaults(
+        func=cmd_engines)
 
     p = sub.add_parser("tools", help="list or install helper programs (simulators)")
     p.add_argument("action", choices=["list", "install"])

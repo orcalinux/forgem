@@ -6,6 +6,8 @@ under [release readiness](release-readiness.md), not as a defect.
 
 | Area | Issue | Effect on the user | Workaround | Next action |
 |---|---|---|---|---|
+| Simulation | Renode work folders created before this version stay in the temp folder | Disk use (about 160 KB each, a copy of the firmware) | `find /tmp -maxdepth 1 -name 'forgem-renode-*' -mtime +1 -exec rm -r {} +` | None: new sessions delete their own folder |
+| Simulation | The IDE debug session keeps its own state names (starting, running, stopped, ended) instead of the engine `SessionState` | None visible; two vocabularies for developers | — | Drive `SessionState` from `ui/debug_session.py` (ENG-02 follow-up) |
 | Debugging | Breakpoints cannot be set from the Disassembly listing | Address breakpoints need the Debug Console (`break *0x…`) | Type `break *ADDRESS` in the Debug Console | Breakpoint lane in the Disassembly panel |
 | Search | Replace in Files is not one undo step across files | Undo restores each open file separately | Copies of every changed file are kept under `.forgem/backups` | Document-level transaction across open editors |
 | Tool Manager | APT installs through `pkexec` have not been run end-to-end | A desktop without a polkit agent may fail at the prompt | Run the shown `apt install` command in a terminal | Manual run in a clean VM with GNOME and KDE |

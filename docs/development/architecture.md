@@ -9,10 +9,13 @@
 | `forgem.svd` | CMSIS-SVD parsing and register semantics |
 | `forgem.packs` | Pack metadata, installation and resolution |
 | `forgem.importers` | uVision conversion |
+| `forgem.engines` | Simulation engine adapters (Renode, QEMU), registry, session lifecycle and ports |
 | `forgem.ui` | Qt Widgets presentation and UI workers |
 | `forgem.docs_site` | Qt-free stable Help routes and resource discovery |
 
 Core operations remain usable from the CLI without importing GUI modules.
+The dependency direction is recorded in [ADR 0001](../decisions/0001-modular-monolith.md) and
+checked by `tests/test_architecture.py`; simulators follow [ADR 0002](../decisions/0002-engine-adapters.md).
 
 ## UI and commands
 

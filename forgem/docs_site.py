@@ -78,6 +78,8 @@ PAGE_ICONS = {
     "architecture/REPOSITORY_AUDIT": "search",
     "capabilities/RENODE_CAPABILITY_MATRIX": "monitor-play",
     "capabilities/QEMU_CAPABILITY_MATRIX": "cpu",
+    "decisions/index": "scale", "decisions/0001-modular-monolith": "scale",
+    "decisions/0002-engine-adapters": "scale", "decisions/0003-event-model": "scale",
     "releases/index": "history", "legal/index": "scale",
 }
 

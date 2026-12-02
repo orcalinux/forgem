@@ -1,103 +1,45 @@
 ForgeM current working-tree manifest
-Generated 2026-12-01 against commit bd1a857 (after the Preferences Center, Tool Manager, product-audit and Help renderer-recovery pass).
+Generated 2026-12-01 against commit d2d5e95 (engine adapter framework, ADRs and simulator cleanup).
 M = modified tracked file; D = deleted; ? = newly untracked file.
 Build outputs (dist/, documentation-site/, shots/) are git-ignored and not listed.
 
 [(root)]
 M  CHANGELOG.md
-M  CLAUDE.md
-M  README.md
 M  mkdocs.yml
 
-[.github]
-M  .github/workflows/ci.yml
+[.forgem]
+M  .forgem/development/tasks.json
 
 [docs]
-?  docs/assets/screenshots/prefs-editor-dark.png
-?  docs/assets/screenshots/prefs-editor-light.png
-?  docs/assets/screenshots/prefs-keymap-dark.png
-?  docs/assets/screenshots/prefs-keymap-light.png
-?  docs/assets/screenshots/prefs-restart-dark.png
-?  docs/assets/screenshots/prefs-restart-light.png
-?  docs/assets/screenshots/simulators-dark.png
-?  docs/assets/screenshots/simulators-light.png
-?  docs/assets/screenshots/tools-dark.png
-?  docs/assets/screenshots/tools-light.png
-?  docs/development/known-issues.md
-?  docs/development/product-capabilities.md
-?  docs/development/release-readiness.md
-?  docs/user-guide/preferences.md
-?  docs/user-guide/tools.md
-M  docs/GUIDE.md
-M  docs/UI_REFINEMENT.md
-M  docs/assets/screenshots/appearance-dark.png
-M  docs/assets/screenshots/appearance-light.png
-M  docs/assets/screenshots/settings-dark.png
-M  docs/assets/screenshots/settings-light.png
-M  docs/assets/screenshots/shortcuts-dark.png
-M  docs/assets/screenshots/shortcuts-light.png
-M  docs/development/PRODUCTION_READINESS_QUEUE.md
-M  docs/development/index.md
-M  docs/development/testing.md
-M  docs/development/ui-module-registry.md
-M  docs/development/ui-quality-standard.md
-M  docs/getting-started/toolchains.md
+?  docs/decisions/0001-modular-monolith.md
+?  docs/decisions/0002-engine-adapters.md
+?  docs/decisions/0003-event-model.md
+?  docs/decisions/index.md
+M  docs/architecture/REPOSITORY_AUDIT.md
+M  docs/development/MASTER_ROADMAP.md
+M  docs/development/architecture.md
+M  docs/development/known-issues.md
+M  docs/development/product-capabilities.md
+M  docs/reference/cli.md
 M  docs/reference/commands.md
-M  docs/reference/toolchains.md
-M  docs/troubleshooting/index.md
-M  docs/tutorials/customize.md
-M  docs/tutorials/first-debug-session.md
-M  docs/user-guide/build-and-flash.md
-M  docs/user-guide/keyboard-shortcuts.md
-
-[docs-theme]
-M  docs-theme/hooks.py
+M  docs/user-guide/tools.md
 
 [forgem]
-?  forgem/core/tools.py
-?  forgem/ui/assets/lucide/circle-dashed.svg
-?  forgem/ui/assets/lucide/palette.svg
-?  forgem/ui/assets/lucide/sliders-horizontal.svg
-?  forgem/ui/preferences.py
-?  forgem/ui/tool_manager.py
-D  forgem/ui/install_dialog.py
-M  forgem/core/settings.py
-M  forgem/debug/breakpoints.py
+?  forgem/engines/__init__.py
+?  forgem/engines/contracts.py
+?  forgem/engines/ports.py
+?  forgem/engines/qemu.py
+?  forgem/engines/registry.py
+?  forgem/engines/renode.py
+?  forgem/engines/session.py
+M  forgem/cli.py
+M  forgem/core/checker.py
+M  forgem/core/simulator.py
 M  forgem/docs_site.py
-M  forgem/ui/actions.py
-M  forgem/ui/app.py
-M  forgem/ui/assets/lucide/README.md
-M  forgem/ui/breakpoint_panel.py
-M  forgem/ui/design.py
-M  forgem/ui/dialogs.py
-M  forgem/ui/editor.py
-M  forgem/ui/help.py
-M  forgem/ui/icons.py
-M  forgem/ui/main_window.py
-M  forgem/ui/showcase.py
-M  forgem/ui/themes.py
-M  forgem/ui/tips.py
-M  forgem/ui/widgets.py
-
-[packaging]
-M  packaging/debian/control
-
-[scripts]
-M  scripts/capture_docs_screenshots.sh
-M  scripts/capture_ui.py
-M  scripts/test-deb.sh
-M  scripts/verify_help.py
-M  scripts/verify_render_stability.py
+M  forgem/ui/debug_session.py
 
 [tests]
-?  tests/test_component_states.py
-?  tests/test_settings.py
-?  tests/test_tool_manager.py
+?  tests/test_architecture.py
+?  tests/test_engines.py
 M  tests/conftest.py
-M  tests/fixtures/ui-contract-exceptions.json
-M  tests/test_code_intel.py
-M  tests/test_debugger_variables.py
-M  tests/test_docs_controls.py
-M  tests/test_editor_lines.py
-M  tests/test_examples_ui.py
-M  tests/test_render_stability.py
+M  tests/test_real_simulation.py

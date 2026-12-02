@@ -66,7 +66,8 @@ person. Nothing here was run against physical hardware.
 
 | Feature | Status | Access | Evidence | Limits / next action |
 |---|---|---|---|---|
-| Simulator debug session (Renode, QEMU) | Verified | Debug › Start in Simulator (Ctrl+Shift+F5) | sim `test_real_simulation.py` | Only the modelled machines |
+| Simulator debug session (Renode, QEMU) | Verified | Debug › Start in Simulator (Ctrl+Shift+F5) | sim `test_real_simulation.py` (incl. process and work-folder cleanup) | Only the modelled machines |
+| Simulation engine adapters (capabilities, selection, session lifecycle) | Verified | `forgem engines`, `forgem simulate --engine renode\|qemu`; automatic in the IDE | contract + real-process `test_engines.py`; sim `test_engine_choice_runs_through_sessions_and_leaves_nothing_behind`; layering `test_architecture.py` | The IDE debug session uses its own state names, not `SessionState` (ADR 0002) |
 | Hardware debug session (OpenOCD, pyOCD) | Hardware-dependent | Debug › Start | unit `test_gdb_controller.py` | Needs a probe |
 | Run / halt / step / run to cursor | Verified | Debug toolbar | sim `test_real_simulation.py`, unit `test_breakpoints.py` | — |
 | Arguments, Locals, Autos, Watch, Globals & Statics | Verified | Variables panel | sim + unit `test_debugger_variables.py`, `test_context_variables.py` | — |

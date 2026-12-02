@@ -444,3 +444,48 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         assert view.tick_label.text().replace(",", "") == str(snap.tick)
     finally:
         s.stop()
+    # Ending the session stops the simulator (and its process group) and deletes Renode's scripts.
+    assert s.sim_plan is not None
+    assert not (s.sim_plan.owns_workdir and os.path.exists(s.sim_plan.workdir))
+    assert _engine_children() == []
+
+
+def _engine_children() -> list[str]:
+    """Simulator processes still running as children of this test process."""
+    found = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open(f"/proc/{pid}/stat") as fh:
+                ppid = int(fh.read().rsplit(")", 1)[1].split()[1])
+            with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                cmd = fh.read().replace(b"\0", b" ").decode(errors="replace")
+        except (OSError, ValueError, IndexError):
+            continue
+        if ppid == os.getpid() and ("renode" in cmd or "qemu-system" in cmd):
+            found.append(cmd)
+    return found
+
+
+@needs_renode
+@needs_qemu
+def test_engine_choice_runs_through_sessions_and_leaves_nothing_behind(tmp_path):
+    """The same STM32F103 firmware on Renode (the automatic choice) and on QEMU (--engine qemu),
+    each run by a SimulationSession that removes its work folder and stops its process."""
+    import tempfile
+
+    p = create_project(str(tmp_path / "p"), "uart", "STM32F103C8", with_release=False)
+    write_main(p, UART_HELLO)
+    before = set(glob.glob(os.path.join(tempfile.gettempdir(), "forgem-renode-*")))
+    tc = toolchain()
+    rep = checker.check_project(p.path, tc, str(tmp_path / "w1"), simulate=True, run_ms=600)
+    c = statuses(rep)
+    assert c["Reaches main()"].detail.startswith("on renode:stm32f103"), checker.render_text([rep])
+    assert "hello from ForgeM" in c["Serial output (usart1)"].detail
+    rep = checker.check_project(p.path, tc, str(tmp_path / "w2"), simulate=True, run_ms=600, engine="qemu")
+    c = statuses(rep)
+    assert c["Reaches main()"].status == "pass", checker.render_text([rep])
+    assert c["Reaches main()"].detail.startswith("on netduino2"), c["Reaches main()"].detail
+    assert set(glob.glob(os.path.join(tempfile.gettempdir(), "forgem-renode-*"))) == before
+    assert _engine_children() == []

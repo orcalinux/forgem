@@ -60,6 +60,7 @@ class DebugSession(QObject):
         self._initial_breakpoints: list[tuple[str, int]] = []
         self.breakpoint_manager = None
         self.sim_plan = None
+        self._sim_ports: tuple[int, ...] = ()
         self._serial_timer: QTimer | None = None
         self._serial_pos: dict[str, int] = {}
         self.ctl.on("stopped", self._on_stopped)
@@ -71,6 +72,11 @@ class DebugSession(QObject):
         self.ctl.on("exit", self._on_gdb_exit_record)
         self.server.readyReadStandardOutput.connect(self._server_output)
         self.server.setProcessChannelMode(QProcess.MergedChannels)
+        # Its own session (and process group): stopping it also stops helpers it starts.
+        self._server_group = hasattr(QProcess, "setUnixProcessParameters") and os.name == "posix"
+        if self._server_group:
+            self.server.setUnixProcessParameters(QProcess.UnixProcessFlag.CreateNewSession)
+        self._server_pid = 0
         self.server.finished.connect(self._server_finished)
         self.gdb.setProcessChannelMode(QProcess.MergedChannels)
         self.gdb.readyReadStandardOutput.connect(self._gdb_output)
@@ -104,6 +110,11 @@ class DebugSession(QObject):
             self._set_state("ended")
             return False
         self.server_argv = list(argv)
+        if self.sim_plan:
+            from forgem.engines import ports
+            self._sim_ports = tuple(x for x in (self.sim_plan.gdb_port,
+                                                self.sim_plan.live[1] if self.sim_plan.live else 0) if x)
+            ports.reserve(*self._sim_ports)
         self.message.emit("$ " + " ".join(argv), "cmd")
         if self.sim_plan:
             self.message.emit(f"Simulator: {self.sim_plan.board} - {self.sim_plan.description}.", "info")
@@ -113,8 +124,11 @@ class DebugSession(QObject):
         self.server.setWorkingDirectory(self.sim_plan.workdir if self.sim_plan and self.sim_plan.workdir
                                         else self.project.directory)
         self.server.start(argv[0], argv[1:])
-        if not self.server.waitForStarted(5000):
+        started = self.server.waitForStarted(5000)
+        self._server_pid = self.server.processId() if started else 0
+        if not started:
             self.message.emit(f"Could not start {argv[0]}", "error")
+            self._release_simulation()
             self._set_state("ended")
             return False
         if self.sim_plan and not self.sim_plan.ready_pattern:
@@ -344,12 +358,37 @@ class DebugSession(QObject):
             if not self.gdb.waitForFinished(1500):
                 self.gdb.kill()
         if self.server.state() != QProcess.NotRunning:
-            self.server.terminate()
+            self._signal_server("SIGTERM") or self.server.terminate()
             if not self.server.waitForFinished(1500):
-                self.server.kill()
+                self._signal_server("SIGKILL") or self.server.kill()
+                self.server.waitForFinished(1500)
+        self._signal_server("SIGKILL")            # helpers left in the group after the server exited
+        self._server_pid = 0
+        self._release_simulation()
         if self.state != "ended":
             self._set_state("ended")
             self.ended.emit()
+
+    def _signal_server(self, name: str) -> bool:
+        """Send a signal to the server's process group; False when that is not possible."""
+        if not (self._server_group and self._server_pid):
+            return False
+        import signal
+        try:
+            os.killpg(self._server_pid, getattr(signal, name))
+        except (ProcessLookupError, PermissionError):
+            return False
+        return True
+
+    def _release_simulation(self) -> None:
+        """Give back the simulator's ports and delete the work folder its plan created."""
+        if self._sim_ports:
+            from forgem.engines import ports
+            ports.release(*self._sim_ports)
+            self._sim_ports = ()
+        if self.sim_plan is not None and self.server.state() == QProcess.NotRunning:
+            from forgem.core.simulator import discard_workdir
+            discard_workdir(self.sim_plan)
 
     def _gdb_finished(self, *_args) -> None:
         if self.state != "ended":

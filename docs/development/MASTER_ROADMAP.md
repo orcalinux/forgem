@@ -7,10 +7,10 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | Status | Tasks |
 |---|---|
-| DISCOVERED | 37 |
+| DISCOVERED | 34 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 2 |
-| VERIFIED | 10 |
+| VERIFIED | 13 |
 
 ## Rules
 
@@ -23,9 +23,6 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
-| ARCH-01 | P1 | DISCOVERED | Modular platform architecture and decision records | §4, §5 | — |
-| ENG-01 | P1 | DISCOVERED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | — |
-| ENG-02 | P1 | DISCOVERED | Renode and QEMU behind the adapter framework | §6-8 | Today: forgem/core/simulator.py starts both engines directly; Verified via test_real_simulation.py. |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
 | REN-04 | P1 | DISCOVERED | Renode execution control, virtual time, snapshots | §7.4 | — |
@@ -84,8 +81,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
 | USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
 | USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
+| ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
+| ENG-01 | P1 | VERIFIED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle) |
+| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
 
 ## Acceptance criteria
@@ -157,20 +157,20 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### ARCH-01 — Modular platform architecture and decision records
 
-- [ ] docs/decisions/ ADRs for the modular monolith, engine adapters and event model
-- [ ] Dependency direction checked by a test
+- [x] docs/decisions/ ADRs for the modular monolith, engine adapters and event model
+- [x] Dependency direction checked by a test
 
 ### ENG-01 — Engine adapter framework (contracts, capabilities, registry, session state machine)
 
-- [ ] Typed SimulationEngine protocol and granular capability interfaces
-- [ ] Session states CREATED..DISPOSED with tested transitions
-- [ ] Registry, port allocation, timeouts, process cleanup
-- [ ] Contract tests every adapter must pass
+- [x] Typed SimulationEngine protocol and granular capability interfaces
+- [x] Session states CREATED..DISPOSED with tested transitions
+- [x] Registry, port allocation, timeouts, process cleanup
+- [x] Contract tests every adapter must pass
 
 ### ENG-02 — Renode and QEMU behind the adapter framework
 
-- [ ] Existing simulator sessions run through adapters with no behaviour loss
-- [ ] Real-engine integration tests still pass
+- [x] Existing simulator sessions run through adapters with no behaviour loss
+- [x] Real-engine integration tests still pass
 
 ### REN-01 — Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting)
 

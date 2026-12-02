@@ -57,7 +57,7 @@ Checked by grep at audit time: no module outside `forgem.ui` imports `PySide6` o
 | Registers, memory, peripherals | `ui/debug_views.py`, `ui/register_bits.py`, `svd/parser.py` | Verified | unit: `test_svd`; sim: `test_real_simulation`, `test_live` | — |
 | Live acquisition (Logic Analyzer, RTOS graphs) | `debug/live.py`, `ui/analyzer.py`, `ui/analyzer_state.py`, `ui/rtos_graph_state.py` | Verified | sim: `test_live`; unit: `test_ui_precision`, `test_gutter_graphs` | Host sampling only, no hardware trace (SWO/ETM) |
 | FreeRTOS awareness | `debug/freertos.py` | Verified | unit: `test_freertos_reader`; sim: FreeRTOS example in `test_debugger_variables` | Other RTOSes missing |
-| Simulation | `core/simulator.py` | Partial | sim: `test_simulator`, `test_real_simulation` (QEMU and Renode boot, GDB, UART logs, memory side channel) | Backends are string-selected inside one module; no adapter contract, monitor console, snapshots, tracing or capability discovery (tasks ENG-01, ENG-02, REN-04/05/08, QEMU-01) |
+| Simulation | `core/simulator.py`, `engines/` | Partial | sim: `test_simulator`, `test_engines`, `test_real_simulation` (QEMU and Renode boot, GDB, UART logs, memory side channel, engine override, cleanup) | Engines sit behind adapters with declared capabilities and a session state machine (ADR 0002). Still missing: monitor console, snapshots, tracing, QMP machine discovery (REN-04/05/08, QEMU-01) |
 | CMSIS-Packs and components | `packs/cmsis_pack.py`, `packs/components.py`, `core/devices.py` | Verified | unit with fixture packs: `test_rte_packs`, `test_devices_packs` | Not re-run against current vendor packs in this audit |
 | Keil project import | `importers/uvprojx.py` | Verified | unit with fixture projects: `test_uvprojx`, `test_stress` | — |
 | Firmware memory analysis | `core/elfinfo.py`, `core/analysis.py`, `ui/firmware_analysis.py` | Verified | unit: `test_product_foundation`; visual | — |
@@ -82,7 +82,6 @@ claimed anywhere in the user documentation.
 
 | Subsystem | Task |
 |---|---|
-| Engine adapter framework (contracts, capabilities, registry, session state machine) | ENG-01, ENG-02 |
 | Unified event and trace infrastructure | EVT-01 |
 | Renode monitor, RESC/REPL editing, execution tracing, snapshots | REN-04, REN-05, REN-08 |
 | QEMU QMP client, machine discovery, monitor, tracing | QEMU-01 |
@@ -97,7 +96,7 @@ claimed anywhere in the user documentation.
 | Item | Where | Why it matters | Proposed action |
 |---|---|---|---|
 | Very large modules | `ui/editor.py` (2,543 lines), `ui/main_window.py` (1,984), `ui/debug_views.py` (1,795), `ui/analyzer.py` (1,310) | Harder review; unrelated changes collide | Split along existing seams (editor search bar, debug view per panel) when next touched |
-| Backend choice by string | `core/simulator.py` (`"qemu"` / `"renode"` keys, port offsets in a dict) | Adding a third engine means editing every branch | Replace with the ENG-01 adapter registry |
+| UI debug session outside the session state machine | `ui/debug_session.py` runs the engine with `QProcess` and keeps its own states (starting, running, stopped, ended) | Two lifecycle vocabularies for the same simulator; the CLI path uses `SessionState` | Drive `SessionState` from the Qt side (ENG-02 follow-up). Process-group stop, port reservation and work-folder cleanup are already shared |
 | Same module name, two meanings | `core/diagnostics.py` (compiler output) and `ui/diagnostics.py` (tool versions) | Confusing imports and search results | Rename the UI one to `tool_versions.py` |
 | Legacy report files | `docs/CAPABILITIES.md`, `docs/GUIDE.md`, `docs/PRODUCT_*.md`, `docs/UI_*.md`, `docs/TEST_RESULTS.md` | Excluded from the site and partly superseded by `docs/development/` | Move under `docs/releases/` as history, or delete after review |
 | Integration-only coverage | `ui/multi_cursor.py`, `ui/gutter.py`, `ui/start_page.py`, `ui/capabilities.py` | A refactor of the host widget can hide a regression | Add focused tests |

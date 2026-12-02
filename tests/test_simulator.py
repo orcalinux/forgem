@@ -222,7 +222,25 @@ def test_check_survives_a_simulator_that_never_stops_logging(monkeypatch, tmp_pa
              "    sys.stdout.write('[WARNING] sysbus: Read from non existing peripheral at 0x40012400\\n')\n")
     plan = simulator.SimPlan(argv=[sys.executable, "-c", flood], backend="renode", board="test",
                              description="flooding stand-in", serial_logs={}, ready_pattern="")
-    monkeypatch.setattr(simulator, "plan_simulation", lambda *a, **k: plan)
+    # simulate_target asks the engine registry for a session; give it one engine whose plan is
+    # the flooding process, so the production SimulationSession runs it.
+    from forgem.engines import registry as engine_registry
+
+    class FloodingEngine:
+        id = "renode"
+        display_name = "flooding stand-in"
+
+        def plan(self, *a, **k):
+            return plan
+
+    class OneEngine:
+        def session(self, project, target, tc, gdb_port=None, engine_id="", on_line=None):
+            from forgem.engines.session import SimulationSession
+            session = SimulationSession("renode", project.directory, on_line=on_line)
+            session.configure(lambda: FloodingEngine().plan())
+            return session
+
+    monkeypatch.setattr(engine_registry, "default_registry", lambda: OneEngine())
 
     class RefusingGdb:
         def __init__(self, *a, **k):

@@ -1,0 +1,15 @@
+# Architecture decisions
+
+Each record states one decision, why it was taken and what it costs. A record is
+**Accepted** when the code follows it and a test checks it, and **Proposed** when
+the decision is made but the code does not exist yet.
+
+| Record | Status | Checked by |
+|---|---|---|
+| [0001 Modular monolith with one-way layers](0001-modular-monolith.md) | Accepted | `tests/test_architecture.py` |
+| [0002 Simulation engines behind adapters](0002-engine-adapters.md) | Accepted | `tests/test_engines.py`, `tests/test_real_simulation.py` |
+| [0003 One event model for traces and instruments](0003-event-model.md) | Proposed | not yet built (task EVT-01) |
+
+To add a record, copy the shape of an existing one: Context, Decision,
+Consequences, and how the decision is checked. Number records in order and never
+reuse a number; a replaced decision gets a new record that links back.

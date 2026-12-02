@@ -41,6 +41,7 @@ from dataclasses import dataclass
 
 from forgem.core.elfinfo import ElfImage, read_elf
 from forgem.core.settings import config_dir
+from forgem.engines import ports as _ports
 
 KiB, MiB = 1024, 1024 * 1024
 
@@ -76,13 +77,19 @@ def port_free(port: int) -> bool:
 
 
 def free_port(preferred: int = 0) -> int:
-    """``preferred`` when it is free, otherwise a free port chosen by the system."""
+    """``preferred`` when it is free, otherwise a free port chosen by the system.
+
+    Ports reserved by a live simulator session in this process count as taken."""
     import socket
-    if preferred and port_free(preferred):
+    if preferred and not _ports.is_reserved(preferred) and port_free(preferred):
         return preferred
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    for _attempt in range(64):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        if not _ports.is_reserved(port):
+            return port
+    raise SimulatorError("no free TCP port for the simulator")
 
 
 def live_port(gdb_port: int, server: str) -> int:
@@ -256,6 +263,24 @@ class SimPlan:
     live: tuple[str, int] | None = None
     #: the GDB port the simulator really listens on (a free one when the project's is taken)
     gdb_port: int = 0
+    #: ``workdir`` was created for this plan and is deleted with its session
+    owns_workdir: bool = False
+
+
+def discard_workdir(plan: SimPlan) -> bool:
+    """Delete a work folder the plan created.  Only a ``forgem-renode-*`` folder
+    directly inside the system temp folder is ever removed."""
+    import shutil
+    import tempfile
+    folder = plan.workdir
+    if not (plan.owns_workdir and folder):
+        return False
+    real = os.path.realpath(folder)
+    if os.path.dirname(real) != os.path.realpath(tempfile.gettempdir()) or \
+            not os.path.basename(real).startswith("forgem-renode-") or not os.path.isdir(real):
+        return False
+    shutil.rmtree(real, ignore_errors=True)
+    return not os.path.exists(real)
 
 
 def renode_root(renode: str) -> str:
@@ -309,27 +334,37 @@ def renode_plan(renode: str, elf_path: str, platform: RenodePlatform, gdb_port: 
     mon = live_port(gdb_port, "renode")
     argv = [renode, "--disable-gui", "--plain", "--port", str(mon), script]
     return SimPlan(argv, "renode", platform.name, platform.description, logs,
-                   r"GDB server.*started on port", work, live=("renode", mon), gdb_port=gdb_port)
+                   r"GDB server.*started on port", work, live=("renode", mon), gdb_port=gdb_port,
+                   owns_workdir=True)
 
 
 def plan_simulation(project, target, tc, gdb_port: int | None = None) -> SimPlan:
-    """Pick the simulator and board for a target: Renode when it models the
-    chip (peripherals included), otherwise QEMU (core only)."""
-    port = gdb_port or free_port(target.debug.gdb_port)
-    choice = target.debug.sim_machine
+    """Pick the simulator and board for a target and plan its start.
+
+    The engine adapters in :mod:`forgem.engines` decide: Renode when it models
+    the chip (peripherals included), otherwise QEMU (core only)."""
+    from forgem.engines.registry import default_registry
+    return default_registry().plan(project, target, tc, gdb_port)
+
+
+def _renode_plan_for_target(project, target, tc, port: int) -> SimPlan:
     renode = getattr(tc, "renode", "")
-    if choice.startswith("renode:") or (not choice and renode):
-        if not renode:
-            raise SimulatorError("Renode was not found ('forgem tools install renode' or set its path in Settings).")
-        plat = (next((p for p in RENODE_PLATFORMS if p.name == choice), None) if choice
-                else renode_platform_for(target.device, renode))
-        if plat is not None:
-            from forgem.core.devices import get_device
-            from forgem.core.templates import nvic_prio_bits
-            dev = get_device(target.device)
-            return renode_plan(renode, project.elf_path(target), plat, port, nvic_prio_bits(dev) if dev else 0)
-        if choice:
+    if not renode:
+        raise SimulatorError("Renode was not found ('forgem tools install renode' or set its path in Settings).")
+    choice = target.debug.sim_machine
+    plat = (next((p for p in RENODE_PLATFORMS if p.name == choice), None) if choice.startswith("renode:")
+            else renode_platform_for(target.device, renode))
+    if plat is None:
+        if choice.startswith("renode:"):
             raise SimulatorError(f"unknown Renode board '{choice}'")
+        raise SimulatorError(f"Renode has no model for {target.device}")
+    from forgem.core.devices import get_device
+    from forgem.core.templates import nvic_prio_bits
+    dev = get_device(target.device)
+    return renode_plan(renode, project.elf_path(target), plat, port, nvic_prio_bits(dev) if dev else 0)
+
+
+def _qemu_plan_for_target(project, target, tc, port: int) -> SimPlan:
     qmp = live_port(port, "qemu")
     argv, m = project_qemu_command(project, target, tc, port, qmp)
     return SimPlan(argv, "qemu", m.name, m.description + " - CPU core, NVIC and SysTick only", {}, "",

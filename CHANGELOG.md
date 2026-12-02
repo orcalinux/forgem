@@ -6,6 +6,18 @@
   ("Build. Simulate. Debug. Verify. Engineer."). README, About, start page, CLI help,
   package metadata, desktop entry and documentation home use it. Today's scope is
   still Arm Cortex-M firmware; the wider studios are roadmap items, not features.
+- Simulators now sit behind engine adapters (ADR 0002). Each declares what ForgeM really uses it
+  for. New `forgem engines` lists path, version, capabilities and boards, and `forgem simulate
+  --engine renode|qemu` overrides the automatic choice. When no simulator fits, the message
+  gives each one's reason.
+- Simulator cleanup: ending a debug session or check now stops the simulator's whole process
+  group and deletes the scripts ForgeM generated for Renode. Before, every Renode run left a
+  `forgem-renode-*` folder (with a copy of the firmware) in the temp folder; one machine had
+  1,200 of them. Old folders are not removed automatically; delete them with
+  `find /tmp -maxdepth 1 -name 'forgem-renode-*' -mtime +1 -exec rm -r {} +` if you wish.
+- Two simulator sessions started together no longer risk receiving the same free port.
+- Architecture decision records (`docs/decisions/`) and a test that keeps Qt and the UI out of
+  domain code.
 - Logic Analyzer and RTOS Live Graphs in the QEMU simulator: stopping and starting
   them again timed out, because the old QMP connection stayed half-open and QEMU serves
   one client at a time. The connection is now fully closed. A new test reads live

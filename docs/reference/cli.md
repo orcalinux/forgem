@@ -22,7 +22,8 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `packs install SPEC...` | Vendor/name/version, pack URL or local `.pack` |
 | `new folder` | `--device`, `--name`, `--probe`, `--example blinky\|freertos`, `--fetch-packs` |
 | `check paths...` | Build/verify project files or recursively discovered folders |
-| `simulate project` | Build and run in a compatible simulator |
+| `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice |
+| `engines` | List simulation engines: installed path and version, capabilities and boards |
 | `tools list` / `tools install` | Managed Renode/QEMU helpers |
 | `devices` | Known device metadata |
 | `toolchain` | Detected compiler/debug tools |

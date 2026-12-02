@@ -503,20 +503,17 @@ def _free_port() -> int:
 
 
 def simulate_target(project: Project, target, tc: Toolchain, report: TargetReport, emit: Emit,
-                    run_ms: int = 1500, timeout: float = 30.0) -> None:
-    """Run the built firmware in the simulator (Renode or QEMU).
+                    run_ms: int = 1500, timeout: float = 30.0, engine: str = "") -> None:
+    """Run the built firmware in the simulator (Renode or QEMU; ``engine`` forces one).
 
     Checks that it reaches ``main``, that after ``run_ms`` it is neither in a
     fault handler nor stopped at a failed assert nor spinning on one line,
     shows its serial output, and reads the FreeRTOS state when present.
     """
-    import queue
-    import threading
-    from collections import deque
-
-    from forgem.core.simulator import SimulatorError, plan_simulation
+    from forgem.core.simulator import SimulatorError
     from forgem.debug.freertos import sync_with_gdb_process
     from forgem.debug.gdb_controller import GdbProcess, frame_from
+    from forgem.engines.registry import default_registry
 
     if not (tc.qemu or getattr(tc, "renode", "")):
         report.add("Simulator", SKIP, "no simulator installed ('forgem tools install renode' or 'qemu')")
@@ -524,68 +521,26 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     if not tc.gdb:
         report.add("Simulator", SKIP, "no GDB found")
         return
-    port = _free_port()
+    unmapped_seen: set[str] = set()
+
+    def watch(line: str) -> None:
+        hit = _UNMAPPED.search(line)
+        if hit:
+            unmapped_seen.add(hit.group(1))
+
     try:
-        plan = plan_simulation(project, target, tc, port)
+        session = default_registry().session(project, target, tc, _free_port(), engine_id=engine, on_line=watch)
     except SimulatorError as exc:
         report.add("Simulator", SKIP, str(exc))
         return
+    plan = session.plan
+    port = plan.gdb_port
     emit("cmd", " ".join(plan.argv))
-    proc = subprocess.Popen(plan.argv, cwd=plan.workdir or project.directory, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    out_lines: "queue.Queue[str]" = queue.Queue()
-    captured: "deque[str]" = deque(maxlen=4000)
-    unmapped_seen: set[str] = set()
     budget = 60.0 + 4 * timeout + run_ms / 1000.0 + 30.0
-    watchdog_fired = threading.Event()
-
-    def watchdog() -> None:
-        if proc.poll() is None:
-            watchdog_fired.set()
-            proc.kill()
-
-    guard = threading.Timer(budget, watchdog)
-    guard.daemon = True
-    guard.start()
-
-    def drain() -> None:
-        assert proc.stdout is not None
-        for ln in proc.stdout:
-            out_lines.put(ln)
-
-    threading.Thread(target=drain, daemon=True).start()
-
-    def collect(until_pattern: str = "", wait: float = 0.0) -> bool:
-        # The deadline is checked on every line: a simulator that logs
-        # continuously (e.g. unmodelled peripheral accesses) must not keep
-        # this loop alive forever.
-        deadline = time.monotonic() + wait
-        while True:
-            if time.monotonic() > deadline:
-                return False
-            try:
-                ln = out_lines.get(timeout=0.05)
-            except queue.Empty:
-                if proc.poll() is not None:
-                    return False
-                continue
-            captured.append(ln)
-            hit = _UNMAPPED.search(ln)
-            if hit:
-                unmapped_seen.add(hit.group(1))
-            if until_pattern and re.search(until_pattern, ln):
-                return True
 
     try:
-        if plan.ready_pattern:
-            if not collect(plan.ready_pattern, 60):
-                report.add("Simulator", FAIL, f"{plan.backend} did not start: " +
-                           "".join(captured[-5:]).strip()[:300])
-                return
-        else:
-            collect(wait=0.3)
-        if proc.poll() is not None:
-            report.add("Simulator", FAIL, f"{plan.backend} exited: " + "".join(captured[-5:]).strip()[:300])
+        if not session.start(ready_timeout=60, wall_clock_limit=budget):
+            report.add("Simulator", FAIL, session.failure)
             return
         with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", project.elf_path(target)],
                         cwd=project.directory) as g:
@@ -596,8 +551,10 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
                 return
             g.call('-break-insert -t "main"', timeout)
             g.ctl.exec_continue()
+            session.mark_running()
             try:
                 stop = g.wait_for_stop(timeout)
+                session.mark_halted()
             except TimeoutError:
                 g.ctl.exec_interrupt()
                 stop = g.wait_for_stop(10)
@@ -612,9 +569,11 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
 
             def run_and_halt(ms: int):
                 g.ctl.exec_continue()
+                session.mark_running()
                 time.sleep(ms / 1000.0)
                 g.ctl.exec_interrupt()
                 st = g.wait_for_stop(timeout)
+                session.mark_halted()
                 return st, frame_from(st.get("frame", {}) or {})
 
             stop, fr = run_and_halt(run_ms)
@@ -652,20 +611,8 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
                 if low:
                     report.add("FreeRTOS stacks", WARN, "little or no stack left (overflow?): " +
                                ", ".join(f"{t.name} ({t.stack_free_min} B free)" for t in low))
-        collect(wait=0.2)
-        serial = {}
-        for name, path in plan.serial_logs.items():
-            try:
-                with open(path, "rb") as fh:
-                    data = fh.read()
-                if data:
-                    serial[name] = data
-            except OSError:
-                pass
-        if plan.backend == "qemu":
-            text = "".join(captured).encode()
-            if text.strip():
-                serial["serial"] = text
+        time.sleep(0.2)
+        serial = session.serial()
         unmapped = sorted(unmapped_seen)
         if unmapped:
             report.add("Memory accesses", WARN,
@@ -676,25 +623,20 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
             shown = data[:120].decode("latin-1").replace("\r", "\\r").replace("\n", "\\n")
             report.add(f"Serial output ({name})", PASS, f"{len(data)} bytes: {shown}")
     except (TimeoutError, EOFError, OSError) as exc:
-        if watchdog_fired.is_set():
+        if session.watchdog_fired:
             report.add("Simulator", FAIL, f"stopped after the {budget:.0f} s wall-clock limit "
                                           f"({type(exc).__name__}: {exc})")
         else:
             report.add("Simulator", FAIL, f"{type(exc).__name__}: {exc}")
     finally:
-        guard.cancel()
-        proc.terminate()
-        try:
-            proc.wait(5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        session.dispose()
 
 
 # ------------------------------------------------------------------- main
 def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = None,
                   targets: list[str] | None = None, strict: bool = False, on_board: bool = False,
                   settings: Settings | None = None, jobs: int = 0, simulate: bool = False,
-                  run_ms: int = 1500) -> ProjectReport:
+                  run_ms: int = 1500, engine: str = "") -> ProjectReport:
     """Prepare, build and verify one project.  Never writes into its folder.
 
     ``simulate`` also runs each target in QEMU (see :func:`simulate_target`).
@@ -750,7 +692,7 @@ def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = N
             tr.add("Compiler warnings", PASS, "none")
         verify_firmware(project, target, tr)
         if simulate:
-            simulate_target(project, target, tc, tr, emit, run_ms)
+            simulate_target(project, target, tc, tr, emit, run_ms, engine=engine)
         if on_board:
             board_test(project, target, tc, settings, tr, emit)
         tr.elapsed = time.monotonic() - started

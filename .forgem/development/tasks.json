@@ -222,21 +222,26 @@
    "id": "ARCH-01",
    "title": "Modular platform architecture and decision records",
    "section": "§4, §5",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "architecture",
    "acceptance": [
     "docs/decisions/ ADRs for the modular monolith, engine adapters and event model",
     "Dependency direction checked by a test"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "docs/decisions/0001-modular-monolith.md",
+    "docs/decisions/0002-engine-adapters.md",
+    "docs/decisions/0003-event-model.md (Proposed)",
+    "tests/test_architecture.py"
+   ],
+   "notes": "Event model ADR is Proposed until EVT-01"
   },
   {
    "id": "ENG-01",
    "title": "Engine adapter framework (contracts, capabilities, registry, session state machine)",
    "section": "§6",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "simulation",
    "acceptance": [
@@ -245,22 +250,34 @@
     "Registry, port allocation, timeouts, process cleanup",
     "Contract tests every adapter must pass"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "forgem/engines/contracts.py",
+    "forgem/engines/session.py",
+    "forgem/engines/ports.py",
+    "forgem/engines/registry.py",
+    "tests/test_engines.py (contract per engine, real-process lifecycle)"
+   ],
+   "notes": "Start/pause/step stay in GDB by design (ADR 0002)"
   },
   {
    "id": "ENG-02",
    "title": "Renode and QEMU behind the adapter framework",
    "section": "§6-8",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "simulation",
    "acceptance": [
     "Existing simulator sessions run through adapters with no behaviour loss",
     "Real-engine integration tests still pass"
    ],
-   "evidence": [],
-   "notes": "Today: forgem/core/simulator.py starts both engines directly; Verified via test_real_simulation.py."
+   "evidence": [
+    "forgem/engines/qemu.py",
+    "forgem/engines/renode.py",
+    "plan_simulation delegates to the registry",
+    "checker runs SimulationSession",
+    "tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup)"
+   ],
+   "notes": "IDE debug session still uses QProcess and its own state names; shares ports, process-group stop and workdir cleanup"
   },
   {
    "id": "REN-01",
