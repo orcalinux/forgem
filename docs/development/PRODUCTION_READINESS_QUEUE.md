@@ -11,6 +11,19 @@ claim that the entire programme has been completed. Earlier rows are superseded 
 the dated reconciliation sections further down; read those before treating an
 original "Open" status as unimplemented.
 
+## Tab lifecycle and workspace trust — checked 2026-12-02
+
+| ID | Result | Evidence / remaining check |
+|---|---|---|
+| USER-06 | Closing files leaves no orphan ×; moving tabs keeps the modified marker and close control with their original file | `test_ui_production.py` reproduces both move directions; `capture_ui.py … tab-lifecycle` drives the real IDE through opening, moving a modified tab and closing every file in dark and light themes |
+| SEC-01 | Known project execution settings and probe scripts require trust before GUI execution; CLI builds, flashing and checks warn | 31 `test_trust.py` cases, including raw optimization arguments and changes to separate linker paths; Xvfb-rendered trust dialog in both themes |
+| SEC-02 | Open: Renode 1.17.1 exposes its control listeners on every interface | Real Renode/QEMU listener tests passed; Renode session/check output now names the exposed ports. Disclosure is not a loopback isolation fix |
+| QA | Full suite: 940 passed. Final affected suites: 116 passed. Help: 404 checks, no failures | The full run began before four additional trust regression cases were added; the final affected run includes all four and the final checker/trust changes. Strict documentation build, UI contracts and queue validation pass |
+
+Screenshots, lifecycle observations, commands and scope limitations:
+`docs/screenshots/tab-lifecycle-2026-12-02/verification.md`.
+Installed packages, physical hardware, Wayland and real high-DPI displays were not rechecked.
+
 ## Documentation and distribution acceptance — closed 2026-11-30
 
 Evidence files are in `docs/test-results/documentation/`; the full narrative is

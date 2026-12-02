@@ -123,6 +123,7 @@ class ModernTabBar(QTabBar):
         self.setDrawBase(False)
         self.setIconSize(QSize(self.ICON, self.ICON))
         self.currentChanged.connect(self._selection_changed)
+        self.tabMoved.connect(self._tab_moved)
 
     # ------------------------------------------------------------------ geometry
     def _height(self) -> int:
@@ -199,8 +200,7 @@ class ModernTabBar(QTabBar):
         self._prune_buttons()
         self._place_buttons()
 
-    def tabMoved(self, from_index: int, to_index: int) -> None:  # noqa: N802
-        super().tabMoved(from_index, to_index)
+    def _tab_moved(self, from_index: int, to_index: int) -> None:
         buttons = dict(self._close_buttons)
         moving = buttons.pop(from_index, None)
         if from_index < to_index:

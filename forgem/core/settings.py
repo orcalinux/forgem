@@ -110,6 +110,9 @@ class Settings:
     parallel_jobs: int = 0
     recent_projects: list[str] = field(default_factory=list)
     shortcuts: dict[str, str] = field(default_factory=dict)
+    #: Workspace trust: project file path -> fingerprint of the findings the user accepted
+    #: (see :mod:`forgem.core.trust`).  Kept here, never in the project.
+    trusted_projects: dict[str, str] = field(default_factory=dict)
     #: Public CMSIS-Pack index used by the pack manager.
     pack_index_url: str = "https://www.keil.com/pack/index.pidx"
     #: Schema version of this file (see :data:`SETTINGS_VERSION` and :meth:`migrate`).
@@ -171,6 +174,8 @@ class Settings:
             self.theme = d.theme
         if self.editor_line_endings not in ("preserve", "lf", "crlf"):
             self.editor_line_endings = d.editor_line_endings
+        self.trusted_projects = {k: v for k, v in self.trusted_projects.items()
+                                 if isinstance(k, str) and isinstance(v, str) and k and v}
         return self
 
     def copy(self) -> "Settings":

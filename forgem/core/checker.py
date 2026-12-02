@@ -536,6 +536,8 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     plan = session.plan
     port = plan.gdb_port
     emit("cmd", " ".join(plan.argv))
+    if plan.exposure_note():
+        emit("warning", plan.exposure_note())
     budget = 60.0 + 4 * timeout + run_ms / 1000.0 + 30.0
 
     try:
@@ -654,6 +656,10 @@ def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = N
     rep.project_path = project.path
     for w in rep.import_warnings:
         emit("info", "import warning: " + w)
+    from forgem.core import trust
+    found = trust.findings(project)
+    if found and not trust.is_trusted(project, settings.trusted_projects, found):
+        emit("warning", f"{project.name} makes a tool run code from the project:\n{trust.summary(found)}")
     wanted = targets or [t.name for t in project.targets]
     for name in wanted:
         tr = TargetReport(name)

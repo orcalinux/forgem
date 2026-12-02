@@ -15,6 +15,23 @@ configuration to build.
 | Download to Board (++f8++) | Build when needed and program through the configured backend |
 | Firmware Memory Analysis | Inspect actual ELF sections, symbols and region allocation |
 
+## Trusting a project
+
+Most project settings are data. A few make a tool run code that comes from the project:
+compiler options such as `-wrapper`, `-fplugin` or `-B`, OpenOCD scripts stored in the project
+folder, the `pyocd_user.py` that pyOCD runs automatically, and extra probe arguments. Before
+the first build, download or debug session of a project that has any of them, ForgeM lists
+them and asks **Trust “project”?**. **Cancel** is the default.
+
+- Trust is remembered for that project file in your settings, not in the project.
+- ForgeM asks again only when a new setting of this kind appears, for example after you pull
+  someone else's changes. Changes you make in Project Options of a trusted project stay trusted.
+- **Check projects** asks once for the whole folder, for that run only.
+- The command line does not ask. `forgem build` and `forgem flash` print a `warning:` that
+  lists the same settings.
+
+The [threat model](../security/THREAT_MODEL.md) explains what is and is not covered.
+
 Build diagnostics retain source locations. Double-click an error to navigate.
 Save-before-build and the number of parallel compile jobs are set in
 **Preferences → Build**.

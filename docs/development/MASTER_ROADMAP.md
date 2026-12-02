@@ -7,10 +7,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | Status | Tasks |
 |---|---|
-| DISCOVERED | 33 |
+| DISCOVERED | 32 |
+| RESEARCHING | 1 |
 | IMPLEMENTING | 11 |
 | IMPLEMENTED | 2 |
-| VERIFIED | 15 |
+| VERIFIED | 16 |
 
 ## Rules
 
@@ -22,13 +23,13 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
+| SEC-02 | P0 | RESEARCHING | Renode GDB server and Monitor listen on all network interfaces | §32 | tests/test_network_exposure.py::test_renode_ports_are_exactly_the_declared_exposed_ones (measures 0.0.0.0 today) |
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
 | REN-04 | P1 | DISCOVERED | Renode execution control, virtual time, snapshots | §7.4 | — |
 | REN-05 | P1 | DISCOVERED | Renode Monitor console and RESC/REPL editing | §7.5 | — |
 | REN-08 | P1 | DISCOVERED | Renode execution tracing, profiling and coverage | §7.8 | — |
-| SEC-01 | P1 | DISCOVERED | Threat model and workspace trust | §32 | — |
 | VS-01 | P1 | DISCOVERED | Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts | §41 | — |
 | DBG-01 | P1 | IMPLEMENTING | Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps | §17 | — |
 | PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | Tool Manager and Simulator Manager exist (0.4.0); manifests/multi-version missing. |
@@ -80,13 +81,14 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
 | USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
 | USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
-| USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix) |
+| USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix); tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix); scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900; docs/screenshots/tab-lifecycle-2026-12-02/verification.md |
 | ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
 | ENG-01 | P1 | VERIFIED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle) |
 | ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
 | REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
+| SEC-01 | P1 | VERIFIED | Threat model and workspace trust | §32 | docs/security/THREAT_MODEL.md; docs/decisions/0004-workspace-trust.md; tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions); docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb); tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses) |
 | UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
 
 ## Acceptance criteria
@@ -131,7 +133,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### USER-06 — Closed editor tab leaves its × close button visible
 
-- [x] Exactly one visible close button per open tab after any sequence of opening and closing tabs
+- [x] Exactly one visible close button per visible open tab after any sequence of opening and closing tabs
+- [x] Moving a tab preserves its close control and modified marker; no controls remain when every file is closed
 
 ### ID-01 — Product identity: Open Embedded Systems Engineering Platform
 
@@ -365,7 +368,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### SEC-01 — Threat model and workspace trust
 
-- [ ] See directive §32; acceptance refined when designed
+- [x] Threat model lists every boundary with ForgeM's measure, its status and evidence
+- [x] ForgeM asks before a tool runs project-supplied code (compiler options, OpenOCD scripts, pyOCD user files, probe arguments); Cancel is the default
+- [x] Trust is stored in user settings, never in the project; new findings ask again
+- [x] The CLI warns about the same findings; folder checks ask once per run
+
+### SEC-02 — Renode GDB server and Monitor listen on all network interfaces
+
+- [ ] Renode control ports are reachable only from this computer by default
+- [ ] tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU
 
 ### LIC-01 — Dependency license inventory and SPDX SBOM
 

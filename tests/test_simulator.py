@@ -102,6 +102,15 @@ def test_renode_plan_files(fake_renode, tmp_path):
     assert "priorityMask: 0xf0" in board          # 4 priority bits
     assert "rcc: Python.PythonPeripheral @ sysbus 0x40021000" in board
     assert set(plan.serial_logs) == {"usart1", "usart2", "usart3"}
+    # Renode 1.17 opens its GDB and monitor ports on every interface: the plan says so
+    assert plan.exposed_ports == (3399, plan.live[1])
+    note = plan.exposure_note()
+    assert "3399" in note and "all network interfaces" in note and "firewall" in note
+
+
+def test_plans_without_exposed_ports_have_no_note():
+    plan = simulator.SimPlan(["qemu-system-arm"], "qemu", "netduino2", "", {}, "", gdb_port=3333)
+    assert plan.exposed_ports == () and plan.exposure_note() == ""
 
 
 def _project(tmp_path, device, probe="simulator", machine=""):

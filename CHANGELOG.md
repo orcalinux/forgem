@@ -2,10 +2,22 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Workspace trust. Some project settings make a tool run code from the project: compiler
+  options such as `-wrapper`, `-fplugin` and `-B`, OpenOCD scripts in the project folder,
+  pyOCD's automatic `pyocd_user.py`, and extra probe arguments. ForgeM now lists them and asks
+  before the first build, download, debug session or check. Your answer is kept in your
+  settings, never in the project. The CLI prints the same list as a warning.
+- Security: Renode 1.17 opens its GDB server and Monitor on every network interface, and has no
+  option to prevent it. The session output now names those ports and says so. A real-engine test
+  measures it, and checks that QEMU stays on 127.0.0.1. New threat model in
+  `docs/security/THREAT_MODEL.md`.
 - Editor tabs: closing a tab could leave its × button behind, floating where the tab used to be.
   Opening a file created a close button that was then shifted past the last tab and never hidden.
   Buttons for indices that no longer exist are now removed after every insert and close. A
   regression test closes tabs and checks there is exactly one visible × per tab.
+- Editor tab dragging now keeps each file's modified marker and close control with that
+  file. The move handler is connected to Qt's `tabMoved` signal. Regression tests cover both
+  directions, and a new `tab-lifecycle` capture scene checks the real IDE in both themes.
 - Start page is now a workflow launcher in three groups (Get started, Verify and analyse,
   Environment), with Tool Manager and Documentation cards. Each card names what it needs from
   the tools found (*Building needs Arm GCC*, *Needs Arm GCC*). A workflow that cannot run sends

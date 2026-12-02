@@ -1,0 +1,30 @@
+[
+  {
+    "stage": "opened",
+    "tabs": 2,
+    "visible_close_owners": [
+      0,
+      1
+    ]
+  },
+  {
+    "stage": "moved-modified",
+    "tabs": 2,
+    "visible_close_owners": [
+      0,
+      1
+    ]
+  },
+  {
+    "stage": "remaining-1",
+    "tabs": 1,
+    "visible_close_owners": [
+      0
+    ]
+  },
+  {
+    "stage": "remaining-0",
+    "tabs": 0,
+    "visible_close_owners": []
+  }
+]

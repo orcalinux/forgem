@@ -265,6 +265,17 @@ class SimPlan:
     gdb_port: int = 0
     #: ``workdir`` was created for this plan and is deleted with its session
     owns_workdir: bool = False
+    #: control ports the simulator opens on every network interface, not only this computer.
+    #: Renode 1.17 has no option to bind them to localhost (docs/security/THREAT_MODEL.md, SEC-02).
+    exposed_ports: tuple[int, ...] = ()
+
+    def exposure_note(self) -> str:
+        if not self.exposed_ports:
+            return ""
+        ports = ", ".join(map(str, self.exposed_ports))
+        return (f"Security: {self.backend.capitalize()} listens on TCP ports {ports} on all network interfaces "
+                "while this session runs. A computer that can reach this one could control the simulator "
+                "and run commands as you. Use it on a trusted network, or block these ports in your firewall.")
 
 
 def discard_workdir(plan: SimPlan) -> bool:
@@ -335,7 +346,7 @@ def renode_plan(renode: str, elf_path: str, platform: RenodePlatform, gdb_port: 
     argv = [renode, "--disable-gui", "--plain", "--port", str(mon), script]
     return SimPlan(argv, "renode", platform.name, platform.description, logs,
                    r"GDB server.*started on port", work, live=("renode", mon), gdb_port=gdb_port,
-                   owns_workdir=True)
+                   owns_workdir=True, exposed_ports=(gdb_port, mon))
 
 
 def plan_simulation(project, target, tc, gdb_port: int | None = None) -> SimPlan:

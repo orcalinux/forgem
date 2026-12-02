@@ -89,7 +89,7 @@ claimed anywhere in the user documentation.
 | RTOS trace studio (event-based, not sampled) | see queue |
 | Verification studio (test runners, coverage, Robot Framework) | see queue |
 | HDL co-simulation, electronics, network lab, extension SDK | see queue |
-| Workspace trust and threat model | SEC-01 |
+| Renode control ports reachable from the network (measured; Renode has no bind option) | SEC-02 |
 
 ## Technical debt
 

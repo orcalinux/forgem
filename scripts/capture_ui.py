@@ -37,7 +37,7 @@ SCENES = ("start", "workspace", "toolbar", "toolbar-hover", "toolbar-pressed", "
           "breakpoints", "breakpoint-properties", "gutter-menu", "gutter-sequence", "rtos-graphs", "debug-menu",
           "debug-breakpoints", "help-menu", "simulators", "menu-hover", "menubar-hover", "tools", "tools-busy",
           "tools-menu", "prefs-editor", "prefs-keymap", "prefs-search", "prefs-restart", "prefs-font",
-          "prefs-toolchains")
+          "prefs-toolchains", "tab-lifecycle")
 
 
 def main() -> int:
@@ -322,7 +322,7 @@ def main() -> int:
         try:
             for scene in args.scenes or [name for name in SCENES if not name.startswith("debug-")
                                          and name not in ("memory-live", "rtos-snapshot", "analyzer-states", "context-vars",
-                                                          "rtos-graphs")]:
+                                                          "rtos-graphs", "tab-lifecycle")]:
                 if scene == "start":
                     grab(scene, window.frameGeometry())
                     continue
@@ -378,6 +378,42 @@ def main() -> int:
                     QTest.mouseMove(close, close.rect().center())
                     grab(scene, QRect(bar.mapToGlobal(QPoint()), bar.size()).adjusted(0, 0, 0, 12))
                     QTest.mouseMove(window.menuBar(), QPoint(2, 2))
+                elif scene == "tab-lifecycle":
+                    from forgem.ui.tabs import TabCloseButton
+                    bar = window.editors.tabs.tabBar()
+                    records = []
+
+                    def record_tabs(stage):
+                        settle()
+                        controls = bar.findChildren(TabCloseButton)
+                        visible = [control for control in controls if control.isVisibleTo(bar)]
+                        owners = sorted(bar.close_button_index(control) for control in visible)
+                        assert all(owner >= 0 for owner in owners), owners
+                        assert len(visible) <= bar.count(), owners
+                        for index in owners:
+                            assert bar.tabRect(index).contains(bar.close_button(index).geometry().center())
+                        records.append({"stage": stage, "tabs": bar.count(), "visible_close_owners": owners})
+                        grab(f"tab-lifecycle-{stage}", window.frameGeometry())
+
+                    record_tabs("opened")
+                    controls = {bar.tabText(index): bar.close_button(index) for index in range(bar.count())}
+                    window.editors.tabs.widget(0).insertPlainText("\n")
+                    bar.moveTab(0, bar.count() - 1)
+                    for index in range(bar.count()):
+                        assert bar.close_button(index) is controls[bar.tabText(index)]
+                    assert bar.close_button(bar.count() - 1).modified
+                    record_tabs("moved-modified")
+                    for editor in window.editors.editors():
+                        editor.document().setModified(False)
+                    while bar.count():
+                        count = bar.count()
+                        control = bar.close_button(count - 1)
+                        QTest.mouseClick(control, Qt.LeftButton, pos=control.rect().center())
+                        settle()
+                        assert bar.count() == count - 1
+                        record_tabs(f"remaining-{bar.count()}")
+                    assert not any(control.isVisibleTo(bar) for control in bar.findChildren(TabCloseButton))
+                    (output / f"tab-lifecycle-{args.theme}.json").write_text(json.dumps(records, indent=2))
                 elif scene == "analyzer":
                     window.show_analyzer()
                     grab(scene, window.frameGeometry())

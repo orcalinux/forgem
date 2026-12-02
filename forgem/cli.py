@@ -31,8 +31,9 @@ from forgem import __version__
 
 
 def _print(kind: str, text: str) -> None:
-    stream = sys.stderr if kind == "error" else sys.stdout
-    prefix = {"cmd": "  ", "error": "error: ", "ok": "", "info": "", "out": "    "}.get(kind, "")
+    stream = sys.stderr if kind in ("error", "warning") else sys.stdout
+    prefix = {"cmd": "  ", "error": "error: ", "warning": "warning: ", "ok": "", "info": "",
+              "out": "    "}.get(kind, "")
     print(prefix + text, file=stream, flush=True)
 
 
@@ -44,6 +45,15 @@ def _find_project(path: str) -> str:
             raise SystemExit(f"error: {path} contains {len(found)} .forgem files; name one explicitly")
         return os.path.join(path, found[0])
     return path
+
+
+def _warn_untrusted(project, settings) -> None:
+    """Naming a project on the command line is consent; still say what in it runs code."""
+    from forgem.core import trust
+    found = trust.findings(project)
+    if found and not trust.is_trusted(project, settings.trusted_projects, found):
+        print(f"warning: {project.name} makes a tool run code from the project:", file=sys.stderr)
+        print(trust.summary(found), file=sys.stderr, flush=True)
 
 
 def cmd_build(args: argparse.Namespace) -> int:
@@ -73,6 +83,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         for p in tc.problems:
             _print("error", p)
         return 1
+    _warn_untrusted(project, settings)
     result = builder.build(project, tc, _print, args.target, rebuild=args.rebuild,
                            jobs=args.jobs or settings.parallel_jobs, verbose=args.verbose)
     return 0 if result.success else 1
@@ -106,6 +117,7 @@ def cmd_flash(args: argparse.Namespace) -> int:
     except flasher.FlashError as exc:
         _print("error", str(exc))
         return 1
+    _warn_untrusted(project, settings)
     code = flasher.run_command(argv, lambda s: _print("out", s), cwd=project.directory)
     _print("ok" if code == 0 else "error", "Download finished" if code == 0 else f"Download failed (exit code {code})")
     return 0 if code == 0 else 1
@@ -215,8 +227,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     quiet = args.quiet
 
     def emit(kind: str, text: str) -> None:
-        if kind in ("error", "info") or (not quiet and kind in ("cmd", "ok")) or (args.verbose and kind == "out"):
-            _print("error" if kind == "error" else "info", text)
+        if (kind in ("error", "warning", "info") or (not quiet and kind in ("cmd", "ok"))
+                or (args.verbose and kind == "out")):
+            _print(kind if kind in ("error", "warning") else "info", text)
 
     reports = checker.check_many(args.paths, tc, work, emit, targets=args.target or None, strict=args.strict,
                                  on_board=args.on_board, settings=settings, jobs=args.jobs,

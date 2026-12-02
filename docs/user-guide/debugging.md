@@ -175,6 +175,13 @@ Renode is preferred for supported whole-chip models; QEMU supports selected mach
 Simulator peripherals and elapsed time can differ from physical boards. Debug Console
 shows available simulated UART output.
 
+!!! warning "Renode is reachable from the network"
+    Renode 1.17 opens its GDB server and Monitor ports on every network interface, and
+    has no option to limit them to this computer. While a Renode session runs, anyone who can
+    reach this computer on those ports could control the simulator and run commands as you.
+    The Output panel names the ports when the session starts. Use Renode on a trusted network
+    or block the ports in your firewall. QEMU listens on this computer only.
+
 Watch values represent a stopped context. The [Logic Analyzer](logic-analyzer.md)
 uses a separate shared memory channel for live sampling when the backend supports it.
 ForgeM has no implemented pyOCD live-memory side channel.

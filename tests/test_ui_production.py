@@ -234,6 +234,25 @@ def test_closing_tabs_never_leaves_a_ghost_close_button(app, editor_tabs, tmp_pa
     assert bar.count() == 0 and _visible_close_buttons(bar) == []
 
 
+@pytest.mark.parametrize("source, destination", [(0, 2), (2, 0)])
+def test_moving_tabs_keeps_close_controls_with_their_files(app, editor_tabs, source, destination):
+    tabs, _paths = editor_tabs
+    bar = tabs.tabs.tabBar()
+    controls = {bar.tabText(index): bar.close_button(index) for index in range(bar.count())}
+    moved_control = bar.close_button(source)
+    bar.set_modified(source, True)
+    bar.moveTab(source, destination)
+    spin(app)
+    assert bar.close_button(destination) is moved_control
+    assert moved_control.modified
+    for index in range(bar.count()):
+        assert bar.close_button(index) is controls[bar.tabText(index)]
+    closed = []
+    bar.tabCloseRequested.connect(closed.append)
+    moved_control.click()
+    assert closed == [destination]
+
+
 def test_closed_dropdown_gives_its_label_all_the_room_up_to_the_chevron(app):
     """The style sheet used to reserve the arrow twice, clipping "Debug" in a narrow field."""
     from PySide6.QtWidgets import QStyle, QStyleOptionComboBox

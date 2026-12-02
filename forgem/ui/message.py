@@ -204,7 +204,8 @@ class ForgeMessage(QDialog):
         """Measure the text column from its content, then let the labels wrap inside it.
 
         Plain text that needs more than one line gets a *balanced* width (lines of similar
-        length, no orphan word on the last line).  Rich text (tables) keeps its natural size."""
+        length, no orphan word on the last line).  Rich detail (lists, tables) keeps its
+        natural width; the sentence above it wraps instead of widening the dialog."""
         import math
         labels = [lab for lab in (self.title, self.text, self.detail) if lab.text()]
         natural = {}
@@ -213,9 +214,11 @@ class ForgeMessage(QDialog):
             lab.ensurePolished()
             natural[lab] = lab.sizeHint().width()
         if rich:
-            width = max([TEXT_MIN_W] + list(natural.values()))
+            width = max([TEXT_MIN_W] + [w for lab, w in natural.items() if lab is not self.text])
+            if self.text in natural:
+                width = max(width, min(TEXT_MAX_W, natural[self.text]))
             for lab in labels:
-                lab.setWordWrap(lab is not self.text)
+                lab.setWordWrap(True)
                 lab.setFixedWidth(width)
             return
         widest = max(natural.values(), default=TEXT_MIN_W)

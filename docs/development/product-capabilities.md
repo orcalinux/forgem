@@ -1,6 +1,7 @@
 # Product capability matrix
 
-Last reviewed: December 1, 2026, against the 0.4.0 source plus the Preferences / Tool Manager work.
+Last reviewed: December 2, 2026, against the 0.4.0 source plus the Preferences / Tool Manager,
+engine adapters, workspace trust and tab lifecycle work.
 This is the single place that says what ForgeM really does today. Update it in the same change that
 adds, removes or re-verifies a feature. A feature is not "Implemented and verified" because a menu
 item, dialog or backend class exists: the whole user workflow must have been exercised.
@@ -29,7 +30,7 @@ person. Nothing here was run against physical hardware.
 |---|---|---|---|---|
 | Syntax highlighting (C, C++, assembly) | Under-verified | Editor | visual only | Add a `CodeHighlighter` format test |
 | Editor zoom (Ctrl+=/−/0, Ctrl+wheel) | Verified | View menu | unit `test_editor_zoom.py`, visual | — |
-| Stable tab geometry, independent close hover | Verified | Tab strip | unit `test_tab_commands.py`, `test_ui_precision.py`; sequential captures | — |
+| Stable tab geometry, independent close hover, cleanup and ownership after moving tabs | Verified | Tab strip | unit `test_tab_commands.py`, `test_ui_precision.py`, `test_ui_production.py`; dark/light `capture_ui.py tab-lifecycle` | No orphan × after closing every file; moved modified marker stays with its file |
 | Tab context menu (close others/left/right/saved, reopen, copy path, reveal) | Verified | Right-click tab | unit `test_tab_commands.py` | — |
 | Unified gutter (breakpoint lane, numbers, shared width) | Verified | Editor | unit `test_gutter_graphs.py`, visual | — |
 | Duplicate / move / delete line, indent, bracket jump | Verified | Edit menu | unit `test_editor_lines.py` | — |
@@ -62,6 +63,7 @@ person. Nothing here was run against physical hardware.
 | Firmware memory analysis (ELF sections, symbols) | Verified | Build › Firmware Memory Analysis… (Ctrl+Alt+M) | unit `test_product_foundation.py`, visual | — |
 | Flash programming (OpenOCD, pyOCD) | Hardware-dependent | Build › Download | unit `test_flasher.py` (command lines only) | Needs a probe and board |
 | CMake / Ninja projects | Missing | — | Tool Manager lists them as "not integrated" | — |
+| Workspace trust (asks before project-supplied code runs) | Verified | Build, Download, Debug, Check projects | unit + widget `test_trust.py` | Findings list must follow new tools and options; Renode network exposure is separate (SEC-02) |
 
 ## Debugging
 

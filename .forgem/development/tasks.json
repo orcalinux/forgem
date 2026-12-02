@@ -128,12 +128,16 @@
    "priority": "P0",
    "subsystem": "ui",
    "acceptance": [
-    "Exactly one visible close button per open tab after any sequence of opening and closing tabs"
+    "Exactly one visible close button per visible open tab after any sequence of opening and closing tabs",
+    "Moving a tab preserves its close control and modified marker; no controls remain when every file is closed"
    ],
    "evidence": [
-    "tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix)"
+    "tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix)",
+    "tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix)",
+    "scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900",
+    "docs/screenshots/tab-lifecycle-2026-12-02/verification.md"
    ],
-   "notes": "Root cause: a lazily created button was shifted past count() in tabInserted; now pruned after insert/remove."
+   "notes": "Root cause: a lazily created button was shifted past count() in tabInserted; now pruned after insert/remove. Follow-up: tabMoved is a signal, not a virtual handler; explicitly connect it so file/control ownership survives reordering."
   },
   {
    "id": "ID-01",
@@ -831,14 +835,39 @@
    "id": "SEC-01",
    "title": "Threat model and workspace trust",
    "section": "§32",
-   "status": "DISCOVERED",
+   "status": "VERIFIED",
    "priority": "P1",
    "subsystem": "security",
    "acceptance": [
-    "See directive §32; acceptance refined when designed"
+    "Threat model lists every boundary with ForgeM's measure, its status and evidence",
+    "ForgeM asks before a tool runs project-supplied code (compiler options, OpenOCD scripts, pyOCD user files, probe arguments); Cancel is the default",
+    "Trust is stored in user settings, never in the project; new findings ask again",
+    "The CLI warns about the same findings; folder checks ask once per run"
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "docs/security/THREAT_MODEL.md",
+    "docs/decisions/0004-workspace-trust.md",
+    "tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions)",
+    "docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb)",
+    "tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses)"
+   ],
+   "notes": "Known execution settings and file paths are checked; accepted script contents are not hashed and execution is not sandboxed. Renode network exposure split out as SEC-02. Dependency scanning and SBOM remain under REL-01/LIC-01."
+  },
+  {
+   "id": "SEC-02",
+   "title": "Renode GDB server and Monitor listen on all network interfaces",
+   "section": "§32",
+   "status": "RESEARCHING",
+   "priority": "P0",
+   "subsystem": "security",
+   "acceptance": [
+    "Renode control ports are reachable only from this computer by default",
+    "tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU"
+   ],
+   "evidence": [
+    "tests/test_network_exposure.py::test_renode_ports_are_exactly_the_declared_exposed_ones (measures 0.0.0.0 today)"
+   ],
+   "notes": "Renode 1.17.1 has no bind-address option (CLI --help, StartGdbServer overloads). Disclosed in the session output and docs. Options: propose a bind option upstream; network-namespace relay (unprivileged userns, restricted on some distributions); loopback relay inside Renode."
   },
   {
    "id": "LIC-01",

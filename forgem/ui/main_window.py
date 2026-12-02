@@ -1346,9 +1346,14 @@ class MainWindow(QMainWindow):
         if not self.project:
             return
         dlg = ProjectOptionsDialog(self.project, self)
+        from forgem.core import trust
+        was_trusted = trust.is_trusted(self.project, self.settings.trusted_projects)
         if dlg.exec() == ProjectOptionsDialog.Accepted:
             dlg.apply()
             self.save_project()
+            if was_trusted:              # what the user typed here is theirs; an untrusted project stays so
+                trust.trust(self.project, self.settings.trusted_projects)
+                self.settings.save()
             self._project_loaded_ui()
             self.output.write("Project options saved. The next build recompiles what the changes affect.", "info")
 
@@ -1426,8 +1431,78 @@ class MainWindow(QMainWindow):
             self.editors.open_file(p.abspath(data["current"]))
 
     # ================================================================ build
+    @staticmethod
+    def _trust_html(found, limit: int = 6) -> str:
+        """The findings as a list: the value in code style, where it is, and why it matters."""
+        from html import escape
+        dim = themes.current().dim_text
+        rows = [f'<p style="margin:0 0 8px 0"><code>{escape(f.value)}</code>'
+                f'&nbsp;&nbsp;<span style="color:{dim}">{escape(f.where)}</span><br>{escape(f.reason)}</p>'
+                for f in found[:limit]]
+        if len(found) > limit:
+            rows.append(f'<p style="margin:0 0 8px 0">and {len(found) - limit} more</p>')
+        return "".join(rows)
+
+    def ensure_trusted(self, action: str, project=None) -> bool:
+        """Ask before a tool runs code that the project supplies (see forgem.core.trust)."""
+        from forgem.core import trust
+        project = project or self.project
+        if project is None:
+            return False
+        found = trust.findings(project)
+        if trust.is_trusted(project, self.settings.trusted_projects, found):
+            return True
+        choice = message.ask(
+            self, "warning", f"Trust “{project.name}”?",
+            f"{action} would make a tool run code that comes from this project, not from ForgeM or "
+            "your toolchain. Continue only if you know where the project came from.",
+            self._trust_html(found) + "<p style=\"margin:0\">ForgeM asks again if these settings change.</p>",
+            (message.Button("cancel", "Cancel"), message.Button("trust", "Trust and Continue", "primary")),
+            default="cancel", escape="cancel", window_title="Workspace trust", rich=True)
+        if choice != "trust":
+            self.statusBar().showMessage(f"{action} cancelled: the project is not trusted", 8000)
+            return False
+        trust.trust(project, self.settings.trusted_projects, found)
+        self.settings.save()
+        return True
+
+    def _ensure_folder_trusted(self, folder: str) -> bool:
+        """One question for every untrusted project in ``folder``; the answer covers this run only."""
+        import tempfile
+        from forgem.core import checker, trust
+        risky: list[tuple[str, list]] = []
+        with tempfile.TemporaryDirectory(prefix="forgem-trust-") as work:
+            for i, path in enumerate(checker.find_projects([folder])):
+                try:
+                    project = checker.prepare(path, os.path.join(work, str(i)))[0]
+                except Exception:        # noqa: BLE001 - the check itself reports unreadable projects
+                    continue
+                found = trust.findings(project)
+                if path.endswith(".forgem") and trust.is_trusted(project, self.settings.trusted_projects, found):
+                    continue
+                if found:
+                    risky.append((os.path.relpath(path, folder), found))
+        if not risky:
+            return True
+        from html import escape
+        lines = []
+        for name, found in risky[:6]:
+            lines.append(f'<p style="margin:0 0 4px 0"><b>{escape(name)}</b></p>' + self._trust_html(found, 3))
+        if len(risky) > 6:
+            lines.append(f"<p style=\"margin:0\">and {len(risky) - 6} more projects</p>")
+        choice = message.ask(
+            self, "warning", "Some projects run their own code",
+            f"Checking builds every project. In {len(risky)} of them, building or testing would make a tool "
+            "run code that comes from the project. Continue only if you trust where they came from.",
+            "".join(lines),
+            (message.Button("cancel", "Cancel"), message.Button("trust", "Check Anyway", "primary")),
+            default="cancel", escape="cancel", window_title="Workspace trust", rich=True)
+        return choice == "trust"
+
     def start_build(self, rebuild: bool = False, then=None) -> None:
         if not self.project or self.build_worker:
+            return
+        if not self.ensure_trusted("Building"):
             return
         if self.settings.save_before_build:
             self.editors.save_all()
@@ -1499,6 +1574,8 @@ class MainWindow(QMainWindow):
     def run_probe_tool(self, what: str) -> None:
         if not self.project or self.flash_proc:
             return
+        if not self.ensure_trusted({"flash": "Downloading", "erase": "Erasing the chip"}.get(what, "Resetting")):
+            return
         self.tc = detect(self.settings)
         t = self.project.target()
         try:
@@ -1555,6 +1632,8 @@ class MainWindow(QMainWindow):
 
     def _start_debug(self) -> None:
         if not self.project or self.session:
+            return
+        if not self.ensure_trusted("Debugging"):
             return
         self.tc = detect(self.settings)
         target = self.project.target()
@@ -1906,10 +1985,12 @@ class MainWindow(QMainWindow):
         folder = QFileDialog.getExistingDirectory(self, "Check every project in a folder", os.path.expanduser("~"))
         if not folder or self.check_worker:
             return
+        if not self._ensure_folder_trusted(folder):
+            return
         self.docks["output"].raise_()
         self.output.write(f"Checking every project in {folder} (build + firmware checks)…", "info")
         w = CheckWorker(folder, self.tc, self.settings, False, self, many=True)
-        w.line.connect(lambda k, t: self.output.write(t, k) if k in ("error", "info", "ok") else None)
+        w.line.connect(lambda k, t: self.output.write(t, k) if k in ("error", "warning", "info", "ok") else None)
         w.finishedCheck.connect(self._check_finished)
         self.check_worker = w
         w.start()
@@ -1918,6 +1999,8 @@ class MainWindow(QMainWindow):
         """Tools › Check Project: clean-build every target in a temp folder and verify the firmware."""
         if not self.project or self.check_worker or self.session:
             return
+        if not self.ensure_trusted("Checking the project"):
+            return
         if self.settings.save_before_build:
             self.editors.save_all()
         self.save_project()
@@ -1925,7 +2008,7 @@ class MainWindow(QMainWindow):
         self.docks["output"].raise_()
         self.output.write(f"Checking {self.project.name}" + (" on the board" if on_board else "") + "…", "info")
         w = CheckWorker(self.project.path, self.tc, self.settings, on_board, self)
-        w.line.connect(lambda k, t: self.output.write(t, k if k in ("error", "info", "ok") else "out")
+        w.line.connect(lambda k, t: self.output.write(t, k if k in ("error", "warning", "info", "ok") else "out")
                        if k != "out" else None)
         w.finishedCheck.connect(self._check_finished)
         self.check_worker = w

@@ -1,0 +1,74 @@
+# Threat model
+
+ForgeM is a desktop application. It runs as you, with your files, and starts other programs
+as you: GCC, GDB, OpenOCD, pyOCD, Renode and QEMU. This page lists where content that you
+did not write can make those programs do something, what ForgeM does about it, and what it
+does not do yet. Every statement is checked in code or measured; open items have a queue task.
+
+Last reviewed: 2026-12-02 (ForgeM 0.4.0, Renode 1.17.1, QEMU 9.2.4, Python 3.13, expat 2.9.0).
+
+## Assets and attackers
+
+**What is worth protecting:** your user account (anything that runs as you can read your files
+and keys), your source code and firmware, the boards connected to this computer, and the
+computer's network.
+
+**Who could attack:** the author of a project, example or CMSIS pack you download; someone
+who can change a download on its way to you; someone on the same network while a simulator runs.
+
+ForgeM does not defend against code you choose to run: the firmware runs on a board or in a
+simulator, and a build compiles exactly what the project says.
+
+## Boundaries
+
+| # | Boundary | What could go wrong | What ForgeM does | Status |
+|---|---|---|---|---|
+| 1 | Opening a project or Keil `.uvprojx` | A project is JSON/XML data. Opening it runs nothing. | Projects are parsed as data only. | Verified (`test_project_files.py`, `test_trust.py`) |
+| 2 | Building | Compiler and linker options can run or load other programs: `-wrapper`, `-fplugin`, `-B`, a spec file from the project, `@file`, `--ld-path`, linker plugins. | **Workspace trust**: ForgeM lists these and asks before the first build. The answer is stored in your settings, never in the project. | Verified (`test_trust.py`) |
+| 3 | Downloading, debugging with a probe | OpenOCD scripts are Tcl programs, and OpenOCD searches the current folder (the project) before its own scripts. pyOCD automatically runs `pyocd_user.py` and reads `pyocd.yaml` from the project folder. Probe `extra_args` reach the tool unchanged (`-c`, `--script`). | The same trust question lists project scripts, OpenOCD names shadowed by a project file, pyOCD user files and probe arguments. | Verified (`test_trust.py`) |
+| 4 | GDB | `.gdbinit` files and `*-gdb.py` auto-load scripts. | GDB is started with `-nx`. GDB's default auto-load safe-path refuses scripts next to the ELF. | Verified in code (`debug_session.py`, `checker.py`) |
+| 5 | Renode simulator | **Renode opens its GDB server and its Monitor on every network interface.** The Monitor runs commands such as `python` and `PyDevFromString`, and GDB's `monitor` command reaches it. Someone who can reach this computer could run code as you while a Renode session runs. | ForgeM generates the Renode script itself and uses only Renode's own platform files. The session output and `forgem check --simulate` state which ports are exposed. Renode 1.17.1 has no option to listen on localhost only. | **Open, SEC-02**; measured by `test_network_exposure.py` |
+| 6 | QEMU simulator | Remote control of QEMU through QMP or GDB. | GDB and QMP listen on `127.0.0.1` only; the QEMU monitor is disabled (`-monitor none`). | Verified (`test_network_exposure.py`) |
+| 7 | Tool downloads | A changed download runs as you once installed. | QEMU (xPack): the SHA-256 published beside the release is checked. Renode: HTTPS only; Renode publishes no checksum that ForgeM checks. Archive members that would escape the install folder are refused, and tar extraction uses Python's extraction filter. | QEMU verified; path checks: `test_tool_manager.py`; **Renode checksum open, PKG-01** |
+| 8 | CMSIS packs | A pack is a ZIP file from the pack's publisher. | Entries that would escape the pack folder are refused (`_safe_extract`). The pack index and packs are fetched over HTTPS without signatures, because the CMSIS-Pack format has none. Packs are data: ForgeM runs no script from a pack. | Verified (`test_devices_packs.py::test_unsafe_pack_is_refused`) |
+| 9 | XML (SVD, PDSC, `.uvprojx`) | Entity-expansion ("billion laughs") and external entities. | Python's ElementTree does not resolve external entities, and expat 2.4.1 or later limits entity amplification. The bundled Python uses expat 2.9.0. | Verified by version; no project-specific test |
+| 10 | Network | ForgeM sending your code anywhere. | ForgeM uploads nothing. It contacts the network only when you install a tool or download a pack. | Verified in code |
+| 11 | Folder check (Check projects) | Builds every project in a folder you pick. | One trust question lists every project in the folder that needs trust. The answer covers that run only. | Verified (`test_trust.py`) |
+| 12 | Extensions | Plugins would run inside ForgeM. | ForgeM has no plugin system yet. When it has one, an in-process Python plugin is code you run, not a sandbox (EXT-01). | Not applicable yet |
+
+## Workspace trust
+
+Trust is per project file. ForgeM stores, in your own `settings.json`, a short digest of each
+setting you accepted. A project stays trusted while every setting it has is one you
+accepted. Removing a setting, or copying it to another target, keeps the trust. A new one
+asks again, for example after `git pull`. Settings you change yourself in **Project
+Options** of a trusted project stay trusted. An untrusted project is never trusted by
+saving its options.
+
+The optimization field is passed to the compiler as one argument, so it is checked for
+the same execution options as the compiler flag lists. A separate `--ld-path` argument
+includes its program path in the trust fingerprint; changing that path asks again.
+Project checks use the same findings and print them before building.
+
+This is a check of known execution options and file paths, not a sandbox or a hash of
+the contents of accepted scripts. Editing a script at an accepted path does not ask
+again. Review changes to trusted projects before executing them.
+
+The command line asks nothing: typing `forgem build` names the project, which is consent, as
+with `make`. It prints a `warning:` that lists the same settings when the project is not
+trusted in the GUI.
+
+Decision record: [0004 Workspace trust](../decisions/0004-workspace-trust.md).
+
+## Not covered yet
+
+* **SEC-02:** Renode listening on all interfaces (boundary 5). Possible fixes, in order of
+  preference: a bind-address option in Renode itself (to propose upstream); running Renode in
+  its own network namespace with a loopback relay (needs unprivileged user namespaces, which
+  some distributions restrict); a loopback relay inside Renode. Until then, block the
+  ports in your firewall or use Renode only on trusted networks.
+* **PKG-01:** Renode downloads are not checked against a checksum.
+* Dependency and vulnerability scanning (`pip-audit`, OSV-Scanner) and an SBOM: REL-01 and LIC-01.
+* Physical safety: flashing and erasing a board need explicit confirmation. Erasing the
+  whole chip is a red, non-default button. Option bytes and read protection are not written
+  by ForgeM.
