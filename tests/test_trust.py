@@ -267,7 +267,9 @@ def test_folder_check_asks_once_for_all_untrusted_projects(window, monkeypatch, 
     asked = answer(monkeypatch, "cancel")
     assert not window._ensure_folder_trusted(str(folder))
     assert len(asked) == 1
-    assert "a/a.forgem" in asked[0][1] and "c/c.forgem" in asked[0][1] and "b/b.forgem" not in asked[0][1]
+    text = asked[0][1]
+    a_path, b_path, c_path = (os.path.join(n, f"{n}.forgem") for n in "abc")
+    assert a_path in text and c_path in text and b_path not in text
     answer(monkeypatch, "trust")
     assert window._ensure_folder_trusted(str(folder))
     assert window.settings.trusted_projects == {}             # a folder answer is for that run only
