@@ -12,7 +12,8 @@
 - Simulator helpers no longer outlive a session. An engine that starts a helper and exits
   first used to leave the helper running; the session now keeps the exited engine process
   unreaped until it has stopped the whole process group. Linux uses `waitid`, macOS a kqueue
-  exit filter, and Windows a kill-on-close Job Object.
+  exit filter, and Windows a kill-on-close Job Object. On macOS, stopping a group whose
+  processes have all exited no longer fails with "Operation not permitted".
 - The isolation module imports on Windows again (the hosted Windows jobs failed on `fcntl`).
 - Development records: the task queue validates dependencies, evidence paths and SHA-256
   source manifests (line endings normalized), so a verification goes stale when the files it

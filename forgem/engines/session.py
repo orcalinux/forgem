@@ -101,6 +101,21 @@ class LeaderWatch:
             self._kq = None
 
 
+def signal_group(pgid: int, signum: int) -> None:
+    """Send ``signum`` to a process group this session owns.
+
+    ESRCH means the group is gone.  EPERM means no member took the signal: macOS
+    returns it when every member left is a zombie (xnu ``killpg1`` answers EPERM
+    when it signalled nobody), which is normal once the unreaped leader and its
+    helpers have exited.  Either way there is nothing left to deliver; a live
+    leader that refuses signals still fails the bounded wait that follows.
+    """
+    try:
+        os.killpg(pgid, signum)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
 class SessionState(str, enum.Enum):
     CREATED = "created"
     CONFIGURING = "configuring"
@@ -264,7 +279,7 @@ class SimulationSession:
                 try:
                     self._watch = LeaderWatch(self._proc.pid)
                 except OSError:
-                    os.killpg(self._proc.pid, signal.SIGKILL)   # leader not reaped yet: the group ID is still ours
+                    signal_group(self._proc.pid, signal.SIGKILL)   # leader not reaped yet: the group ID is still ours
                     self._group_owned = False
                     raise
             if self._job is not None:
@@ -404,17 +419,11 @@ class SimulationSession:
                     self._job = None
                 return
             if self._group_owned:
-                try:
-                    os.killpg(proc.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
+                signal_group(proc.pid, signal.SIGTERM)
                 deadline = time.monotonic() + grace
                 while self.alive() and time.monotonic() < deadline:
                     time.sleep(min(0.02, max(0, deadline - time.monotonic())))
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+                signal_group(proc.pid, signal.SIGKILL)
                 self._group_owned = False
             elif self._job is not None:
                 self._job.close()

@@ -7,9 +7,9 @@ needs a new directive.
 ## Repository state
 
 - Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
-- Phase 01 is on `main` as the implementation `6d618fd` and two hosted-CI fixes: `bb2e726`
-  (macOS leader watch, CRLF-safe evidence hashes) and the Windows test-fixture fix after it
-  (push authorized on 2 December 2026). Hosted CI evidence for
+- Phase 01 is on `main` as the implementation `6d618fd` and hosted-CI fixes: `bb2e726`
+  (macOS leader watch, CRLF-safe evidence hashes), `f46a3b5` (Windows test fixture) and the
+  macOS `killpg` EPERM fix after it (push authorized on 2 December 2026). Hosted CI evidence for
   a commit is recorded in a separate, later evidence commit, never in the commit it tests.
 - Hosted run `46910279417` on `6d618fd` failed: both macOS jobs (CPython on macOS has no
   `os.waitid`, so every simulator session failed) and both Windows jobs (one registry check:
@@ -23,6 +23,12 @@ needs a new directive.
   CRLF bytes). Both macOS jobs were cancelled before any step ran because no hosted macOS runner
   was acquired (GitHub capacity). The next commit fixes the fixture; TRK-01 is rebound to run
   `phase01-fix2` (targeted, `evidence/phase01-fix2/`). Logs: `evidence/ci-46918874169/`.
+- Hosted run `46922313478` on `f46a3b5`: Windows 3.10 and 3.12 passed (963 passed, 89 skipped,
+  including the native Job Object helper test), Ubuntu and docs passed. macOS failed 5 tests:
+  xnu answers `killpg` with EPERM when every group member is a zombie. The kqueue watch and the
+  early-exit/crash helper kills passed natively. The next commit treats EPERM like ESRCH
+  (`signal_group` in `session.py`); FND-01/02/03/07 are rebound to run `phase01-fix3`.
+  Logs: `evidence/ci-46922313478/`.
 - The tested fix tree is bound to its results by the SHA-256 manifest
   `.forgem/development/evidence/phase01-fix1/manifest.json` (33 files, hashed from the staged
   blobs with CRLF read as LF). The first run's manifest (`phase01/manifest.json`) is history.
@@ -42,7 +48,7 @@ needs a new directive.
 | FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; the Windows jobs of run `46910279417` imported and ran it |
 | FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
 | TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
-| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`) and `46918874169` (`bb2e726`) failed; waits for one commit whose run passes every job |
+| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`), `46918874169` (`bb2e726`) and `46922313478` (`f46a3b5`) failed; waits for one commit whose run passes every job |
 
 Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
 Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
@@ -60,10 +66,12 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 
 | Check | Result | Log |
 |---|---|---|
-| Fix commit: full suite on the exported staged tree | 1052 collected: 1044 passed, 8 skipped, 0 failed, 497.70 s | `evidence/phase01-fix1/pytest-commit-tree.txt` |
-| Fix commit: the 7 docs-site skips re-run with the site built | 20 passed | `evidence/phase01-fix1/pytest-commit-tree-docs.txt` |
-| Fix commit: strict docs, UI contracts, task queue, `git diff --cached --check` | Pass | `evidence/phase01-fix1/checks-commit-tree.txt` |
+| macOS EPERM fix: full suite on the exported staged tree | 1054 collected: 1046 passed, 8 skipped, 0 failed, 459.63 s; docs re-run 20 passed; EPERM emulation 2 failed before the fix, 2 passed after | `evidence/phase01-fix3/` |
+| `bb2e726`: full suite on the exported staged tree | 1052 collected: 1044 passed, 8 skipped, 0 failed, 497.70 s | `evidence/phase01-fix1/pytest-commit-tree.txt` |
+| `bb2e726`: the 7 docs-site skips re-run with the site built | 20 passed | `evidence/phase01-fix1/pytest-commit-tree-docs.txt` |
+| `bb2e726`: strict docs, UI contracts, task queue, `git diff --cached --check` | Pass | `evidence/phase01-fix1/checks-commit-tree.txt` |
 | Windows fixture fix: `test_task_queue` + `test_foundation_safety` on the exported staged tree; CRLF emulation before/after | 99 passed, 1 skipped; emulation 3 failed before, 4 passed after | `evidence/phase01-fix2/pytest-task-queue.txt` |
+| Hosted run `46922313478` on `f46a3b5` | Windows and Ubuntu (both Pythons) and docs pass; macOS 5 failed (EPERM from `killpg`) | `evidence/ci-46922313478/` |
 | Hosted run `46918874169` on `bb2e726` | Ubuntu and docs pass; Windows 3 fixture failures; macOS no runner acquired | `evidence/ci-46918874169/` |
 | Hosted run `46910279417` on `6d618fd` | Ubuntu and docs pass; macOS 9 failed (no `waitid`); Windows 1 failed (CRLF hashes) | `evidence/ci-46910279417/` |
 | `6d618fd`: full suite on the exported commit tree (`git checkout-index`, no `docs/audit/`) | 1047 collected: 1039 passed, 8 skipped, 0 failed, 485.21 s | `evidence/phase01/pytest-commit-tree.txt` |
@@ -93,10 +101,10 @@ Evidence paths are relative to `.forgem/development/`. **Hosted CI results are r
 - Hostile same-user filesystem races during pack install or Clean are not defended (SEC-03).
 - Output folders outside the project build but are never cleaned automatically; older outputs
   without an artifact record are reported, not deleted.
-- Windows path validation runs as emulation on Linux. The native Windows Job Object test ran in
-  hosted run `46910279417`; a passing run on the fix commit is still needed for acceptance.
-- The macOS kqueue leader watch is unit-tested on Linux with a fake kqueue; native macOS
-  evidence comes only from the hosted run on the fix commit.
+- Windows path validation runs as emulation on Linux. The native Windows Job Object test passed
+  in hosted runs `46910279417` and `46922313478`.
+- The macOS kqueue leader watch passed natively in run `46922313478`; macOS `killpg` EPERM
+  handling is emulated on Linux and needs the hosted run on the latest fix commit.
 - The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
   `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
 

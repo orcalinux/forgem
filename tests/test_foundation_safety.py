@@ -452,6 +452,74 @@ def test_posix_without_waitid_or_kqueue_refuses_to_start(monkeypatch):
         session.dispose()
 
 
+def xnu_killpg(real_killpg):
+    """``os.killpg`` with macOS semantics: EPERM when no member of the group can take the
+    signal because every member left is a zombie (Linux signals zombies without error)."""
+    outcomes = []
+
+    def killpg(pgid, signum):
+        states = []
+        for entry in Path("/proc").iterdir():
+            if not entry.name.isdigit():
+                continue
+            try:
+                fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            except (OSError, IndexError):
+                continue
+            if int(fields[2]) == pgid:
+                states.append(fields[0])
+        if not states:
+            raise ProcessLookupError(3, "No such process")
+        if all(state == "Z" for state in states):
+            outcomes.append("EPERM")
+            raise PermissionError(1, "Operation not permitted")
+        outcomes.append("sent")
+        real_killpg(pgid, signum)
+
+    return killpg, outcomes
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="emulates macOS killpg from /proc")
+@pytest.mark.parametrize("helper", [False, True])
+def test_disposal_survives_macos_eperm_for_a_group_of_zombies(tmp_path, monkeypatch, helper):
+    pidfile = tmp_path / "helper"
+    code = ("import subprocess,sys,time\n"
+            + (f"child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'])\n"
+               f"open({str(pidfile)!r},'w').write(str(child.pid))\n" if helper else "")
+            + "print('READY',flush=True)\n"
+            + ("time.sleep(60)\n" if helper else ""))
+    killpg, outcomes = xnu_killpg(os.killpg)
+    monkeypatch.setattr(os, "killpg", killpg)
+    session = SimulationSession("test")
+    session.use_plan(SimPlan([sys.executable, "-c", code], "test", "test", "test", {}, "READY", ""))
+    child = None
+    try:
+        assert session.start(ready_timeout=3), session.failure
+        if helper:
+            child = int(pidfile.read_text())
+        else:
+            deadline = time.monotonic() + 2
+            while session.alive() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert not session.alive()
+        session.dispose()
+        if helper:
+            assert outcomes[0] == "sent"
+        else:
+            assert outcomes == ["EPERM", "EPERM"]
+        assert not pid_exists(session.pid)
+        if child:
+            deadline = time.monotonic() + 3
+            while posix_running(child) and time.monotonic() < deadline:
+                time.sleep(0.02)
+            assert not posix_running(child)
+    finally:
+        monkeypatch.undo()
+        if child and posix_running(child):
+            os.kill(child, signal.SIGKILL)
+        session.dispose()
+
+
 @pytest.mark.skipif(os.name != "nt", reason="requires native Windows Job Objects")
 def test_windows_job_terminates_helpers_after_launcher_exits(tmp_path):
     import ctypes

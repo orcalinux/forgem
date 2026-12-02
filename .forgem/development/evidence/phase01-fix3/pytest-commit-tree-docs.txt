@@ -1,0 +1,4 @@
+$ (export with built documentation-site) xvfb-run -a python -m pytest -q -rs tests/test_docs_site.py tests/test_docs_controls.py tests/test_render_stability.py
+....................                                                     [100%]
+20 passed in 93.48s (0:01:33)
+EXIT 0

@@ -37,8 +37,9 @@ code in place.
   group regardless of the leader's state, and only then reaps it. Linux notices the
   exit with `waitid` and `WNOWAIT`; macOS, which has no `waitid`, uses a kqueue
   `EVFILT_PROC`/`NOTE_EXIT` filter (`LeaderWatch` in `session.py`). A POSIX system
-  with neither refuses to start an engine. On Windows a kill-on-close Job Object owns
-  the engine and its helpers.
+  with neither refuses to start an engine. macOS answers `killpg` with EPERM once every
+  member left is a zombie (it signalled nobody); the session treats that like ESRCH.
+  On Windows a kill-on-close Job Object owns the engine and its helpers.
   `isolate.py` imports `fcntl` lazily so the package imports on Windows (FND-02).
 * Ports a session holds are reserved in-process (`forgem.engines.ports`), so two
   sessions never receive the same free port.
