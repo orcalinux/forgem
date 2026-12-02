@@ -1,16 +1,18 @@
 # Current engineering handoff
 
 Last updated: 2 December 2026, end of **Phase 01 — Foundation recovery, safety, CI and persistent
-progress**. This record and the queue are the source of truth, not conversation memory. Phase 02
-needs a new directive.
+progress**, which is **accepted**: hosted run `46933971980` passed all 7 jobs on `f9c95f1`.
+This record and the queue are the source of truth, not conversation memory. Phase 02 needs a new
+directive.
 
 ## Repository state
 
 - Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
 - Phase 01 is on `main` as the implementation `6d618fd` and hosted-CI fixes: `bb2e726`
   (macOS leader watch, CRLF-safe evidence hashes), `f46a3b5` (Windows test fixture) and the
-  macOS `killpg` EPERM fix `0cac988`, then the Breakpoints panel use-after-free fix after it
-  (push authorized on 2 December 2026). Hosted CI evidence for
+  macOS `killpg` EPERM fix `0cac988` and the Breakpoints panel use-after-free fix `f9c95f1`
+  (push authorized on 2 December 2026). The evidence commit after `f9c95f1` changes only
+  records and evidence; it is not itself covered by run `46933971980`. Hosted CI evidence for
   a commit is recorded in a separate, later evidence commit, never in the commit it tests.
 - Hosted run `46910279417` on `6d618fd` failed: both macOS jobs (CPython on macOS has no
   `os.waitid`, so every simulator session failed) and both Windows jobs (one registry check:
@@ -37,6 +39,11 @@ needs a new directive.
   (pre-existing since `bd1a857`, reproduced on Linux as SIGSEGV). The next commit defers the row
   rebuild to the next event-loop turn (`forgem/ui/breakpoint_panel.py`) with a child-process
   regression test; local run `phase01-fix4`. Logs: `evidence/ci-46926713678/`.
+- **Hosted run `46933971980` on `f9c95f1`: all 7 jobs passed.** Ubuntu 1011 passed/44 skipped,
+  macOS 1005/50, Windows 964/91 (both Pythons each), docs 12 passed. Skips are real-engine and
+  real-toolchain tests (no Renode, QEMU, Arm GCC or packs on hosted runners) and platform-specific
+  tests, listed under `-rs`. FND-02 and USER-08 are VERIFIED, bound to run `ci-46933971980`
+  (manifest of the committed blobs). Logs: `evidence/ci-46933971980/`.
 - The tested fix tree is bound to its results by the SHA-256 manifest
   `.forgem/development/evidence/phase01-fix1/manifest.json` (33 files, hashed from the staged
   blobs with CRLF read as LF). The first run's manifest (`phase01/manifest.json`) is history.
@@ -53,10 +60,10 @@ needs a new directive.
 |---|---|---|
 | FND-01 CMSIS-Pack destinations | VERIFIED (local) | `forgem/packs/cmsis_pack.py`, new `forgem/core/paths.py`, atomic `save_user_devices` in `forgem/core/devices.py` |
 | FND-07 Clean and Rebuild | VERIFIED (local) | `forgem/core/builder.py` artifact record, `forgem/cli.py`, GUI Clean on a worker in `forgem/ui/main_window.py` |
-| FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; the Windows jobs of run `46910279417` imported and ran it |
-| FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
+| FND-02 Windows import of isolation | VERIFIED (local + hosted) | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal; native Windows 3.10/3.12 in run `46933971980` |
+| FND-03 Orphan helper cleanup | VERIFIED (Linux; native macOS/Windows in run `46933971980`) | `forgem/engines/session.py` held leader identity and group cleanup (kqueue on macOS since the fix commit), new `forgem/engines/windows_job.py` |
 | TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
-| USER-08 Hosted CI matrix | IMPLEMENTED | Runs `46910279417` (`6d618fd`), `46918874169` (`bb2e726`), `46922313478` (`f46a3b5`) and `46926713678` (`0cac988`) failed; waits for one commit whose run passes every job |
+| USER-08 Hosted CI matrix | VERIFIED | Run `46933971980` on `f9c95f1` passed every job; earlier runs `46910279417`, `46918874169`, `46922313478`, `46926713678` failed and each cause was fixed with a regression test |
 
 Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
 Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
@@ -74,6 +81,7 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 
 | Check | Result | Log |
 |---|---|---|
+| Hosted run `46933971980` on `f9c95f1` | **All 7 jobs pass** (Ubuntu, macOS, Windows x 3.10/3.12, docs) | `evidence/ci-46933971980/` |
 | Breakpoints panel fix: full suite on the exported staged tree | 1055 collected: 1047 passed, 8 skipped, 0 failed, 474.22 s; docs re-run 20 passed; new subprocess test SIGSEGV before the fix, 35 breakpoint tests pass after | `evidence/phase01-fix4/` |
 | Hosted run `46926713678` on `0cac988` | macOS, Ubuntu, Windows 3.10 and docs pass; Windows 3.12 access violation (Breakpoints panel) | `evidence/ci-46926713678/` |
 | macOS EPERM fix: full suite on the exported staged tree | 1054 collected: 1046 passed, 8 skipped, 0 failed, 459.63 s; docs re-run 20 passed; EPERM emulation 2 failed before the fix, 2 passed after | `evidence/phase01-fix3/` |
@@ -97,30 +105,31 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 Evidence paths are relative to `.forgem/development/`. **Hosted CI results are recorded only after the run on the pushed commit finishes.** The audit's
 952-test result is historical and belongs to `0ba6ad2`.
 
-## Pending hosted verification
+## Hosted verification
 
-1. Commit and push are authorized. `6d618fd` failed hosted CI; the fix commit follows it.
-2. Open GitHub Actions `ci.yml` for the fix commit's exact SHA and wait for every job.
-3. If both Windows jobs and all others pass, record the run ID in USER-08 and FND-02, set FND-02 to
-   VERIFIED and USER-08 to VERIFIED with a run bound to the commit (`identity_kind: commit`), then
-   `python3 scripts/task_queue.py render` and `check`.
-4. If a job fails, read its log, reproduce locally, fix the cause; never delete or skip the test.
+Done. Run `46933971980` on `f9c95f1` passed every job; FND-02 and USER-08 are VERIFIED. A later
+commit that touches a verified task's sources or tests makes that verification STALE
+(`scripts/task_queue.py check`), and the CI matrix must be green again on the new commit.
 
 ## Known limitations
 
 - Hostile same-user filesystem races during pack install or Clean are not defended (SEC-03).
 - Output folders outside the project build but are never cleaned automatically; older outputs
   without an artifact record are reported, not deleted.
-- Windows path validation runs as emulation on Linux. The native Windows Job Object test passed
-  in hosted runs `46910279417` and `46922313478`.
+- Hosted runners have no Renode, QEMU or Arm GCC: real-engine evidence is local (Debian 13).
+- Native Windows ran the pack path validation, isolation and Job Object tests in run
+  `46933971980`; POSIX-only tests skip there.
 - The macOS kqueue leader watch, `killpg` EPERM handling and every POSIX orphan-cleanup test
-  passed natively in run `46926713678` (`0cac988`).
+  passed natively in runs `46926713678` and `46933971980`.
+- The original master engineering directive is not in the repository; `PRODUCT_VISION.md` is a
+  reconciliation of it, not a verbatim recovery (requirements-traceability limitation).
 - The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
   `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
 
 ## Next task
 
-Highest-priority unblocked work after the hosted run: **ENG-01**, engine adapter framework and unified
+Highest-priority unblocked work: **ENG-01**, engine adapter framework and unified
 session lifecycle (Phase 02), starting with moving `ui/debug_session.py` onto `SimulationSession` and
 removing the GUI-thread wait. Run `python3 scripts/task_queue.py next 02` to see Phase 02 in order.
-No user decision is pending other than commit/push authorization.
+ENG-01's dependencies (FND-01/02/03/07) are all VERIFIED. No user decision is pending; Phase 02
+starts only with a new directive.

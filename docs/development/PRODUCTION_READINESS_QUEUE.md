@@ -16,7 +16,7 @@ original "Open" status as unimplemented.
 | ID | Result | Evidence / remaining check |
 |---|---|---|
 | USER-07 | Verified: README now shows the current debugger, light theme, workflow launcher, Tool Manager and Preferences | Six fresh captures and provenance in `docs/screenshots/current/`; real Renode observations, no mock values |
-| USER-08 | Verified: hosted run 46860065323 on `2db0b1e` passed all 7 jobs | Two Windows-only causes fixed: separator-sensitive tool ownership (product) and a `/`-only path assertion in the trust test (test). No tests or matrix entries disabled; hosted runners skip real-engine tests (no Renode/QEMU/Arm GCC) |
+| USER-08 | Verified: hosted run 46933971980 on `f9c95f1` passed all 7 jobs (2 December 2026; earlier green run 46860065323 on `2db0b1e` is history, and the runs between failed on causes fixed in Phase 01, see `CURRENT_HANDOFF.md`) | Two Windows-only causes fixed: separator-sensitive tool ownership (product) and a `/`-only path assertion in the trust test (test). No tests or matrix entries disabled; hosted runners skip real-engine tests (no Renode/QEMU/Arm GCC) |
 
 ## Tab lifecycle and workspace trust — checked 2026-12-02
 

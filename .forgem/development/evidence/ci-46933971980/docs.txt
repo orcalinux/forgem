@@ -1,0 +1,532 @@
+﻿2026-12-02T17:36:47.7858993Z Current runner version: '2.338.2'
+2026-12-02T17:36:47.7879015Z ##[group]Runner Image Provisioner
+2026-12-02T17:36:47.7879782Z Hosted Compute Agent
+2026-12-02T17:36:47.7880305Z Version: 20261111.635
+2026-12-02T17:36:47.7880858Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T17:36:47.7881466Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T17:36:47.7882256Z Worker ID: {22453bcb-78cd-49e5-977d-329eaceb3821}
+2026-12-02T17:36:47.7882947Z Region: eastus2
+2026-12-02T17:36:47.7883408Z Cloud: Azure
+2026-12-02T17:36:47.7883872Z ##[endgroup]
+2026-12-02T17:36:47.7884995Z ##[group]Operating System
+2026-12-02T17:36:47.7885504Z Ubuntu
+2026-12-02T17:36:47.7886090Z 26.04.1
+2026-12-02T17:36:47.7886745Z LTS
+2026-12-02T17:36:47.7887318Z ##[endgroup]
+2026-12-02T17:36:47.7888031Z ##[group]Runner Image
+2026-12-02T17:36:47.7888713Z Image: ubuntu-26.04
+2026-12-02T17:36:47.7889506Z Version: 20261122.9.1
+2026-12-02T17:36:47.7890608Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-02T17:36:47.7892059Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-02T17:36:47.7892875Z ##[endgroup]
+2026-12-02T17:36:47.7894280Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T17:36:47.7896044Z Contents: read
+2026-12-02T17:36:47.7896597Z Metadata: read
+2026-12-02T17:36:47.7897062Z Packages: read
+2026-12-02T17:36:47.7897497Z ##[endgroup]
+2026-12-02T17:36:47.7899524Z Secret source: Actions
+2026-12-02T17:36:47.7900310Z Cache mode: write
+2026-12-02T17:36:47.7901165Z Prepare workflow directory
+2026-12-02T17:36:47.8207834Z Prepare all required actions
+2026-12-02T17:36:47.8262001Z Getting action download info
+2026-12-02T17:36:48.0673890Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-02T17:36:48.1440362Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-02T17:36:48.3032226Z Complete job name: Offline documentation and rendering
+2026-12-02T17:36:48.3718500Z ##[group]Run actions/checkout@v4
+2026-12-02T17:36:48.3719442Z with:
+2026-12-02T17:36:48.3719979Z   repository: orcalinux/forgem
+2026-12-02T17:36:48.3726116Z   token: ***
+2026-12-02T17:36:48.3726687Z   ssh-strict: true
+2026-12-02T17:36:48.3727227Z   ssh-user: git
+2026-12-02T17:36:48.3727767Z   persist-credentials: true
+2026-12-02T17:36:48.3728388Z   clean: true
+2026-12-02T17:36:48.3728941Z   sparse-checkout-cone-mode: true
+2026-12-02T17:36:48.3729593Z   fetch-depth: 1
+2026-12-02T17:36:48.3730119Z   fetch-tags: false
+2026-12-02T17:36:48.3730663Z   show-progress: true
+2026-12-02T17:36:48.3731184Z   lfs: false
+2026-12-02T17:36:48.3731680Z   submodules: false
+2026-12-02T17:36:48.3732418Z   set-safe-directory: true
+2026-12-02T17:36:48.3733046Z   allow-unsafe-pr-checkout: false
+2026-12-02T17:36:48.3733966Z env:
+2026-12-02T17:36:48.3734506Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T17:36:48.3735098Z   NO_MKDOCS_2_WARNING: 1
+2026-12-02T17:36:48.3735654Z ##[endgroup]
+2026-12-02T17:36:48.6356074Z Syncing repository: orcalinux/forgem
+2026-12-02T17:36:48.6358197Z ##[group]Getting Git version info
+2026-12-02T17:36:48.6358849Z Working directory is '/home/runner/work/forgem/forgem'
+2026-12-02T17:36:48.6359696Z [command]/usr/bin/git version
+2026-12-02T17:36:48.6365144Z git version 2.56.1
+2026-12-02T17:36:48.6389326Z ##[endgroup]
+2026-12-02T17:36:48.6394969Z Temporarily overriding HOME='/home/runner/work/_temp/a1ada5e9-227b-4131-ad56-bdd9fc1b67ea' before making global git config changes
+2026-12-02T17:36:48.6397064Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T17:36:48.6398871Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+2026-12-02T17:36:48.6456127Z Deleting the contents of '/home/runner/work/forgem/forgem'
+2026-12-02T17:36:48.6459868Z ##[group]Initializing the repository
+2026-12-02T17:36:48.6463111Z [command]/usr/bin/git init /home/runner/work/forgem/forgem
+2026-12-02T17:36:48.6772657Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T17:36:48.6774231Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T17:36:48.6775285Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T17:36:48.6776078Z hint: call:
+2026-12-02T17:36:48.6776550Z hint:
+2026-12-02T17:36:48.6777143Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T17:36:48.6777802Z hint:
+2026-12-02T17:36:48.6778440Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T17:36:48.6779356Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T17:36:48.6780136Z hint:
+2026-12-02T17:36:48.6780634Z hint: 	git branch -m <name>
+2026-12-02T17:36:48.6781283Z hint:
+2026-12-02T17:36:48.6782151Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T17:36:48.6784677Z Initialized empty Git repository in /home/runner/work/forgem/forgem/.git/
+2026-12-02T17:36:48.6795161Z [command]/usr/bin/git remote add origin https://github.com/orcalinux/forgem
+2026-12-02T17:36:48.6855627Z ##[endgroup]
+2026-12-02T17:36:48.6856581Z ##[group]Disabling automatic garbage collection
+2026-12-02T17:36:48.6857777Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T17:36:48.6884318Z ##[endgroup]
+2026-12-02T17:36:48.6884982Z ##[group]Setting up auth
+2026-12-02T17:36:48.6890843Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T17:36:48.6920910Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T17:36:48.7331274Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T17:36:48.7362581Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T17:36:48.7597163Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T17:36:48.7628579Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T17:36:48.7858322Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T17:36:48.7901382Z ##[endgroup]
+2026-12-02T17:36:48.7902703Z ##[group]Fetching the repository
+2026-12-02T17:36:48.7909925Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f9c95f1ece5b4d50e788ee38b616c57ad42b704e:refs/remotes/origin/main
+2026-12-02T17:36:50.0377805Z From https://github.com/orcalinux/forgem
+2026-12-02T17:36:50.0379223Z  * [new ref]         f9c95f1ece5b4d50e788ee38b616c57ad42b704e -> origin/main
+2026-12-02T17:36:50.0382712Z ##[endgroup]
+2026-12-02T17:36:50.0384387Z ##[group]Determining the checkout info
+2026-12-02T17:36:50.0385908Z ##[endgroup]
+2026-12-02T17:36:50.0390344Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T17:36:50.0436961Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T17:36:50.0464359Z ##[group]Checking out the ref
+2026-12-02T17:36:50.0466951Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T17:36:50.1155601Z Switched to a new branch 'main'
+2026-12-02T17:36:50.1158691Z branch 'main' set up to track 'origin/main'.
+2026-12-02T17:36:50.1172254Z ##[endgroup]
+2026-12-02T17:36:50.1212169Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T17:36:50.1232793Z f9c95f1ece5b4d50e788ee38b616c57ad42b704e
+2026-12-02T17:36:50.1550634Z ##[group]Run actions/setup-python@v5
+2026-12-02T17:36:50.1551636Z with:
+2026-12-02T17:36:50.1552474Z   python-version: 3.13
+2026-12-02T17:36:50.1553312Z   check-latest: false
+2026-12-02T17:36:50.1561643Z   token: ***
+2026-12-02T17:36:50.1562736Z   update-environment: true
+2026-12-02T17:36:50.1563633Z   allow-prereleases: false
+2026-12-02T17:36:50.1564513Z   freethreaded: false
+2026-12-02T17:36:50.1565289Z env:
+2026-12-02T17:36:50.1566001Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T17:36:50.1566871Z   NO_MKDOCS_2_WARNING: 1
+2026-12-02T17:36:50.1567674Z ##[endgroup]
+2026-12-02T17:36:50.2638698Z ##[group]Installed versions
+2026-12-02T17:36:50.2725331Z (node:2202) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T17:36:50.2728713Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T17:36:50.2730806Z Successfully set up CPython (3.13.18)
+2026-12-02T17:36:50.2733168Z ##[endgroup]
+2026-12-02T17:36:50.2949044Z ##[group]Run sudo apt-get update
+2026-12-02T17:36:50.2950190Z [36;1msudo apt-get update[0m
+2026-12-02T17:36:50.2951330Z [36;1msudo apt-get install -y --no-install-recommends \[0m
+2026-12-02T17:36:50.2953385Z [36;1m  xvfb xauth xfonts-base libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \[0m
+2026-12-02T17:36:50.2955329Z [36;1m  libfontconfig1 libdbus-1-3 libnss3 libxcomposite1 libxdamage1 libxrandr2 \[0m
+2026-12-02T17:36:50.2956959Z [36;1m  libxtst6 libxkbfile1 libxshmfence1 libgbm1 \[0m
+2026-12-02T17:36:50.2958557Z [36;1m  libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \[0m
+2026-12-02T17:36:50.2960563Z [36;1m  libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1[0m
+2026-12-02T17:36:50.2962603Z [36;1mpython -m pip install -e ".[test]" -r requirements-docs.txt[0m
+2026-12-02T17:36:50.3024948Z shell: /usr/bin/bash -e {0}
+2026-12-02T17:36:50.3025884Z env:
+2026-12-02T17:36:50.3027189Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T17:36:50.3028917Z   NO_MKDOCS_2_WARNING: 1
+2026-12-02T17:36:50.3030487Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:36:50.3033048Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-02T17:36:50.3035545Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:36:50.3037764Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:36:50.3039841Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:36:50.3042112Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-02T17:36:50.3043925Z ##[endgroup]
+2026-12-02T17:36:50.3957368Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-02T17:36:50.4199586Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-02T17:36:50.4301132Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-02T17:36:50.4336749Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-02T17:36:50.4361569Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-02T17:36:50.4389480Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-02T17:36:50.4464785Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [192 kB]
+2026-12-02T17:36:50.4679323Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [178 kB]
+2026-12-02T17:36:50.4808910Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [934 kB]
+2026-12-02T17:36:50.4904151Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [207 kB]
+2026-12-02T17:36:50.4908030Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [433 kB]
+2026-12-02T17:36:50.4926408Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [139 kB]
+2026-12-02T17:36:50.4933525Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [662 kB]
+2026-12-02T17:36:50.4983089Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [136 kB]
+2026-12-02T17:36:50.4997510Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
+2026-12-02T17:36:50.5028088Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
+2026-12-02T17:36:50.5114642Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [771 kB]
+2026-12-02T17:36:50.5147385Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [168 kB]
+2026-12-02T17:36:50.5573114Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [247 kB]
+2026-12-02T17:36:50.5588483Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [82.8 kB]
+2026-12-02T17:36:50.5598568Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [618 kB]
+2026-12-02T17:36:50.5629280Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [128 kB]
+2026-12-02T17:36:53.4001389Z Fetched 5348 kB in 0s (14.4 MB/s)
+2026-12-02T17:36:53.9506219Z Reading package lists...
+2026-12-02T17:36:53.9783957Z Reading package lists...
+2026-12-02T17:36:54.1150592Z Building dependency tree...
+2026-12-02T17:36:54.1156953Z Reading state information...
+2026-12-02T17:36:54.1446106Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+2026-12-02T17:36:54.1446620Z xauth is already the newest version (1:1.1.2-1.1build1).
+2026-12-02T17:36:54.1446997Z xauth set to manually installed.
+2026-12-02T17:36:54.1447321Z libgl1 is already the newest version (1.7.0-3).
+2026-12-02T17:36:54.1447659Z libgl1 set to manually installed.
+2026-12-02T17:36:54.1447997Z libxkbcommon0 is already the newest version (1.13.1-1).
+2026-12-02T17:36:54.1448376Z libxkbcommon0 set to manually installed.
+2026-12-02T17:36:54.1448805Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+2026-12-02T17:36:54.1449324Z libfontconfig1 set to manually installed.
+2026-12-02T17:36:54.1449710Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4).
+2026-12-02T17:36:54.1450087Z libdbus-1-3 set to manually installed.
+2026-12-02T17:36:54.1450472Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+2026-12-02T17:36:54.1450849Z libnss3 set to manually installed.
+2026-12-02T17:36:54.1451218Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+2026-12-02T17:36:54.1451636Z libxcomposite1 set to manually installed.
+2026-12-02T17:36:54.1452122Z libxdamage1 is already the newest version (1:1.1.7-1).
+2026-12-02T17:36:54.1452487Z libxdamage1 set to manually installed.
+2026-12-02T17:36:54.1452851Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+2026-12-02T17:36:54.1453220Z libxrandr2 set to manually installed.
+2026-12-02T17:36:54.1453589Z libxtst6 is already the newest version (2:1.2.5-1ubuntu0.1).
+2026-12-02T17:36:54.1454019Z libxkbfile1 is already the newest version (1:1.1.0-1build5).
+2026-12-02T17:36:54.1454403Z libxkbfile1 set to manually installed.
+2026-12-02T17:36:54.1454761Z libxshmfence1 is already the newest version (1.3.3-1build1).
+2026-12-02T17:36:54.1455141Z libxshmfence1 set to manually installed.
+2026-12-02T17:36:54.1455596Z libgbm1 is already the newest version (26.0.8-1ubuntu0.3).
+2026-12-02T17:36:54.1462526Z libgbm1 set to manually installed.
+2026-12-02T17:36:54.1462892Z libxcb-randr0 is already the newest version (1.17.0-2ubuntu1).
+2026-12-02T17:36:54.1463282Z libxcb-randr0 set to manually installed.
+2026-12-02T17:36:54.1463666Z libxcb-xfixes0 is already the newest version (1.17.0-2ubuntu1).
+2026-12-02T17:36:54.1464056Z libxcb-xfixes0 set to manually installed.
+2026-12-02T17:36:54.1910942Z Solving dependencies...
+2026-12-02T17:36:54.2666136Z The following additional packages will be installed:
+2026-12-02T17:36:54.2674437Z   libegl-mesa0 libxcb-util1 xfonts-encodings xfonts-utils
+2026-12-02T17:36:54.2898949Z The following NEW packages will be installed:
+2026-12-02T17:36:54.2901635Z   libegl-mesa0 libegl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0
+2026-12-02T17:36:54.2902351Z   libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1
+2026-12-02T17:36:54.2903574Z   libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 xfonts-base xfonts-encodings
+2026-12-02T17:36:54.2903918Z   xfonts-utils
+2026-12-02T17:36:54.3080190Z 0 upgraded, 15 newly installed, 0 to remove and 51 not upgraded.
+2026-12-02T17:36:54.3080669Z Need to get 6900 kB of archives.
+2026-12-02T17:36:54.3081000Z After this operation, 9559 kB of additional disk space will be used.
+2026-12-02T17:36:54.3081332Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-02T17:36:54.3244624Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.0.8-1ubuntu0.3 [134 kB]
+2026-12-02T17:36:54.3288426Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-shape0 amd64 1.17.0-2ubuntu1 [6196 B]
+2026-12-02T17:36:54.3334369Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xinerama0 amd64 1.17.0-2ubuntu1 [5574 B]
+2026-12-02T17:36:54.3347564Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+2026-12-02T17:36:54.3363779Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+2026-12-02T17:36:54.3374127Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+2026-12-02T17:36:54.3528844Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+2026-12-02T17:36:54.3555729Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-base all 1:1.0.5+nmu1build1 [5940 kB]
+2026-12-02T17:36:54.5301937Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+2026-12-02T17:36:54.5311536Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-util1 amd64 0.4.1-1build1 [11.1 kB]
+2026-12-02T17:36:54.5320880Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-image0 amd64 0.4.0-2build2 [11.1 kB]
+2026-12-02T17:36:54.5329021Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-render-util0 amd64 0.3.10-1build1 [10.5 kB]
+2026-12-02T17:36:54.5336380Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-cursor0 amd64 0.1.6-1 [10.6 kB]
+2026-12-02T17:36:54.5344767Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-icccm4 amd64 0.4.2-1build1 [11.0 kB]
+2026-12-02T17:36:54.5353887Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-keysyms1 amd64 0.4.1-1build1 [8728 B]
+2026-12-02T17:36:54.8135650Z Fetched 6900 kB in 0s (29.0 MB/s)
+2026-12-02T17:36:54.8587465Z Selecting previously unselected package libegl-mesa0:amd64.
+2026-12-02T17:36:54.8838890Z (Reading database ... 
+2026-12-02T17:36:54.8839388Z (Reading database ... 5%
+2026-12-02T17:36:54.8839705Z (Reading database ... 10%
+2026-12-02T17:36:54.8839998Z (Reading database ... 15%
+2026-12-02T17:36:54.8840272Z (Reading database ... 20%
+2026-12-02T17:36:54.8840517Z (Reading database ... 25%
+2026-12-02T17:36:54.8840714Z (Reading database ... 30%
+2026-12-02T17:36:54.8840929Z (Reading database ... 35%
+2026-12-02T17:36:54.8841117Z (Reading database ... 40%
+2026-12-02T17:36:54.8841298Z (Reading database ... 45%
+2026-12-02T17:36:54.8841471Z (Reading database ... 50%
+2026-12-02T17:36:54.9090598Z (Reading database ... 55%
+2026-12-02T17:36:54.9615394Z (Reading database ... 60%
+2026-12-02T17:36:54.9958221Z (Reading database ... 65%
+2026-12-02T17:36:55.0267783Z (Reading database ... 70%
+2026-12-02T17:36:55.0778285Z (Reading database ... 75%
+2026-12-02T17:36:55.2408526Z (Reading database ... 80%
+2026-12-02T17:36:55.4293261Z (Reading database ... 85%
+2026-12-02T17:36:55.6070376Z (Reading database ... 90%
+2026-12-02T17:36:55.8013946Z (Reading database ... 95%
+2026-12-02T17:36:55.8014231Z (Reading database ... 100%
+2026-12-02T17:36:55.8014522Z (Reading database ... 214389 files and directories currently installed.)
+2026-12-02T17:36:55.8056328Z Preparing to unpack .../00-libegl-mesa0_26.0.8-1ubuntu0.3_amd64v3.deb ...
+2026-12-02T17:36:55.8079972Z Unpacking libegl-mesa0:amd64 (26.0.8-1ubuntu0.3) ...
+2026-12-02T17:36:55.8481059Z Selecting previously unselected package libxcb-shape0:amd64.
+2026-12-02T17:36:55.8598442Z Preparing to unpack .../01-libxcb-shape0_1.17.0-2ubuntu1_amd64v3.deb ...
+2026-12-02T17:36:55.8605958Z Unpacking libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:55.8797976Z Selecting previously unselected package libxcb-xinerama0:amd64.
+2026-12-02T17:36:55.8914995Z Preparing to unpack .../02-libxcb-xinerama0_1.17.0-2ubuntu1_amd64v3.deb ...
+2026-12-02T17:36:55.8921157Z Unpacking libxcb-xinerama0:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:55.9232957Z Selecting previously unselected package libxcb-xkb1:amd64.
+2026-12-02T17:36:55.9347463Z Preparing to unpack .../03-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+2026-12-02T17:36:55.9354482Z Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:55.9554534Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+2026-12-02T17:36:55.9672264Z Preparing to unpack .../04-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+2026-12-02T17:36:55.9818268Z Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+2026-12-02T17:36:56.0002180Z Selecting previously unselected package xfonts-encodings.
+2026-12-02T17:36:56.0119420Z Preparing to unpack .../05-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+2026-12-02T17:36:56.0126304Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+2026-12-02T17:36:56.0375032Z Selecting previously unselected package xfonts-utils.
+2026-12-02T17:36:56.0494930Z Preparing to unpack .../06-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+2026-12-02T17:36:56.0537070Z Unpacking xfonts-utils (1:7.7+7build1) ...
+2026-12-02T17:36:56.1020160Z Selecting previously unselected package xfonts-base.
+2026-12-02T17:36:56.1137874Z Preparing to unpack .../07-xfonts-base_1%3a1.0.5+nmu1build1_all.deb ...
+2026-12-02T17:36:56.1313012Z Unpacking xfonts-base (1:1.0.5+nmu1build1) ...
+2026-12-02T17:36:56.2560355Z Selecting previously unselected package libegl1:amd64.
+2026-12-02T17:36:56.2682809Z Preparing to unpack .../08-libegl1_1.7.0-3_amd64v3.deb ...
+2026-12-02T17:36:56.2690272Z Unpacking libegl1:amd64 (1.7.0-3) ...
+2026-12-02T17:36:56.3007273Z Selecting previously unselected package libxcb-util1:amd64.
+2026-12-02T17:36:56.3128050Z Preparing to unpack .../09-libxcb-util1_0.4.1-1build1_amd64v3.deb ...
+2026-12-02T17:36:56.3134579Z Unpacking libxcb-util1:amd64 (0.4.1-1build1) ...
+2026-12-02T17:36:56.3320598Z Selecting previously unselected package libxcb-image0:amd64.
+2026-12-02T17:36:56.3432296Z Preparing to unpack .../10-libxcb-image0_0.4.0-2build2_amd64v3.deb ...
+2026-12-02T17:36:56.3439729Z Unpacking libxcb-image0:amd64 (0.4.0-2build2) ...
+2026-12-02T17:36:56.3814820Z Selecting previously unselected package libxcb-render-util0:amd64.
+2026-12-02T17:36:56.3932001Z Preparing to unpack .../11-libxcb-render-util0_0.3.10-1build1_amd64v3.deb ...
+2026-12-02T17:36:56.3939359Z Unpacking libxcb-render-util0:amd64 (0.3.10-1build1) ...
+2026-12-02T17:36:56.4156784Z Selecting previously unselected package libxcb-cursor0:amd64.
+2026-12-02T17:36:56.4267480Z Preparing to unpack .../12-libxcb-cursor0_0.1.6-1_amd64v3.deb ...
+2026-12-02T17:36:56.4273813Z Unpacking libxcb-cursor0:amd64 (0.1.6-1) ...
+2026-12-02T17:36:56.4643423Z Selecting previously unselected package libxcb-icccm4:amd64.
+2026-12-02T17:36:56.4760102Z Preparing to unpack .../13-libxcb-icccm4_0.4.2-1build1_amd64v3.deb ...
+2026-12-02T17:36:56.4767339Z Unpacking libxcb-icccm4:amd64 (0.4.2-1build1) ...
+2026-12-02T17:36:56.4965465Z Selecting previously unselected package libxcb-keysyms1:amd64.
+2026-12-02T17:36:56.5079156Z Preparing to unpack .../14-libxcb-keysyms1_0.4.1-1build1_amd64v3.deb ...
+2026-12-02T17:36:56.5099376Z Unpacking libxcb-keysyms1:amd64 (0.4.1-1build1) ...
+2026-12-02T17:36:56.5643710Z Setting up libxcb-keysyms1:amd64 (0.4.1-1build1) ...
+2026-12-02T17:36:56.5663725Z Setting up libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:56.5683373Z Setting up libxcb-render-util0:amd64 (0.3.10-1build1) ...
+2026-12-02T17:36:56.5899600Z Setting up libxcb-icccm4:amd64 (0.4.2-1build1) ...
+2026-12-02T17:36:56.5916304Z Setting up libxcb-util1:amd64 (0.4.1-1build1) ...
+2026-12-02T17:36:56.5932228Z Setting up libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:56.5947869Z Setting up libxcb-image0:amd64 (0.4.0-2build2) ...
+2026-12-02T17:36:56.5972970Z Setting up libegl-mesa0:amd64 (26.0.8-1ubuntu0.3) ...
+2026-12-02T17:36:56.5989493Z Setting up libxcb-xinerama0:amd64 (1.17.0-2ubuntu1) ...
+2026-12-02T17:36:56.6005707Z Setting up libxcb-cursor0:amd64 (0.1.6-1) ...
+2026-12-02T17:36:56.6021618Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+2026-12-02T17:36:56.6037605Z Setting up libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+2026-12-02T17:36:56.6054495Z Setting up libegl1:amd64 (1.7.0-3) ...
+2026-12-02T17:36:56.6071047Z Setting up xfonts-utils (1:7.7+7build1) ...
+2026-12-02T17:36:56.6122483Z Setting up xfonts-base (1:1.0.5+nmu1build1) ...
+2026-12-02T17:36:56.6646721Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+2026-12-02T17:36:56.8473462Z Processing triggers for man-db (2.13.1-1build1) ...
+2026-12-02T17:36:56.8494369Z Not building database; man-db/auto-update is not 'true'.
+2026-12-02T17:36:56.8505178Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+2026-12-02T17:36:57.6009234Z 
+2026-12-02T17:36:57.6009758Z Running kernel seems to be up-to-date.
+2026-12-02T17:36:57.6010034Z 
+2026-12-02T17:36:57.6010125Z Restarting services...
+2026-12-02T17:36:57.6090804Z 
+2026-12-02T17:36:57.6091179Z Service restarts being deferred:
+2026-12-02T17:36:57.6094430Z  systemctl restart hosted-compute-agent.service
+2026-12-02T17:36:57.6094810Z 
+2026-12-02T17:36:57.6095335Z No containers need to be restarted.
+2026-12-02T17:36:57.6095500Z 
+2026-12-02T17:36:57.6095654Z No user sessions are running outdated binaries.
+2026-12-02T17:36:57.6095967Z 
+2026-12-02T17:36:57.6096490Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-02T17:37:00.2547845Z Obtaining file:///home/runner/work/forgem/forgem
+2026-12-02T17:37:00.2562302Z   Installing build dependencies: started
+2026-12-02T17:37:00.9755754Z   Installing build dependencies: finished with status 'done'
+2026-12-02T17:37:00.9761115Z   Checking if build backend supports build_editable: started
+2026-12-02T17:37:01.3127471Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-02T17:37:01.3134017Z   Getting requirements to build editable: started
+2026-12-02T17:37:01.6075481Z   Getting requirements to build editable: finished with status 'done'
+2026-12-02T17:37:01.6082136Z   Preparing editable metadata (pyproject.toml): started
+2026-12-02T17:37:01.7684420Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-02T17:37:01.8320782Z Collecting mkdocs==1.6.1 (from -r requirements-docs.txt (line 2))
+2026-12-02T17:37:01.8624556Z   Downloading mkdocs-1.6.1-py3-none-any.whl.metadata (6.0 kB)
+2026-12-02T17:37:01.9283533Z Collecting mkdocs-material==9.8.2 (from -r requirements-docs.txt (line 3))
+2026-12-02T17:37:01.9372822Z   Downloading mkdocs_material-9.8.2-py3-none-any.whl.metadata (6.6 kB)
+2026-12-02T17:37:01.9566316Z Collecting pymdown-extensions==13.1.2 (from -r requirements-docs.txt (line 4))
+2026-12-02T17:37:01.9634548Z   Downloading pymdown_extensions-13.1.2-py3-none-any.whl.metadata (2.8 kB)
+2026-12-02T17:37:01.9847626Z Collecting PySide6>=6.5 (from forgem==0.4.0)
+2026-12-02T17:37:01.9959934Z   Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (5.5 kB)
+2026-12-02T17:37:02.0200861Z Collecting pytest>=7 (from forgem==0.4.0)
+2026-12-02T17:37:02.0275402Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-02T17:37:02.0593657Z Collecting click>=7.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.0663499Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-02T17:37:02.0791543Z Collecting ghp-import>=1.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.0861169Z   Downloading ghp_import-2.1.0-py3-none-any.whl.metadata (7.2 kB)
+2026-12-02T17:37:02.1014508Z Collecting jinja2>=2.11.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.1090031Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-02T17:37:02.1374560Z Collecting markdown>=3.3.6 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.1442269Z   Downloading markdown-3.11.4-py3-none-any.whl.metadata (5.1 kB)
+2026-12-02T17:37:02.1925714Z Collecting markupsafe>=2.0.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.1999672Z   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-02T17:37:02.2124170Z Collecting mergedeep>=1.3.4 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.2194735Z   Downloading mergedeep-1.3.4-py3-none-any.whl.metadata (4.3 kB)
+2026-12-02T17:37:02.2310197Z Collecting mkdocs-get-deps>=0.2.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.2378545Z   Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl.metadata (4.0 kB)
+2026-12-02T17:37:02.2522221Z Collecting packaging>=20.5 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.2590623Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-02T17:37:02.2850861Z Collecting pathspec>=0.11.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.2927434Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-12-02T17:37:02.3059988Z Collecting pyyaml-env-tag>=0.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.3128545Z   Downloading pyyaml_env_tag-1.1-py3-none-any.whl.metadata (5.5 kB)
+2026-12-02T17:37:02.3601358Z Collecting pyyaml>=5.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.3673230Z   Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-02T17:37:02.4023016Z Collecting watchdog>=2.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.4091915Z   Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl.metadata (69 kB)
+2026-12-02T17:37:02.4314956Z Collecting babel>=2.10 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.4384934Z   Downloading babel-2.19.0-py3-none-any.whl.metadata (2.6 kB)
+2026-12-02T17:37:02.4562871Z Collecting backrefs>=5.7.post1 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.4630257Z   Downloading backrefs-8.3.1-py313-none-any.whl.metadata (3.0 kB)
+2026-12-02T17:37:02.4926639Z Collecting colorama>=0.4 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.5005493Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-02T17:37:02.5159998Z Collecting mkdocs-material-extensions>=1.3 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.5246560Z   Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl.metadata (6.9 kB)
+2026-12-02T17:37:02.5378905Z Collecting paginate>=0.5 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.5451030Z   Downloading paginate-0.5.7-py2.py3-none-any.whl.metadata (11 kB)
+2026-12-02T17:37:02.5774176Z Collecting pygments>=2.20.0 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.5843218Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-02T17:37:02.6031389Z Collecting requests>=2.33.0 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.6105742Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-12-02T17:37:02.6444024Z Collecting python-dateutil>=2.8.1 (from ghp-import>=1.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.6521458Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-02T17:37:02.6710641Z Collecting platformdirs>=2.2.0 (from mkdocs-get-deps>=0.2.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.6782139Z   Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+2026-12-02T17:37:02.6977764Z Collecting PySide6_Essentials==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-02T17:37:02.7057509Z   Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.7 kB)
+2026-12-02T17:37:02.7235021Z Collecting PySide6_Addons==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-02T17:37:02.7333171Z   Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (4.3 kB)
+2026-12-02T17:37:02.7455729Z Collecting PySide6_WebEngine==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-02T17:37:02.7544372Z   Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+2026-12-02T17:37:02.7668707Z Collecting PySide6_Pdf==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-02T17:37:02.7752742Z   Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+2026-12-02T17:37:02.7972968Z Collecting shiboken6==6.12.1 (from PySide6_Essentials==6.12.1->PySide6>=6.5->forgem==0.4.0)
+2026-12-02T17:37:02.8067250Z   Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)
+2026-12-02T17:37:02.8207817Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+2026-12-02T17:37:02.8278361Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-02T17:37:02.8460251Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+2026-12-02T17:37:02.8533063Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-02T17:37:02.8686393Z Collecting tzdata (from python-dateutil>=2.8.1->ghp-import>=1.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+2026-12-02T17:37:02.8754870Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-02T17:37:02.9693355Z Collecting charset_normalizer<4,>=2 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.9766165Z   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-02T17:37:02.9925506Z Collecting idna<4,>=2.5 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:02.9998130Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-02T17:37:03.0237777Z Collecting urllib3<3,>=1.26 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:03.0309316Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-12-02T17:37:03.0474655Z Collecting certifi>=2023.5.7 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+2026-12-02T17:37:03.0543197Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-02T17:37:03.0668294Z Downloading mkdocs-1.6.1-py3-none-any.whl (3.9 MB)
+2026-12-02T17:37:03.1009201Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 140.1 MB/s  0:00:00
+2026-12-02T17:37:03.1082926Z Downloading mkdocs_material-9.8.2-py3-none-any.whl (9.3 MB)
+2026-12-02T17:37:03.1724950Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 145.4 MB/s  0:00:00
+2026-12-02T17:37:03.1797233Z Downloading pymdown_extensions-13.1.2-py3-none-any.whl (286 kB)
+2026-12-02T17:37:03.1907566Z Downloading babel-2.19.0-py3-none-any.whl (11.0 MB)
+2026-12-02T17:37:03.2624329Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 153.9 MB/s  0:00:00
+2026-12-02T17:37:03.2696272Z Downloading backrefs-8.3.1-py313-none-any.whl (406 kB)
+2026-12-02T17:37:03.2840739Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-02T17:37:03.2931946Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-02T17:37:03.3018574Z Downloading ghp_import-2.1.0-py3-none-any.whl (11 kB)
+2026-12-02T17:37:03.3105512Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-02T17:37:03.3191126Z Downloading markdown-3.11.4-py3-none-any.whl (119 kB)
+2026-12-02T17:37:03.3277692Z Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+2026-12-02T17:37:03.3361989Z Downloading mergedeep-1.3.4-py3-none-any.whl (6.4 kB)
+2026-12-02T17:37:03.3445527Z Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl (9.6 kB)
+2026-12-02T17:37:03.3533845Z Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl (8.7 kB)
+2026-12-02T17:37:03.3619927Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-02T17:37:03.3709920Z Downloading paginate-0.5.7-py2.py3-none-any.whl (13 kB)
+2026-12-02T17:37:03.3801316Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-12-02T17:37:03.3886173Z Downloading platformdirs-4.14.9-py3-none-any.whl (94 kB)
+2026-12-02T17:37:03.3972610Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-02T17:37:03.4023344Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 293.5 MB/s  0:00:00
+2026-12-02T17:37:03.4093005Z Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (3.1 kB)
+2026-12-02T17:37:03.4176573Z Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (59.4 MB)
+2026-12-02T17:37:03.9399999Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.4/59.4 MB 113.5 MB/s  0:00:00
+2026-12-02T17:37:03.9475348Z Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+2026-12-02T17:37:04.6397220Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 MB 122.2 MB/s  0:00:00
+2026-12-02T17:37:04.6477483Z Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (2.9 MB)
+2026-12-02T17:37:04.6631281Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 205.7 MB/s  0:00:00
+2026-12-02T17:37:04.6714830Z Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (117.0 MB)
+2026-12-02T17:37:05.6973493Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 117.0/117.0 MB 114.3 MB/s  0:00:01
+2026-12-02T17:37:05.7050033Z Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+2026-12-02T17:37:05.7151943Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-02T17:37:05.7248486Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-02T17:37:05.7402180Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-02T17:37:05.7492865Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-02T17:37:05.7590076Z Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+2026-12-02T17:37:05.7642749Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 838.5/838.5 kB 163.4 MB/s  0:00:00
+2026-12-02T17:37:05.7712742Z Downloading pyyaml_env_tag-1.1-py3-none-any.whl (4.7 kB)
+2026-12-02T17:37:05.7799875Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-02T17:37:05.7888798Z Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+2026-12-02T17:37:05.7978241Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-02T17:37:05.8067200Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-02T17:37:05.8153484Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-02T17:37:05.8243916Z Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl (116 kB)
+2026-12-02T17:37:05.8332456Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-02T17:37:06.1477716Z Building wheels for collected packages: forgem
+2026-12-02T17:37:06.1484464Z   Building editable for forgem (pyproject.toml): started
+2026-12-02T17:37:06.3364960Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+2026-12-02T17:37:06.3371043Z   /tmp/pip-build-env-79dscw34/overlay/lib/python3.13/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+2026-12-02T17:37:06.3371574Z   !!
+2026-12-02T17:37:06.3371740Z   
+2026-12-02T17:37:06.3372160Z           ********************************************************************************
+2026-12-02T17:37:06.3372524Z           Please be careful with folders in your working directory with the same
+2026-12-02T17:37:06.3372893Z           name as your package as they may take precedence during imports.
+2026-12-02T17:37:06.3373498Z           ********************************************************************************
+2026-12-02T17:37:06.3373742Z   
+2026-12-02T17:37:06.3373887Z   !!
+2026-12-02T17:37:06.3374093Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+2026-12-02T17:37:06.3374919Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10873 sha256=868fe7634d48c00d7cb57350ba396d62c21121d0d221ee9455fe48a63f10ada7
+2026-12-02T17:37:06.3376071Z   Stored in directory: /tmp/pip-ephem-wheel-cache-8xiy6om1/wheels/fd/8c/72/0812c4031f5c890f8a174316bacea331f639e9882b19a37936
+2026-12-02T17:37:06.3394601Z Successfully built forgem
+2026-12-02T17:37:06.4608644Z Installing collected packages: paginate, watchdog, urllib3, tzdata, shiboken6, pyyaml, pygments, pluggy, platformdirs, pathspec, packaging, mkdocs-material-extensions, mergedeep, markupsafe, markdown, iniconfig, idna, colorama, click, charset_normalizer, certifi, backrefs, babel, requests, pyyaml-env-tag, python-dateutil, pytest, PySide6_Essentials, pymdown-extensions, mkdocs-get-deps, jinja2, PySide6_Pdf, PySide6_Addons, ghp-import, PySide6_WebEngine, mkdocs, PySide6, mkdocs-material, forgem
+2026-12-02T17:37:12.6684283Z 
+2026-12-02T17:37:12.6715165Z Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 babel-2.19.0 backrefs-8.3.1 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 colorama-0.4.6 forgem-0.4.0 ghp-import-2.1.0 idna-3.20 iniconfig-2.3.1 jinja2-3.1.6 markdown-3.11.4 markupsafe-3.0.4 mergedeep-1.3.4 mkdocs-1.6.1 mkdocs-get-deps-0.2.2 mkdocs-material-9.8.2 mkdocs-material-extensions-1.3.1 packaging-26.4 paginate-0.5.7 pathspec-1.1.1 platformdirs-4.14.9 pluggy-1.7.0 pygments-2.21.0 pymdown-extensions-13.1.2 pytest-9.2.0 python-dateutil-4.0.0 pyyaml-6.0.4 pyyaml-env-tag-1.1 requests-2.34.2 shiboken6-6.12.1 tzdata-2026.6 urllib3-2.8.0 watchdog-7.1.1
+2026-12-02T17:37:12.7660770Z ##[group]Run python -m mkdocs build --strict
+2026-12-02T17:37:12.7661073Z [36;1mpython -m mkdocs build --strict[0m
+2026-12-02T17:37:12.7692232Z shell: /usr/bin/bash -e {0}
+2026-12-02T17:37:12.7692440Z env:
+2026-12-02T17:37:12.7692619Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T17:37:12.7692818Z   NO_MKDOCS_2_WARNING: 1
+2026-12-02T17:37:12.7693064Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:12.7693405Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-02T17:37:12.7693752Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:12.7694061Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:12.7694378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:12.7694683Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-02T17:37:12.7694940Z ##[endgroup]
+2026-12-02T17:37:13.1379121Z INFO    -  Cleaning site directory
+2026-12-02T17:37:13.1379921Z INFO    -  Building documentation to directory: /home/runner/work/forgem/forgem/documentation-site
+2026-12-02T17:37:14.5918399Z INFO    -  Documentation built in 1.48 seconds
+2026-12-02T17:37:14.6324751Z ##[group]Run pytest -q tests/test_docs_site.py tests/test_docs_controls.py
+2026-12-02T17:37:14.6325186Z [36;1mpytest -q tests/test_docs_site.py tests/test_docs_controls.py[0m
+2026-12-02T17:37:14.6354992Z shell: /usr/bin/bash -e {0}
+2026-12-02T17:37:14.6355202Z env:
+2026-12-02T17:37:14.6355375Z   QT_QPA_PLATFORM: offscreen
+2026-12-02T17:37:14.6355578Z   NO_MKDOCS_2_WARNING: 1
+2026-12-02T17:37:14.6355813Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:14.6356162Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-02T17:37:14.6356498Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:14.6356806Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:14.6357102Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-02T17:37:14.6357585Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-02T17:37:14.6357842Z ##[endgroup]
+2026-12-02T17:38:04.9775096Z ............                                                             [100%]
+2026-12-02T17:38:04.9775438Z 12 passed in 49.64s
+2026-12-02T17:38:05.0438006Z Post job cleanup.
+2026-12-02T17:38:05.1401559Z (node:2763) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T17:38:05.1402332Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T17:38:05.1589036Z Post job cleanup.
+2026-12-02T17:38:05.2312256Z [command]/usr/bin/git version
+2026-12-02T17:38:05.2348191Z git version 2.56.1
+2026-12-02T17:38:05.2377460Z Temporarily overriding HOME='/home/runner/work/_temp/0cbb41aa-6c07-4295-b210-28884e49e848' before making global git config changes
+2026-12-02T17:38:05.2378446Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T17:38:05.2381322Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+2026-12-02T17:38:05.2416913Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T17:38:05.2448835Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T17:38:05.2759120Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T17:38:05.2784563Z http.https://github.com/.extraheader
+2026-12-02T17:38:05.2794191Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T17:38:05.2834617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T17:38:05.3096918Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T17:38:05.3135365Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T17:38:05.3526162Z Cleaning up orphan processes
+2026-12-02T17:38:05.3827889Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

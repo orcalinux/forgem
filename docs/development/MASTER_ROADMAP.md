@@ -9,9 +9,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 |---|---|
 | DISCOVERED | 46 |
 | IMPLEMENTING | 12 |
-| IMPLEMENTED | 3 |
-| TESTED | 1 |
-| VERIFIED | 20 |
+| IMPLEMENTED | 2 |
+| VERIFIED | 22 |
 
 ## Rules
 
@@ -51,8 +50,6 @@ Quality, security, documentation and licensing apply in every phase.
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
-| USER-08 | P0 | IMPLEMENTED | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join; GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC |
-| FND-02 | P0 | TESTED | Make Linux isolation imports safe on Windows without weakening isolation | Phase 01 C / audit FND-02 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_isolation_module_imports_without_fcntl, test_unavailable_isolation_starts_nothing; tests/test_network_exposure.py (real Renode 1.17.1, loopback only) in .forgem/development/evidence/phase01/pytest-commit-tree.txt |
 | CORE-02 | P1 | DISCOVERED | Shared project/workspace and session-artifact services | Phase 01 vision/core | Shared service work, not a project-format rewrite. |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
@@ -119,6 +116,7 @@ Quality, security, documentation and licensing apply in every phase.
 |---|---|---|---|---|---|
 | AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | Verification STALE (audit-20261202); docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
 | FND-01 | P0 | VERIFIED | Confine CMSIS-Pack destinations and preserve installations transactionally | Phase 01 A / audit FND-01 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_pack_*; against the original code the first version of this file failed 53 of 54 cases (.forgem/development/evidence/phase01/before-fix-foundation.txt); tests/test_foundation_safety.py::test_user_linked_pack_store_is_used_and_still_confined; Phase 01 commit tree: 1039 passed, 8 skipped (7 re-run and passed with the offline site built): .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| FND-02 | P0 | VERIFIED | Make Linux isolation imports safe on Windows without weakening isolation | Phase 01 C / audit FND-02 | Verification CURRENT (ci-46933971980); tests/test_foundation_safety.py::test_isolation_module_imports_without_fcntl, test_unavailable_isolation_starts_nothing; tests/test_network_exposure.py (real Renode 1.17.1, loopback only) in .forgem/development/evidence/phase01/pytest-commit-tree.txt; GitHub run 46933971980 on f9c95f1: native Windows 3.10/3.12 passed the isolation import/refusal tests and tests/test_simulator.py::test_isolated_renode_plan_relays_its_ports_on_loopback (.forgem/development/evidence/ci-46933971980/) |
 | FND-03 | P0 | VERIFIED | Retain session process ownership after leader exit and clean orphan helpers | Phase 01 D / audit FND-03 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit,crash] failed before the fix, helpers survived (.forgem/development/evidence/phase01/before-fix-orphans.txt); test_ready_timeout_cleans_the_whole_session, test_exited_leader_identity_is_held_until_cleanup; .forgem/development/evidence/phase01/pytest-commit-tree.txt |
 | FND-07 | P0 | VERIFIED | Confine Clean/Rebuild to recorded generated artifacts | Phase 01 B / audit FND-07 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_clean_* and test_rebuild_refuses_unsafe_cleanup_before_running_tools; tests/test_clean_ui.py (GUI refusal shown, window close deferred during Clean); .forgem/development/evidence/phase01/pytest-commit-tree.txt |
 | SEC-02 | P0 | VERIFIED | Renode GDB server and Monitor listen on all network interfaces | §32 | Verification STALE (audit-20261202); forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup; tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay); tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated; tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary); 2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process; 95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed |
@@ -130,6 +128,7 @@ Quality, security, documentation and licensing apply in every phase.
 | USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | Verification STALE (audit-20261202); tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
 | USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | Verification STALE (audit-20261202); tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix); tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix); scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900; docs/screenshots/tab-lifecycle-2026-12-02/verification.md |
 | USER-07 | P0 | VERIFIED | Refresh GitHub README with screenshots of the current application | user 2026-12-02 | Verification STALE (audit-20261202); docs/screenshots/current/README.md (source revisions, capture commands, actual engine and sampling provenance); Six fresh production captures under Xvfb; README shows current debug view, light workspace, workflow launcher, Tool Manager and Preferences; Debug capture validated 185 real Renode observations before halting; every published image inspected |
+| USER-08 | P0 | VERIFIED | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | Verification CURRENT (ci-46933971980); GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join; GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC; GitHub run 46926713678 on 0cac988: Windows 3.12 access violation in tests/test_breakpoints.py (pre-existing Breakpoints panel use-after-free), fixed in f9c95f1 with a child-process regression test; GitHub run 46933971980 on f9c95f1: all 7 jobs succeeded; Ubuntu 1011 passed/44 skipped, macOS 1005/50, Windows 964/91, docs 12 passed; skips disclosed under -rs (.forgem/development/evidence/ci-46933971980/) |
 | ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | Verification STALE (audit-20261202); docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | Verification STALE (audit-20261202); docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | Verification STALE (audit-20261202); docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
@@ -158,9 +157,9 @@ Execution phase: 01
 
 ### FND-02 — Make Linux isolation imports safe on Windows without weakening isolation
 
-- [ ] Import/plan on hosts without fcntl
-- [ ] Explicit unsupported isolation error starts no engine
-- [ ] Real Linux loopback/isolation tests pass; native hosted matrix is separately required by USER-08
+- [x] Import/plan on hosts without fcntl
+- [x] Explicit unsupported isolation error starts no engine
+- [x] Real Linux loopback/isolation tests pass; native hosted matrix is separately required by USER-08
 
 Execution phase: 01
 
@@ -182,9 +181,9 @@ Execution phase: 01
 
 ### USER-08 — Fix repeated GitHub Actions failures and verify the full hosted matrix
 
-- [ ] Inspect actual failed job logs and fix their root causes
-- [ ] Keep the OS/Python matrix and failing assertions enabled
-- [ ] Latest pushed CI run succeeds, with skipped integration checks disclosed
+- [x] Inspect actual failed job logs and fix their root causes
+- [x] Keep the OS/Python matrix and failing assertions enabled
+- [x] Latest pushed CI run succeeds, with skipped integration checks disclosed
 
 Dependencies: FND-02
 
