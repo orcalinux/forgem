@@ -135,7 +135,7 @@ class TestEngineContract:
         assert engine.suitability(p, t, tc)
         plan = engine.plan(p, t, tc, 4555)
         assert isinstance(plan, SimPlan) and plan.backend == engine.id
-        assert plan.argv[0] == engine.executable(tc) and plan.gdb_port == 4555
+        assert engine.executable(tc) in plan.argv and plan.gdb_port == 4555
         assert any("4555" in a for a in plan.argv) or "4555" in open(
             os.path.join(plan.workdir, "forgem.resc")).read()
         assert plan.live and plan.live[0] == engine.id and plan.live[1] != 4555
@@ -203,7 +203,7 @@ def _gone(pid: int, wait: float = 5.0) -> bool:
             with open(f"/proc/{pid}/status") as fh:
                 if "\nState:\tZ" in fh.read():
                     return True
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):     # ESRCH while the process is exiting
             return True
         time.sleep(0.05)
     return False

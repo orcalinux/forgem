@@ -16,10 +16,10 @@ class RenodeEngine:
     display_name = "Renode"
 
     def capabilities(self) -> frozenset[Capability]:
-        # The Renode download is fetched over HTTPS but has no published checksum ForgeM checks.
         return frozenset({Capability.GDB_SERVER, Capability.LIVE_MEMORY, Capability.SERIAL_CAPTURE,
                           Capability.CORE_PERIPHERALS, Capability.VENDOR_PERIPHERALS,
-                          Capability.NVIC_PRIORITY_BITS, Capability.MANAGED_INSTALL})
+                          Capability.NVIC_PRIORITY_BITS, Capability.MANAGED_INSTALL,
+                          Capability.CHECKSUM_VERIFIED_INSTALL})
 
     def executable(self, tc) -> str:
         return getattr(tc, "renode", "") or ""

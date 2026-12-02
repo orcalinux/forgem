@@ -2,6 +2,13 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Security: Renode now runs in a private network. Renode opens its GDB server and Monitor on
+  every network interface; ForgeM starts it in its own Linux network namespace (no
+  administrator rights needed) and makes those ports available on this computer only. Where
+  the system does not allow that, the session warns and names the ports, as before.
+- Renode downloads are checked against a pinned SHA-256 before they are unpacked. Renode
+  publishes no checksum file, so ForgeM pins each release it installs; a changed archive is
+  refused and a release without a pin is not downloaded.
 - Tool ownership detection normalizes system paths using the same containment check as managed
   installations. Windows paths no longer fail the system ownership check; trailing separators
   and similarly named sibling folders are covered by a regression test.
@@ -10,10 +17,8 @@
   pyOCD's automatic `pyocd_user.py`, and extra probe arguments. ForgeM now lists them and asks
   before the first build, download, debug session or check. Your answer is kept in your
   settings, never in the project. The CLI prints the same list as a warning.
-- Security: Renode 1.17 opens its GDB server and Monitor on every network interface, and has no
-  option to prevent it. The session output now names those ports and says so. A real-engine test
-  measures it, and checks that QEMU stays on 127.0.0.1. New threat model in
-  `docs/security/THREAT_MODEL.md`.
+- Security: new threat model in `docs/security/THREAT_MODEL.md`. Real-engine tests check which
+  network interfaces Renode and QEMU listen on.
 - Editor tabs: closing a tab could leave its × button behind, floating where the tab used to be.
   Opening a file created a close button that was then shifted past the last tab and never hidden.
   Buttons for indices that no longer exist are now removed after every insert and close. A

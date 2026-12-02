@@ -118,6 +118,8 @@ class DebugSession(QObject):
         self.message.emit("$ " + " ".join(argv), "cmd")
         if self.sim_plan:
             self.message.emit(f"Simulator: {self.sim_plan.board} - {self.sim_plan.description}.", "info")
+            if self.sim_plan.network_note():
+                self.message.emit(self.sim_plan.network_note(), "info")
             if self.sim_plan.exposure_note():
                 self.message.emit(self.sim_plan.exposure_note(), "warning")
             if self.sim_plan.serial_logs:

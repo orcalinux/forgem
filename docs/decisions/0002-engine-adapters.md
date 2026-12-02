@@ -18,6 +18,8 @@ code in place.
   a `suitability` check that starts nothing, and `plan`, which returns a `SimPlan`.
 * Capabilities are granular (`Capability` enum) and declared only for what ForgeM
   drives today. Renode does not declare a checksum-verified install, because it has none.
+  *Amended 2026-12-02:* Renode releases now have a pinned SHA-256 (`RENODE_SHA256`),
+  so the adapter declares `CHECKSUM_VERIFIED_INSTALL`.
 * CPU control (run, halt, step, breakpoints, reset) stays in GDB, which every
   engine serves. Adapters do not duplicate it.
 * `EngineRegistry` holds adapters in preference order and applies one selection

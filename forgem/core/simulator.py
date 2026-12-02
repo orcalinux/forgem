@@ -266,16 +266,64 @@ class SimPlan:
     #: ``workdir`` was created for this plan and is deleted with its session
     owns_workdir: bool = False
     #: control ports the simulator opens on every network interface, not only this computer.
-    #: Renode 1.17 has no option to bind them to localhost (docs/security/THREAT_MODEL.md, SEC-02).
+    #: Renode has no option to bind them to localhost; ForgeM normally runs it in a private
+    #: network namespace instead (forgem.engines.isolate) and these stay empty
+    #: (docs/security/THREAT_MODEL.md, SEC-02).
     exposed_ports: tuple[int, ...] = ()
+    #: why the private network could not be used, when ``exposed_ports`` is not empty
+    isolation_problem: str = ""
+    #: control ports relayed to 127.0.0.1 from the simulator's private network namespace
+    private_ports: tuple[int, ...] = ()
+
+    def network_note(self) -> str:
+        if not self.private_ports:
+            return ""
+        ports = ", ".join(map(str, self.private_ports))
+        return (f"Network: {self.backend.capitalize()} runs in a private network. Its TCP ports {ports} "
+                "are reachable only from this computer.")
 
     def exposure_note(self) -> str:
         if not self.exposed_ports:
             return ""
         ports = ", ".join(map(str, self.exposed_ports))
+        why = f" ForgeM could not give it a private network: {self.isolation_problem}." \
+            if self.isolation_problem else ""
         return (f"Security: {self.backend.capitalize()} listens on TCP ports {ports} on all network interfaces "
-                "while this session runs. A computer that can reach this one could control the simulator "
+                f"while this session runs.{why} A computer that can reach this one could control the simulator "
                 "and run commands as you. Use it on a trusted network, or block these ports in your firewall.")
+
+
+_ISOLATION: list[str] = []
+
+
+def _isolate_argv(*args: str) -> list[str]:
+    import sys
+    from forgem.engines import isolate
+    return [sys.executable, "-I", os.path.abspath(isolate.__file__), *args]
+
+
+def network_isolation_problem() -> str:
+    """Why a simulator cannot get a private network here ("" when it can). Checked once per process
+    by starting the wrapper in probe mode, so ForgeM itself never changes namespace."""
+    if not _ISOLATION:
+        import subprocess
+        import sys
+        if not sys.platform.startswith("linux"):
+            problem = "private networks for simulators need Linux"
+        else:
+            try:
+                run = subprocess.run(_isolate_argv("--probe"), capture_output=True, text=True, timeout=15)
+                problem = "" if run.returncode == 0 else (
+                    run.stdout.strip() or run.stderr.strip() or f"the check failed with code {run.returncode}")
+            except (OSError, subprocess.SubprocessError) as exc:
+                problem = f"the check could not run ({exc})"
+        _ISOLATION.append(problem)
+    return _ISOLATION[0]
+
+
+def isolated_argv(argv: list[str], ports) -> list[str]:
+    """``argv`` run in a private network namespace, with ``ports`` relayed to 127.0.0.1."""
+    return _isolate_argv(*(arg for port in ports for arg in ("--port", str(port))), "--", *argv)
 
 
 def discard_workdir(plan: SimPlan) -> bool:
@@ -307,12 +355,16 @@ def renode_platform_for(device_name: str, renode: str) -> RenodePlatform | None:
 
 
 def renode_plan(renode: str, elf_path: str, platform: RenodePlatform, gdb_port: int,
-                prio_bits: int = 0) -> SimPlan:
+                prio_bits: int = 0, isolate: bool | None = None) -> SimPlan:
     """Write a Renode script into a fresh temp folder and return how to run it.
 
     The platform is loaded through a small wrapper (``using`` the stock file)
     that sets the NVIC to the real chip's number of priority bits and adds
     ForgeM's extra register models.
+
+    Renode binds its GDB server and Monitor to every interface. With ``isolate`` (the default
+    wherever :func:`network_isolation_problem` finds no problem) it runs in a private network
+    namespace and only this computer's loopback reaches those ports.
     """
     import shutil
     import tempfile
@@ -344,9 +396,14 @@ def renode_plan(renode: str, elf_path: str, platform: RenodePlatform, gdb_port: 
         fh.write("\n".join(lines) + "\n")
     mon = live_port(gdb_port, "renode")
     argv = [renode, "--disable-gui", "--plain", "--port", str(mon), script]
+    problem = "" if isolate else ("not requested" if isolate is False else network_isolation_problem())
+    if not problem:
+        argv = isolated_argv(argv, (gdb_port, mon))
     return SimPlan(argv, "renode", platform.name, platform.description, logs,
                    r"GDB server.*started on port", work, live=("renode", mon), gdb_port=gdb_port,
-                   owns_workdir=True, exposed_ports=(gdb_port, mon))
+                   owns_workdir=True, exposed_ports=() if not problem else (gdb_port, mon),
+                   private_ports=(gdb_port, mon) if not problem else (),
+                   isolation_problem="" if isolate is False else problem)
 
 
 def plan_simulation(project, target, tc, gdb_port: int | None = None) -> SimPlan:
@@ -397,6 +454,19 @@ def managed_renode_dirs() -> list[str]:
 
 RENODE_VERSION = "1.17.1"
 RENODE_URL = "https://github.com/renode/renode/releases/download/v{v}/renode-{v}.linux-portable.tar.gz"
+# SHA-256 of each Renode release ForgeM installs. Renode publishes no checksum file; these are
+# GitHub's recorded asset digests, confirmed by hashing the downloaded archive.
+RENODE_SHA256 = {
+    "1.17.1": "ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c",
+}
+
+
+def _sha256_of(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def _unpack(archive: str, dest_root: str, tar_filter: str) -> None:
@@ -442,6 +512,10 @@ def install_renode(version: str = RENODE_VERSION, progress=None, status=None) ->
     if renode_complete(dest_root):
         status("already installed")
         return exe
+    expected = RENODE_SHA256.get(version, "")
+    if not expected:
+        raise SimulatorError(f"ForgeM has no pinned SHA-256 for Renode {version}, so it will not download it. "
+                             f"Install Renode {RENODE_VERSION}, or install Renode yourself and set its path.")
     if os.path.isdir(dest_root):
         import shutil
         status("Removing an incomplete earlier install")
@@ -450,6 +524,9 @@ def install_renode(version: str = RENODE_VERSION, progress=None, status=None) ->
     try:
         status("Downloading")
         download(RENODE_URL.format(v=version), archive, progress, timeout=900)
+        status("Checking SHA-256")
+        if _sha256_of(archive) != expected:
+            raise SimulatorError("downloaded Renode does not match its pinned SHA-256 - not installed")
         status("Unpacking")
         _unpack(archive, dest_root, "tar")
     finally:
@@ -507,11 +584,7 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
         status("Checking SHA-256")
         with open(archive + ".sha", encoding="utf-8") as fh:
             expected = fh.read().split()[0].lower()
-        h = hashlib.sha256()
-        with open(archive, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                h.update(chunk)
-        if h.hexdigest() != expected:
+        if _sha256_of(archive) != expected:
             raise SimulatorError("downloaded QEMU does not match its published SHA-256 - not installed")
         status("Unpacking")
         _unpack(archive, dest_root, "data")

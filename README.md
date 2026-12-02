@@ -67,7 +67,7 @@ Keil compatibility (project import, CMSIS-Packs) is one feature, not the product
 | **Project check** | Build and verify a whole folder of projects (vector table, entry point, memory layout), optionally in the simulator |
 | **Workspace** | Dockable, tabbable, floatable panels; **View › Reset Layout to Default**; dark and light themes |
 | **Preferences** | Searchable Preferences Center (`Ctrl+,`) for appearance, editor behaviour, keyboard shortcuts (with conflict checks and import/export), build, toolchains, debugger, simulation and packs |
-| **Tool Manager** | Finds GCC, GDB, OpenOCD, pyOCD, Make, Renode and QEMU, shows version and owner, and installs missing ones through APT or a ForgeM-managed download (QEMU checksum-verified) |
+| **Tool Manager** | Finds GCC, GDB, OpenOCD, pyOCD, Make, Renode and QEMU, shows version and owner, and installs missing ones through APT or a ForgeM-managed download (QEMU and Renode downloads are SHA-256 checked) |
 | **Discovery and Help** | Command Palette, configurable shortcuts and a searchable offline documentation site in a lazy Qt WebEngine Help Center, with semantic icons shared by the Help menu and the documentation |
 
 <table>

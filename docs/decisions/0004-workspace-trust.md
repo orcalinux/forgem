@@ -34,8 +34,8 @@ download. Most projects use none of them.
 * Trust protects the boundary from *project data* to the host. It does not sandbox the
   build or the firmware. Fingerprints cover the accepted setting and its value, including
   a separate linker path, rather than the contents of scripts at accepted paths.
-* Renode's network listeners are a different boundary (SEC-02). They are disclosed but not
-  fixed by this decision.
+* Renode's network listeners are a different boundary (SEC-02), handled outside this
+  decision by running Renode in a private network namespace.
 
 ## How it is checked
 

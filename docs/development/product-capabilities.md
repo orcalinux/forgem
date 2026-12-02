@@ -63,7 +63,7 @@ person. Nothing here was run against physical hardware.
 | Firmware memory analysis (ELF sections, symbols) | Verified | Build › Firmware Memory Analysis… (Ctrl+Alt+M) | unit `test_product_foundation.py`, visual | — |
 | Flash programming (OpenOCD, pyOCD) | Hardware-dependent | Build › Download | unit `test_flasher.py` (command lines only) | Needs a probe and board |
 | CMake / Ninja projects | Missing | — | Tool Manager lists them as "not integrated" | — |
-| Workspace trust (asks before project-supplied code runs) | Verified | Build, Download, Debug, Check projects | unit + widget `test_trust.py` | Findings list must follow new tools and options; Renode network exposure is separate (SEC-02) |
+| Workspace trust (asks before project-supplied code runs) | Verified | Build, Download, Debug, Check projects | unit + widget `test_trust.py` | Findings list must follow new tools and options; Renode's network ports are handled separately: private network namespace, SEC-02 |
 
 ## Debugging
 
@@ -98,7 +98,7 @@ person. Nothing here was run against physical hardware.
 | Keymap editor: search by name or key, conflicts, reset, import/export | Verified | Preferences › Keyboard Shortcuts | unit `test_settings.py::test_keymap_*` | — |
 | Tool registry, discovery, run-to-verify, ownership | Verified | Tools › Tool Manager | unit `test_tool_manager.py`, visual | — |
 | Install missing tools through APT (`pkexec`) | Under-verified | Tool Manager | unit (plan, command validation, error paths) | Never run end-to-end against a real `pkexec` prompt |
-| Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are SHA-256 checked; Renode only over HTTPS |
+| Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
 | CI (Ubuntu, macOS, Windows) | Verified | GitHub Actions | `.github/workflows/ci.yml` | — |

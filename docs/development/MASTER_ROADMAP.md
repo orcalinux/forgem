@@ -8,10 +8,9 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | Status | Tasks |
 |---|---|
 | DISCOVERED | 32 |
-| RESEARCHING | 1 |
-| IMPLEMENTING | 12 |
+| IMPLEMENTING | 11 |
 | IMPLEMENTED | 2 |
-| VERIFIED | 17 |
+| VERIFIED | 19 |
 
 ## Rules
 
@@ -23,8 +22,6 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
-| SEC-02 | P0 | RESEARCHING | Renode GDB server and Monitor listen on all network interfaces | §32 | tests/test_network_exposure.py::test_renode_ports_are_exactly_the_declared_exposed_ones (measures 0.0.0.0 today) |
-| USER-08 | P0 | IMPLEMENTING | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join |
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
@@ -33,9 +30,9 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | REN-08 | P1 | DISCOVERED | Renode execution tracing, profiling and coverage | §7.8 | — |
 | VS-01 | P1 | DISCOVERED | Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts | §41 | — |
 | DBG-01 | P1 | IMPLEMENTING | Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps | §17 | — |
-| PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | Tool Manager and Simulator Manager exist (0.4.0); manifests/multi-version missing. |
+| PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree; tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded); 2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1 |
 | QA-01 | P1 | IMPLEMENTING | Testing architecture and golden end-to-end workflows | §34 | — |
-| REN-01 | P1 | IMPLEMENTED | Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting) | §7.1 | Discovery, version detection and managed HTTPS download exist; no checksum for Renode archives. |
+| REN-01 | P1 | IMPLEMENTED | Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting) | §7.1 | Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. |
 | AUD-04 | P2 | DISCOVERED | Open-source ecosystem evaluation registry | §9, §37 | — |
 | DEV-01 | P2 | DISCOVERED | Device database and board packages with capability levels | §11 | — |
 | PERF-02 | P2 | DISCOVERED | Performance budgets and benchmarks | §31 | — |
@@ -76,6 +73,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
+| SEC-02 | P0 | VERIFIED | Renode GDB server and Monitor listen on all network interfaces | §32 | forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup; tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay); tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated; tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary); 2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process; 95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed |
 | TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | tests/test_task_queue.py; scripts/task_queue.py check |
 | USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
 | USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
@@ -84,6 +82,7 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
 | USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix); tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix); scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900; docs/screenshots/tab-lifecycle-2026-12-02/verification.md |
 | USER-07 | P0 | VERIFIED | Refresh GitHub README with screenshots of the current application | user 2026-12-02 | docs/screenshots/current/README.md (source revisions, capture commands, actual engine and sampling provenance); Six fresh production captures under Xvfb; README shows current debug view, light workspace, workflow launcher, Tool Manager and Preferences; Debug capture validated 185 real Renode observations before halting; every published image inspected |
+| USER-08 | P0 | VERIFIED | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join; GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC |
 | ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
@@ -103,9 +102,9 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### USER-08 — Fix repeated GitHub Actions failures and verify the full hosted matrix
 
-- [ ] Inspect actual failed job logs and fix their root causes
-- [ ] Keep the OS/Python matrix and failing assertions enabled
-- [ ] Latest pushed CI run succeeds, with skipped integration checks disclosed
+- [x] Inspect actual failed job logs and fix their root causes
+- [x] Keep the OS/Python matrix and failing assertions enabled
+- [x] Latest pushed CI run succeeds, with skipped integration checks disclosed
 
 ### USER-01 — Documentation icons render as raw SVG code in cards and tables
 
@@ -389,8 +388,8 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 ### SEC-02 — Renode GDB server and Monitor listen on all network interfaces
 
-- [ ] Renode control ports are reachable only from this computer by default
-- [ ] tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU
+- [x] Renode control ports are reachable only from this computer by default
+- [x] tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU
 
 ### LIC-01 — Dependency license inventory and SPDX SBOM
 

@@ -42,7 +42,7 @@
    "id": "USER-08",
    "title": "Fix repeated GitHub Actions failures and verify the full hosted matrix",
    "section": "user 2026-12-02",
-   "status": "IMPLEMENTING",
+   "status": "VERIFIED",
    "priority": "P0",
    "subsystem": "release",
    "acceptance": [
@@ -53,9 +53,10 @@
    "evidence": [
     "GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd')",
     "tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix",
-    "GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join"
+    "GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join",
+    "GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC"
    ],
-   "notes": "Normalize both tool and system-prefix paths through the shared containment check. Per-ref concurrency cancels superseded runs rather than queueing redundant matrices; no tests or OS/Python jobs removed. Hosted verification pending."
+   "notes": "Root causes: separator-sensitive ownership check (product bug) and a '/'-only path assertion in the workspace-trust test (test bug). Per-ref concurrency cancels superseded runs. No tests or matrix entries removed. Real-engine coverage comes from local runs, not hosted CI."
   },
   {
    "id": "USER-01",
@@ -349,7 +350,7 @@
     "User guide page"
    ],
    "evidence": [],
-   "notes": "Discovery, version detection and managed HTTPS download exist; no checksum for Renode archives."
+   "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking."
   },
   {
    "id": "REN-02",
@@ -560,8 +561,12 @@
     "Package manifests with license, checksum and strategy",
     "Multiple installed versions and project selection"
    ],
-   "evidence": [],
-   "notes": "Tool Manager and Simulator Manager exist (0.4.0); manifests/multi-version missing."
+   "evidence": [
+    "forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree",
+    "tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded)",
+    "2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1"
+   ],
+   "notes": "Tool Manager and Simulator Manager exist (0.4.0). Both managed downloads are SHA-256 checked (QEMU published, Renode pinned). Remaining: package manifests, multiple versions, project pinning, repair."
   },
   {
    "id": "DEV-01",
@@ -895,7 +900,7 @@
    "id": "SEC-02",
    "title": "Renode GDB server and Monitor listen on all network interfaces",
    "section": "§32",
-   "status": "RESEARCHING",
+   "status": "VERIFIED",
    "priority": "P0",
    "subsystem": "security",
    "acceptance": [
@@ -903,9 +908,14 @@
     "tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU"
    ],
    "evidence": [
-    "tests/test_network_exposure.py::test_renode_ports_are_exactly_the_declared_exposed_ones (measures 0.0.0.0 today)"
+    "forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup",
+    "tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay)",
+    "tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated",
+    "tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary)",
+    "2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process",
+    "95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed"
    ],
-   "notes": "Renode 1.17.1 has no bind-address option (CLI --help, StartGdbServer overloads). Disclosed in the session output and docs. Options: propose a bind option upstream; network-namespace relay (unprivileged userns, restricted on some distributions); loopback relay inside Renode."
+   "notes": "Verified where unprivileged user namespaces are allowed (Debian 13 here). Systems that forbid them (e.g. Ubuntu AppArmor restriction) keep the disclosed fallback; that path is unit-tested only. An upstream Renode bind-address option would remove the remainder."
   },
   {
    "id": "LIC-01",

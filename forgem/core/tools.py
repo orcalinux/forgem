@@ -198,7 +198,7 @@ TOOLS: list[ToolSpec] = [
              "Simulates whole chips (STM32F103, STM32F4, nRF52) with GPIO, UART, timers and interrupts.",
              Requirement.OPTIONAL, "renode", setting="renode_path",
              methods=(InstallMethod("managed", installer="renode", version="1.17.1", size="about 70 MB",
-                                    checksum="", platforms=_DEB, machines=("x86_64", "amd64")),),
+                                    checksum="SHA-256", platforms=_DEB, machines=("x86_64", "amd64")),),
              docs="tools", icon="simulate", version_re=r"v?(\d+\.\d+\.\d+)",
              used_for="Simulator (whole-chip models)"),
     ToolSpec("qemu", "QEMU for Arm", "Simulators",

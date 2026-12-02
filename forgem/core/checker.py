@@ -536,6 +536,8 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     plan = session.plan
     port = plan.gdb_port
     emit("cmd", " ".join(plan.argv))
+    if plan.network_note():
+        emit("info", plan.network_note())
     if plan.exposure_note():
         emit("warning", plan.exposure_note())
     budget = 60.0 + 4 * timeout + run_ms / 1000.0 + 30.0

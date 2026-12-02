@@ -89,7 +89,7 @@ claimed anywhere in the user documentation.
 | RTOS trace studio (event-based, not sampled) | see queue |
 | Verification studio (test runners, coverage, Robot Framework) | see queue |
 | HDL co-simulation, electronics, network lab, extension SDK | see queue |
-| Renode control ports reachable from the network (measured; Renode has no bind option) | SEC-02 |
+| Renode control ports reachable from the network (Renode has no bind option). Resolved 2026-12-02 where unprivileged network namespaces are allowed: Renode runs in a private namespace with its ports relayed to 127.0.0.1; elsewhere the ports are disclosed | SEC-02 |
 
 ## Technical debt
 
@@ -100,7 +100,7 @@ claimed anywhere in the user documentation.
 | Same module name, two meanings | `core/diagnostics.py` (compiler output) and `ui/diagnostics.py` (tool versions) | Confusing imports and search results | Rename the UI one to `tool_versions.py` |
 | Legacy report files | `docs/CAPABILITIES.md`, `docs/GUIDE.md`, `docs/PRODUCT_*.md`, `docs/UI_*.md`, `docs/TEST_RESULTS.md` | Excluded from the site and partly superseded by `docs/development/` | Move under `docs/releases/` as history, or delete after review |
 | Integration-only coverage | `ui/multi_cursor.py`, `ui/gutter.py`, `ui/start_page.py`, `ui/capabilities.py` | A refactor of the host widget can hide a regression | Add focused tests |
-| Unpinned Renode download | `core/tools.py` | Integrity rests on HTTPS alone | Pin release checksums (PKG-01) |
+| ~~Unpinned Renode download~~ | `core/simulator.py` | Resolved 2026-12-02: `RENODE_SHA256` pins each release; a mismatching archive is refused before unpacking | Pin the next release when `RENODE_VERSION` moves |
 
 Fixed during this audit: the `core/simulator.py` docstring still described a QEMU-only simulator.
 

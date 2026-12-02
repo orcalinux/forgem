@@ -91,7 +91,8 @@ def test_renode_plan_files(fake_renode, tmp_path):
     elf = tmp_path / "with space" / "fw.elf"
     elf.parent.mkdir()
     elf.write_bytes(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
-    plan = simulator.renode_plan(fake_renode, str(elf), simulator.RENODE_PLATFORMS[0], 3399, prio_bits=4)
+    plan = simulator.renode_plan(fake_renode, str(elf), simulator.RENODE_PLATFORMS[0], 3399, prio_bits=4,
+                                 isolate=False)
     assert plan.backend == "renode" and plan.argv[0] == fake_renode and plan.argv[-1].endswith("forgem.resc")
     assert " " not in plan.workdir and os.path.isfile(os.path.join(plan.workdir, "firmware.elf"))
     script = open(plan.argv[-1]).read()
@@ -102,10 +103,47 @@ def test_renode_plan_files(fake_renode, tmp_path):
     assert "priorityMask: 0xf0" in board          # 4 priority bits
     assert "rcc: Python.PythonPeripheral @ sysbus 0x40021000" in board
     assert set(plan.serial_logs) == {"usart1", "usart2", "usart3"}
-    # Renode 1.17 opens its GDB and monitor ports on every interface: the plan says so
+    # Renode opens its GDB and monitor ports on every interface: without isolation the plan says so
     assert plan.exposed_ports == (3399, plan.live[1])
     note = plan.exposure_note()
     assert "3399" in note and "all network interfaces" in note and "firewall" in note
+
+
+def test_isolated_renode_plan_relays_its_ports_on_loopback(fake_renode, tmp_path):
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
+    plan = simulator.renode_plan(fake_renode, str(elf), simulator.RENODE_PLATFORMS[0], 3399, isolate=True)
+    try:
+        argv = plan.argv
+        assert argv[:2] == [sys.executable, "-I"] and argv[2].endswith(os.path.join("engines", "isolate.py"))
+        cut = argv.index("--")
+        assert argv[3:cut] == ["--port", "3399", "--port", str(plan.live[1])]
+        assert argv[cut + 1] == fake_renode and argv[-1].endswith("forgem.resc")
+        assert plan.exposed_ports == () and plan.exposure_note() == ""
+        assert plan.private_ports == (3399, plan.live[1])
+        assert f"ports 3399, {plan.live[1]} are reachable only from this computer" in plan.network_note()
+    finally:
+        simulator.discard_workdir(plan)
+
+
+def test_renode_plan_without_a_private_network_says_why(fake_renode, tmp_path, monkeypatch):
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(make_elf([Sec(".isr_vector", 0x08000000, vectors(0x20005000, 0x08000041))]))
+    monkeypatch.setattr(simulator, "_ISOLATION", ["this system does not allow unprivileged network namespaces"])
+    plan = simulator.renode_plan(fake_renode, str(elf), simulator.RENODE_PLATFORMS[0], 3399)
+    try:
+        assert plan.argv[0] == fake_renode and plan.exposed_ports == (3399, plan.live[1])
+        assert "could not give it a private network: this system does not allow" in plan.exposure_note()
+    finally:
+        simulator.discard_workdir(plan)
+
+
+def test_isolation_check_runs_once_and_needs_linux(monkeypatch):
+    monkeypatch.setattr(simulator, "_ISOLATION", [])
+    monkeypatch.setattr(sys, "platform", "darwin")
+    assert "need Linux" in simulator.network_isolation_problem()
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert "need Linux" in simulator.network_isolation_problem()      # cached for the process
 
 
 def test_plans_without_exposed_ports_have_no_note():
@@ -146,7 +184,7 @@ def test_flasher_and_simulator_probe(tmp_path, fake_renode):
     for fn in (flasher.flash_command, flasher.erase_command, flasher.reset_command):
         with pytest.raises(flasher.FlashError, match="simulator"):
             fn(p, tc, t)
-    assert flasher.gdbserver_command(p, tc, t)[0] == fake_renode
+    assert fake_renode in flasher.gdbserver_command(p, tc, t)
     t.debug.probe = "qemu"  # older name still works
     assert flasher.gdbserver_command(p, Toolchain(qemu="/bin/qemu"), t)[0] == "/bin/qemu"
 
@@ -210,11 +248,37 @@ def test_incomplete_renode_is_not_used_and_is_replaced(monkeypatch):
         return dest
 
     monkeypatch.setattr(cmsis_pack, "download", fake_download)
+    monkeypatch.setitem(simulator.RENODE_SHA256, "1.17.1", hashlib.sha256(buf.getvalue()).hexdigest())
     stages = []
     exe = simulator.install_renode("1.17.1", status=stages.append)
-    assert "Removing an incomplete earlier install" in stages and "Unpacking" in stages
+    assert "Removing an incomplete earlier install" in stages and "Checking SHA-256" in stages
+    assert "Unpacking" in stages
     assert simulator.renode_complete(os.path.dirname(exe))
     assert simulator.managed_renode_dirs() == [os.path.dirname(exe)]
+
+
+@linux_x64_only
+def test_renode_download_must_match_its_pinned_checksum(monkeypatch):
+    """Renode publishes no checksum file, so ForgeM pins one per release: a changed archive is
+    refused and leaves nothing installed, and a version without a pin is never downloaded."""
+    from forgem.packs import cmsis_pack
+    downloads = []
+
+    def fake_download(url, dest, progress=None, timeout=60):
+        downloads.append(url)
+        with open(dest, "wb") as fh:
+            fh.write(b"not the release archive")
+        return dest
+
+    monkeypatch.setattr(cmsis_pack, "download", fake_download)
+    with pytest.raises(simulator.SimulatorError, match="pinned SHA-256"):
+        simulator.install_renode("1.17.1")
+    assert not os.path.exists(os.path.join(simulator.tools_dir(), "renode", "1.17.1"))
+    assert not [n for n in os.listdir(simulator.tools_dir()) if n.startswith("renode-")]
+    with pytest.raises(simulator.SimulatorError, match="no pinned SHA-256"):
+        simulator.install_renode("0.0.1")
+    assert len(downloads) == 1
+    assert simulator.RENODE_VERSION in simulator.RENODE_SHA256
 
 
 def test_check_survives_a_simulator_that_never_stops_logging(monkeypatch, tmp_path):

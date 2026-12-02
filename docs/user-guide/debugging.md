@@ -175,12 +175,16 @@ Renode is preferred for supported whole-chip models; QEMU supports selected mach
 Simulator peripherals and elapsed time can differ from physical boards. Debug Console
 shows available simulated UART output.
 
-!!! warning "Renode is reachable from the network"
-    Renode 1.17 opens its GDB server and Monitor ports on every network interface, and
-    has no option to limit them to this computer. While a Renode session runs, anyone who can
-    reach this computer on those ports could control the simulator and run commands as you.
-    The Output panel names the ports when the session starts. Use Renode on a trusted network
-    or block the ports in your firewall. QEMU listens on this computer only.
+!!! note "Renode runs in a private network"
+    Renode opens its GDB server and Monitor ports on every network interface and has no option
+    to limit them to this computer. ForgeM therefore starts Renode in its own private network
+    (a Linux network namespace, which needs no administrator rights) and makes those two ports
+    available on this computer only. The Output panel says so when the session starts.
+
+    Some systems do not allow private networks for ordinary programs (for example Ubuntu
+    with its AppArmor user-namespace restriction). There the Output panel shows a warning that
+    names the reachable ports and the reason. Use Renode on a trusted network or block the
+    ports in your firewall. QEMU always listens on this computer only.
 
 Watch values represent a stopped context. The [Logic Analyzer](logic-analyzer.md)
 uses a separate shared memory channel for live sampling when the backend supports it.
