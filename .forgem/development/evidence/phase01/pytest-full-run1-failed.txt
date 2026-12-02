@@ -1,0 +1,349 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+.........................................................s.............. [ 48%]
+.......F................................................................ [ 55%]
+............................................FFFFF......F................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 96%]
+.....................................                                    [100%]
+=================================== FAILURES ===================================
+______ test_every_published_help_page_has_a_semantic_locally_bundled_icon ______
+
+    def test_every_published_help_page_has_a_semantic_locally_bundled_icon():
+        from forgem.docs_site import PAGE_ICONS, ROUTES, documentation_icon
+        root = Path(__file__).resolve().parents[1]
+        import re
+        pages = re.findall(r"^\s+- [^:\n]+:\s+([\w/-]+\.md)\s*$",
+                           (root / "mkdocs.yml").read_text(), re.MULTILINE)
+        assert len(pages) >= 30
+        for page in pages:
+>           assert page.removesuffix(".md") in PAGE_ICONS, page
+E           AssertionError: development/PRODUCT_VISION.md
+E           assert 'development/PRODUCT_VISION' in {'index': 'house', 'getting-started/index': 'rocket', 'getting-started/install': 'download', 'getting-started/toolchains': 'settings', ...}
+E            +  where 'development/PRODUCT_VISION' = <built-in method removesuffix of str object at 0x7f0870ca95c0>('.md')
+E            +    where <built-in method removesuffix of str object at 0x7f0870ca95c0> = 'development/PRODUCT_VISION.md'.removesuffix
+
+tests/test_gutter_graphs.py:168: AssertionError
+_________________ test_freertos_example_on_renode[STM32F103C8] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod0')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod0/forgem-config')
+device = 'STM32F103C8'
+
+    @needs_renode
+    @needs_rtos
+    @pytest.mark.parametrize("device", ["STM32F103C8", "STM32F407VG", "nRF52832"])
+    def test_freertos_example_on_renode(tmp_path, packs, device):
+>       p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_simulation.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod0/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod0/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod0/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+_________________ test_freertos_example_on_renode[STM32F407VG] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod1')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod1/forgem-config')
+device = 'STM32F407VG'
+
+    @needs_renode
+    @needs_rtos
+    @pytest.mark.parametrize("device", ["STM32F103C8", "STM32F407VG", "nRF52832"])
+    def test_freertos_example_on_renode(tmp_path, packs, device):
+>       p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_simulation.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod1/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod1/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod1/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+__________________ test_freertos_example_on_renode[nRF52832] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod2')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod2/forgem-config')
+device = 'nRF52832'
+
+    @needs_renode
+    @needs_rtos
+    @pytest.mark.parametrize("device", ["STM32F103C8", "STM32F407VG", "nRF52832"])
+    def test_freertos_example_on_renode(tmp_path, packs, device):
+>       p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_simulation.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod2/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod2/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_renod2/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+__________________ test_freertos_example_on_qemu[STM32F103C8] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_0')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_0/forgem-config')
+device = 'STM32F103C8'
+
+    @needs_qemu
+    @needs_rtos
+    @pytest.mark.parametrize("device", ["STM32F103C8", "nRF52832"])
+    def test_freertos_example_on_qemu(tmp_path, packs, device):
+>       p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_simulation.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_0/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_0/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_0/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+___________________ test_freertos_example_on_qemu[nRF52832] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_1')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_1/forgem-config')
+device = 'nRF52832'
+
+    @needs_qemu
+    @needs_rtos
+    @pytest.mark.parametrize("device", ["STM32F103C8", "nRF52832"])
+    def test_freertos_example_on_qemu(tmp_path, packs, device):
+>       p = create_project(str(tmp_path / "p"), "rtos", device, example="freertos", with_release=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_simulation.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_1/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_1/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_freertos_example_on_qemu_1/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+______________ test_gui_debug_session_in_simulator_with_rtos_view ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_gui_debug_session_in_simu0')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_gui_debug_session_in_simu0/forgem-config')
+
+    @needs_rtos
+    @pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+    def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
+        pytest.importorskip("PySide6")
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+    
+        from forgem.ui.debug_session import DebugSession
+        from forgem.ui.debug_views import RtosView
+    
+        app = QApplication.instance() or QApplication([])
+>       p = create_project(str(tmp_path / "p"), "rtos", "STM32F103C8", example="freertos", with_release=False,
+                           probe="simulator")
+
+tests/test_real_simulation.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/templates.py:640: in create_project
+    freertos_pack = find_freertos_pack()
+                    ^^^^^^^^^^^^^^^^^^^^
+forgem/core/templates.py:580: in find_freertos_pack
+    return find_installed_pack(PackRef(*FREERTOS_PACK))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/packs/components.py:82: in find_installed_pack
+    base = os.path.join(packs_dir(), ref.vendor, ref.name)
+                        ^^^^^^^^^^^
+forgem/packs/cmsis_pack.py:225: in packs_dir
+    folder = confined_path(root, root / "packs")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_gui_debug_session_in_simu0/forgem-config')
+candidate = PosixPath('/tmp/pytest-of-<user>/pytest-674/test_gui_debug_session_in_simu0/forgem-config/packs')
+
+    def confined_path(root: Path, candidate: Path) -> Path:
+        """Require a descendant with no symlink/reparse components below a trusted root."""
+        root = root.resolve(strict=True)
+        candidate = candidate.absolute()
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(f"unsafe output path outside managed root {root}: {candidate}") from exc
+        if not relative.parts or any(part in (".", "..") for part in relative.parts):
+            raise ValueError(f"unsafe output path: {candidate}")
+        current = root
+        for part in relative.parts:
+            current /= portable_component(part)
+            try:
+                if is_link(current):
+>                   raise ValueError(f"unsafe linked path: {current}")
+E                   ValueError: unsafe linked path: /tmp/pytest-of-<user>/pytest-674/test_gui_debug_session_in_simu0/forgem-config/packs
+
+forgem/core/paths.py:44: ValueError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:350: requires native Windows Job Objects
+7 failed, 1037 passed, 1 skipped in 515.13s (0:08:35)
+EXIT 1

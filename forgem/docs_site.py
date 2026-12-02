@@ -75,6 +75,7 @@ PAGE_ICONS = {
     "development/roadmap": "activity", "development/ui-module-registry": "layout-template",
     "development/product-capabilities": "chart-no-axes-column", "development/known-issues": "triangle-alert",
     "development/release-readiness": "circle-check", "development/MASTER_ROADMAP": "history",
+    "development/PRODUCT_VISION": "lightbulb", "development/CURRENT_HANDOFF": "clipboard",
     "architecture/REPOSITORY_AUDIT": "search",
     "capabilities/RENODE_CAPABILITY_MATRIX": "monitor-play",
     "capabilities/QEMU_CAPABILITY_MATRIX": "cpu",

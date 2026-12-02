@@ -1,0 +1,3 @@
+GLX: No DRI3 Extension.
+{"checks": 404, "failures": [], "lost_replies": 0, "renderer_terminations": []}
+EXIT 0

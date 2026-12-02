@@ -24,7 +24,6 @@ Only the standard library is imported: the namespace change needs a single-threa
 from __future__ import annotations
 
 import ctypes
-import fcntl
 import os
 import signal
 import socket
@@ -56,6 +55,10 @@ def _write(path: str, text: str) -> None:
 
 
 def _loopback_up() -> None:
+    if not sys.platform.startswith("linux"):
+        raise IsolationError("network namespaces need Linux")
+    import fcntl
+
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         ifreq = struct.pack("16sH22x", b"lo", 0)
         flags = struct.unpack_from("16sH", fcntl.ioctl(s, SIOCGIFFLAGS, ifreq))[1]
@@ -151,6 +154,9 @@ def _die_with_parent() -> None:
 
 
 def run(ports: list[int], command: list[str]) -> int:
+    if not sys.platform.startswith("linux"):
+        print("forgem: not starting the simulator: network namespaces need Linux", file=sys.stderr)
+        return EXIT_UNAVAILABLE
     listeners = []
     for port in ports:
         sock = socket.socket()

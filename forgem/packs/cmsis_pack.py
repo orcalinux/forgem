@@ -33,16 +33,25 @@ A pack *index* (``.pidx``) lists where packs can be downloaded;
 from __future__ import annotations
 
 import os
+import json
 import re
 import shutil
+import stat
+import tempfile
+import threading
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 
 from forgem.core.devices import Device, MemoryRegion, save_user_devices
 from forgem.core.settings import config_dir
+from forgem.core.paths import confined_path, is_link, portable_component
+
+INSTALL_RECORD = ".forgem-pack.json"
+_install_lock = threading.RLock()
 
 
 @dataclass
@@ -212,33 +221,95 @@ def read_pack(pack_path: str, extract_to: str = "") -> PackInfo:
 
 
 def packs_dir() -> str:
-    d = os.path.join(config_dir(), "packs")
-    os.makedirs(d, exist_ok=True)
-    return d
+    """The user's pack store. The store itself may be a link the user made (for example to
+    another disk); pack metadata never chooses it. Everything below it is confined by
+    ``install_pack``."""
+    folder = os.path.join(config_dir(), "packs")
+    os.makedirs(folder, exist_ok=True)
+    return folder
 
 
 def _safe_extract(zf: zipfile.ZipFile, dest: str) -> None:
     """Extract a ZIP refusing entries that would escape ``dest``."""
-    dest_abs = os.path.abspath(dest)
+    root = Path(dest).resolve(strict=True)
+    members = []
     for member in zf.infolist():
-        target = os.path.abspath(os.path.join(dest_abs, member.filename))
-        if not (target == dest_abs or target.startswith(dest_abs + os.sep)):
+        filename = member.filename.replace("\\", "/")
+        parts = filename.rstrip("/").split("/")
+        if (filename.startswith("/") or any(not part or part in (".", "..") for part in parts)
+                or stat.S_ISLNK(member.external_attr >> 16) or filename == INSTALL_RECORD):
             raise ValueError(f"unsafe path in pack: {member.filename}")
-    zf.extractall(dest_abs)
+        for part in parts:
+            portable_component(part)
+        target = confined_path(root, root.joinpath(*parts))
+        members.append((member, target, filename.endswith("/")))
+    for member, target, directory in members:
+        if directory:
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with zf.open(member) as source, target.open("xb") as output:
+                shutil.copyfileobj(source, output)
+
+
+def _check_owned_pack(destination: Path, identity: list[str]) -> None:
+    try:
+        record = json.loads((destination / INSTALL_RECORD).read_text(encoding="utf-8"))
+        if record["identity"] != identity or record["schema"] != 1:
+            raise ValueError("pack ownership mismatch")
+        files = set(record["files"]) | {INSTALL_RECORD}
+        for path in destination.rglob("*"):
+            if is_link(path):
+                raise ValueError(f"unsafe linked pack content: {path}")
+            if path.is_file() and path.relative_to(destination).as_posix() not in files:
+                raise ValueError(f"unmanaged file in pack; move it before reinstalling: {path}")
+    except (OSError, KeyError, TypeError) as exc:
+        raise ValueError(f"pack is not a managed installation; preserve or move {destination}") from exc
 
 
 def install_pack(pack_path: str) -> PackInfo:
     """Extract a ``.pack`` into the pack folder and register its devices."""
-    info = read_pack(pack_path)
-    dest = os.path.join(packs_dir(), info.vendor or "unknown", info.name or "pack", info.version or "0")
-    if os.path.isdir(dest):
-        shutil.rmtree(dest)
-    os.makedirs(dest, exist_ok=True)
-    with zipfile.ZipFile(pack_path) as zf:
-        _safe_extract(zf, dest)
-    info = read_pack(pack_path, dest)  # re-read so SVD paths point into dest
-    save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
-    return info
+    with _install_lock, zipfile.ZipFile(pack_path) as archive:
+        pdsc = next((member for member in archive.namelist() if member.lower().endswith(".pdsc")), None)
+        if pdsc is None:
+            raise ValueError(f"{pack_path}: no .pdsc file inside")
+        description = archive.read(pdsc)
+        info = parse_pdsc(description)
+        identity = [portable_component(value) for value in (info.vendor, info.name, info.version)]
+        root = Path(packs_dir()).resolve(strict=True)
+        destination = confined_path(root, root.joinpath(*identity))
+        if destination.exists():
+            _check_owned_pack(destination, identity)
+        with tempfile.TemporaryDirectory(prefix=".install-", dir=root) as temporary:
+            stage = Path(temporary) / "new"
+            backup = Path(temporary) / "previous"
+            stage.mkdir()
+            _safe_extract(archive, str(stage))
+            info = parse_pdsc(description, str(destination))
+            for device in info.devices:
+                if device.svd_path:
+                    confined_path(destination if destination.exists() else stage,
+                                  Path(device.svd_path) if destination.exists()
+                                  else stage / Path(device.svd_path).relative_to(destination))
+            files = [path.relative_to(stage).as_posix() for path in stage.rglob("*") if path.is_file()]
+            (stage / INSTALL_RECORD).write_text(
+                json.dumps({"schema": 1, "identity": identity, "files": files}), encoding="utf-8")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            confined_path(root, destination)
+            had_previous = destination.exists()
+            if had_previous:
+                _check_owned_pack(destination, identity)
+                destination.rename(backup)
+            try:
+                stage.rename(destination)
+                save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
+            except BaseException:
+                if destination.exists():
+                    shutil.rmtree(destination)
+                if had_previous:
+                    backup.rename(destination)
+                raise
+        return info
 
 
 def parse_pidx(xml_text: str | bytes) -> list[PackIndexEntry]:
@@ -285,6 +356,8 @@ def installed_packs() -> list[tuple[str, str, str, str]]:
     out = []
     root = packs_dir()
     for vendor in sorted(os.listdir(root)):
+        if vendor.startswith("."):
+            continue
         vdir = os.path.join(root, vendor)
         if not os.path.isdir(vdir):
             continue

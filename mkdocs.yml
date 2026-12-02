@@ -170,6 +170,8 @@ nav:
   - Troubleshooting: troubleshooting/index.md
   - Developers:
       - development/index.md
+      - Product vision: development/PRODUCT_VISION.md
+      - Current handoff: development/CURRENT_HANDOFF.md
       - Master roadmap and task queue: development/MASTER_ROADMAP.md
       - Capability matrix: development/product-capabilities.md
       - Known issues: development/known-issues.md

@@ -76,7 +76,11 @@ def cmd_build(args: argparse.Namespace) -> int:
         _print("ok", f"Makefile written to {args.makefile}")
         return 0
     if args.clean:
-        removed = builder.clean(project, args.target)
+        try:
+            removed = builder.clean(project, args.target)
+        except (ValueError, OSError) as exc:
+            _print("error", str(exc))
+            return 1
         _print("ok", "Removed " + (", ".join(removed) if removed else "nothing"))
         return 0
     if not tc.can_build:

@@ -38,8 +38,92 @@ from forgem.core.devices import get_device
 from forgem.core.diagnostics import Diagnostic, SizeInfo, parse_line, parse_size
 from forgem.core.project import Project, Target, file_kind
 from forgem.core.toolchain import Toolchain
+from forgem.core.paths import confined_path, portable_component
+from pathlib import Path
 
 STATE_FILE = ".forgem-state.json"
+ARTIFACT_FILE = ".forgem-artifacts.json"
+
+
+class CleanupError(ValueError):
+    pass
+
+
+def _managed_output(project: Project, target: Target) -> Path:
+    root = Path(project.directory).resolve(strict=True)
+    raw = (target.output_dir or f"build/{target.name}").replace("\\", "/")
+    if ".." in raw.split("/"):
+        raise CleanupError("unsafe clean output: parent traversal is not allowed")
+    try:
+        output = confined_path(root, root / raw)
+        inputs = [project.path, *[project.abspath(source) for source in project.all_files()]]
+        if target.linker_script:
+            inputs.append(project.abspath(target.linker_script))
+        if any(Path(source).resolve().is_relative_to(output) for source in inputs):
+            raise ValueError("output contains project source files")
+        return output
+    except ValueError as exc:
+        raise CleanupError(f"Cannot clean/manage output: {exc}. Choose a dedicated project output folder.") from exc
+
+
+def _artifact_path(output: Path, relative: str) -> Path:
+    parts = relative.replace("\\", "/").split("/")
+    if (not relative or any(part in ("", ".", "..") for part in parts)
+            or (len(parts) > 1 and parts[0] != "obj")
+            or (len(parts) > 1 and Path(parts[-1]).suffix not in (".o", ".d"))
+            or (len(parts) == 1 and relative != STATE_FILE
+                and Path(relative).suffix not in (".elf", ".hex", ".bin", ".map"))):
+        raise CleanupError(f"unsafe clean artifact record: {relative!r}")
+    for part in parts:
+        portable_component(part)
+    return confined_path(output, output.joinpath(*parts))
+
+
+def _artifact_record(project: Project, target: Target, output: Path) -> dict:
+    record_path = output / ARTIFACT_FILE
+    confined_path(output, record_path)
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        if (record["schema"] != 1 or record["project"] != str(Path(project.path).resolve())
+                or record["target"] != target.name or not isinstance(record["files"], list)
+                or not all(isinstance(item, str) for item in record["files"])):
+            raise ValueError("ownership mismatch")
+        for relative in record["files"]:
+            _artifact_path(output, relative)
+        return record
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CleanupError(f"Cannot clean unmanaged output {output}: {exc}. "
+                           "Build once to register generated artifacts; preserve other files.") from exc
+
+
+def _record_artifacts(plan: BuildPlan) -> None:
+    output = _managed_output(plan.project, plan.target)
+    output.mkdir(parents=True, exist_ok=True)
+    record_path = output / ARTIFACT_FILE
+    previous = _artifact_record(plan.project, plan.target, output)["files"] if record_path.exists() else []
+    files = {STATE_FILE, *previous}
+    for step in plan.steps:
+        if step.output:
+            relative = Path(step.output).relative_to(output).as_posix()
+            _artifact_path(output, relative)
+            files.add(relative)
+            if step.kind == "compile":
+                files.add(str(Path(relative).with_suffix(".d")).replace("\\", "/"))
+            elif step.kind == "link":
+                files.add(str(Path(relative).with_suffix(".map")).replace("\\", "/"))
+    record = {"schema": 1, "project": str(Path(plan.project.path).resolve()),
+              "target": plan.target.name, "files": sorted(files)}
+    import tempfile
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(record, stream)
+        confined_path(output, record_path)
+        temporary.replace(record_path)
+    finally:
+        if temporary and temporary.exists():
+            temporary.unlink()
 
 
 # --------------------------------------------------------------------- flags
@@ -281,14 +365,40 @@ def plan_build(project: Project, tc: Toolchain, target_name: str | None = None,
 
 
 def clean(project: Project, target_name: str | None = None) -> list[str]:
-    """Delete the target's build folder.  Returns what was removed."""
-    out = project.output_dir(project.target(target_name))
-    proj_dir = os.path.abspath(project.directory)
-    # Safety: never delete anything outside the project folder or the folder itself.
-    if os.path.isdir(out) and os.path.abspath(out).startswith(proj_dir + os.sep):
-        shutil.rmtree(out)
-        return [out]
-    return []
+    """Remove only recorded generated files, refusing unsafe/unowned output paths."""
+    target = project.target(target_name)
+    output = _managed_output(project, target)
+    if not output.exists():
+        return []
+    if not (output / ARTIFACT_FILE).exists():
+        if not any(output.iterdir()):
+            return []
+        raise CleanupError(f"Cannot clean unmanaged output {output}. "
+                           "Build once to register generated artifacts; preserve existing files.")
+    record = _artifact_record(project, target, output)
+    if not record["files"]:
+        return []
+    paths = [_artifact_path(output, relative) for relative in record["files"]]
+    parents = set()
+    for path in paths:
+        confined_path(output, path)
+        if path.exists():
+            if not path.is_file():
+                raise CleanupError(f"Cannot clean artifact that is not a file: {path}")
+    for path in paths:
+        if path.exists():
+            path.unlink()
+        parents.update(parent for parent in path.parents if parent.is_relative_to(output) and parent != output)
+    for parent in sorted(parents, key=lambda path: len(path.parts), reverse=True):
+        if parent.exists() and not any(parent.iterdir()):
+            parent.rmdir()
+    if set(output.iterdir()) == {output / ARTIFACT_FILE}:
+        (output / ARTIFACT_FILE).unlink()
+        output.rmdir()
+    else:
+        record["files"] = []
+        (output / ARTIFACT_FILE).write_text(json.dumps(record), encoding="utf-8")
+    return [str(output)]
 
 
 # ----------------------------------------------------------------------- run
@@ -370,6 +480,16 @@ def run_plan(plan: BuildPlan, emit: Emit, jobs: int = 0, verbose: bool = False,
             emit("error", e)
             result.diagnostics.append(Diagnostic("error", e))
         return result
+    try:
+        root = Path(plan.project.directory).resolve(strict=True)
+        if Path(plan.project.output_dir(plan.target)).absolute().is_relative_to(root):
+            _record_artifacts(plan)
+        else:
+            emit("info", "External build output is user-managed; Clean/Rebuild will refuse to delete it.")
+    except (ValueError, OSError) as exc:
+        result.diagnostics.append(Diagnostic("error", str(exc)))
+        emit("error", str(exc))
+        return result
     if plan.up_to_date:
         emit("info", f"{len(plan.up_to_date)} file(s) up to date")
 
@@ -441,7 +561,11 @@ def build(project: Project, tc: Toolchain, emit: Emit, target_name: str | None =
           token: CancelToken | None = None) -> BuildResult:
     """Plan + run in one call (convenience for the CLI)."""
     if rebuild:
-        clean(project, target_name)
+        try:
+            clean(project, target_name)
+        except (ValueError, OSError) as exc:
+            emit("error", str(exc))
+            return BuildResult(False, diagnostics=[Diagnostic("error", str(exc))])
     plan = plan_build(project, tc, target_name, rebuild=rebuild)
     if plan.nothing_to_do and not plan.errors:
         emit("info", "Everything is up to date.")
@@ -486,6 +610,7 @@ def generate_makefile(project: Project, tc: Toolchain, target_name: str | None =
         "CXX      := $(PREFIX)g++",
         "OBJCOPY  := $(PREFIX)objcopy",
         "SIZE     := $(PREFIX)size",
+        "PYTHON   ?= python3",
         "",
         f"OUT      := {rel(project.output_dir(target))}",
         f"NAME     := {os.path.basename(project.output_base(target))}",
@@ -532,7 +657,8 @@ def generate_makefile(project: Project, tc: Toolchain, target_name: str | None =
         "",
         *rules,
         "clean:",
-        "\trm -rf $(OUT)",
+        f"\t$(PYTHON) -m forgem build {shlex.quote(rel(project.path))} "
+        f"--target {shlex.quote(target.name)} --clean",
         "",
         "-include $(OBJS:.o=.d)",
         "",

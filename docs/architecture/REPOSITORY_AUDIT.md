@@ -48,7 +48,7 @@ Checked by grep at audit time: no module outside `forgem.ui` imports `PySide6` o
 | Build | `core/builder.py`, `core/diagnostics.py`, `ui/panels.py` | Verified | real-tool: `test_build`, `test_real_toolchain`, `test_stress` | No Meson/CMake project import |
 | Project check | `core/checker.py` | Verified | real-tool and sim: `test_checker`, `test_real_simulation` | — |
 | Toolchain discovery | `core/toolchain.py` | Verified | unit and real-tool across 8 test files | — |
-| Tool registry and Tool Manager | `core/tools.py`, `ui/tool_manager.py` | Under-tested | unit: `test_tool_manager` (state machine, safe extraction, ownership); visual | APT through `pkexec` not run end-to-end; Renode downloads have no pinned checksum |
+| Tool registry and Tool Manager | `core/tools.py`, `ui/tool_manager.py` | Under-tested | unit: `test_tool_manager` (state machine, safe extraction, ownership); visual | APT through `pkexec` not run end-to-end; Renode downloads had no pinned checksum at the time of this audit (resolved 2026-12-02, see the table below) |
 | Flash programming | `core/flasher.py` | Under-tested | unit: `test_flasher` (command lines) | Hardware-dependent: never run against a probe here |
 | GDB/MI debugger | `debug/mi_parser.py`, `debug/gdb_controller.py`, `ui/debug_session.py` | Verified | unit: `test_mi_parser`, `test_gdb_controller`; sim: `test_real_simulation`, `test_debugger_variables` | Hardware probes unverified |
 | Breakpoints | `debug/breakpoints.py`, `ui/breakpoint_manager.py`, `ui/breakpoint_panel.py` | Verified | unit: `test_breakpoints`; sim: `test_breakpoints_real` | Hardware breakpoint limits only as GDB reports them |

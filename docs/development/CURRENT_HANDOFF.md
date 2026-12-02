@@ -1,0 +1,86 @@
+# Current engineering handoff
+
+Last updated: 2 December 2026, end of **Phase 01 — Foundation recovery, safety, CI and persistent
+progress**. This record and the queue are the source of truth, not conversation memory. Phase 02
+needs a new directive.
+
+## Repository state
+
+- Git and application root: `app/`. Base revision: `0ba6ad286e9943fd97281c20b5774db482c89e44`.
+- Phase 01 is committed on `main` as the implementation commit that follows `0ba6ad2`
+  (commit and push authorized on 2 December 2026). Hosted CI evidence is recorded in a
+  separate, later evidence commit, never in the commit it tests.
+- The tested tree is bound to its results by the SHA-256 manifest
+  `.forgem/development/evidence/phase01/manifest.json` (32 files, hashed from the staged blobs).
+  A `CURRENT` verification goes stale as soon as one of its listed files changes;
+  `scripts/task_queue.py check` reports it.
+- Left uncommitted on purpose: the user's `/audit/` exclusion line in `mkdocs.yml` and the
+  untracked `docs/audit/` (the dated recovery audit; do not rerun its `finalize_inventory.py`).
+  The three audit files the registry cites are committed as verbatim copies under
+  `.forgem/development/evidence/audit-20261202/`.
+
+## Phase 01 outcome
+
+| Task | Status | What changed |
+|---|---|---|
+| FND-01 CMSIS-Pack destinations | VERIFIED (local) | `forgem/packs/cmsis_pack.py`, new `forgem/core/paths.py`, atomic `save_user_devices` in `forgem/core/devices.py` |
+| FND-07 Clean and Rebuild | VERIFIED (local) | `forgem/core/builder.py` artifact record, `forgem/cli.py`, GUI Clean on a worker in `forgem/ui/main_window.py` |
+| FND-02 Windows import of isolation | TESTED | `forgem/engines/isolate.py` lazy `fcntl`, explicit non-Linux refusal |
+| FND-03 Orphan helper cleanup | VERIFIED (Linux) | `forgem/engines/session.py` held leader identity and group cleanup, new `forgem/engines/windows_job.py` |
+| TRK-01 Task registry | VERIFIED (re-verified) | `scripts/task_queue.py` validation of dependencies, evidence, verification freshness, requirement, phase and capability maps |
+| USER-08 Hosted CI matrix | IMPLEMENTED | Waits for a hosted run on the matching revision |
+
+Registry: 82 tasks, 22 execution phases, `VISION-*` requirement traceability and 25 pinned
+Renode capability-to-task mappings. New tasks: FND-01/02/03/07, CORE-02, IDE-02, QEMU-02, SIM-01,
+SERIAL-01, TRACE-02, VER-02, HDL-02, EL-02, NET-02, PHY-02, EXT-02, UX-04, SEC-03.
+
+Corrected stale claims (history kept, dated): CI "Verified" in `product-capabilities.md`, USER-08,
+the Renode matrix Task column (shifted numbering), the Renode checksum note in
+`architecture/REPOSITORY_AUDIT.md`, ADR 0002 (process ownership amendment), threat-model
+boundaries 8, 13 and 14 and the "Not covered yet" list, and known issues.
+
+New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
+`.forgem/development/evidence/phase01/`.
+
+## Test evidence (this working tree, Debian 13, Python 3.13.5)
+
+| Check | Result | Log |
+|---|---|---|
+| Full suite on the exported commit tree (`git checkout-index`, no `docs/audit/`) | 1047 collected: 1039 passed, 8 skipped, 0 failed, 485.21 s | `evidence/phase01/pytest-commit-tree.txt` |
+| The 7 docs-site skips re-run with the offline site built in that tree | 20 passed | `evidence/phase01/pytest-commit-tree-docs.txt` |
+| Full suite in the working tree before the final validator edit | 1046 collected: 1045 passed, 1 skipped, 0 failed | `evidence/phase01/pytest-full-worktree-run2.txt` |
+| First full run of this phase | 7 failed: six real FreeRTOS Renode/QEMU runs refused a user-linked pack store; one Help icon missing. Both fixed, then re-run above | `evidence/phase01/pytest-full-run1-failed.txt` |
+| Real engines (`test_real_simulation`, `test_breakpoints_real`, `test_network_exposure`, `test_real_toolchain`) | 33 passed with Renode 1.17.1, QEMU 9.2.4, Arm GCC 14.2.1, GDB 16.3 | included in the full suite |
+| Before the fixes | Foundation regressions failed 53 of 54; corrected orphan reproduction failed 2 (early exit, crash) | `evidence/phase01/before-fix-*.txt` |
+| `verify_help.py` under Xvfb | 404 checks, 0 failures | `evidence/phase01/verify-help.txt` |
+| Strict docs, UI contracts, `git diff --check`, command reference | Pass (command reference differed only by its generated date); repeated on the exported commit tree | `evidence/phase01/checks.txt`, `evidence/phase01/checks-commit-tree.txt` |
+| `python3 scripts/task_queue.py check` | 82 tasks valid; roadmap current | — |
+
+Evidence paths are relative to `.forgem/development/`. **Hosted CI results are recorded only after the run on the pushed commit finishes.** The audit's
+952-test result is historical and belongs to `0ba6ad2`.
+
+## Pending hosted verification
+
+1. Commit and push are authorized and done for the implementation commit.
+2. Open GitHub Actions `ci.yml` for that exact commit and wait for every job.
+3. If both Windows jobs and all others pass, record the run ID in USER-08 and FND-02, set FND-02 to
+   VERIFIED and USER-08 to VERIFIED with a run bound to the commit (`identity_kind: commit`), then
+   `python3 scripts/task_queue.py render` and `check`.
+4. If a job fails, read its log, reproduce locally, fix the cause; never delete or skip the test.
+
+## Known limitations
+
+- Hostile same-user filesystem races during pack install or Clean are not defended (SEC-03).
+- Output folders outside the project build but are never cleaned automatically; older outputs
+  without an artifact record are reported, not deleted.
+- The Windows Job Object path and Windows path validation run only as emulation on Linux.
+- macOS 3.10 CI was cancelled on the audited HEAD; macOS also waits for the hosted run.
+- The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
+  `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
+
+## Next task
+
+Highest-priority unblocked work after the hosted run: **ENG-01**, engine adapter framework and unified
+session lifecycle (Phase 02), starting with moving `ui/debug_session.py` onto `SimulationSession` and
+removing the GUI-thread wait. Run `python3 scripts/task_queue.py next 02` to see Phase 02 in order.
+No user decision is pending other than commit/push authorization.

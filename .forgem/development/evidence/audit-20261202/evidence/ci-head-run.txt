@@ -1,0 +1,11 @@
+COMMAND: gh run list -L 6; gh run view 46865989513 --json headSha,jobs; gh run view 46865989513 --log-failed (filtered)
+RUN 46865989513 headSha=0ba6ad286e9943fd97281c20b5774db482c89e44 (HEAD)
+Jobs: docs success; ubuntu 3.10 success; ubuntu 3.12 success; macos 3.12 success; macos 3.10 cancelled; windows 3.10 failure; windows 3.12 failure
+    def test_isolated_renode_plan_relays_its_ports_on_loopback(fake_renode, tmp_path):
+1 failed, 875 passed, 76 skipped in 748.41s (0:12:28)
+1 failed, 875 passed, 76 skipped in 805.79s (0:13:25)
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ test_isolated_renode_plan_relays_its_ports_on_loopback ____________
+fake_renode = 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_isolated_renode_plan_rela0\\renode\\renode'
+forgem\engines\isolate.py:27: ModuleNotFoundError
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_isolated_renode_plan_rela0')

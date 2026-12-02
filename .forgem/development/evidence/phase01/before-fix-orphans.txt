@@ -1,0 +1,16 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_disposal_kills_helpers_after_leader_exit[early-exit] ___________
+tests/test_foundation_safety.py:222: in test_disposal_kills_helpers_after_leader_exit
+    assert not running, f"helpers still executing: {running}"
+E   AssertionError: helpers still executing: [3683278, 3683279]
+E   assert not [3683278, 3683279]
+_____________ test_disposal_kills_helpers_after_leader_exit[crash] _____________
+tests/test_foundation_safety.py:222: in test_disposal_kills_helpers_after_leader_exit
+    assert not running, f"helpers still executing: {running}"
+E   AssertionError: helpers still executing: [3683586, 3683587]
+E   assert not [3683586, 3683587]
+=========================== short test summary info ============================
+FAILED tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit]
+FAILED tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[crash]
+2 failed, 1 passed, 51 deselected in 10.69s

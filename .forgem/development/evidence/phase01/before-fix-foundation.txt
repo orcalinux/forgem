@@ -1,0 +1,396 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF                   [100%]
+=================================== FAILURES ===================================
+____________ test_pack_identity_is_a_portable_component[..-vendor] _____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_pack_identity_is_a_portable_component[..-name] ______________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____________ test_pack_identity_is_a_portable_component[..-version] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_pack_identity_is_a_portable_component[../outside-vendor] _________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:240: in install_pack
+    save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
+forgem/core/devices.py:172: in save_user_devices
+    with open(path, "w", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_pack_identity_is_a_portab3/forgem-config/devices/pack_../outside.SafePack.json'
+_________ test_pack_identity_is_a_portable_component[../outside-name] __________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:240: in install_pack
+    save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
+forgem/core/devices.py:172: in save_user_devices
+    with open(path, "w", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_pack_identity_is_a_portab4/forgem-config/devices/pack_SafeVendor.../outside.json'
+________ test_pack_identity_is_a_portable_component[../outside-version] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[/absolute-vendor] _________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:236: in install_pack
+    os.makedirs(dest, exist_ok=True)
+<frozen os>:218: in makedirs
+    ???
+<frozen os>:218: in makedirs
+    ???
+<frozen os>:228: in makedirs
+    ???
+E   PermissionError: [Errno 13] Permission denied: '/absolute'
+__________ test_pack_identity_is_a_portable_component[/absolute-name] __________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:236: in install_pack
+    os.makedirs(dest, exist_ok=True)
+<frozen os>:218: in makedirs
+    ???
+<frozen os>:228: in makedirs
+    ???
+E   PermissionError: [Errno 13] Permission denied: '/absolute'
+________ test_pack_identity_is_a_portable_component[/absolute-version] _________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:236: in install_pack
+    os.makedirs(dest, exist_ok=True)
+<frozen os>:228: in makedirs
+    ???
+E   PermissionError: [Errno 13] Permission denied: '/absolute'
+________ test_pack_identity_is_a_portable_component[..\\outside-vendor] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[..\\outside-name] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______ test_pack_identity_is_a_portable_component[..\\outside-version] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_pack_identity_is_a_portable_component[C:\\outside-vendor] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[C:\\outside-name] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______ test_pack_identity_is_a_portable_component[C:\\outside-version] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_pack_identity_is_a_portable_component[C:relative-vendor] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[C:relative-name] __________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_pack_identity_is_a_portable_component[C:relative-version] ________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____ test_pack_identity_is_a_portable_component[\\\\server\\share-vendor] _____
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+______ test_pack_identity_is_a_portable_component[\\\\server\\share-name] ______
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____ test_pack_identity_is_a_portable_component[\\\\server\\share-version] _____
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[bad/name-vendor] __________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:240: in install_pack
+    save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
+forgem/core/devices.py:172: in save_user_devices
+    with open(path, "w", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_pack_identity_is_a_portab21/forgem-config/devices/pack_bad/name.SafePack.json'
+__________ test_pack_identity_is_a_portable_component[bad/name-name] ___________
+tests/test_foundation_safety.py:44: in test_pack_identity_is_a_portable_component
+    cmsis_pack.install_pack(pack_file(tmp_path, **{field: value}))
+forgem/packs/cmsis_pack.py:240: in install_pack
+    save_user_devices(f"pack_{info.vendor}.{info.name}", info.devices)
+forgem/core/devices.py:172: in save_user_devices
+    with open(path, "w", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_pack_identity_is_a_portab22/forgem-config/devices/pack_SafeVendor.bad/name.json'
+_________ test_pack_identity_is_a_portable_component[bad/name-version] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_pack_identity_is_a_portable_component[bad\\name-vendor] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+__________ test_pack_identity_is_a_portable_component[bad\\name-name] __________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_pack_identity_is_a_portable_component[bad\\name-version] _________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____________ test_pack_identity_is_a_portable_component[CON-vendor] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_pack_identity_is_a_portable_component[CON-name] _____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___________ test_pack_identity_is_a_portable_component[CON-version] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___________ test_pack_identity_is_a_portable_component[name.-vendor] ___________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____________ test_pack_identity_is_a_portable_component[name.-name] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+__________ test_pack_identity_is_a_portable_component[name.-version] ___________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____________ test_pack_identity_is_a_portable_component[a:b-vendor] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_pack_identity_is_a_portable_component[a:b-name] _____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___________ test_pack_identity_is_a_portable_component[a:b-version] ____________
+tests/test_foundation_safety.py:43: in test_pack_identity_is_a_portable_component
+    with pytest.raises(ValueError, match="unsafe|invalid"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____ test_pack_reinstall_preserves_old_installation_on_extraction_failure _____
+tests/test_foundation_safety.py:56: in test_pack_reinstall_preserves_old_installation_on_extraction_failure
+    assert (destination / "payload.txt").read_text() == "previous"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:539: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_pack_reinstall_preserves_0/forgem-config/packs/SafeVendor/SafePack/1.0/payload.txt'
+____________ test_pack_reinstall_and_registration_failure_roll_back ____________
+tests/test_foundation_safety.py:74: in test_pack_reinstall_and_registration_failure_roll_back
+    assert (destination / "payload.txt").read_text() == "preserve"
+E   AssertionError: assert 'new' == 'preserve'
+E     
+E     - preserve
+E     + new
+_________________ test_pack_refuses_linked_destinations[root] __________________
+tests/test_foundation_safety.py:95: in test_pack_refuses_linked_destinations
+    with pytest.raises(ValueError, match="link|unsafe"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________________ test_pack_refuses_linked_destinations[vendor] _________________
+tests/test_foundation_safety.py:95: in test_pack_refuses_linked_destinations
+    with pytest.raises(ValueError, match="link|unsafe"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________________ test_pack_refuses_linked_destinations[version] ________________
+tests/test_foundation_safety.py:96: in test_pack_refuses_linked_destinations
+    cmsis_pack.install_pack(pack_file(tmp_path))
+forgem/packs/cmsis_pack.py:235: in install_pack
+    shutil.rmtree(dest)
+/usr/lib/python3.13/shutil.py:763: in rmtree
+    _rmtree_safe_fd(stack, onexc)
+/usr/lib/python3.13/shutil.py:707: in _rmtree_safe_fd
+    onexc(func, path, err)
+/usr/lib/python3.13/shutil.py:676: in _rmtree_safe_fd
+    raise OSError("Cannot call rmtree on a symbolic link")
+E   OSError: [Errno None] None: '/tmp/pytest-of-<user>/pytest-664/test_pack_refuses_linked_desti2/forgem-config/packs/SafeVendor/SafePack/1.0'
+______________ test_pack_will_not_replace_an_unmanaged_directory _______________
+tests/test_foundation_safety.py:105: in test_pack_will_not_replace_an_unmanaged_directory
+    with pytest.raises(ValueError, match="managed|ownership"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________________ test_clean_owns_only_generated_files[Debug] __________________
+tests/test_foundation_safety.py:120: in test_clean_owns_only_generated_files
+    assert marker.read_text() == "user file"
+           ^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:539: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_clean_owns_only_generated0/project/build/Debug/keep.txt'
+________________ test_clean_owns_only_generated_files[Release] _________________
+tests/test_foundation_safety.py:120: in test_clean_owns_only_generated_files
+    assert marker.read_text() == "user file"
+           ^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:548: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:539: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-<user>/pytest-664/test_clean_owns_only_generated1/project/build/Release/keep.txt'
+_________ test_clean_refuses_unowned_or_escaping_outputs[intermediate] _________
+tests/test_foundation_safety.py:144: in test_clean_refuses_unowned_or_escaping_outputs
+    with pytest.raises((ValueError, OSError), match="clean|output|link|managed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (ValueError, OSError)
+____________ test_clean_refuses_unowned_or_escaping_outputs[parent] ____________
+tests/test_foundation_safety.py:144: in test_clean_refuses_unowned_or_escaping_outputs
+    with pytest.raises((ValueError, OSError), match="clean|output|link|managed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (ValueError, OSError)
+___________ test_clean_refuses_unowned_or_escaping_outputs[absolute] ___________
+tests/test_foundation_safety.py:144: in test_clean_refuses_unowned_or_escaping_outputs
+    with pytest.raises((ValueError, OSError), match="clean|output|link|managed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (ValueError, OSError)
+____________ test_clean_refuses_unowned_or_escaping_outputs[source] ____________
+tests/test_foundation_safety.py:144: in test_clean_refuses_unowned_or_escaping_outputs
+    with pytest.raises((ValueError, OSError), match="clean|output|link|managed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (ValueError, OSError)
+____________ test_custom_owned_output_and_cleanup_permission_error _____________
+tests/test_foundation_safety.py:164: in test_custom_owned_output_and_cleanup_permission_error
+    with pytest.raises(OSError, match="permission"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+_________________ test_isolation_module_imports_without_fcntl __________________
+tests/test_foundation_safety.py:181: in test_isolation_module_imports_without_fcntl
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:1026: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+forgem/engines/isolate.py:27: in <module>
+    import fcntl
+tests/test_foundation_safety.py:175: in without_fcntl
+    raise ModuleNotFoundError("No module named 'fcntl'")
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ test_disposal_kills_helpers_after_leader_exit[early-exit] ___________
+tests/test_foundation_safety.py:201: in test_disposal_kills_helpers_after_leader_exit
+    port = ports.free_port()
+           ^^^^^^^^^^^^^^^
+E   AttributeError: module 'forgem.engines.ports' has no attribute 'free_port'
+_____________ test_disposal_kills_helpers_after_leader_exit[crash] _____________
+tests/test_foundation_safety.py:201: in test_disposal_kills_helpers_after_leader_exit
+    port = ports.free_port()
+           ^^^^^^^^^^^^^^^
+E   AttributeError: module 'forgem.engines.ports' has no attribute 'free_port'
+____________ test_disposal_kills_helpers_after_leader_exit[cancel] _____________
+tests/test_foundation_safety.py:201: in test_disposal_kills_helpers_after_leader_exit
+    port = ports.free_port()
+           ^^^^^^^^^^^^^^^
+E   AttributeError: module 'forgem.engines.ports' has no attribute 'free_port'
+=========================== short test summary info ============================
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[../outside-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[../outside-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[../outside-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[/absolute-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[/absolute-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[/absolute-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..\\outside-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..\\outside-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[..\\outside-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:\\outside-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:\\outside-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:\\outside-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:relative-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:relative-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[C:relative-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[\\\\server\\share-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[\\\\server\\share-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[\\\\server\\share-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad/name-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad/name-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad/name-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad\\name-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad\\name-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[bad\\name-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[CON-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[CON-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[CON-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[name.-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[name.-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[name.-version]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[a:b-vendor]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[a:b-name]
+FAILED tests/test_foundation_safety.py::test_pack_identity_is_a_portable_component[a:b-version]
+FAILED tests/test_foundation_safety.py::test_pack_reinstall_preserves_old_installation_on_extraction_failure
+FAILED tests/test_foundation_safety.py::test_pack_reinstall_and_registration_failure_roll_back
+FAILED tests/test_foundation_safety.py::test_pack_refuses_linked_destinations[root]
+FAILED tests/test_foundation_safety.py::test_pack_refuses_linked_destinations[vendor]
+FAILED tests/test_foundation_safety.py::test_pack_refuses_linked_destinations[version]
+FAILED tests/test_foundation_safety.py::test_pack_will_not_replace_an_unmanaged_directory
+FAILED tests/test_foundation_safety.py::test_clean_owns_only_generated_files[Debug]
+FAILED tests/test_foundation_safety.py::test_clean_owns_only_generated_files[Release]
+FAILED tests/test_foundation_safety.py::test_clean_refuses_unowned_or_escaping_outputs[intermediate]
+FAILED tests/test_foundation_safety.py::test_clean_refuses_unowned_or_escaping_outputs[parent]
+FAILED tests/test_foundation_safety.py::test_clean_refuses_unowned_or_escaping_outputs[absolute]
+FAILED tests/test_foundation_safety.py::test_clean_refuses_unowned_or_escaping_outputs[source]
+FAILED tests/test_foundation_safety.py::test_custom_owned_output_and_cleanup_permission_error
+FAILED tests/test_foundation_safety.py::test_isolation_module_imports_without_fcntl
+FAILED tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit]
+FAILED tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[crash]
+FAILED tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[cancel]
+53 failed, 1 passed in 1.45s

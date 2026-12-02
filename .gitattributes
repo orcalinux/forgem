@@ -1,0 +1,2 @@
+# Raw tool output kept verbatim as acceptance evidence (pytest pads some lines with spaces).
+.forgem/development/evidence/**/*.txt -whitespace

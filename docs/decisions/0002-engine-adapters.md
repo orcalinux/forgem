@@ -31,6 +31,12 @@ code in place.
   for the GDB server with a timeout, notices exits (including an exit while a helper
   keeps the output pipe open), applies a wall-clock limit, and on dispose stops the
   group (SIGTERM, then SIGKILL). It also releases its ports and deletes a work folder the plan owns.
+  *Amended 2026-12-02 (FND-03):* the recovery audit showed that once the leader had
+  exited, dispose skipped the group and a helper survived. On POSIX the session now
+  keeps the exited leader unreaped (`waitid` with `WNOWAIT`) so the group ID stays
+  reserved, signals the whole group regardless of the leader's state, and only then
+  reaps it. On Windows a kill-on-close Job Object owns the engine and its helpers.
+  `isolate.py` imports `fcntl` lazily so the package imports on Windows (FND-02).
 * Ports a session holds are reserved in-process (`forgem.engines.ports`), so two
   sessions never receive the same free port.
 

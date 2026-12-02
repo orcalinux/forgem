@@ -168,10 +168,27 @@ def load_user_devices() -> dict[str, Device]:
 
 
 def save_user_devices(file_stem: str, devices: list[Device]) -> str:
-    path = os.path.join(user_devices_dir(), f"{file_stem}.json")
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump([d.to_dict() for d in devices], fh, indent=1)
-    return path
+    import tempfile
+    from pathlib import Path
+
+    from forgem.core.paths import confined_path, portable_component
+
+    root = Path(config_dir()).resolve(strict=True)
+    directory = confined_path(root, root / "devices")
+    directory.mkdir(exist_ok=True)
+    path = confined_path(root, directory / f"{portable_component(file_stem)}.json")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                         delete=False) as output:
+            temporary = output.name
+            json.dump([device.to_dict() for device in devices], output, indent=1)
+        confined_path(root, path)
+        os.replace(temporary, path)
+    finally:
+        if temporary and os.path.exists(temporary):
+            os.unlink(temporary)
+    return str(path)
 
 
 def all_devices() -> dict[str, Device]:

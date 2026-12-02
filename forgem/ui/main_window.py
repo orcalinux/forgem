@@ -57,12 +57,22 @@ class BuildWorker(QThread):
     line = Signal(str, str)        # kind, text
     finishedBuild = Signal(object)  # BuildResult
 
-    def __init__(self, project: Project, tc: Toolchain, rebuild: bool, jobs: int, parent=None) -> None:
+    def __init__(self, project: Project, tc: Toolchain, rebuild: bool, jobs: int, parent=None,
+                 clean_only: bool = False) -> None:
         super().__init__(parent)
         self.project, self.tc, self.rebuild, self.jobs = project, tc, rebuild, jobs
         self.token = builder.CancelToken()
+        self.clean_only = clean_only
+        self.clean_error = ""
+        self.cleaned = []
 
     def run(self) -> None:
+        if self.clean_only:
+            try:
+                self.cleaned = builder.clean(self.project)
+            except (OSError, ValueError) as exc:
+                self.clean_error = str(exc)
+            return
         result = builder.build(self.project, self.tc, lambda k, t: self.line.emit(k, t),
                                rebuild=self.rebuild, jobs=self.jobs, token=self.token)
         self.finishedBuild.emit(result)
@@ -976,7 +986,7 @@ class MainWindow(QMainWindow):
         debugging = self.session is not None
         for a in self.project_actions:
             a.setEnabled(has and not building and not flashing)
-        self.a_stop_build.setEnabled(building)
+        self.a_stop_build.setEnabled(building and not self.build_worker.clean_only)
         self.a_debug.setEnabled(has and not building and not flashing)
         self.a_debug.setText("Stop &Debugging" if debugging else "Start &Debugging")
         self.a_debug.setIcon(icon("stop" if debugging else "debug"))
@@ -1558,13 +1568,26 @@ class MainWindow(QMainWindow):
             self.build_worker.token.cancel()
 
     def clean(self) -> None:
-        if not self.project:
+        if not self.project or self.build_worker:
             return
-        removed = builder.clean(self.project)
         self.build_panel.start("Clean", self.project.directory)
-        self.build_panel.append("info", "Removed " + (", ".join(removed) if removed else "nothing (already clean)"))
-        self.build_panel.set_summary("Build output removed", True)
+        self.build_worker = BuildWorker(self.project, self.tc, False, 1, self, clean_only=True)
+        self.build_worker.finished.connect(self._clean_finished)
+        self.build_worker.start()
+        self._update_actions()
         self.docks["build"].raise_()
+
+    def _clean_finished(self) -> None:
+        worker, self.build_worker = self.build_worker, None
+        if worker.clean_error:
+            self.build_panel.append("error", worker.clean_error)
+            self.build_panel.set_summary("Clean failed — see the diagnostic above", False)
+        else:
+            self.build_panel.append("info", "Removed generated files in " + ", ".join(worker.cleaned)
+                                    if worker.cleaned else "Nothing to remove (already clean)")
+            self.build_panel.set_summary("Generated build artifacts cleaned", True)
+        worker.deleteLater()
+        self._update_actions()
 
     # ================================================================ flash
     def download(self) -> None:
@@ -2040,6 +2063,10 @@ class MainWindow(QMainWindow):
 
     # =========================================================== lifecycle
     def closeEvent(self, event) -> None:  # noqa: N802
+        if self.build_worker is not None and self.build_worker.clean_only:
+            self.statusBar().showMessage("Clean is finishing. Close the window after it completes.", 5000)
+            event.ignore()
+            return
         transient.dismiss_all("window closed")
         # Ask about unsaved files first: Cancel must leave everything running as it was.
         if self.project:

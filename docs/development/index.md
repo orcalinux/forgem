@@ -3,6 +3,8 @@
 Keep engineering logic separate from presentation. User workflows are documented
 in the [User guide](../user-guide/index.md); internal contracts belong here.
 
+- [Product vision](PRODUCT_VISION.md): the long-term scope of the Open Embedded Systems Engineering Platform, traced to queue tasks. Scope, not a claim of current support.
+- [Current handoff](CURRENT_HANDOFF.md): where the last work session stopped and the next task. Read it before resuming.
 - [Capability matrix](product-capabilities.md): what is verified, partial, missing or hardware-dependent.
 - [Known issues](known-issues.md): open gaps a user can meet today, with workarounds.
 - [Repository audit](../architecture/REPOSITORY_AUDIT.md): every subsystem classified with code and test evidence, technical debt.

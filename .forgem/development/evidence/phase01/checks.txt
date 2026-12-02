@@ -1,0 +1,14 @@
+$ NO_MKDOCS_2_WARNING=1 .venv-docs/bin/python -m mkdocs build --strict -d <scratch>
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <scratch>/site
+INFO    -  Documentation built in 1.29 seconds
+EXIT 0
+$ .venv/bin/python scripts/check_ui_contracts.py
+UI contracts: no unreviewed patterns; module inventory is complete.
+EXIT 0
+$ git diff --check
+EXIT 0
+$ .venv/bin/python scripts/gen_commands_doc.py && git diff --exit-code docs/reference
+wrote <repo>/docs/reference/commands.md: 135 commands
+EXIT 0
+Result: only the 'Generated ... on <date>' line differed (December 1 -> December 2); command list unchanged. File restored to the committed version.

@@ -7,10 +7,11 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 
 | Status | Tasks |
 |---|---|
-| DISCOVERED | 32 |
-| IMPLEMENTING | 11 |
-| IMPLEMENTED | 2 |
-| VERIFIED | 19 |
+| DISCOVERED | 46 |
+| IMPLEMENTING | 12 |
+| IMPLEMENTED | 3 |
+| TESTED | 1 |
+| VERIFIED | 20 |
 
 ## Rules
 
@@ -18,11 +19,41 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - Never push without explicit authorization
 - Update this file and regenerate MASTER_ROADMAP.md in the same change as the work
 
+## Execution phases
+
+Quality, security, documentation and licensing apply in every phase.
+
+- **01** — Foundation recovery, safety, CI and persistent progress
+- **02** — Unified engine lifecycle and capability SDK
+- **03** — Renode session persistence and complete first vertical slice
+- **04** — Unified event and trace infrastructure
+- **05** — Advanced QEMU integration
+- **06** — Full Renode Engineering Studio
+- **07** — Event-based RTOS Trace Studio
+- **08** — Waveform Studio
+- **09** — Logic Analyzer and protocol decoding
+- **10** — Virtual Hardware Lab
+- **11** — Oscilloscope and virtual instruments
+- **12** — Firmware Verification Studio
+- **13** — Verilator and HDL co-simulation
+- **14** — Electronics and SPICE Lab
+- **15** — Additional simulation engines
+- **16** — Advanced IDE, LSP and debugger
+- **17** — Network and multi-device simulation
+- **18** — Physical hardware and HIL
+- **19** — Advanced package and engine manager
+- **20** — Extension SDK and optional feature packs
+- **21** — Studio navigation and product-wide UI/UX
+- **22** — Performance, security, licensing, packaging and release
+
 ## Open work
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
 | ID-01 | P0 | IMPLEMENTED | Product identity: Open Embedded Systems Engineering Platform | §1 | README, About, start page banner, CLI --help, pyproject, debian/control, forgem.desktop, mkdocs site_description, docs/index.md, docs/GUIDE.md, getting-started; offscreen start page 1100/760 px dark+light; 106 identity/UI/CLI/docs tests pass |
+| USER-08 | P0 | IMPLEMENTED | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join; GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC |
+| FND-02 | P0 | TESTED | Make Linux isolation imports safe on Windows without weakening isolation | Phase 01 C / audit FND-02 | Verification CURRENT (phase01-20261202); tests/test_foundation_safety.py::test_isolation_module_imports_without_fcntl, test_unavailable_isolation_starts_nothing; tests/test_network_exposure.py (real Renode 1.17.1, loopback only) in .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| CORE-02 | P1 | DISCOVERED | Shared project/workspace and session-artifact services | Phase 01 vision/core | Shared service work, not a project-format rewrite. |
 | EVT-01 | P1 | DISCOVERED | Unified event and trace infrastructure | §27 | — |
 | QEMU-01 | P1 | DISCOVERED | QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots | §8 | QEMU GDB debugging of modelled machines is already Verified (test_real_simulation.py). |
 | REN-04 | P1 | DISCOVERED | Renode execution control, virtual time, snapshots | §7.4 | — |
@@ -30,12 +61,17 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | REN-08 | P1 | DISCOVERED | Renode execution tracing, profiling and coverage | §7.8 | — |
 | VS-01 | P1 | DISCOVERED | Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts | §41 | — |
 | DBG-01 | P1 | IMPLEMENTING | Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps | §17 | — |
+| ENG-01 | P1 | IMPLEMENTING | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle) |
 | PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree; tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded); 2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1 |
 | QA-01 | P1 | IMPLEMENTING | Testing architecture and golden end-to-end workflows | §34 | — |
 | REN-01 | P1 | IMPLEMENTED | Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting) | §7.1 | Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. |
 | AUD-04 | P2 | DISCOVERED | Open-source ecosystem evaluation registry | §9, §37 | — |
 | DEV-01 | P2 | DISCOVERED | Device database and board packages with capability levels | §11 | — |
+| EXT-02 | P2 | DISCOVERED | Optional feature-pack manifests and Extension SDK lifecycle | Phase 01 vision/feature packs | Preserve the modular-monolith architecture. |
+| IDE-02 | P2 | DISCOVERED | Rust/LLVM/CMake-Ninja and DAP workflow evaluation and adapters | Phase 01 vision/development | No Rust, LLVM or DAP support claimed. |
 | PERF-02 | P2 | DISCOVERED | Performance budgets and benchmarks | §31 | — |
+| PHY-02 | P2 | DISCOVERED | Probe and physical instrument adapter coverage | Phase 01 vision/physical | Physical equipment required for acceptance; mocks cannot certify it. |
+| QEMU-02 | P2 | DISCOVERED | QEMU version-gated replay, plugins and broader system workflows | Phase 01 vision/QEMU | xPack plugin support remains unverified. |
 | REN-02 | P2 | DISCOVERED | Renode platform management and graphical platform editor | §7.2 | — |
 | REN-03 | P2 | DISCOVERED | Renode machines and firmware (multi-machine, multi-image, symbols) | §7.3 | — |
 | REN-06 | P2 | DISCOVERED | Renode peripheral modelling workspace | §7.6 | — |
@@ -45,8 +81,13 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | REN-12 | P2 | DISCOVERED | Renode HDL co-simulation with Verilator | §7.12 | — |
 | REN-13 | P2 | DISCOVERED | Renode external control interfaces | §7.13 | — |
 | RTOS-01 | P2 | DISCOVERED | RTOS Trace Studio (event-based timeline, kernel objects, metrics) | §16 | — |
+| SEC-03 | P2 | DISCOVERED | Dependency scanning, filesystem race hardening and distribution trust | Phase 01 vision/security | Phase 01 rejects static links and serializes in-process installs; hostile same-user races are outside its guarantee. |
+| SERIAL-01 | P2 | DISCOVERED | Serial monitor, plotter and signal-generator providers | Phase 01 vision/instruments | Existing UART output preserved; input/physical serial/plotter remain future work. |
+| TRACE-02 | P2 | DISCOVERED | Trace formats, RTOS instrumentation and physical collectors | Phase 01 vision/RTOS | Snapshots/sample shares are not event tracing. |
 | UX-01 | P2 | DISCOVERED | Application shell: studio switcher, workspace presets, distraction-free mode | §28.3-28.4 | — |
+| UX-04 | P2 | DISCOVERED | Retained recovery-audit UI/UX regression queue | Phase 01 I / recovery audit | docs/audit/UI_UX_AUDIT.md |
 | VER-01 | P2 | DISCOVERED | Verification Studio: test runners, coverage, scenarios, reports | §20 | — |
+| VER-02 | P2 | DISCOVERED | Framework runner, coverage and static-analysis adapters | Phase 01 vision/verification | Decompose each approved adapter before implementation. |
 | VHL-01 | P2 | DISCOVERED | Virtual Hardware Lab (board canvas, components bound to real models) | §12 | — |
 | VS-02 | P2 | DISCOVERED | Vertical slice 2: FreeRTOS event trace → timeline → validated metrics → export | §42 | — |
 | WAVE-01 | P2 | DISCOVERED | Waveform Studio (VCD/FST, streaming, level-of-detail) | §14 | — |
@@ -59,139 +100,216 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 | REL-01 | P2 | IMPLEMENTING | CI/CD: lint, types, security scan, AppImage/Flatpak evaluation | §35 | — |
 | UX-03 | P2 | IMPLEMENTING | Settings Center: workspace/project scopes, import/export, more categories | §28.8 | — |
 | EL-01 | P3 | DISCOVERED | Electronics Lab with ngspice | §23 | — |
+| EL-02 | P3 | DISCOVERED | Xyce, KiCad/Qucs-S interoperability and multi-domain research | Phase 01 vision/electronics | Installed ngspice is not an integrated Electronics Lab. |
 | EXT-01 | P3 | DISCOVERED | Extension and plugin SDK | §30 | — |
 | FI-01 | P3 | DISCOVERED | Fault injection and resilience testing | §21 | — |
+| HDL-02 | P3 | DISCOVERED | Additional HDL, synthesis and formal-verification adapters | Phase 01 vision/HDL | Optional candidates; no new engines in Phase 01. |
 | HW-01 | P3 | DISCOVERED | Hardware/software co-design studio (HDL projects, Verilator) | §22 | — |
 | INST-01 | P3 | DISCOVERED | Virtual oscilloscope and instrument framework | §15 | — |
 | NET-01 | P3 | DISCOVERED | Network and multi-device simulation lab | §24 | — |
+| NET-02 | P3 | DISCOVERED | Optional ns-3 and multi-domain network providers | Phase 01 vision/networking | Research before adapter selection. |
 | PERF-01 | P3 | DISCOVERED | Performance and profiling studio | §26 | — |
 | PHY-01 | P3 | DISCOVERED | Physical Hardware Lab and HIL | §25 | — |
+| SIM-01 | P3 | DISCOVERED | Optional additional simulation adapter research and focused examples | Phase 01 vision/engines | No optional engines installed/integrated during Phase 01. |
 | VS-03 | P3 | DISCOVERED | Vertical slice 3: Verilator RTL peripheral co-simulated with Renode | §43 | — |
 
 ## Closed
 
 | ID | Priority | Status | Task | Directive | Evidence / notes |
 |---|---|---|---|---|---|
-| AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
-| SEC-02 | P0 | VERIFIED | Renode GDB server and Monitor listen on all network interfaces | §32 | forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup; tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay); tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated; tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary); 2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process; 95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed |
-| TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | tests/test_task_queue.py; scripts/task_queue.py check |
-| USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
-| USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
-| USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
-| USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
-| USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
-| USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix); tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix); scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900; docs/screenshots/tab-lifecycle-2026-12-02/verification.md |
-| USER-07 | P0 | VERIFIED | Refresh GitHub README with screenshots of the current application | user 2026-12-02 | docs/screenshots/current/README.md (source revisions, capture commands, actual engine and sampling provenance); Six fresh production captures under Xvfb; README shows current debug view, light workspace, workflow launcher, Tool Manager and Preferences; Debug capture validated 185 real Renode observations before halting; every published image inspected |
-| USER-08 | P0 | VERIFIED | Fix repeated GitHub Actions failures and verify the full hosted matrix | user 2026-12-02 | GitHub run 46851955893: Windows Python 3.10 and 3.12 fail ownership_of('/usr/bin/openocd'); tests/test_tool_manager.py::test_system_ownership_normalizes_prefixes_and_keeps_directory_boundaries failed before the fix; GitHub run 46857067179: Windows also failed tests/test_trust.py::test_folder_check_asks_once_for_all_untrusted_projects because the test hard-coded '/' while the prompt correctly shows native paths; the test now builds expected paths with os.path.join; GitHub run 46860065323 on 2db0b1e: all 7 jobs succeeded (ubuntu/macos/windows x Python 3.10/3.12 and offline docs); 873-904 passed per OS job, 41-72 skipped because hosted runners have no Renode, QEMU or Arm GCC |
-| ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
-| AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
-| AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
-| ENG-01 | P1 | VERIFIED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle) |
-| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
-| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | tests/test_real_simulation.py (real GDB against Renode) |
-| SEC-01 | P1 | VERIFIED | Threat model and workspace trust | §32 | docs/security/THREAT_MODEL.md; docs/decisions/0004-workspace-trust.md; tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions); docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb); tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses) |
-| UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
+| AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | Verification STALE (audit-20261202); docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
+| FND-01 | P0 | VERIFIED | Confine CMSIS-Pack destinations and preserve installations transactionally | Phase 01 A / audit FND-01 | Verification CURRENT (phase01-20261202); tests/test_foundation_safety.py::test_pack_*; against the original code the first version of this file failed 53 of 54 cases (.forgem/development/evidence/phase01/before-fix-foundation.txt); tests/test_foundation_safety.py::test_user_linked_pack_store_is_used_and_still_confined; Phase 01 commit tree: 1039 passed, 8 skipped (7 re-run and passed with the offline site built): .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| FND-03 | P0 | VERIFIED | Retain session process ownership after leader exit and clean orphan helpers | Phase 01 D / audit FND-03 | Verification CURRENT (phase01-20261202); tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit,crash] failed before the fix, helpers survived (.forgem/development/evidence/phase01/before-fix-orphans.txt); test_ready_timeout_cleans_the_whole_session, test_exited_leader_identity_is_held_until_cleanup; .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| FND-07 | P0 | VERIFIED | Confine Clean/Rebuild to recorded generated artifacts | Phase 01 B / audit FND-07 | Verification CURRENT (phase01-20261202); tests/test_foundation_safety.py::test_clean_* and test_rebuild_refuses_unsafe_cleanup_before_running_tools; tests/test_clean_ui.py (GUI refusal shown, window close deferred during Clean); .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| SEC-02 | P0 | VERIFIED | Renode GDB server and Monitor listen on all network interfaces | §32 | Verification STALE (audit-20261202); forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup; tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay); tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated; tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary); 2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process; 95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed |
+| TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | Verification CURRENT (phase01-20261202); tests/test_task_queue.py; scripts/task_queue.py check |
+| USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | Verification STALE (audit-20261202); tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
+| USER-02 | P0 | VERIFIED | Code folding in the source editor | user 2026-12-01 / §18 | Verification STALE (audit-20261202); tests/test_editor_folding.py; tests/test_gutter_graphs.py; offscreen renders in both themes, 2026-12-01 |
+| USER-03 | P0 | VERIFIED | Editor minimap | user 2026-12-01 / §18 | Verification STALE (audit-20261202); tests/test_editor_minimap.py; offscreen renders in both themes, 2026-12-01 |
+| USER-04 | P0 | VERIFIED | Multi-cursor editing | user 2026-12-01 / §18 | Verification STALE (audit-20261202); tests/test_editor_multicursor.py (11 pass); editor suites 113 pass; offscreen screenshots dark+light |
+| USER-05 | P0 | VERIFIED | Disassembly view | user 2026-12-01 / §17 | Verification STALE (audit-20261202); tests/test_disassembly.py (13 pass, incl. real GCC + GDB 16.3 + QEMU netduino2 end-to-end); offscreen dark/light screenshots; scripts/check_ui_contracts.py clean |
+| USER-06 | P0 | VERIFIED | Closed editor tab leaves its × close button visible | user 2026-12-02 | Verification STALE (audit-20261202); tests/test_ui_production.py::test_closing_tabs_never_leaves_a_ghost_close_button (fails before the fix); tests/test_ui_production.py::test_moving_tabs_keeps_close_controls_with_their_files (both directions failed before the follow-up fix); scripts/capture_ui.py tab-lifecycle: real IDE, private GCC build, edited and moved tab, close to zero; dark/light at 1440x900; docs/screenshots/tab-lifecycle-2026-12-02/verification.md |
+| USER-07 | P0 | VERIFIED | Refresh GitHub README with screenshots of the current application | user 2026-12-02 | Verification STALE (audit-20261202); docs/screenshots/current/README.md (source revisions, capture commands, actual engine and sampling provenance); Six fresh production captures under Xvfb; README shows current debug view, light workspace, workflow launcher, Tool Manager and Preferences; Debug capture validated 185 real Renode observations before halting; every published image inspected |
+| ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | Verification STALE (audit-20261202); docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
+| AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | Verification STALE (audit-20261202); docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
+| AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | Verification STALE (audit-20261202); docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
+| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | Verification STALE (audit-20261202); forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
+| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | Verification STALE (audit-20261202); tests/test_real_simulation.py (real GDB against Renode) |
+| SEC-01 | P1 | VERIFIED | Threat model and workspace trust | §32 | Verification STALE (audit-20261202); docs/security/THREAT_MODEL.md; docs/decisions/0004-workspace-trust.md; tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions); docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb); tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses) |
+| UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | Verification STALE (audit-20261202); tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
 
 ## Acceptance criteria
 
+### FND-01 — Confine CMSIS-Pack destinations and preserve installations transactionally
+
+- [x] Validate vendor/name/version and portable member paths before mutation
+- [x] Reject links/reparse points and unmanaged destinations; stage extraction and roll back replacement failures
+- [x] Temporary-resource regressions cover valid install/reinstall, malicious paths, extraction/registration failure and unrelated-file preservation
+
+Execution phase: 01
+
+### FND-07 — Confine Clean/Rebuild to recorded generated artifacts
+
+- [x] Reject traversal, intermediate/final links and unsafe/unowned cleanup before deletion
+- [x] Preserve sources/unrelated files; support managed internal custom output and document external output policy
+- [x] Regress Debug/Release/rebuild/repeat/missing/permission errors; GUI/CLI surface actionable failures
+
+Execution phase: 01
+
+### FND-02 — Make Linux isolation imports safe on Windows without weakening isolation
+
+- [ ] Import/plan on hosts without fcntl
+- [ ] Explicit unsupported isolation error starts no engine
+- [ ] Real Linux loopback/isolation tests pass; native hosted matrix is separately required by USER-08
+
+Execution phase: 01
+
+### FND-03 — Retain session process ownership after leader exit and clean orphan helpers
+
+- [x] Terminate actual sleeping helpers after normal/crashed/exited leader and repeated disposal
+- [x] Preserve unrelated processes; release ports/work folders after failure, timeout and cancellation
+- [x] Protect POSIX process identity until group cleanup; use native Windows ownership with explicit platform verification limits
+
+Execution phase: 01
+
 ### USER-07 — Refresh GitHub README with screenshots of the current application
 
-- [x] README uses fresh, inspected captures of the production UI in both themes
-- [x] Debugger screenshots show real firmware and engine data
-- [x] Record capture commands, source revision and screenshot provenance
+- [ ] README uses fresh, inspected captures of the production UI in both themes
+- [ ] Debugger screenshots show real firmware and engine data
+- [ ] Record capture commands, source revision and screenshot provenance
+
+Execution phase: 01
 
 ### USER-08 — Fix repeated GitHub Actions failures and verify the full hosted matrix
 
-- [x] Inspect actual failed job logs and fix their root causes
-- [x] Keep the OS/Python matrix and failing assertions enabled
-- [x] Latest pushed CI run succeeds, with skipped integration checks disclosed
+- [ ] Inspect actual failed job logs and fix their root causes
+- [ ] Keep the OS/Python matrix and failing assertions enabled
+- [ ] Latest pushed CI run succeeds, with skipped integration checks disclosed
+
+Dependencies: FND-02
+
+Execution phase: 01
 
 ### USER-01 — Documentation icons render as raw SVG code in cards and tables
 
-- [x] No generated page shows escaped markup outside code samples
-- [x] Home cards and User guide table show icons in real Chromium
+- [ ] No generated page shows escaped markup outside code samples
+- [ ] Home cards and User guide table show icons in real Chromium
+
+Execution phase: 21
 
 ### USER-02 — Code folding in the source editor
 
-- [x] Fold lane in the shared gutter
-- [x] Brace and #if regions fold and unfold
-- [x] Fold/Unfold/Fold All/Unfold All commands with shortcuts
-- [x] Execution line, search and go-to-line unfold hidden lines
-- [x] Folding never edits the document or undo history
-- [x] Tests on the production editor and a real render
+- [ ] Fold lane in the shared gutter
+- [ ] Brace and #if regions fold and unfold
+- [ ] Fold/Unfold/Fold All/Unfold All commands with shortcuts
+- [ ] Execution line, search and go-to-line unfold hidden lines
+- [ ] Folding never edits the document or undo history
+- [ ] Tests on the production editor and a real render
+
+Execution phase: 16
 
 ### USER-03 — Editor minimap
 
-- [x] Scaled document overview with syntax colours and visible-range indicator
-- [x] Click and drag scroll the editor
-- [x] Preference to show or hide it, applied live
-- [x] Repaint cost does not grow with file length; rebuilt off keystrokes on a debounce
-- [x] Tests and a real render
+- [ ] Scaled document overview with syntax colours and visible-range indicator
+- [ ] Click and drag scroll the editor
+- [ ] Preference to show or hide it, applied live
+- [ ] Repaint cost does not grow with file length; rebuilt off keystrokes on a debounce
+- [ ] Tests and a real render
+
+Execution phase: 16
 
 ### USER-04 — Multi-cursor editing
 
-- [x] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences
-- [x] Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret
-- [x] Escape returns to one caret
-- [x] All edits of one keystroke are one undo step
-- [x] Tests on the production editor
+- [ ] Alt+Click adds a caret, Ctrl+Alt+Up/Down adds carets on adjacent lines, Alt+J adds the next occurrence, Ctrl+Alt+Shift+J selects all occurrences
+- [ ] Typing, Backspace, Delete, Enter and arrow/Home/End act on every caret
+- [ ] Escape returns to one caret
+- [ ] All edits of one keystroke are one undo step
+- [ ] Tests on the production editor
+
+Execution phase: 16
 
 ### USER-05 — Disassembly view
 
-- [x] Disassembly panel around the PC from GDB/MI -data-disassemble (source+asm)
-- [x] Current instruction highlighted, follows every stop
-- [x] Instruction step (Step Into/Over Instruction) available while halted
-- [x] Honest states: no session, running, unavailable
-- [x] Real GDB against a simulator test
+- [ ] Disassembly panel around the PC from GDB/MI -data-disassemble (source+asm)
+- [ ] Current instruction highlighted, follows every stop
+- [ ] Instruction step (Step Into/Over Instruction) available while halted
+- [ ] Honest states: no session, running, unavailable
+- [ ] Real GDB against a simulator test
+
+Execution phase: 16
 
 ### USER-06 — Closed editor tab leaves its × close button visible
 
-- [x] Exactly one visible close button per visible open tab after any sequence of opening and closing tabs
-- [x] Moving a tab preserves its close control and modified marker; no controls remain when every file is closed
+- [ ] Exactly one visible close button per visible open tab after any sequence of opening and closing tabs
+- [ ] Moving a tab preserves its close control and modified marker; no controls remain when every file is closed
+
+Execution phase: 21
 
 ### ID-01 — Product identity: Open Embedded Systems Engineering Platform
 
 - [ ] README, About, start page, app metadata, Debian package, desktop entry, docs home and GitHub description use the new identity
 - [ ] No claim of an unimplemented studio
 
+Execution phase: 01
+
 ### AUD-01 — Repository audit (docs/architecture/REPOSITORY_AUDIT.md)
 
-- [x] Every subsystem classified with file and test evidence
-- [x] Technical debt, duplicates and placeholders listed
+- [ ] Every subsystem classified with file and test evidence
+- [ ] Technical debt, duplicates and placeholders listed
+
+Execution phase: 01
 
 ### AUD-02 — Renode capability matrix
 
-- [x] docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence
+- [ ] docs/capabilities/RENODE_CAPABILITY_MATRIX.md lists each documented capability with ForgeM status and evidence
+
+Execution phase: 01
 
 ### AUD-03 — QEMU capability matrix
 
-- [x] docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence
+- [ ] docs/capabilities/QEMU_CAPABILITY_MATRIX.md lists each capability with ForgeM status and evidence
+
+Execution phase: 01
 
 ### AUD-04 — Open-source ecosystem evaluation registry
 
 - [ ] docs/integrations/OPEN_SOURCE_ECOSYSTEM.md: website, repo, license, interface, decision for each candidate, sources verified
 
+Execution phase: 15
+
 ### TRK-01 — Persistent task registry and roadmap
 
 - [x] .forgem/development/tasks.json validated by scripts/task_queue.py
 - [x] docs/development/MASTER_ROADMAP.md generated and checked by a test
+- [x] Dependencies, requirement/capability mappings, evidence paths and verification metadata validated; stale evidence is explicit
+- [x] Current handoff and full product vision preserved; source fingerprints bind current acceptance to the tested working tree
+
+Execution phase: 01
 
 ### ARCH-01 — Modular platform architecture and decision records
 
-- [x] docs/decisions/ ADRs for the modular monolith, engine adapters and event model
-- [x] Dependency direction checked by a test
+- [ ] docs/decisions/ ADRs for the modular monolith, engine adapters and event model
+- [ ] Dependency direction checked by a test
+
+Execution phase: 02
 
 ### ENG-01 — Engine adapter framework (contracts, capabilities, registry, session state machine)
 
-- [x] Typed SimulationEngine protocol and granular capability interfaces
-- [x] Session states CREATED..DISPOSED with tested transitions
-- [x] Registry, port allocation, timeouts, process cleanup
-- [x] Contract tests every adapter must pass
+- [ ] Typed SimulationEngine protocol and granular capability interfaces
+- [ ] Session states CREATED..DISPOSED with tested transitions
+- [ ] Registry, port allocation, timeouts, process cleanup
+- [ ] Contract tests every adapter must pass
+
+Dependencies: FND-01, FND-02, FND-03, FND-07
+
+Execution phase: 02
 
 ### ENG-02 — Renode and QEMU behind the adapter framework
 
-- [x] Existing simulator sessions run through adapters with no behaviour loss
-- [x] Real-engine integration tests still pass
+- [ ] Existing simulator sessions run through adapters with no behaviour loss
+- [ ] Real-engine integration tests still pass
+
+Execution phase: 02
 
 ### REN-01 — Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting)
 
@@ -199,11 +317,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 03
+
 ### REN-02 — Renode platform management and graphical platform editor
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
+
+Execution phase: 06
 
 ### REN-03 — Renode machines and firmware (multi-machine, multi-image, symbols)
 
@@ -211,11 +333,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 06
+
 ### REN-04 — Renode execution control, virtual time, snapshots
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
+
+Execution phase: 06
 
 ### REN-05 — Renode Monitor console and RESC/REPL editing
 
@@ -223,17 +349,23 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 06
+
 ### REN-06 — Renode peripheral modelling workspace
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 06
+
 ### REN-07 — Renode GDB debugging
 
-- [x] Implemented against official Renode documentation
-- [x] Real-engine integration test
-- [x] User guide page
+- [ ] Implemented against official Renode documentation
+- [ ] Real-engine integration test
+- [ ] User guide page
+
+Execution phase: 03
 
 ### REN-08 — Renode execution tracing, profiling and coverage
 
@@ -241,11 +373,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 06
+
 ### REN-09 — Renode sensor data (RESD) and virtual environment
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
+
+Execution phase: 06
 
 ### REN-10 — Renode networking and communication
 
@@ -253,11 +389,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 06
+
 ### REN-11 — Renode Robot Framework testing
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
+
+Execution phase: 06
 
 ### REN-12 — Renode HDL co-simulation with Verilator
 
@@ -265,11 +405,15 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] Real-engine integration test
 - [ ] User guide page
 
+Execution phase: 13
+
 ### REN-13 — Renode external control interfaces
 
 - [ ] Implemented against official Renode documentation
 - [ ] Real-engine integration test
 - [ ] User guide page
+
+Execution phase: 06
 
 ### QEMU-01 — QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots
 
@@ -278,143 +422,366 @@ VERIFIED only with recorded evidence; IMPLEMENTED means code exists but the work
 - [ ] QEMU Monitor in ForgeM
 - [ ] Real-engine tests
 
+Execution phase: 05
+
 ### PKG-01 — Engine and package manager: manifests, checksums, multiple versions, pinning, repair
 
 - [ ] Package manifests with license, checksum and strategy
 - [ ] Multiple installed versions and project selection
+
+Execution phase: 19
 
 ### DEV-01 — Device database and board packages with capability levels
 
 - [ ] Known/build/debug/simulation support distinguished per MCU
 - [ ] Custom board packages
 
+Execution phase: 02
+
 ### VHL-01 — Virtual Hardware Lab (board canvas, components bound to real models)
 
 - [ ] See directive §12; acceptance refined when designed
+
+Execution phase: 10
 
 ### LA-01 — Logic Analyzer triggers, cursors, measurements and protocol decoders
 
 - [ ] See directive §13; acceptance refined when designed
 
+Execution phase: 09
+
 ### WAVE-01 — Waveform Studio (VCD/FST, streaming, level-of-detail)
 
 - [ ] See directive §14; acceptance refined when designed
+
+Execution phase: 08
 
 ### INST-01 — Virtual oscilloscope and instrument framework
 
 - [ ] See directive §15; acceptance refined when designed
 
+Execution phase: 11
+
 ### RTOS-01 — RTOS Trace Studio (event-based timeline, kernel objects, metrics)
 
 - [ ] See directive §16; acceptance refined when designed
+
+Execution phase: 07
 
 ### DBG-01 — Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps
 
 - [ ] See directive §17; acceptance refined when designed
 
+Execution phase: 16
+
 ### EDIT-01 — Language support: LSP (clangd), outline, rename, more languages
 
 - [ ] See directive §18; acceptance refined when designed
+
+Execution phase: 16
 
 ### BUILD-01 — Build Studio: history, profiles, map/DWARF views, size diffs
 
 - [ ] See directive §19; acceptance refined when designed
 
+Execution phase: 16
+
 ### VER-01 — Verification Studio: test runners, coverage, scenarios, reports
 
 - [ ] See directive §20; acceptance refined when designed
+
+Execution phase: 12
 
 ### FI-01 — Fault injection and resilience testing
 
 - [ ] See directive §21; acceptance refined when designed
 
+Execution phase: 12
+
 ### HW-01 — Hardware/software co-design studio (HDL projects, Verilator)
 
 - [ ] See directive §22; acceptance refined when designed
+
+Execution phase: 13
 
 ### EL-01 — Electronics Lab with ngspice
 
 - [ ] See directive §23; acceptance refined when designed
 
+Execution phase: 14
+
 ### NET-01 — Network and multi-device simulation lab
 
 - [ ] See directive §24; acceptance refined when designed
+
+Execution phase: 17
 
 ### PHY-01 — Physical Hardware Lab and HIL
 
 - [ ] See directive §25; acceptance refined when designed
 
+Execution phase: 18
+
 ### PERF-01 — Performance and profiling studio
 
 - [ ] See directive §26; acceptance refined when designed
+
+Execution phase: 22
 
 ### EVT-01 — Unified event and trace infrastructure
 
 - [ ] See directive §27; acceptance refined when designed
 
+Execution phase: 04
+
 ### UX-01 — Application shell: studio switcher, workspace presets, distraction-free mode
 
 - [ ] See directive §28.3-28.4; acceptance refined when designed
 
+Execution phase: 21
+
 ### UX-02 — Start page as engineering workflow launcher reflecting installed capabilities
 
-- [x] Workflows grouped (Get started, Verify and analyse, Environment), including Tool Manager and Documentation
-- [x] Each card names a missing tool from the detected toolchain; a workflow that cannot run is marked blocked and opens the Tool Manager
-- [x] The Simulator pill names the engines found
-- [x] Groups share column geometry at 1000 and 1400 px; dark and light checked
+- [ ] Workflows grouped (Get started, Verify and analyse, Environment), including Tool Manager and Documentation
+- [ ] Each card names a missing tool from the detected toolchain; a workflow that cannot run is marked blocked and opens the Tool Manager
+- [ ] The Simulator pill names the engines found
+- [ ] Groups share column geometry at 1000 and 1400 px; dark and light checked
+
+Execution phase: 21
 
 ### UX-03 — Settings Center: workspace/project scopes, import/export, more categories
 
 - [ ] See directive §28.8; acceptance refined when designed
 
+Execution phase: 21
+
 ### CMD-01 — Unified command registry shared by GUI, palette and CLI (doctor, tools, devices)
 
 - [ ] See directive §29; acceptance refined when designed
+
+Execution phase: 02
 
 ### EXT-01 — Extension and plugin SDK
 
 - [ ] See directive §30; acceptance refined when designed
 
+Execution phase: 20
+
 ### PERF-02 — Performance budgets and benchmarks
 
 - [ ] See directive §31; acceptance refined when designed
 
+Execution phase: 22
+
 ### SEC-01 — Threat model and workspace trust
 
-- [x] Threat model lists every boundary with ForgeM's measure, its status and evidence
-- [x] ForgeM asks before a tool runs project-supplied code (compiler options, OpenOCD scripts, pyOCD user files, probe arguments); Cancel is the default
-- [x] Trust is stored in user settings, never in the project; new findings ask again
-- [x] The CLI warns about the same findings; folder checks ask once per run
+- [ ] Threat model lists every boundary with ForgeM's measure, its status and evidence
+- [ ] ForgeM asks before a tool runs project-supplied code (compiler options, OpenOCD scripts, pyOCD user files, probe arguments); Cancel is the default
+- [ ] Trust is stored in user settings, never in the project; new findings ask again
+- [ ] The CLI warns about the same findings; folder checks ask once per run
+
+Execution phase: 01
 
 ### SEC-02 — Renode GDB server and Monitor listen on all network interfaces
 
-- [x] Renode control ports are reachable only from this computer by default
-- [x] tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU
+- [ ] Renode control ports are reachable only from this computer by default
+- [ ] tests/test_network_exposure.py asserts loopback for Renode as it does for QEMU
+
+Execution phase: 01
 
 ### LIC-01 — Dependency license inventory and SPDX SBOM
 
 - [ ] See directive §33; acceptance refined when designed
 
+Execution phase: 22
+
 ### QA-01 — Testing architecture and golden end-to-end workflows
 
 - [ ] See directive §34; acceptance refined when designed
+
+Execution phase: 01
 
 ### REL-01 — CI/CD: lint, types, security scan, AppImage/Flatpak evaluation
 
 - [ ] See directive §35; acceptance refined when designed
 
+Execution phase: 22
+
 ### DOC-01 — Documentation Center expansion (engine guides, tutorials, API)
 
 - [ ] See directive §36; acceptance refined when designed
+
+Execution phase: 21
 
 ### VS-01 — Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts
 
 - [ ] See directive §41; acceptance refined when designed
 
+Dependencies: ENG-01, CORE-02
+
+Execution phase: 03
+
 ### VS-02 — Vertical slice 2: FreeRTOS event trace → timeline → validated metrics → export
 
 - [ ] See directive §42; acceptance refined when designed
 
+Dependencies: EVT-01, RTOS-01, TRACE-02
+
+Execution phase: 07
+
 ### VS-03 — Vertical slice 3: Verilator RTL peripheral co-simulated with Renode
 
 - [ ] See directive §43; acceptance refined when designed
+
+Dependencies: REN-12, HW-01, WAVE-01
+
+Execution phase: 13
+
+### CORE-02 — Shared project/workspace and session-artifact services
+
+- [ ] Qt-free workspace/project/artifact ownership contracts reuse existing project/import/SVD services
+- [ ] Versioned persistence with round-trip/session reopen, missing-artifact diagnostics and migration tests
+
+Dependencies: ENG-01
+
+Execution phase: 02
+
+### IDE-02 — Rust/LLVM/CMake-Ninja and DAP workflow evaluation and adapters
+
+- [ ] Evaluate official supported interfaces/versions/licenses and split approved adapters into focused tasks
+- [ ] Reproducible real build/debug examples for every enabled backend preserve GCC/GDB/Make workflows
+
+Dependencies: ENG-01, EDIT-01, BUILD-01, DBG-01
+
+Execution phase: 16
+
+### QEMU-02 — QEMU version-gated replay, plugins and broader system workflows
+
+- [ ] Probe installed replay/snapshot/trace/TCG-plugin capabilities
+- [ ] Real artifact/reopen assertions and architecture/machine documentation for bare-metal/RTOS/Linux workflows
+
+Dependencies: QEMU-01, EVT-01
+
+Execution phase: 05
+
+### SIM-01 — Optional additional simulation adapter research and focused examples
+
+- [ ] Record official interface/license/version/install/maintenance/decision for simavr, PICSimLab, SimulIDE, GPSIM, Unicorn, Spike, TinyEMU, gem5 and SystemC/TLM
+- [ ] Split approved candidates into independent adapter tasks requiring contracts, real firmware/output, cleanup and documentation
+
+Dependencies: ENG-01, AUD-04
+
+Execution phase: 15
+
+### SERIAL-01 — Serial monitor, plotter and signal-generator providers
+
+- [ ] Real serial/input-output transport with timestamps/provenance/bounded storage and export/reopen
+- [ ] Plot actual parsed data with units/errors; generation needs verified simulator/instrument injection
+
+Dependencies: EVT-01, INST-01
+
+Execution phase: 11
+
+### TRACE-02 — Trace formats, RTOS instrumentation and physical collectors
+
+- [ ] Evaluate FreeRTOS/Zephyr then ThreadX/NuttX/RT-Thread instrumentation; collect actual context-switch/ISR/object events
+- [ ] Document clocks/loss/overhead and round-trip supported Perfetto/CTF formats; evaluate Babeltrace/Trace Compass/Orbuculum/SWO/ITM/RTT
+
+Dependencies: EVT-01
+
+Execution phase: 07
+
+### VER-02 — Framework runner, coverage and static-analysis adapters
+
+- [ ] Evaluate Robot/Unity/CMock/Ceedling/CppUTest/GoogleTest and implement discover/run/cancel/timeout/results per enabled adapter
+- [ ] Real examples validate gcovr/LCOV coverage and clang-tidy/Cppcheck diagnostics; preserve JUnit/report artifacts
+
+Dependencies: VER-01
+
+Execution phase: 12
+
+### HDL-02 — Additional HDL, synthesis and formal-verification adapters
+
+- [ ] Evaluate Icarus Verilog/GHDL/NVC/cocotb/Yosys/SymbiYosys/nextpnr interfaces/licenses/versions
+- [ ] Each enabled tool has real example/results/contracts; actual VCD/FST provenance distinguishes simulation/synthesis/formal
+
+Dependencies: HW-01, WAVE-01
+
+Execution phase: 13
+
+### EL-02 — Xyce, KiCad/Qucs-S interoperability and multi-domain research
+
+- [ ] Evaluate official Xyce/KiCad/Qucs-S formats/interfaces/licenses
+- [ ] Validate netlist/unit round trips and real solver results; research synchronization before analog/digital/firmware co-simulation
+
+Dependencies: EL-01, EVT-01
+
+Execution phase: 14
+
+### NET-02 — Optional ns-3 and multi-domain network providers
+
+- [ ] Evaluate official ns-3/appropriate provider APIs/licenses
+- [ ] Deterministic isolated scenarios validate synchronization and packet artifacts; external exposure needs explicit configuration
+
+Dependencies: NET-01, EVT-01
+
+Execution phase: 17
+
+### PHY-02 — Probe and physical instrument adapter coverage
+
+- [ ] Evaluate probe-rs/CMSIS-DAP/ST-Link/DAPLink/Black Magic and Sigrok/libsigrokdecode/PulseView
+- [ ] Record real equipment/target/transport versions; flash/erase consent, unrelated-device preservation and HIL teardown verified per provider
+
+Dependencies: PHY-01, ENG-01
+
+Execution phase: 18
+
+### EXT-02 — Optional feature-pack manifests and Extension SDK lifecycle
+
+- [ ] Versioned manifests declare license/engines/compatible capabilities/dependencies/install strategy
+- [ ] Core works without optional packs; install/disable/repair preserve user tools; SDK trust/lifecycle/example/migrations tested
+
+Dependencies: EXT-01, PKG-01, ENG-01
+
+Execution phase: 20
+
+### UX-04 — Retained recovery-audit UI/UX regression queue
+
+- [ ] Fix start-page overflow below about 900 px with actual narrow/wide renders
+- [ ] Accessible capability explanations and less dense RTOS table
+- [ ] Reproduce intermittent Help capture readiness and verify both themes/focus/keyboard/accessibility
+
+Execution phase: 21
+
+### SEC-03 — Dependency scanning, filesystem race hardening and distribution trust
+
+- [ ] Evaluate pip-audit/OSV/Syft/Grype/SPDX/CycloneDX/REUSE on actual dependencies
+- [ ] Document script/plugin/network/archive/log/temp trust and measured defenses
+- [ ] Evaluate descriptor-based operations against hostile concurrent same-user mutation and crash-durable multi-file transactions
+
+Dependencies: SEC-01, LIC-01
+
+Execution phase: 22
+
+## Product requirement traceability
+
+| Requirement | Scope | Tasks |
+|---|---|---|
+| VISION-CORE | Shared services/projects/workspaces/devices/capabilities/sessions/events/automation | ARCH-01, CORE-02, ENG-01, ENG-02, DEV-01, EVT-01, CMD-01 |
+| VISION-IDE | C/C++/assembly/Rust, GCC/LLVM, LSP, CMake/Ninja/Make, GDB/DAP and inspection | EDIT-01, BUILD-01, DBG-01, IDE-02, USER-02, USER-03, USER-04, USER-05 |
+| VISION-RENODE | All 61 audited capabilities including platforms/models/Monitor/machines/time/traces/sensors/networks/Robot/HDL | REN-01, REN-02, REN-03, REN-04, REN-05, REN-06, REN-07, REN-08, REN-09, REN-10, REN-11, REN-12, REN-13, AUD-02 |
+| VISION-QEMU | 27 audited capabilities, QMP/HMP, discovery, snapshots/replay/plugins and broader workflows | QEMU-01, QEMU-02, AUD-03 |
+| VISION-ENGINES | simavr/PICSimLab/SimulIDE/GPSIM/Unicorn/Spike/TinyEMU/gem5/SystemC-TLM | SIM-01, AUD-04, ENG-01 |
+| VISION-HARDWARE | Board canvas, real model/component bindings, GPIO/buses/pin/IRQ maps and scenarios | VHL-01, DEV-01, REN-02, REN-06 |
+| VISION-INSTRUMENTS | Logic analyzer/protocol decoders/VCD-FST/waveforms/scope/generator/serial monitor and plotter | LA-01, WAVE-01, INST-01, SERIAL-01 |
+| VISION-RTOS | FreeRTOS/Zephyr/ThreadX/NuttX/RT-Thread, real events/ISR/objects/metrics, Perfetto/CTF/Babeltrace/Trace Compass/Orbuculum/SWO/ITM/RTT | RTOS-01, TRACE-02, EVT-01, DBG-01, VS-02 |
+| VISION-VERIFY | Robot/Unity/CMock/Ceedling/CppUTest/GoogleTest, gcovr/LCOV, clang-tidy/Cppcheck, faults/regression/HIL | VER-01, VER-02, FI-01, QA-01, PHY-01, REN-11 |
+| VISION-HDL | Verilator/Icarus/GHDL/NVC/cocotb/Yosys/SymbiYosys/nextpnr, RTL/firmware bridge, actual waveforms | HW-01, HDL-02, REN-12, WAVE-01, VS-03 |
+| VISION-ELECTRONICS | ngspice/Xyce/KiCad/Qucs-S, circuit analysis and multi-domain research | EL-01, EL-02, INST-01 |
+| VISION-NETWORK | Isolated multi-machine Ethernet/CAN/BLE/PCAP and optional ns-3; explicit exposure | NET-01, NET-02, REN-10, QEMU-01, SEC-02 |
+| VISION-PHYSICAL | OpenOCD/pyOCD/probe-rs/CMSIS-DAP/ST-Link/DAPLink/Black Magic/Sigrok/libsigrokdecode/PulseView | PHY-01, PHY-02, DBG-01, LA-01 |
+| VISION-PACKAGES | Optional packs, manifests/versions/pinning/repair/offline installation, SDK and automation | PKG-01, EXT-01, EXT-02, CMD-01, LIC-01 |
+| VISION-UX | Cobalt/studios/presets/start page/settings/offline contextual docs/accessibility/dark/light | UX-01, UX-02, UX-03, UX-04, DOC-01, ID-01 |
+| VISION-RELEASE | Continuous safety/security/privacy/performance/licenses/SBOM/packaging/CI | FND-01, FND-02, FND-03, FND-07, SEC-01, SEC-02, SEC-03, PERF-01, PERF-02, LIC-01, REL-01, USER-08 |
+| VISION-SLICES | Three real-engine end-to-end workflows with assertions/artifacts/reopen | VS-01, VS-02, VS-03, QA-01 |
+| VISION-PERSISTENCE | Source-bound evidence, handoff, roadmap and retained detailed historical audit | TRK-01, AUD-01, AUD-02, AUD-03, AUD-04 |

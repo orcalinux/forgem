@@ -101,7 +101,7 @@ person. Nothing here was run against physical hardware.
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
-| CI (Ubuntu, macOS, Windows) | Verified | GitHub Actions | `.github/workflows/ci.yml` | — |
+| CI (Ubuntu, macOS, Windows) | Under-verified | GitHub Actions | `.github/workflows/ci.yml`; run `46860065323` passed on `2db0b1e` | Run `46865989513` on `0ba6ad2` failed both Windows jobs (`No module named 'fcntl'`). The import is fixed in the working tree (FND-02); the matrix is verified again only by a hosted run on the matching commit (USER-08) |
 
 ## Settings inventory
 

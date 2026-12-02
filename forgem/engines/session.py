@@ -131,6 +131,11 @@ class SimulationSession:
         self._drain: threading.Thread | None = None
         self._watchdog: threading.Timer | None = None
         self._ports: tuple[int, ...] = ()
+        self._cleanup_lock = threading.RLock()
+        self._group_owned = False
+        self._leader_reaped = False
+        self._exit_event = threading.Event()
+        self._job = None
 
     # ------------------------------------------------------------ state
     @property
@@ -175,12 +180,30 @@ class SimulationSession:
         self.machine.advance(S.STARTING)
         self._ready_re = re.compile(plan.ready_pattern) if plan.ready_pattern else None
         try:
+            if os.name == "posix" and not hasattr(os, "WNOWAIT"):
+                raise OSError("safe process-group ownership requires waitid/WNOWAIT on this platform")
+            argv = plan.argv
+            options = {}
+            if os.name == "nt":
+                from forgem.engines.windows_job import Job, guarded_command
+                self._job = Job()
+                argv = guarded_command(plan.argv)
+                options["stdin"] = subprocess.PIPE
+            else:
+                options["stdin"] = subprocess.DEVNULL
             self._proc = subprocess.Popen(
-                plan.argv, cwd=plan.workdir or self.cwd or None, stdin=subprocess.DEVNULL,
+                argv, cwd=plan.workdir or self.cwd or None,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
-                start_new_session=(os.name == "posix"))
+                start_new_session=(os.name == "posix"), **options)
+            self._group_owned = os.name == "posix"
+            if self._job is not None:
+                self._job.assign(self._proc)
+                self._proc.stdin.write("start\n")
+                self._proc.stdin.flush()
+                self._proc.stdin.close()
         except OSError as exc:
             self._fail(f"{plan.backend} could not start: {exc}")
+            self._kill_group(grace=0)
             return False
         if wall_clock_limit:
             self._watchdog = threading.Timer(wall_clock_limit, self._watchdog_kill)
@@ -235,18 +258,31 @@ class SimulationSession:
         # pipe open after the engine itself has exited.
         proc = self._proc
         assert proc is not None
-        self.exit_code = proc.wait()
+        while self.alive():
+            self._exit_event.wait(0.02)
         if self.state in ACTIVE:
             why = "stopped by the wall-clock limit" if self.watchdog_fired else f"exited with code {self.exit_code}"
             self._fail(f"{self.plan.backend} {why}")
 
     def _watchdog_kill(self) -> None:
-        if self.alive():
+        if self.state in ACTIVE:
             self.watchdog_fired = True
             self._kill_group(grace=0)
 
     def alive(self) -> bool:
-        return self._proc is not None and self._proc.poll() is None
+        with self._cleanup_lock:
+            proc = self._proc
+            if proc is None:
+                return False
+            if os.name != "posix" or self._leader_reaped:
+                code = proc.poll()
+            else:
+                status = os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                if status is None:
+                    return True
+                code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+            self.exit_code = code
+            return code is None
 
     @property
     def pid(self) -> int | None:
@@ -286,33 +322,38 @@ class SimulationSession:
 
     # ----------------------------------------------------------- stopping
     def _kill_group(self, grace: float = 5.0) -> None:
-        proc = self._proc
-        if proc is None or proc.poll() is not None:
-            return
-        group = os.name == "posix"
-        try:
-            if group:
-                os.killpg(proc.pid, signal.SIGTERM)
-            else:
-                proc.terminate()
-        except (ProcessLookupError, PermissionError):
-            pass
-        try:
-            proc.wait(grace)
-        except subprocess.TimeoutExpired:
-            try:
-                if group:
+        with self._cleanup_lock:
+            proc = self._proc
+            if proc is None:
+                if self._job is not None:
+                    self._job.close()
+                    self._job = None
+                return
+            if self._group_owned:
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                deadline = time.monotonic() + grace
+                while self.alive() and time.monotonic() < deadline:
+                    time.sleep(min(0.02, max(0, deadline - time.monotonic())))
+                try:
                     os.killpg(proc.pid, signal.SIGKILL)
-                else:
+                except ProcessLookupError:
+                    pass
+                self._group_owned = False
+            elif self._job is not None:
+                self._job.close()
+                self._job = None
+                if proc.poll() is None:
                     proc.kill()
-            except (ProcessLookupError, PermissionError):
-                pass
-            proc.wait(5)
-        if group:
-            try:                             # helpers left in the group after the leader exited
-                os.killpg(proc.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+            elif not self._leader_reaped and proc.poll() is None:
+                proc.terminate()
+            try:
+                self.exit_code = proc.wait(timeout=5)
+            finally:
+                self._leader_reaped = proc.returncode is not None
+                self._exit_event.set()
 
     def stop(self, grace: float = 5.0) -> None:
         """Stop the process.  From FAILED it only makes sure the process is gone."""
