@@ -11,6 +11,13 @@ claim that the entire programme has been completed. Earlier rows are superseded 
 the dated reconciliation sections further down; read those before treating an
 original "Open" status as unimplemented.
 
+## README and hosted CI — started 2026-12-02
+
+| ID | Result | Evidence / remaining check |
+|---|---|---|
+| USER-07 | Verified: README now shows the current debugger, light theme, workflow launcher, Tool Manager and Preferences | Six fresh captures and provenance in `docs/screenshots/current/`; real Renode observations, no mock values |
+| USER-08 | Local fix tested; hosted matrix pending | Runs 46851955893 and 46848044681 failed on Windows because system prefixes used `/` while resolved paths used `\`. Shared containment normalizes both. All 31 Tool Manager tests pass; no tests disabled |
+
 ## Tab lifecycle and workspace trust — checked 2026-12-02
 
 | ID | Result | Evidence / remaining check |

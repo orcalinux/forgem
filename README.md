@@ -16,7 +16,9 @@ Firmware editing, builds, flashing, debugging, simulation and analysis for Arm C
 
 [Install](#install) · [Features](#features) · [Coming from Keil](#coming-from-keil) · [Command line](#command-line) · [Documentation](docs/index.md) · [Contributing](CONTRIBUTING.md)
 
-<img src="docs/screenshots/product/after/debug-live-dark.png" alt="ForgeM running real firmware in Renode: editor, cached debugger snapshots and software-sampled counter waveforms" width="100%">
+<img src="docs/screenshots/current/debug-halted-dark.png" alt="Current ForgeM UI: real firmware halted in Renode, Autos, Arguments, Locals, CPU registers and recorded software-sampled counters" width="100%">
+
+<sub>Current application, December 2, 2026. Real GCC-built firmware and GDB/Renode data; the target is halted and the plots retain the last software samples.</sub>
 
 </div>
 
@@ -30,6 +32,12 @@ built on open tools rather than locked to one vendor.
 
 **What exists today** is a complete Arm Cortex-M firmware workflow. Larger studios (virtual hardware lab, RTOS trace,
 HDL co-simulation, electronics) are on the [roadmap](docs/development/MASTER_ROADMAP.md) and are not part of this release.
+
+The architecture is a **Core Application + Engine Adapters + Optional Feature Packs + Extension SDK**.
+The shared desktop core and dedicated Renode/QEMU adapters exist today. Broader feature packs and the
+extension SDK are planned; engines remain optional installations. The
+[capability matrix](docs/development/product-capabilities.md) separates verified workflows from partial,
+missing and hardware-dependent functionality.
 
 - **Runs where you work.** One Python/Qt 6 application for Linux, macOS and Windows.
 - **Brings your projects with it.** Import your existing `.uvprojx` projects in one step.
@@ -64,14 +72,29 @@ Keil compatibility (project import, CMSIS-Packs) is one feature, not the product
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/product/after/workspace-light.png" alt="ForgeM in the light theme"></td>
-<td width="50%"><img src="docs/screenshots/product/after/start-dark.png" alt="ForgeM start page with the Wireline M identity"></td>
+<td width="50%"><img src="docs/screenshots/current/workspace-light.png" alt="Current ForgeM light theme: editor with minimap, Variables inspector, Disassembly tab and successful firmware build"></td>
+<td width="50%"><img src="docs/screenshots/current/start-dark.png" alt="Current ForgeM start page: project creation, FreeRTOS example, import, project checks, device packs, Tool Manager and Documentation"></td>
 </tr>
 <tr>
 <td align="center"><sub>Light theme</sub></td>
-<td align="center"><sub>Start page: new project, FreeRTOS example, Keil import</sub></td>
+<td align="center"><sub>Start page: engineering workflows and environment tools</sub></td>
 </tr>
 </table>
+
+<details>
+<summary><b>Tool Manager and Preferences</b></summary>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/current/tools-dark.png" alt="Current Tool Manager showing detected tool versions, ownership and state-specific actions"></td>
+<td width="50%"><img src="docs/screenshots/current/prefs-editor-dark.png" alt="Current searchable Preferences Center with editor options"></td>
+</tr>
+</table>
+
+</details>
+
+All images are captures of the production application, refreshed on December 2, 2026.
+[Capture commands and provenance](docs/screenshots/current/README.md) are kept with the images.
 
 ## Install
 
@@ -109,8 +132,9 @@ and [rendered review and regression evidence](docs/PRODUCT_REFINEMENT.md).
 **Ctrl+Shift+P** searches commands. The offline **Help** center includes getting started,
 debugging, signal visualization, FreeRTOS and troubleshooting. Build an ELF, then open
 **Build → Firmware Memory Analysis** for actual regions, sections and largest symbols.
-Read the [capability assessment](docs/CAPABILITIES.md) and
-[product refinement report](docs/PRODUCT_REFINEMENT.md) for verified scope and limitations.
+Read the [current capability matrix](docs/development/product-capabilities.md),
+[known issues](docs/development/known-issues.md) and
+[release readiness](docs/development/release-readiness.md) for verified scope and limitations.
 
 | You need | For |
 |---|---|
