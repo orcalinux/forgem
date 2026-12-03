@@ -1,14 +1,26 @@
 # Current engineering handoff
 
 Last updated: 3 December 2026, **Phase 02A — Unified debug-session lifecycle (ENG-01)**:
-acceptance review done, commit and push authorized; hosted CI result is recorded below once the
-run on the implementation commit finishes. Phase 01 is **accepted** (hosted run `46933971980`,
-all 7 jobs, `f9c95f1`). This record and the queue are the source of truth, not conversation memory.
+**accepted as a milestone**. Implementation commit `cf37235` passed all 7 hosted jobs (run
+`47068830505`); ENG-01 itself stays **IMPLEMENTING**. Phase 01 is **accepted** (hosted run
+`46933971980`, all 7 jobs, `f9c95f1`). Phase 02B needs a new directive. This record and the queue are the source of truth, not conversation memory.
 
 ## Phase 02A (ENG-01 debug-session lifecycle)
 
-- Base: `8183801`. Hosted CI evidence for a commit is recorded in a separate, later evidence
-  commit, never in the commit it tests.
+- Base: `8183801`. Implementation commit: `cf372354c97f41752b74f33fa1fec5ca5e9eea5b`
+  ("refactor(debug): unify session lifecycle and eliminate GUI-thread waits", 31 files; only the
+  ADR 0005 nav hunk of `mkdocs.yml`), pushed `8183801..cf37235` fast-forward to `origin/main`.
+  Hosted CI evidence for a commit is recorded in a separate, later evidence commit, never in the
+  commit it tests; the evidence commit after `cf37235` is not covered by run `47068830505`.
+- Hosted run `47068830505` on `cf37235`
+  (<https://github.com/orcalinux/forgem/actions/runs/47068830505>): **all 7 jobs passed**.
+  Ubuntu 3.10/3.12: 1047 passed, 46 skipped; macOS 3.10/3.12: 1041 passed, 52 skipped;
+  Windows 3.10/3.12: 966 passed, 127 skipped; offline docs: 12 passed. Logs and a committed-blob
+  manifest: `.forgem/development/evidence/ci-47068830505/`. Ubuntu and macOS ran all 29
+  DebugSession lifecycle tests natively; Windows skips them (POSIX shell-wrapped fake tools) and
+  ran only the portable `test_engines.py`/`test_ui.py` cases and the Job Object test. Hosted
+  runners have no Renode, QEMU or Arm GCC: real-engine evidence is the local run `phase02a`,
+  whose sources are byte-identical to `cf37235`.
 - Design: ADR `docs/decisions/0005-debug-session-lifecycle.md` (ADR 0002's GUI-lifecycle note is
   marked superseded). `DebugSession` (`forgem/ui/debug_session.py`) is the single owner: a
   `SessionStateMachine` for the session, a `SimulationSession` for the simulator or probe GDB
@@ -48,8 +60,8 @@ all 7 jobs, `f9c95f1`). This record and the queue are the source of truth, not c
 - GUI responsiveness (`evidence/phase02a/gui-stall-before-after.txt`): longest GUI-thread stall
   2.51 s at `8183801` vs 0.021 s on the final tree; `start()` and `stop()` return at once.
 - Registry: ENG-01 stays **IMPLEMENTING**: only its ADR 0005 acceptance line is met
-  (verification `phase02a`, GUI-lifecycle scope). ENG-02 and REN-07 re-verified on `phase02a`
-  (CURRENT); FND-03 and FND-07 rebound to `phase02a`.
+  (verification `phase02a`, GUI-lifecycle scope, hosted coverage noted). ENG-02, REN-07 and
+  FND-07 are CURRENT on `phase02a`; FND-03 and USER-08 are rebound to `ci-47068830505`.
 - Still open in ENG-01 (acceptance lines): granular optional capability protocols, async health
   checks and version negotiation, attach to an external GDB server, non-blocking live sampler
   stop, engine supervision when ForgeM is killed. Session artifacts belong to CORE-02.
@@ -159,7 +171,8 @@ Evidence paths are relative to `.forgem/development/`. **Hosted CI results are r
 
 ## Hosted verification
 
-Done. Run `46933971980` on `f9c95f1` passed every job; FND-02 and USER-08 are VERIFIED. A later
+Done. Run `46933971980` on `f9c95f1` passed every job (Phase 01); run `47068830505` on
+`cf37235` passed every job (Phase 02A); FND-02 and USER-08 are VERIFIED. A later
 commit that touches a verified task's sources or tests makes that verification STALE
 (`scripts/task_queue.py check`), and the CI matrix must be green again on the new commit.
 
@@ -175,9 +188,10 @@ commit that touches a verified task's sources or tests makes that verification S
   passed natively in runs `46926713678` and `46933971980`.
 - The original master engineering directive is not in the repository; `PRODUCT_VISION.md` is a
   reconciliation of it, not a verbatim recovery (requirements-traceability limitation).
-- The IDE debug session now runs on the shared lifecycle without GUI-thread waits (Phase 02A,
-  Linux evidence only); the live sampler's stop can still join for up to 2 s on the GUI thread
-  (`known-issues.md`).
+- The IDE debug session now runs on the shared lifecycle without GUI-thread waits (Phase 02A:
+  real engines on local Linux; lifecycle tests natively on hosted Ubuntu and macOS; not natively
+  on Windows); the live sampler's stop can still join for up to 2 s on the GUI thread
+  (`known-issues.md`). No physical probe and no attach mode yet.
 
 ## Next task
 

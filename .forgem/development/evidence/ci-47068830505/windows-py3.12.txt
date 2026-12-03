@@ -1,0 +1,416 @@
+﻿2026-12-03T08:41:44.9592917Z Current runner version: '2.338.2'
+2026-12-03T08:41:44.9630668Z ##[group]Runner Image Provisioner
+2026-12-03T08:41:44.9631591Z Hosted Compute Agent
+2026-12-03T08:41:44.9632223Z Version: 20261111.635
+2026-12-03T08:41:44.9632965Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T08:41:44.9633752Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T08:41:44.9634827Z Worker ID: {2b7f3b9b-51e8-4198-a892-ededca7a2d77}
+2026-12-03T08:41:44.9635610Z Region: northcentralus
+2026-12-03T08:41:44.9636218Z Cloud: Azure
+2026-12-03T08:41:44.9637094Z ##[endgroup]
+2026-12-03T08:41:44.9639156Z ##[group]Operating System
+2026-12-03T08:41:44.9640261Z Microsoft Windows Server 2025
+2026-12-03T08:41:44.9641365Z 10.0.26100
+2026-12-03T08:41:44.9642234Z Datacenter
+2026-12-03T08:41:44.9643490Z ##[endgroup]
+2026-12-03T08:41:44.9644127Z ##[group]Runner Image
+2026-12-03T08:41:44.9644800Z Image: windows-2025-vs2026
+2026-12-03T08:41:44.9645467Z Version: 20261123.321.1
+2026-12-03T08:41:44.9647240Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-12-03T08:41:44.9649034Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-12-03T08:41:44.9650088Z ##[endgroup]
+2026-12-03T08:41:44.9651572Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T08:41:44.9653800Z Contents: read
+2026-12-03T08:41:44.9654587Z Metadata: read
+2026-12-03T08:41:44.9655193Z Packages: read
+2026-12-03T08:41:44.9655836Z ##[endgroup]
+2026-12-03T08:41:44.9658099Z Secret source: Actions
+2026-12-03T08:41:44.9659122Z Cache mode: write
+2026-12-03T08:41:44.9660020Z Prepare workflow directory
+2026-12-03T08:41:45.0201815Z Prepare all required actions
+2026-12-03T08:41:45.0293088Z Getting action download info
+2026-12-03T08:41:45.3384520Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T08:41:45.8735237Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-03T08:41:46.2754124Z Complete job name: windows-latest · Python 3.12
+2026-12-03T08:41:46.4415008Z ##[group]Run actions/checkout@v4
+2026-12-03T08:41:46.4416272Z with:
+2026-12-03T08:41:46.4416809Z   repository: orcalinux/forgem
+2026-12-03T08:41:46.4421435Z   token: ***
+2026-12-03T08:41:46.4421944Z   ssh-strict: true
+2026-12-03T08:41:46.4422468Z   ssh-user: git
+2026-12-03T08:41:46.4422990Z   persist-credentials: true
+2026-12-03T08:41:46.4423566Z   clean: true
+2026-12-03T08:41:46.4424107Z   sparse-checkout-cone-mode: true
+2026-12-03T08:41:46.4424716Z   fetch-depth: 1
+2026-12-03T08:41:46.4425155Z   fetch-tags: false
+2026-12-03T08:41:46.4425594Z   show-progress: true
+2026-12-03T08:41:46.4426046Z   lfs: false
+2026-12-03T08:41:46.4426460Z   submodules: false
+2026-12-03T08:41:46.4426917Z   set-safe-directory: true
+2026-12-03T08:41:46.4427426Z   allow-unsafe-pr-checkout: false
+2026-12-03T08:41:46.4428150Z env:
+2026-12-03T08:41:46.4428573Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:41:46.4429106Z   PYTHONUTF8: 1
+2026-12-03T08:41:46.4429528Z ##[endgroup]
+2026-12-03T08:41:46.5872633Z Syncing repository: orcalinux/forgem
+2026-12-03T08:41:46.5874348Z ##[group]Getting Git version info
+2026-12-03T08:41:46.5874960Z Working directory is 'D:\a\forgem\forgem'
+2026-12-03T08:41:46.6915531Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T08:41:47.3097854Z git version 2.56.1.windows.1
+2026-12-03T08:41:47.3151579Z ##[endgroup]
+2026-12-03T08:41:47.3171370Z Temporarily overriding HOME='D:\a\_temp\5448714c-f41f-4102-83a7-a420762c2d77' before making global git config changes
+2026-12-03T08:41:47.3182046Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:41:47.3184116Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\forgem\forgem
+2026-12-03T08:41:47.3917139Z Deleting the contents of 'D:\a\forgem\forgem'
+2026-12-03T08:41:47.3923398Z ##[group]Initializing the repository
+2026-12-03T08:41:47.3932827Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\forgem\forgem
+2026-12-03T08:41:47.4788691Z Initialized empty Git repository in D:/a/forgem/forgem/.git/
+2026-12-03T08:41:47.4853133Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/orcalinux/forgem
+2026-12-03T08:41:47.5630389Z ##[endgroup]
+2026-12-03T08:41:47.5632019Z ##[group]Disabling automatic garbage collection
+2026-12-03T08:41:47.5639377Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T08:41:47.6063946Z ##[endgroup]
+2026-12-03T08:41:47.6065886Z ##[group]Setting up auth
+2026-12-03T08:41:47.6078172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:41:47.6464881Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T08:41:49.3433561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:41:49.3909552Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T08:41:49.9650586Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:41:50.0043033Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T08:41:50.5845867Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T08:41:50.6248738Z ##[endgroup]
+2026-12-03T08:41:50.6249274Z ##[group]Fetching the repository
+2026-12-03T08:41:50.6264104Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +cf372354c97f41752b74f33fa1fec5ca5e9eea5b:refs/remotes/origin/main
+2026-12-03T08:41:52.7515364Z From https://github.com/orcalinux/forgem
+2026-12-03T08:41:52.7516165Z  * [new ref]         cf372354c97f41752b74f33fa1fec5ca5e9eea5b -> origin/main
+2026-12-03T08:41:52.7559528Z ##[endgroup]
+2026-12-03T08:41:52.7560671Z ##[group]Determining the checkout info
+2026-12-03T08:41:52.7562913Z ##[endgroup]
+2026-12-03T08:41:52.7578535Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T08:41:52.8169058Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T08:41:52.8561950Z ##[group]Checking out the ref
+2026-12-03T08:41:52.8570427Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T08:41:53.2703121Z Switched to a new branch 'main'
+2026-12-03T08:41:53.2779225Z branch 'main' set up to track 'origin/main'.
+2026-12-03T08:41:53.2879053Z ##[endgroup]
+2026-12-03T08:41:53.3562570Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T08:41:53.3920012Z cf372354c97f41752b74f33fa1fec5ca5e9eea5b
+2026-12-03T08:41:53.4421804Z ##[group]Run actions/setup-python@v5
+2026-12-03T08:41:53.4422156Z with:
+2026-12-03T08:41:53.4422349Z   python-version: 3.12
+2026-12-03T08:41:53.4422566Z   cache: pip
+2026-12-03T08:41:53.4422752Z   check-latest: false
+2026-12-03T08:41:53.4425244Z   token: ***
+2026-12-03T08:41:53.4425450Z   update-environment: true
+2026-12-03T08:41:53.4425712Z   allow-prereleases: false
+2026-12-03T08:41:53.4425974Z   freethreaded: false
+2026-12-03T08:41:53.4426166Z env:
+2026-12-03T08:41:53.4426344Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:41:53.4426560Z   PYTHONUTF8: 1
+2026-12-03T08:41:53.4426741Z ##[endgroup]
+2026-12-03T08:41:53.6059013Z ##[group]Installed versions
+2026-12-03T08:41:53.6292000Z (node:1460) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T08:41:53.6294229Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T08:41:53.6295087Z Successfully set up CPython (3.12.10)
+2026-12-03T08:41:53.6295573Z ##[endgroup]
+2026-12-03T08:41:56.8061149Z Cache hit for: setup-python-Windows-x64-python-3.12.10-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771
+2026-12-03T08:41:56.8113935Z (node:1460) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T08:41:57.9280164Z Received 130023424 of 260719513 (49.9%), 121.9 MBs/sec
+2026-12-03T08:41:58.9284109Z Received 226492416 of 260719513 (86.9%), 107.1 MBs/sec
+2026-12-03T08:41:59.3144081Z Received 260719513 of 260719513 (100.0%), 103.5 MBs/sec
+2026-12-03T08:41:59.3147943Z Cache Size: ~249 MB (260719513 B)
+2026-12-03T08:41:59.3192546Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/5b621551-80b4-46a9-b52a-62f629077f3a/cache.tzst -P -C D:/a/forgem/forgem --force-local --use-compress-program "zstd -d"
+2026-12-03T08:42:00.6062429Z Cache restored successfully
+2026-12-03T08:42:00.6210589Z Cache restored from key: setup-python-Windows-x64-python-3.12.10-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771
+2026-12-03T08:42:00.6671134Z ##[group]Run python -m pip install --upgrade pip
+2026-12-03T08:42:00.6671626Z [36;1mpython -m pip install --upgrade pip[0m
+2026-12-03T08:42:00.6672358Z [36;1mpip install -e ".[test]"[0m
+2026-12-03T08:42:00.7340954Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:42:00.7341434Z env:
+2026-12-03T08:42:00.7341684Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:00.7341984Z   PYTHONUTF8: 1
+2026-12-03T08:42:00.7342348Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:00.7343001Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-03T08:42:00.7344059Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:00.7344620Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:00.7345170Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:00.7345602Z ##[endgroup]
+2026-12-03T08:42:04.3988732Z Requirement already satisfied: pip in C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages (26.3)
+2026-12-03T08:42:06.2497135Z Obtaining file:///D:/a/forgem/forgem
+2026-12-03T08:42:06.2536144Z   Installing build dependencies: started
+2026-12-03T08:42:08.4321167Z   Installing build dependencies: finished with status 'done'
+2026-12-03T08:42:08.4337300Z   Checking if build backend supports build_editable: started
+2026-12-03T08:42:09.0188012Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-03T08:42:09.0213052Z   Getting requirements to build editable: started
+2026-12-03T08:42:09.6001087Z   Getting requirements to build editable: finished with status 'done'
+2026-12-03T08:42:09.6033106Z   Preparing editable metadata (pyproject.toml): started
+2026-12-03T08:42:09.9689875Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-03T08:42:10.3319162Z Collecting PySide6>=6.5 (from forgem==0.4.0)
+2026-12-03T08:42:10.5710836Z   Downloading pyside6-6.12.1-cp310-abi3-win_amd64.whl.metadata (5.7 kB)
+2026-12-03T08:42:10.6505644Z Collecting pytest>=7 (from forgem==0.4.0)
+2026-12-03T08:42:10.6529640Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T08:42:10.7081659Z Collecting PySide6_Essentials==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:10.7132117Z   Downloading pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+2026-12-03T08:42:10.7891446Z Collecting PySide6_Addons==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:10.7942318Z   Downloading pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-12-03T08:42:10.8637901Z Collecting PySide6_WebEngine==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:10.8732799Z   Downloading pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl.metadata (3.7 kB)
+2026-12-03T08:42:10.9408371Z Collecting PySide6_Pdf==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:10.9464755Z   Downloading pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl.metadata (3.6 kB)
+2026-12-03T08:42:11.0295528Z Collecting shiboken6==6.12.1 (from PySide6_Essentials==6.12.1->PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:11.0342987Z   Downloading shiboken6-6.12.1-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+2026-12-03T08:42:11.0629596Z Requirement already satisfied: colorama>=0.4 in C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages (from pytest>=7->forgem==0.4.0) (0.4.6)
+2026-12-03T08:42:11.0859372Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:11.0882434Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T08:42:11.0922972Z Requirement already satisfied: packaging>=24 in C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages (from pytest>=7->forgem==0.4.0) (26.4)
+2026-12-03T08:42:11.1128606Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:11.1151395Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T08:42:11.1640398Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:11.1659754Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:42:11.1772639Z Downloading pyside6-6.12.1-cp310-abi3-win_amd64.whl (3.6 kB)
+2026-12-03T08:42:11.2132197Z Downloading pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl (40.5 MB)
+2026-12-03T08:42:11.8878883Z    ---------------------------------------- 40.5/40.5 MB 66.0 MB/s  0:00:00
+2026-12-03T08:42:11.8944165Z Downloading pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl (81.9 MB)
+2026-12-03T08:42:13.3900213Z    ---------------------------------------- 81.9/81.9 MB 54.4 MB/s  0:00:01
+2026-12-03T08:42:13.3974780Z Downloading pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl (3.0 MB)
+2026-12-03T08:42:13.4431753Z    ---------------------------------------- 3.0/3.0 MB 88.0 MB/s  0:00:00
+2026-12-03T08:42:13.4479779Z Downloading pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl (132.0 MB)
+2026-12-03T08:42:15.7956301Z    ---------------------------------------- 132.0/132.0 MB 56.2 MB/s  0:00:02
+2026-12-03T08:42:15.8008112Z Downloading shiboken6-6.12.1-cp310-abi3-win_amd64.whl (1.3 MB)
+2026-12-03T08:42:15.8345767Z    ---------------------------------------- 1.3/1.3 MB 33.0 MB/s  0:00:00
+2026-12-03T08:42:15.8364464Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-03T08:42:15.8385230Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T08:42:15.8403532Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T08:42:15.8425119Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T08:42:16.1694296Z Building wheels for collected packages: forgem
+2026-12-03T08:42:16.1727993Z   Building editable for forgem (pyproject.toml): started
+2026-12-03T08:42:16.6095564Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+2026-12-03T08:42:16.6160640Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-0zjm8hbp\overlay\Lib\site-packages\setuptools\command\editable_wheel.py:354: BuildBackendWarning: Editable installation.
+2026-12-03T08:42:16.6162202Z   !!
+2026-12-03T08:42:16.6162424Z   
+2026-12-03T08:42:16.6162730Z           ********************************************************************************
+2026-12-03T08:42:16.6163321Z           Please be careful with folders in your working directory with the same
+2026-12-03T08:42:16.6163916Z           name as your package as they may take precedence during imports.
+2026-12-03T08:42:16.6164370Z           ********************************************************************************
+2026-12-03T08:42:16.6165031Z   
+2026-12-03T08:42:16.6165208Z   !!
+2026-12-03T08:42:16.6165469Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+2026-12-03T08:42:16.6208038Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10937 sha256=374a9f246c7c886ed883128de4a37fa3173da8feddff6b3ed041fd4d41886b71
+2026-12-03T08:42:16.6210240Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-ixc5mclw\wheels\86\8d\c6\8f32c1a102a3a0f16295e812dde4842c55ab608b9d7a8449ab
+2026-12-03T08:42:16.6246397Z Successfully built forgem
+2026-12-03T08:42:16.7044147Z Installing collected packages: shiboken6, pygments, pluggy, iniconfig, pytest, PySide6_Essentials, PySide6_Pdf, PySide6_Addons, PySide6_WebEngine, PySide6, forgem
+2026-12-03T08:42:31.1035228Z 
+2026-12-03T08:42:31.1059878Z Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 forgem-0.4.0 iniconfig-2.3.1 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.12.1
+2026-12-03T08:42:31.4230224Z ##[group]Run forgem --help
+2026-12-03T08:42:31.4230587Z [36;1mforgem --help[0m
+2026-12-03T08:42:31.4306479Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:42:31.4306844Z env:
+2026-12-03T08:42:31.4307052Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:31.4307287Z   PYTHONUTF8: 1
+2026-12-03T08:42:31.4307589Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.4308056Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-03T08:42:31.4308515Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.4308963Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.4309390Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.4309717Z ##[endgroup]
+2026-12-03T08:42:31.8076891Z usage: forgem [-h] [--version] [--screenshot PNG]
+2026-12-03T08:42:31.8078239Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-03T08:42:31.8079045Z               ...
+2026-12-03T08:42:31.8079240Z 
+2026-12-03T08:42:31.8079530Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+2026-12-03T08:42:31.8079957Z 
+2026-12-03T08:42:31.8080083Z positional arguments:
+2026-12-03T08:42:31.8080719Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-03T08:42:31.8081434Z     gui                 open the IDE
+2026-12-03T08:42:31.8081815Z     build               build a project
+2026-12-03T08:42:31.8082275Z     flash               download the built image to the board
+2026-12-03T08:42:31.8082818Z     import              convert a .uvprojx project
+2026-12-03T08:42:31.8083287Z     packs               list or install CMSIS packs
+2026-12-03T08:42:31.8083849Z     check               build and verify projects (.forgem/.uvprojx files or
+2026-12-03T08:42:31.8084380Z                         folders of them)
+2026-12-03T08:42:31.8084887Z     new                 create a project from templates
+2026-12-03T08:42:31.8085488Z     simulate            build a project and run it in the simulator
+2026-12-03T08:42:31.8086186Z     engines             list simulation engines, their capabilities and boards
+2026-12-03T08:42:31.8086869Z     tools               list or install helper programs (simulators)
+2026-12-03T08:42:31.8087390Z     devices             list known devices
+2026-12-03T08:42:31.8087810Z     toolchain           show detected tools
+2026-12-03T08:42:31.8088110Z 
+2026-12-03T08:42:31.8088216Z options:
+2026-12-03T08:42:31.8088561Z   -h, --help            show this help message and exit
+2026-12-03T08:42:31.8089132Z   --version             show program's version number and exit
+2026-12-03T08:42:31.8089792Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+2026-12-03T08:42:31.9633970Z ##[group]Run pytest -q -rs -p no:cacheprovider
+2026-12-03T08:42:31.9635445Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+2026-12-03T08:42:31.9708180Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:42:31.9708527Z env:
+2026-12-03T08:42:31.9708725Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:31.9708952Z   PYTHONUTF8: 1
+2026-12-03T08:42:31.9709231Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.9709686Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-03T08:42:31.9710145Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.9710550Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.9710951Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:42:31.9711265Z ##[endgroup]
+2026-12-03T08:42:41.0244267Z .......................................s.......sssss.................... [  6%]
+2026-12-03T08:43:10.3615875Z ......sss.ss..sss.........s................................sssssssssssss [ 13%]
+2026-12-03T08:43:12.4344017Z ssssssssssssssss........................................................ [ 19%]
+2026-12-03T08:43:20.7402733Z ............s..........................................s.....ssss..s.... [ 26%]
+2026-12-03T08:43:46.1749553Z ........................................................................ [ 32%]
+2026-12-03T08:43:50.1597291Z ............ssssss...sssss.............................................. [ 39%]
+2026-12-03T08:43:57.4857847Z .........................s...........................................ss. [ 46%]
+2026-12-03T08:44:06.3053127Z ....s.sss........sss..ss..sss.s..........ss............................. [ 52%]
+2026-12-03T08:45:43.8598216Z ......sssss............................................................. [ 59%]
+2026-12-03T08:46:10.3341240Z .........s......sssssssssssssssssssssssssssss..s...ss........s.......... [ 65%]
+2026-12-03T08:46:34.0672986Z .........................................sss............ss.............. [ 72%]
+2026-12-03T08:46:47.6067860Z ...........................................................s............ [ 79%]
+2026-12-03T08:49:18.4162134Z ...................................s.s.................................. [ 85%]
+2026-12-03T08:52:42.7163269Z ........................................................................ [ 92%]
+2026-12-03T08:54:53.1033317Z ........................................................................ [ 98%]
+2026-12-03T08:55:18.8561994Z .............                                                            [100%]
+2026-12-03T08:55:18.8562827Z =========================== short test summary info ===========================
+2026-12-03T08:55:18.8563533Z SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-03T08:55:18.8564200Z SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8565108Z SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8566053Z SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8566963Z SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8567510Z SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8568057Z SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8568610Z SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8569181Z SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8569728Z SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8570285Z SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8570851Z SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8574166Z SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8575439Z SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8576071Z SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+2026-12-03T08:55:18.8576710Z SKIPPED [1] tests\test_debug_lifecycle.py:176: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8577403Z SKIPPED [1] tests\test_debug_lifecycle.py:196: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8578087Z SKIPPED [1] tests\test_debug_lifecycle.py:211: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8578831Z SKIPPED [1] tests\test_debug_lifecycle.py:225: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8580099Z SKIPPED [1] tests\test_debug_lifecycle.py:238: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8581305Z SKIPPED [1] tests\test_debug_lifecycle.py:249: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8582499Z SKIPPED [1] tests\test_debug_lifecycle.py:261: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8583338Z SKIPPED [1] tests\test_debug_lifecycle.py:269: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8584059Z SKIPPED [1] tests\test_debug_lifecycle.py:279: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8584730Z SKIPPED [1] tests\test_debug_lifecycle.py:288: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8585399Z SKIPPED [1] tests\test_debug_lifecycle.py:298: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8586081Z SKIPPED [1] tests\test_debug_lifecycle.py:307: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8586776Z SKIPPED [1] tests\test_debug_lifecycle.py:317: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8587777Z SKIPPED [1] tests\test_debug_lifecycle.py:327: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8588953Z SKIPPED [1] tests\test_debug_lifecycle.py:335: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8590163Z SKIPPED [1] tests\test_debug_lifecycle.py:344: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8591032Z SKIPPED [1] tests\test_debug_lifecycle.py:355: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8592014Z SKIPPED [1] tests\test_debug_lifecycle.py:376: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8593056Z SKIPPED [1] tests\test_debug_lifecycle.py:404: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8594263Z SKIPPED [1] tests\test_debug_lifecycle.py:427: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8595995Z SKIPPED [1] tests\test_debug_lifecycle.py:475: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8597120Z SKIPPED [1] tests\test_debug_lifecycle.py:498: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8597799Z SKIPPED [1] tests\test_debug_lifecycle.py:517: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8598486Z SKIPPED [1] tests\test_debug_lifecycle.py:542: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8599174Z SKIPPED [1] tests\test_debug_lifecycle.py:591: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8599876Z SKIPPED [3] tests\test_debug_lifecycle.py:611: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8600539Z SKIPPED [1] tests\test_debug_lifecycle.py:637: POSIX process groups and shell-wrapped fake tools
+2026-12-03T08:55:18.8601267Z SKIPPED [1] tests\test_debugger_variables.py:696: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-03T08:55:18.8602064Z SKIPPED [1] tests\test_disassembly.py:244: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-03T08:55:18.8603443Z SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:55:18.8604136Z SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:55:18.8604991Z SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:55:18.8605639Z SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:55:18.8606242Z SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:55:18.8606761Z SKIPPED [1] tests\test_engines.py:221: process groups
+2026-12-03T08:55:18.8607166Z SKIPPED [1] tests\test_engines.py:250: process groups
+2026-12-03T08:55:18.8607608Z SKIPPED [1] tests\test_engines.py:261: process groups
+2026-12-03T08:55:18.8608019Z SKIPPED [1] tests\test_engines.py:274: process groups
+2026-12-03T08:55:18.8608410Z SKIPPED [1] tests\test_engines.py:284: process groups
+2026-12-03T08:55:18.8608796Z SKIPPED [1] tests\test_engines.py:296: process groups
+2026-12-03T08:55:18.8609219Z SKIPPED [1] tests\test_engines.py:334: process groups
+2026-12-03T08:55:18.8609620Z SKIPPED [1] tests\test_engines.py:350: process groups
+2026-12-03T08:55:18.8610019Z SKIPPED [1] tests\test_engines.py:359: process groups
+2026-12-03T08:55:18.8610410Z SKIPPED [1] tests\test_engines.py:370: process groups
+2026-12-03T08:55:18.8610845Z SKIPPED [1] tests\test_engines.py:378: process groups
+2026-12-03T08:55:18.8611314Z SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8611910Z SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8612570Z SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8613173Z SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+2026-12-03T08:55:18.8613778Z SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8614408Z SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8615062Z SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8616163Z SKIPPED [1] tests\test_foundation_safety.py:362: unreaped-leader ownership is POSIX
+2026-12-03T08:55:18.8616751Z SKIPPED [1] tests\test_foundation_safety.py:410: wait statuses are POSIX
+2026-12-03T08:55:18.8617273Z SKIPPED [1] tests\test_foundation_safety.py:437: process groups are POSIX
+2026-12-03T08:55:18.8617857Z SKIPPED [2] tests\test_foundation_safety.py:482: emulates macOS killpg from /proc
+2026-12-03T08:55:18.8618443Z SKIPPED [1] tests\test_foundation_safety.py:555: checks real POSIX process groups
+2026-12-03T08:55:18.8619035Z SKIPPED [1] tests\test_gdb_controller.py:90: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8619664Z SKIPPED [1] tests\test_gdb_controller.py:121: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.8620283Z SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+2026-12-03T08:55:18.8620846Z SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+2026-12-03T08:55:18.8621385Z SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+2026-12-03T08:55:18.8621953Z SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+2026-12-03T08:55:18.8622450Z SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+2026-12-03T08:55:18.8623000Z SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+2026-12-03T08:55:18.8623972Z SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-03T08:55:18.8624620Z SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-03T08:55:18.8625207Z SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8625944Z SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8626569Z SKIPPED [1] tests\test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8627274Z SKIPPED [1] tests\test_real_simulation.py:336: no simulator, Arm GCC or GDB
+2026-12-03T08:55:18.8627822Z SKIPPED [1] tests\test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8628375Z SKIPPED [1] tests\test_real_simulation.py:358: no simulator, Arm GCC or GDB
+2026-12-03T08:55:18.8628929Z SKIPPED [1] tests\test_real_simulation.py:368: no simulator, Arm GCC or GDB
+2026-12-03T08:55:18.8629474Z SKIPPED [1] tests\test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8630046Z SKIPPED [1] tests\test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8630612Z SKIPPED [1] tests\test_real_simulation.py:600: QEMU, Arm GCC or GDB not installed
+2026-12-03T08:55:18.8631284Z SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.8631997Z SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.8632556Z SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.8633157Z SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9705648Z SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9707143Z SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9711007Z SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9712123Z SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9713177Z SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-03T08:55:18.9714207Z SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+2026-12-03T08:55:18.9715655Z SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+2026-12-03T08:55:18.9716935Z SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-03T08:55:18.9718007Z SKIPPED [1] tests\test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+2026-12-03T08:55:18.9719252Z SKIPPED [1] tests\test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+2026-12-03T08:55:18.9720481Z SKIPPED [1] tests\test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+2026-12-03T08:55:18.9721612Z SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.9722579Z SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.9723568Z SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.9724522Z SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.9725511Z SKIPPED [1] tests\test_ui.py:100: the fake tools are POSIX shell wrappers
+2026-12-03T08:55:18.9726434Z 966 passed, 127 skipped in 765.48s (0:12:45)
+2026-12-03T08:55:19.9841095Z ##[group]Run python scripts/check_ui_contracts.py
+2026-12-03T08:55:19.9841995Z [36;1mpython scripts/check_ui_contracts.py[0m
+2026-12-03T08:55:19.9966742Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T08:55:19.9967486Z env:
+2026-12-03T08:55:19.9967907Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:55:19.9968418Z   PYTHONUTF8: 1
+2026-12-03T08:55:19.9968777Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:55:19.9969340Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-03T08:55:19.9969859Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:55:19.9970763Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:55:19.9971700Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-03T08:55:19.9972413Z ##[endgroup]
+2026-12-03T08:55:21.1999493Z UI contracts: no unreviewed patterns; module inventory is complete.
+2026-12-03T08:55:21.3754102Z Post job cleanup.
+2026-12-03T08:55:21.5254673Z Cache hit occurred on the primary key setup-python-Windows-x64-python-3.12.10-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771, not saving cache.
+2026-12-03T08:55:21.5256109Z (node:6092) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T08:55:21.5256855Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T08:55:21.5589204Z Post job cleanup.
+2026-12-03T08:55:21.7937526Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T08:55:21.8544263Z git version 2.56.1.windows.1
+2026-12-03T08:55:21.8946250Z Temporarily overriding HOME='D:\a\_temp\82ad765b-d402-4f4f-bf06-ba26bd0f75da' before making global git config changes
+2026-12-03T08:55:21.8947764Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:55:21.8951722Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\forgem\forgem
+2026-12-03T08:55:21.9533104Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:55:22.0068872Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T08:55:22.6185991Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:55:22.6613440Z http.https://github.com/.extraheader
+2026-12-03T08:55:22.6664136Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T08:55:22.7154531Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T08:55:23.3799106Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:55:23.4339902Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T08:55:24.0528231Z Cleaning up orphan processes
+2026-12-03T08:55:24.1192641Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

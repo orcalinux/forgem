@@ -1,0 +1,511 @@
+﻿2026-12-03T08:41:43.0463006Z Current runner version: '2.338.2'
+2026-12-03T08:41:43.0485518Z ##[group]Runner Image Provisioner
+2026-12-03T08:41:43.0486795Z Hosted Compute Agent
+2026-12-03T08:41:43.0487355Z Version: 20261111.635
+2026-12-03T08:41:43.0488123Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T08:41:43.0488863Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T08:41:43.0489608Z Worker ID: {de39616e-72f3-44a8-89c8-abb1b51117c8}
+2026-12-03T08:41:43.0490325Z Region: us-east-1
+2026-12-03T08:41:43.0490848Z Cloud: AWS
+2026-12-03T08:41:43.0491368Z ##[endgroup]
+2026-12-03T08:41:43.0492832Z ##[group]Operating System
+2026-12-03T08:41:43.0493513Z Ubuntu
+2026-12-03T08:41:43.0494049Z 26.04.1
+2026-12-03T08:41:43.0494900Z LTS
+2026-12-03T08:41:43.0495414Z ##[endgroup]
+2026-12-03T08:41:43.0496199Z ##[group]Runner Image
+2026-12-03T08:41:43.0496825Z Image: ubuntu-26.04
+2026-12-03T08:41:43.0497358Z Version: 20261122.9.1
+2026-12-03T08:41:43.0498632Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T08:41:43.0500190Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-03T08:41:43.0501140Z ##[endgroup]
+2026-12-03T08:41:43.0502311Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T08:41:43.0504698Z Contents: read
+2026-12-03T08:41:43.0505271Z Metadata: read
+2026-12-03T08:41:43.0505823Z Packages: read
+2026-12-03T08:41:43.0506686Z ##[endgroup]
+2026-12-03T08:41:43.0508915Z Secret source: Actions
+2026-12-03T08:41:43.0509806Z Cache mode: write
+2026-12-03T08:41:43.0510630Z Prepare workflow directory
+2026-12-03T08:41:43.0901921Z Prepare all required actions
+2026-12-03T08:41:43.0967527Z Getting action download info
+2026-12-03T08:41:43.3247181Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T08:41:44.6128332Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-03T08:41:44.9291291Z Complete job name: ubuntu-latest · Python 3.12
+2026-12-03T08:41:45.0067873Z ##[group]Run actions/checkout@v4
+2026-12-03T08:41:45.0069153Z with:
+2026-12-03T08:41:45.0069925Z   repository: orcalinux/forgem
+2026-12-03T08:41:45.0077380Z   token: ***
+2026-12-03T08:41:45.0078209Z   ssh-strict: true
+2026-12-03T08:41:45.0079000Z   ssh-user: git
+2026-12-03T08:41:45.0079789Z   persist-credentials: true
+2026-12-03T08:41:45.0080706Z   clean: true
+2026-12-03T08:41:45.0081513Z   sparse-checkout-cone-mode: true
+2026-12-03T08:41:45.0082448Z   fetch-depth: 1
+2026-12-03T08:41:45.0083217Z   fetch-tags: false
+2026-12-03T08:41:45.0084019Z   show-progress: true
+2026-12-03T08:41:45.0084840Z   lfs: false
+2026-12-03T08:41:45.0085600Z   submodules: false
+2026-12-03T08:41:45.0086811Z   set-safe-directory: true
+2026-12-03T08:41:45.0087841Z   allow-unsafe-pr-checkout: false
+2026-12-03T08:41:45.0089061Z env:
+2026-12-03T08:41:45.0089866Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:41:45.0090733Z   PYTHONUTF8: 1
+2026-12-03T08:41:45.0091507Z ##[endgroup]
+2026-12-03T08:41:48.7346536Z Syncing repository: orcalinux/forgem
+2026-12-03T08:41:48.7348267Z ##[group]Getting Git version info
+2026-12-03T08:41:48.7348666Z Working directory is '/home/runner/work/forgem/forgem'
+2026-12-03T08:41:48.7349260Z [command]/usr/bin/git version
+2026-12-03T08:41:48.7364291Z git version 2.56.1
+2026-12-03T08:41:48.7378052Z ##[endgroup]
+2026-12-03T08:41:48.7388073Z Temporarily overriding HOME='/home/runner/work/_temp/4dfb9e42-386f-4d64-bdcb-4266cf87b4c4' before making global git config changes
+2026-12-03T08:41:48.7389118Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:41:48.7391639Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+2026-12-03T08:41:48.7475472Z Deleting the contents of '/home/runner/work/forgem/forgem'
+2026-12-03T08:41:48.7479157Z ##[group]Initializing the repository
+2026-12-03T08:41:48.7482888Z [command]/usr/bin/git init /home/runner/work/forgem/forgem
+2026-12-03T08:41:48.8238631Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T08:41:48.8239664Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T08:41:48.8240172Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T08:41:48.8240618Z hint: call:
+2026-12-03T08:41:48.8240866Z hint:
+2026-12-03T08:41:48.8241210Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T08:41:48.8241551Z hint:
+2026-12-03T08:41:48.8241906Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T08:41:48.8242441Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T08:41:48.8242807Z hint:
+2026-12-03T08:41:48.8243055Z hint: 	git branch -m <name>
+2026-12-03T08:41:48.8243347Z hint:
+2026-12-03T08:41:48.8243696Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T08:41:48.8260733Z Initialized empty Git repository in /home/runner/work/forgem/forgem/.git/
+2026-12-03T08:41:48.8269610Z [command]/usr/bin/git remote add origin https://github.com/orcalinux/forgem
+2026-12-03T08:41:48.8328546Z ##[endgroup]
+2026-12-03T08:41:48.8329383Z ##[group]Disabling automatic garbage collection
+2026-12-03T08:41:48.8331619Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T08:41:48.8355216Z ##[endgroup]
+2026-12-03T08:41:48.8355774Z ##[group]Setting up auth
+2026-12-03T08:41:48.8359838Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:41:48.8381526Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T08:41:49.2154390Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:41:49.2180985Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T08:41:49.2359263Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:41:49.2381219Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T08:41:49.2555128Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T08:41:49.2580366Z ##[endgroup]
+2026-12-03T08:41:49.2580811Z ##[group]Fetching the repository
+2026-12-03T08:41:49.2586671Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +cf372354c97f41752b74f33fa1fec5ca5e9eea5b:refs/remotes/origin/main
+2026-12-03T08:41:50.4276990Z From https://github.com/orcalinux/forgem
+2026-12-03T08:41:50.4277719Z  * [new ref]         cf372354c97f41752b74f33fa1fec5ca5e9eea5b -> origin/main
+2026-12-03T08:41:50.4286961Z ##[endgroup]
+2026-12-03T08:41:50.4287597Z ##[group]Determining the checkout info
+2026-12-03T08:41:50.4288182Z ##[endgroup]
+2026-12-03T08:41:50.4288516Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T08:41:50.4342015Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T08:41:50.4367243Z ##[group]Checking out the ref
+2026-12-03T08:41:50.4369618Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T08:41:50.4910818Z Switched to a new branch 'main'
+2026-12-03T08:41:50.4919147Z branch 'main' set up to track 'origin/main'.
+2026-12-03T08:41:50.4927723Z ##[endgroup]
+2026-12-03T08:41:50.4971778Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T08:41:50.4989397Z cf372354c97f41752b74f33fa1fec5ca5e9eea5b
+2026-12-03T08:41:50.5191744Z ##[group]Run actions/setup-python@v5
+2026-12-03T08:41:50.5192022Z with:
+2026-12-03T08:41:50.5192298Z   python-version: 3.12
+2026-12-03T08:41:50.5192577Z   cache: pip
+2026-12-03T08:41:50.5192796Z   check-latest: false
+2026-12-03T08:41:50.5194769Z   token: ***
+2026-12-03T08:41:50.5195101Z   update-environment: true
+2026-12-03T08:41:50.5195369Z   allow-prereleases: false
+2026-12-03T08:41:50.5195658Z   freethreaded: false
+2026-12-03T08:41:50.5196175Z env:
+2026-12-03T08:41:50.5196423Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:41:50.5196681Z   PYTHONUTF8: 1
+2026-12-03T08:41:50.5196888Z ##[endgroup]
+2026-12-03T08:41:50.6178291Z ##[group]Installed versions
+2026-12-03T08:41:50.9037529Z (node:2355) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T08:41:50.9038263Z Successfully set up CPython (3.12.16)
+2026-12-03T08:41:50.9038923Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T08:41:50.9039851Z ##[endgroup]
+2026-12-03T08:41:51.2562876Z [command]/opt/hostedtoolcache/Python/3.12.16/x64/bin/pip cache dir
+2026-12-03T08:41:53.1077110Z /home/runner/.cache/pip
+2026-12-03T08:41:53.2661283Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.12.16-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-03T08:41:53.2744912Z (node:2355) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T08:41:54.3066520Z Received 222298112 of 261093839 (85.1%), 211.6 MBs/sec
+2026-12-03T08:41:54.4114370Z Received 261093839 of 261093839 (100.0%), 224.9 MBs/sec
+2026-12-03T08:41:54.4115242Z Cache Size: ~249 MB (261093839 B)
+2026-12-03T08:41:54.4225768Z [command]/usr/bin/tar -xf /home/runner/work/_temp/50e891d8-a654-4428-974e-31f63067f21b/cache.tzst -P -C /home/runner/work/forgem/forgem --use-compress-program unzstd
+2026-12-03T08:41:54.5766994Z Cache restored successfully
+2026-12-03T08:41:54.5845334Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.12.16-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-03T08:41:54.5982337Z ##[group]Run sudo apt-get update
+2026-12-03T08:41:54.5982730Z [36;1msudo apt-get update[0m
+2026-12-03T08:41:54.5983186Z [36;1msudo apt-get install -y --no-install-recommends \[0m
+2026-12-03T08:41:54.5983646Z [36;1m  libegl1 libgl1 libxkbcommon-x11-0 libxkbcommon0 libfontconfig1 libdbus-1-3[0m
+2026-12-03T08:41:55.0264057Z shell: /usr/bin/bash -e {0}
+2026-12-03T08:41:55.0264565Z env:
+2026-12-03T08:41:55.0264845Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:41:55.0265117Z   PYTHONUTF8: 1
+2026-12-03T08:41:55.0265444Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:41:55.0266549Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T08:41:55.0266987Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:41:55.0267335Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:41:55.0267677Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:41:55.0268159Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T08:41:55.0268534Z ##[endgroup]
+2026-12-03T08:41:55.1214689Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-03T08:41:55.1799097Z Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-03T08:41:55.1799741Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-03T08:41:55.2080939Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-03T08:41:55.2097455Z Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-03T08:41:55.2444852Z Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-03T08:41:55.2966575Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [180 kB]
+2026-12-03T08:41:55.2985554Z Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [938 kB]
+2026-12-03T08:41:55.3126402Z Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [209 kB]
+2026-12-03T08:41:55.3161678Z Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [195 kB]
+2026-12-03T08:41:55.3164396Z Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [434 kB]
+2026-12-03T08:41:55.3221920Z Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [140 kB]
+2026-12-03T08:41:55.3258397Z Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [662 kB]
+2026-12-03T08:41:55.3333459Z Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [136 kB]
+2026-12-03T08:41:55.3369341Z Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
+2026-12-03T08:41:55.3391798Z Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
+2026-12-03T08:41:55.3405665Z Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [773 kB]
+2026-12-03T08:41:55.3478531Z Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [169 kB]
+2026-12-03T08:41:55.3511624Z Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [247 kB]
+2026-12-03T08:41:55.3550833Z Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [82.8 kB]
+2026-12-03T08:41:55.3580309Z Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [618 kB]
+2026-12-03T08:41:55.3655079Z Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [128 kB]
+2026-12-03T08:42:04.8234947Z Fetched 5361 kB in 0s (11.1 MB/s)
+2026-12-03T08:42:05.3973318Z Reading package lists...
+2026-12-03T08:42:05.4223637Z Reading package lists...
+2026-12-03T08:42:05.5422316Z Building dependency tree...
+2026-12-03T08:42:05.5427868Z Reading state information...
+2026-12-03T08:42:05.5720720Z libgl1 is already the newest version (1.7.0-3).
+2026-12-03T08:42:05.5721210Z libgl1 set to manually installed.
+2026-12-03T08:42:05.5721806Z libxkbcommon0 is already the newest version (1.13.1-1).
+2026-12-03T08:42:05.5722294Z libxkbcommon0 set to manually installed.
+2026-12-03T08:42:05.5722796Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+2026-12-03T08:42:05.5723315Z libfontconfig1 set to manually installed.
+2026-12-03T08:42:05.5723806Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4).
+2026-12-03T08:42:05.5724253Z libdbus-1-3 set to manually installed.
+2026-12-03T08:42:05.6124311Z Solving dependencies...
+2026-12-03T08:42:05.6969942Z The following additional packages will be installed:
+2026-12-03T08:42:05.6970687Z   libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libegl-mesa0 libgbm1
+2026-12-03T08:42:05.6977155Z   libgl1-mesa-dri libglx-mesa0 libxcb-xkb1 mesa-libgallium
+2026-12-03T08:42:05.7727615Z The following NEW packages will be installed:
+2026-12-03T08:42:05.7734461Z   libegl-mesa0 libegl1 libxcb-xkb1 libxkbcommon-x11-0
+2026-12-03T08:42:05.7739334Z The following packages will be upgraded:
+2026-12-03T08:42:05.7739982Z   libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1 libgl1-mesa-dri
+2026-12-03T08:42:05.7745142Z   libglx-mesa0 mesa-libgallium
+2026-12-03T08:42:05.7903490Z 8 upgraded, 4 newly installed, 0 to remove and 66 not upgraded.
+2026-12-03T08:42:05.7903943Z Need to get 13.0 MB of archives.
+2026-12-03T08:42:05.7904314Z After this operation, 5086 kB of additional disk space will be used.
+2026-12-03T08:42:05.7904717Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-03T08:42:05.8223093Z Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+2026-12-03T08:42:05.8383496Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+2026-12-03T08:42:05.8568861Z Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+2026-12-03T08:42:05.8760107Z Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+2026-12-03T08:42:05.8931901Z Get:6 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+2026-12-03T08:42:05.9111243Z Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+2026-12-03T08:42:05.9339306Z Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+2026-12-03T08:42:05.9517850Z Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+2026-12-03T08:42:06.0965871Z Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
+2026-12-03T08:42:06.1143700Z Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+2026-12-03T08:42:06.1313424Z Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+2026-12-03T08:42:06.1495740Z Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+2026-12-03T08:42:07.1320924Z Fetched 13.0 MB in 0s (35.3 MB/s)
+2026-12-03T08:42:07.5179560Z (Reading database ... 
+2026-12-03T08:42:07.5180036Z (Reading database ... 5%
+2026-12-03T08:42:07.5180480Z (Reading database ... 10%
+2026-12-03T08:42:07.5180737Z (Reading database ... 15%
+2026-12-03T08:42:07.5180971Z (Reading database ... 20%
+2026-12-03T08:42:07.5181269Z (Reading database ... 25%
+2026-12-03T08:42:07.5181814Z (Reading database ... 30%
+2026-12-03T08:42:07.5182101Z (Reading database ... 35%
+2026-12-03T08:42:07.5182366Z (Reading database ... 40%
+2026-12-03T08:42:07.5182632Z (Reading database ... 45%
+2026-12-03T08:42:07.5182891Z (Reading database ... 50%
+2026-12-03T08:42:07.7582278Z (Reading database ... 55%
+2026-12-03T08:42:07.8293909Z (Reading database ... 60%
+2026-12-03T08:42:07.9360114Z (Reading database ... 65%
+2026-12-03T08:42:08.0511442Z (Reading database ... 70%
+2026-12-03T08:42:08.1784050Z (Reading database ... 75%
+2026-12-03T08:42:09.4167544Z (Reading database ... 80%
+2026-12-03T08:42:10.2281407Z (Reading database ... 85%
+2026-12-03T08:42:10.4988665Z (Reading database ... 90%
+2026-12-03T08:42:11.5912773Z (Reading database ... 95%
+2026-12-03T08:42:11.5913303Z (Reading database ... 100%
+2026-12-03T08:42:11.5913703Z (Reading database ... 214066 files and directories currently installed.)
+2026-12-03T08:42:11.5952222Z Preparing to unpack .../00-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
+2026-12-03T08:42:11.5978165Z Unpacking libdrm-common (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-03T08:42:11.6647725Z Preparing to unpack .../01-libdrm2_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-03T08:42:11.7284048Z Unpacking libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-03T08:42:11.7549958Z Preparing to unpack .../02-libdrm-amdgpu1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-03T08:42:11.7572207Z Unpacking libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-03T08:42:11.8308255Z Preparing to unpack .../03-libdrm-intel1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-03T08:42:11.8330529Z Unpacking libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-03T08:42:11.8910890Z Preparing to unpack .../04-libgl1-mesa-dri_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-03T08:42:11.9049688Z Unpacking libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-03T08:42:12.0134469Z Preparing to unpack .../05-libglx-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-03T08:42:12.0149866Z Unpacking libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-03T08:42:12.0417191Z Preparing to unpack .../06-libgbm1_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-03T08:42:12.0434103Z Unpacking libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-03T08:42:12.0704873Z Preparing to unpack .../07-mesa-libgallium_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-03T08:42:12.0721965Z Unpacking mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-03T08:42:12.2299459Z Selecting previously unselected package libegl-mesa0:amd64.
+2026-12-03T08:42:12.2402329Z Preparing to unpack .../08-libegl-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-03T08:42:12.2407129Z Unpacking libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.2558364Z Selecting previously unselected package libxcb-xkb1:amd64.
+2026-12-03T08:42:12.2657578Z Preparing to unpack .../09-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+2026-12-03T08:42:12.2662362Z Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+2026-12-03T08:42:12.2806630Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+2026-12-03T08:42:12.2903639Z Preparing to unpack .../10-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+2026-12-03T08:42:12.2908739Z Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+2026-12-03T08:42:12.3040041Z Selecting previously unselected package libegl1:amd64.
+2026-12-03T08:42:12.3137284Z Preparing to unpack .../11-libegl1_1.7.0-3_amd64v3.deb ...
+2026-12-03T08:42:12.3141920Z Unpacking libegl1:amd64 (1.7.0-3) ...
+2026-12-03T08:42:12.3389983Z Setting up libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+2026-12-03T08:42:12.3400852Z Setting up libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+2026-12-03T08:42:12.3410338Z Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-03T08:42:12.3421257Z Setting up libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-03T08:42:12.3432413Z Setting up libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-03T08:42:12.3442608Z Setting up libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-03T08:42:12.3452072Z Setting up mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.3461550Z Setting up libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.3470958Z Setting up libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.3533624Z Setting up libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.3544458Z Setting up libegl1:amd64 (1.7.0-3) ...
+2026-12-03T08:42:12.3554528Z Setting up libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-03T08:42:12.3569141Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+2026-12-03T08:42:18.0405486Z 
+2026-12-03T08:42:18.0406828Z Running kernel seems to be up-to-date.
+2026-12-03T08:42:18.0407203Z 
+2026-12-03T08:42:18.0407325Z Restarting services...
+2026-12-03T08:42:18.0484712Z 
+2026-12-03T08:42:18.0485193Z Service restarts being deferred:
+2026-12-03T08:42:18.0490566Z  systemctl restart hosted-compute-agent.service
+2026-12-03T08:42:18.0490807Z 
+2026-12-03T08:42:18.0491291Z No containers need to be restarted.
+2026-12-03T08:42:18.0491457Z 
+2026-12-03T08:42:18.0491624Z No user sessions are running outdated binaries.
+2026-12-03T08:42:18.0491827Z 
+2026-12-03T08:42:18.0491996Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-03T08:42:18.7750438Z ##[group]Run python -m pip install --upgrade pip
+2026-12-03T08:42:18.7750807Z [36;1mpython -m pip install --upgrade pip[0m
+2026-12-03T08:42:18.7751149Z [36;1mpip install -e ".[test]"[0m
+2026-12-03T08:42:18.7782402Z shell: /usr/bin/bash -e {0}
+2026-12-03T08:42:18.7782721Z env:
+2026-12-03T08:42:18.7783003Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:18.7783291Z   PYTHONUTF8: 1
+2026-12-03T08:42:18.7783583Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:18.7783972Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T08:42:18.7784383Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:18.7784873Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:18.7785237Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:18.7785613Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T08:42:18.7786045Z ##[endgroup]
+2026-12-03T08:42:19.9378138Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (26.3)
+2026-12-03T08:42:20.9236599Z Obtaining file:///home/runner/work/forgem/forgem
+2026-12-03T08:42:20.9248272Z   Installing build dependencies: started
+2026-12-03T08:42:21.8346467Z   Installing build dependencies: finished with status 'done'
+2026-12-03T08:42:21.8352846Z   Checking if build backend supports build_editable: started
+2026-12-03T08:42:22.1230017Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-03T08:42:22.1235575Z   Getting requirements to build editable: started
+2026-12-03T08:42:22.3576807Z   Getting requirements to build editable: finished with status 'done'
+2026-12-03T08:42:22.3583299Z   Preparing editable metadata (pyproject.toml): started
+2026-12-03T08:42:22.4998784Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-03T08:42:22.5337637Z Collecting PySide6>=6.5 (from forgem==0.4.0)
+2026-12-03T08:42:22.5531783Z   Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (5.5 kB)
+2026-12-03T08:42:22.5708566Z Collecting pytest>=7 (from forgem==0.4.0)
+2026-12-03T08:42:22.5715807Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T08:42:22.6862145Z Collecting PySide6_Essentials==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:22.6894874Z   Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.7 kB)
+2026-12-03T08:42:22.8069018Z Collecting PySide6_Addons==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:22.8099711Z   Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (4.3 kB)
+2026-12-03T08:42:22.8177603Z Collecting PySide6_WebEngine==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:22.8212427Z   Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+2026-12-03T08:42:22.8280932Z Collecting PySide6_Pdf==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:22.8340167Z   Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+2026-12-03T08:42:22.9525420Z Collecting shiboken6==6.12.1 (from PySide6_Essentials==6.12.1->PySide6>=6.5->forgem==0.4.0)
+2026-12-03T08:42:22.9555301Z   Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)
+2026-12-03T08:42:22.9643839Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:22.9650804Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T08:42:22.9766683Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:22.9774660Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T08:42:22.9837199Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:22.9844792Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T08:42:22.9936435Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+2026-12-03T08:42:22.9943975Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:42:23.0003873Z Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (3.1 kB)
+2026-12-03T08:42:23.0057729Z Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (59.4 MB)
+2026-12-03T08:42:23.3379489Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.4/59.4 MB 185.1 MB/s  0:00:00
+2026-12-03T08:42:23.3412644Z Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+2026-12-03T08:42:23.7848297Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 MB 191.5 MB/s  0:00:00
+2026-12-03T08:42:23.7888878Z Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (2.9 MB)
+2026-12-03T08:42:23.8093026Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 159.4 MB/s  0:00:00
+2026-12-03T08:42:23.8123239Z Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (117.0 MB)
+2026-12-03T08:42:24.4471382Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 117.0/117.0 MB 184.8 MB/s  0:00:00
+2026-12-03T08:42:24.4506924Z Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+2026-12-03T08:42:24.4541883Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-03T08:42:24.4551744Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T08:42:24.4558938Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T08:42:24.4568335Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T08:42:24.4576974Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T08:42:24.6863206Z Building wheels for collected packages: forgem
+2026-12-03T08:42:24.6869170Z   Building editable for forgem (pyproject.toml): started
+2026-12-03T08:42:24.8529540Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+2026-12-03T08:42:24.8536291Z   /tmp/pip-build-env-95cyl3x6/overlay/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+2026-12-03T08:42:24.8537011Z   !!
+2026-12-03T08:42:24.8537272Z   
+2026-12-03T08:42:24.8537551Z           ********************************************************************************
+2026-12-03T08:42:24.8537940Z           Please be careful with folders in your working directory with the same
+2026-12-03T08:42:24.8538529Z           name as your package as they may take precedence during imports.
+2026-12-03T08:42:24.8538961Z           ********************************************************************************
+2026-12-03T08:42:24.8539323Z   
+2026-12-03T08:42:24.8539574Z   !!
+2026-12-03T08:42:24.8539845Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+2026-12-03T08:42:24.8540449Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10873 sha256=ea4e912959f4c8cfecbf6809bb594ebd08ed5b4abd1ca2d5490fbce65ad81634
+2026-12-03T08:42:24.8541198Z   Stored in directory: /tmp/pip-ephem-wheel-cache-ekdg0vo0/wheels/34/bc/db/4c5faa57264524e917aa73cae10420c56f68ab1aa0a492ee81
+2026-12-03T08:42:24.8556593Z Successfully built forgem
+2026-12-03T08:42:24.8924333Z Installing collected packages: shiboken6, pygments, pluggy, packaging, iniconfig, pytest, PySide6_Essentials, PySide6_Pdf, PySide6_Addons, PySide6_WebEngine, PySide6, forgem
+2026-12-03T08:42:28.4907865Z 
+2026-12-03T08:42:28.4920584Z Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.12.1
+2026-12-03T08:42:28.5609643Z ##[group]Run forgem --help
+2026-12-03T08:42:28.5609953Z [36;1mforgem --help[0m
+2026-12-03T08:42:28.5640645Z shell: /usr/bin/bash -e {0}
+2026-12-03T08:42:28.5640993Z env:
+2026-12-03T08:42:28.5641299Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:28.5641547Z   PYTHONUTF8: 1
+2026-12-03T08:42:28.5641861Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.5642249Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T08:42:28.5642654Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.5643017Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.5643344Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.5643741Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T08:42:28.5644042Z ##[endgroup]
+2026-12-03T08:42:28.5962581Z usage: forgem [-h] [--version] [--screenshot PNG]
+2026-12-03T08:42:28.5963269Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-03T08:42:28.5963680Z               ...
+2026-12-03T08:42:28.5963856Z 
+2026-12-03T08:42:28.5964025Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+2026-12-03T08:42:28.5964423Z 
+2026-12-03T08:42:28.5964535Z positional arguments:
+2026-12-03T08:42:28.5964936Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain}
+2026-12-03T08:42:28.5965343Z     gui                 open the IDE
+2026-12-03T08:42:28.5965628Z     build               build a project
+2026-12-03T08:42:28.5966099Z     flash               download the built image to the board
+2026-12-03T08:42:28.5966420Z     import              convert a .uvprojx project
+2026-12-03T08:42:28.5966750Z     packs               list or install CMSIS packs
+2026-12-03T08:42:28.5967089Z     check               build and verify projects (.forgem/.uvprojx files or
+2026-12-03T08:42:28.5967465Z                         folders of them)
+2026-12-03T08:42:28.5967759Z     new                 create a project from templates
+2026-12-03T08:42:28.5968175Z     simulate            build a project and run it in the simulator
+2026-12-03T08:42:28.5968605Z     engines             list simulation engines, their capabilities and boards
+2026-12-03T08:42:28.5969017Z     tools               list or install helper programs (simulators)
+2026-12-03T08:42:28.5969366Z     devices             list known devices
+2026-12-03T08:42:28.5969675Z     toolchain           show detected tools
+2026-12-03T08:42:28.5969858Z 
+2026-12-03T08:42:28.5969971Z options:
+2026-12-03T08:42:28.5970236Z   -h, --help            show this help message and exit
+2026-12-03T08:42:28.5970592Z   --version             show program's version number and exit
+2026-12-03T08:42:28.5970972Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+2026-12-03T08:42:28.6024757Z ##[group]Run pytest -q -rs -p no:cacheprovider
+2026-12-03T08:42:28.6025131Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+2026-12-03T08:42:28.6051148Z shell: /usr/bin/bash -e {0}
+2026-12-03T08:42:28.6051426Z env:
+2026-12-03T08:42:28.6051670Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:42:28.6051957Z   PYTHONUTF8: 1
+2026-12-03T08:42:28.6052263Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.6052681Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T08:42:28.6053056Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.6053406Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.6053935Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:42:28.6054339Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T08:42:28.6054662Z ##[endgroup]
+2026-12-03T08:42:33.8834745Z .......................................s................................ [  6%]
+2026-12-03T08:42:54.5007396Z ..........................s............................................. [ 13%]
+2026-12-03T08:43:09.1664196Z ........................................................................ [ 19%]
+2026-12-03T08:43:12.9660424Z ............s..........................................s.....ssss..s.... [ 26%]
+2026-12-03T08:43:25.4329502Z ........................................................................ [ 32%]
+2026-12-03T08:43:34.1911606Z ........................................................................ [ 39%]
+2026-12-03T08:43:37.9727520Z ........................................................................ [ 46%]
+2026-12-03T08:43:42.7504316Z .............................s.......................................... [ 52%]
+2026-12-03T08:44:29.8298705Z ......s.sss............................................................. [ 59%]
+2026-12-03T08:44:47.1406742Z ................sssssssssssssssssssssssssssss......ss........s.......... [ 65%]
+2026-12-03T08:45:01.9187983Z ........................................................................ [ 72%]
+2026-12-03T08:45:08.5315446Z ........................................................................ [ 79%]
+2026-12-03T08:46:28.6906978Z ........................................................................ [ 85%]
+2026-12-03T08:48:08.6404817Z ........................................................................ [ 92%]
+2026-12-03T08:49:13.8592549Z ........................................................................ [ 98%]
+2026-12-03T08:49:26.2120075Z .............                                                            [100%]
+2026-12-03T08:49:26.2120673Z =========================== short test summary info ============================
+2026-12-03T08:49:26.2121164Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-03T08:49:26.2121592Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+2026-12-03T08:49:26.2122088Z SKIPPED [1] tests/test_debugger_variables.py:696: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-03T08:49:26.2122704Z SKIPPED [1] tests/test_disassembly.py:244: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-03T08:49:26.2123210Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:49:26.2123692Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:49:26.2124176Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:49:26.2124628Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:49:26.2125100Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-03T08:49:26.2125545Z SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+2026-12-03T08:49:26.2126786Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: the private network could not be set up (Permission denied)
+2026-12-03T08:49:26.2127427Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: the private network could not be set up (Permission denied)
+2026-12-03T08:49:26.2127941Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+2026-12-03T08:49:26.2128499Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+2026-12-03T08:49:26.2128948Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-03T08:49:26.2129441Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-03T08:49:26.2129889Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2130399Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2130831Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2131277Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+2026-12-03T08:49:26.2131738Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2132153Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+2026-12-03T08:49:26.2132566Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+2026-12-03T08:49:26.2132973Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2133421Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2133844Z SKIPPED [1] tests/test_real_simulation.py:600: QEMU, Arm GCC or GDB not installed
+2026-12-03T08:49:26.2134257Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2134716Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2135123Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2135521Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2136089Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2136536Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2137045Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2137447Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2137884Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-03T08:49:26.2138333Z SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+2026-12-03T08:49:26.2138792Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-03T08:49:26.2139164Z 1047 passed, 46 skipped in 416.94s (0:06:56)
+2026-12-03T08:49:26.3366615Z ##[group]Run python scripts/check_ui_contracts.py
+2026-12-03T08:49:26.3367206Z [36;1mpython scripts/check_ui_contracts.py[0m
+2026-12-03T08:49:26.3409700Z shell: /usr/bin/bash -e {0}
+2026-12-03T08:49:26.3410123Z env:
+2026-12-03T08:49:26.3410459Z   QT_QPA_PLATFORM: offscreen
+2026-12-03T08:49:26.3410901Z   PYTHONUTF8: 1
+2026-12-03T08:49:26.3411300Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:49:26.3411919Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T08:49:26.3412486Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:49:26.3413026Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:49:26.3413576Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T08:49:26.3414089Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T08:49:26.3414565Z ##[endgroup]
+2026-12-03T08:49:26.6520622Z UI contracts: no unreviewed patterns; module inventory is complete.
+2026-12-03T08:49:26.6660234Z Post job cleanup.
+2026-12-03T08:49:26.7550676Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.12.16-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955, not saving cache.
+2026-12-03T08:49:26.7551684Z (node:4008) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T08:49:26.7552546Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T08:49:26.7666432Z Post job cleanup.
+2026-12-03T08:49:26.8303692Z [command]/usr/bin/git version
+2026-12-03T08:49:26.8334314Z git version 2.56.1
+2026-12-03T08:49:26.8359917Z Temporarily overriding HOME='/home/runner/work/_temp/bb417f51-6964-47de-9685-d9ca32d3b8d0' before making global git config changes
+2026-12-03T08:49:26.8360868Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:49:26.8364974Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+2026-12-03T08:49:26.8393398Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:49:26.8417593Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T08:49:26.8615357Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:49:26.8632500Z http.https://github.com/.extraheader
+2026-12-03T08:49:26.8640099Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T08:49:26.8667453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T08:49:26.8926777Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:49:26.8977208Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T08:49:26.9268653Z Cleaning up orphan processes
+2026-12-03T08:49:26.9496405Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
