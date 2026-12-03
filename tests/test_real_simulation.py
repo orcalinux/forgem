@@ -439,15 +439,144 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         assert spin(lambda: view.snapshot is not None, 60)
         snap = view.snapshot
         assert snap.running and snap.tick > 0
-        assert snap.task("Sleeper").state == "Suspended" and snap.task("Consumer").state == "Blocked"
+        assert snap.task("Sleeper").state == "Suspended"
+        # The halt lands at an arbitrary instruction. Consumer (priority 3) preempts Producer
+        # (priority 2), so it is Blocked on the queue nearly always, but Ready between the
+        # send that wakes it and the PendSV switch, or Running between two receives. The CLI
+        # check of the same firmware (_check_rtos) accepts the same three states.
+        assert snap.task("Consumer").state in ("Blocked", "Ready", "Running"), snap.task("Consumer").state
         assert view.tree.topLevelItemCount() == len(snap.tasks) >= 6
         assert view.tick_label.text().replace(",", "") == str(snap.tick)
     finally:
         s.stop()
+    # stop() returns at once (ADR 0005); the session ends once GDB and the simulator are gone.
+    assert spin(lambda: s.state == "ended", 30), msgs
     # Ending the session stops the simulator (and its process group) and deletes Renode's scripts.
     assert s.sim_plan is not None
     assert not (s.sim_plan.owns_workdir and os.path.exists(s.sim_plan.workdir))
     assert _engine_children() == []
+
+
+STEPPED_COUNTER = r"""
+#include <stdint.h>
+volatile uint32_t g_count;
+static void pause_a_little(void)
+{
+    for (volatile int i = 0; i < 2000; i++) { }
+}
+int main(void)
+{
+    for (;;) {
+        g_count++;
+        pause_a_little();
+    }
+}
+"""
+
+
+@pytest.mark.parametrize("engine", ["renode", "qemu"])
+def test_gui_debug_session_restarts_and_stops_cleanly(tmp_path, engine):
+    """ENG-01 with real engines: two debug sessions in a row, then a stop during startup.
+
+    Each round sets a breakpoint, runs to it, reads a variable, runs once round
+    the loop and reads it again. Then it stops and checks that the engine's
+    process group, ports and work folder are gone.
+    """
+    if not HAS_GCC_GDB or not (RENODE if engine == "renode" else QEMU):
+        pytest.skip(f"{engine}, Arm GCC or GDB not installed")
+    pytest.importorskip("PySide6")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from forgem.engines import ports
+    from forgem.engines.session import SessionState
+    from forgem.ui.debug_session import DebugSession
+
+    app = QApplication.instance() or QApplication([])
+
+    def spin(cond, secs):
+        end = time.monotonic() + secs
+        while not cond() and time.monotonic() < end:
+            app.processEvents()
+            time.sleep(0.01)
+        return cond()
+
+    p = create_project(str(tmp_path / "p"), "restart", "STM32F103C8", with_release=False, probe="simulator")
+    write_main(p, STEPPED_COUNTER)
+    loop_line = next(i for i, text in enumerate(STEPPED_COUNTER.splitlines(), 1) if "pause_a_little();" in text)
+    tc = toolchain(renode=engine == "renode", qemu=engine == "qemu")
+    assert builder.build(p, tc, lambda k, t: None).success
+    main_c = p.abspath("src/main.c")
+    for round_no in range(2):
+        s = DebugSession(p, p.target(), tc, Settings())
+        stops, msgs = [], []
+        s.stopped.connect(stops.append)
+        s.message.connect(lambda t, k: msgs.append(t))
+        try:
+            assert s.start([(main_c, loop_line)])
+            assert spin(lambda: s.state == "stopped" and any(
+                (st.get("frame") or {}).get("func") == "main" for st in stops), 90), msgs
+            assert s.sim_plan.backend == engine and s.server.state is SessionState.PAUSED
+            assert _engine_processes_for(tmp_path, s.sim_plan.workdir)   # the leftover check can see the engine
+            gdb_port = s.sim_plan.gdb_port
+            assert ports.is_reserved(gdb_port) and s.bp_numbers
+            n = len(stops)
+            s.run()
+            assert spin(lambda: len(stops) > n and s.state == "stopped", 30), msgs
+            assert stops[-1].get("reason") == "breakpoint-hit", stops[-1]
+            assert int(stops[-1]["frame"]["line"]) == loop_line
+            got = []
+            s.ctl.evaluate("g_count", got.append)
+            assert spin(lambda: bool(got), 10) and not got[0].is_error, got
+            first = int(got[0].results["value"])
+            n = len(stops)
+            s.run()                                     # once round the loop, back to the breakpoint
+            assert spin(lambda: len(stops) > n and s.state == "stopped", 30), msgs
+            got.clear()
+            s.ctl.evaluate("g_count", got.append)
+            assert spin(lambda: bool(got), 10) and int(got[0].results["value"]) == first + 1
+        finally:
+            s.stop()
+        assert s.state in ("stopping", "ended")
+        assert spin(lambda: s.state == "ended", 30), (s.lifecycle, msgs)
+        assert s.lifecycle is SessionState.DISPOSED and s.server.state is SessionState.DISPOSED, round_no
+        assert not ports.is_reserved(gdb_port)
+        assert not (s.sim_plan.owns_workdir and os.path.exists(s.sim_plan.workdir))
+        folders = (tmp_path, s.sim_plan.workdir)
+        assert spin(lambda: _engine_children() == [] and _engine_processes_for(*folders) == [], 10), (
+            _engine_children(), _engine_processes_for(*folders))
+    # Stop while the engine is still starting: cancelled, not failed, and nothing left behind.
+    s = DebugSession(p, p.target(), tc, Settings())
+    assert s.start([])
+    assert spin(lambda: s.lifecycle is SessionState.STARTING, 30)
+    s.stop()
+    assert spin(lambda: s.state == "ended", 30)
+    assert SessionState.FAILED not in [state for state, _ in s.machine.history]
+    folders = (tmp_path, s.sim_plan.workdir if s.sim_plan else "")
+    assert spin(lambda: _engine_children() == [] and _engine_processes_for(*folders) == [], 10), (
+        _engine_children(), _engine_processes_for(*folders))
+
+
+def _engine_processes_for(*folders) -> list[str]:
+    """Simulator processes anywhere on the system whose command line names one of ``folders``.
+
+    QEMU's command line names the firmware under the test's folder; Renode's names
+    its generated script in the plan's work folder. Unlike :func:`_engine_children`
+    this also finds an engine that was orphaned and re-parented to init, which a
+    check of this process's children would miss.
+    """
+    found = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                cmd = fh.read().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            continue
+        if any(str(f) in cmd for f in folders if str(f)) and ("renode" in cmd.lower() or "qemu-system" in cmd):
+            found.append(cmd)
+    return found
 
 
 def _engine_children() -> list[str]:

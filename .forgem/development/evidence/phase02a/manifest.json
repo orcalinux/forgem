@@ -1,0 +1,41 @@
+{
+ "revision": "81838012edc1d3760107d9e9f4882f142919be57",
+ "identity": "working tree on 8183801 (Phase 02A ENG-01 changes including the acceptance-review fixes), exported without docs/audit/ and with only the ENG-01 hunk of mkdocs.yml",
+ "excluded": [
+  ".forgem/development/tasks.json",
+  "docs/development/CURRENT_HANDOFF.md",
+  "docs/development/MASTER_ROADMAP.md",
+  "docs/audit/",
+  ".forgem/development/evidence/"
+ ],
+ "files": {
+  "CHANGELOG.md": "6074ab4e81c37d63ed40d91efe6128c2856c15cda04fe47a044c2e4850b62ac3",
+  "docs/GUIDE.md": "8feea0d19c68ab7dc9e58d26d6a6c5342d8e28d14dabd30515b15a5ee3a1220d",
+  "docs/decisions/0002-engine-adapters.md": "441628025ec0b0a28952dd8e5dfed193054d45072fcaf57158e8caa854f39d2b",
+  "docs/decisions/0005-debug-session-lifecycle.md": "81f59a9968a4b3b8066a3e22042b78b9d2d3b2ae828b0c355b5149150106d3a3",
+  "docs/decisions/index.md": "6542c352fab41b9ef5d7b486e9ad6e750d4b33ff10de5f8ca277de7f5bc874ad",
+  "docs/development/known-issues.md": "2c8315724d8a94bbe955aa722280728a32ce8b4f7b011a05d5e4005d118a569a",
+  "docs/development/product-capabilities.md": "4dc8c9d471c3718751a97f7cf11aaaf885ff616c58db1d23a8e774c8e428c424",
+  "docs/security/THREAT_MODEL.md": "07b45299cc25debcfd0a12f0d898d685408988cbead7616e5eb44f4b5758dcce",
+  "forgem/cli.py": "66079299dac788a45a027847ad51a7141645bb22d69dbfc8bab1a5d79ff4f095",
+  "forgem/core/builder.py": "ad720fd243cb5edb71345f2110385c75c8b50530c153d418a255c29cdbe751c4",
+  "forgem/core/simulator.py": "5add1b1e30b236eb8dce1d84c17f733b421c8f7adcf52d6c218a075efe58c5ce",
+  "forgem/docs_site.py": "43604784e0d6ce761cc97a8aada6772d9d40e988937053beb1e183b494bbc867",
+  "forgem/engines/qemu.py": "89cfec96e5a2d0539f1f2d0fc8cb7f50bff8ef1caba0acf128a822ad86ebdc58",
+  "forgem/engines/renode.py": "0320095189461297eea311250004f6732ad9d4d982104162efdb22228c046d59",
+  "forgem/engines/session.py": "76c8e33ab5f9d39030173716c3114454f90181033954e1ca913f74aa88b3915c",
+  "forgem/engines/windows_job.py": "b0362e38cd44c167edd5253a423da051743fab10787be5007f86877828785811",
+  "forgem/ui/debug_session.py": "4dac45c11366f0144437fdb208e72c3307cf8cb77d5d989d4a5ee288949b570e",
+  "forgem/ui/main_window.py": "6b175e636256ffb7873d43927354ac2446844072c7bc811e1ebff68bb2e96cc2",
+  "mkdocs.yml": "b21628552079ea4a49de88fd3986d1106e4de6c308dfba484d1d2d5ce675cd3f",
+  "tests/conftest.py": "28d77afc567b07c9ee8832cb7e6d19ac41c8b38fc4fdf07b92a9fafcac83df18",
+  "tests/fixtures/fake_gdb.py": "078a9885ac406ada1411714dcc478994cfe5600385dea5cc4f3fc92898af8213",
+  "tests/test_build.py": "8b6bf9e28b25533b32d65aa5c63d39396df0050baae32a4979fd54402c4c4d4b",
+  "tests/test_clean_ui.py": "33122d8a781f24e8c891d834654c7e8469f8de6aebada8d211023066801c8fbd",
+  "tests/test_debug_lifecycle.py": "6208cccf7e6e571dbd5013c0aa927996a61d38d7eca7a9f48815f4c7aec3fd4a",
+  "tests/test_engines.py": "e1582c8be7005426722b5bf38738a11e9c252673c26158a304ec08cf717e4b99",
+  "tests/test_foundation_safety.py": "c54f5391afb44eed3e31805d95fc0447f6c06d7722e9b39b0517a7398323cf68",
+  "tests/test_real_simulation.py": "ef82289b010af7004d18f5ab12b7dfa9f6ae7a2cec7016cc35a2e98b7a39b82e",
+  "tests/test_ui.py": "affa0dfe0d3a4d247c30a5646231f6e3648b12244ede52473f3f10ced76c51f5"
+ }
+}

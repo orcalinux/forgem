@@ -1,0 +1,10 @@
+# GUI-thread stalls of DebugSession, measured with the API HEAD and the working tree share
+# script: .forgem/development/evidence/phase02a/legacy_probe.py <app root> <app>/tests/fixtures <scratch>
+# fake GDB with FAKE_GDB_ON_EXIT=delay:1.0; fake server ignores SIGTERM and has a helper child; planning sleeps 1.0 s
+$ .venv/bin/python -I legacy_probe.py <export of HEAD 8183801> <repo>/tests/fixtures <scratch>/run-head
+{"start_call_seconds": 1.001, "stop_call_seconds": 2.51, "stop_total_seconds": 2.51, "longest_gui_stall_seconds": 2.51, "server_group_gone": true}
+$ .venv/bin/python -I legacy_probe.py <export of the ENG-01 working tree> <repo>/tests/fixtures <scratch>/run-wt
+{"start_call_seconds": 0.007, "stop_call_seconds": 0.0, "stop_total_seconds": 2.519, "longest_gui_stall_seconds": 0.021, "server_group_gone": true}
+# Re-measured on 2026-12-03 on the final Phase 02A tree (after the acceptance-review fixes: detach, abandon, stderr report)
+$ .venv/bin/python -I legacy_probe.py <export of the final Phase 02A tree> <export>/tests/fixtures <scratch>/probe-run/w1
+{"start_call_seconds": 0.0, "stop_call_seconds": 0.0, "stop_total_seconds": 2.514, "longest_gui_stall_seconds": 0.021, "server_group_gone": true}

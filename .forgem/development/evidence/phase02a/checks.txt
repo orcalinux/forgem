@@ -1,0 +1,13 @@
+$ NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict  (export of the final Phase 02A tree, no docs/audit)
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <export>/documentation-site
+INFO    -  Documentation built in 1.33 seconds
+EXIT 0
+$ python scripts/check_ui_contracts.py  (in <export>)
+UI contracts: no unreviewed patterns; module inventory is complete.
+EXIT 0
+$ python3 scripts/task_queue.py check  (in <export>)
+82 tasks valid; roadmap current
+EXIT 0
+$ git diff --check  (working tree)
+EXIT 0

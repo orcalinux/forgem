@@ -1,0 +1,28 @@
+# Phase 02A full suite on the final tree (after the acceptance-review fixes), 2026-12-03
+$ cd <export>; PYTHONPATH=<export> QT_QPA_PLATFORM=offscreen <repo>/.venv/bin/python -m pytest -q -rs -p no:cacheprovider
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+.............................................................ssss..s.... [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 46%]
+.............................s.......................................... [ 52%]
+........................................................................ [ 59%]
+...................................................ss................... [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+1085 passed, 8 skipped in 502.73s (0:08:22)
+EXIT 0

@@ -1,0 +1,123 @@
+# Acceptance-review regression tests against the tree before the fixes (detach, abandon, stderr report, window reference)
+$ cd <pre-fix export>; PYTHONPATH=<pre-fix export> QT_QPA_PLATFORM=offscreen <repo>/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_debug_lifecycle.py -k "worker_output or abandon or forced_close or gives_up"
+# The process-exit test passes before and after: it covers behaviour that was already correct and was untested.
+FFF.F                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_worker_output_after_the_session_ended_never_reaches_it __________
+
+app = <PySide6.QtWidgets.QApplication(0x16681f20) at 0x7fd0aec49d40>
+rig = <test_debug_lifecycle.Rig object at 0x7fd0b0d8aba0>
+
+    def test_worker_output_after_the_session_ended_never_reaches_it(app, rig):
+        """The server's output reader may outlive dispose() (it is joined for 2 s only).
+    
+        Once ``ended`` was emitted the window deletes the session, so a line the
+        reader delivers afterwards must be dropped, not emitted on the Qt object.
+        """
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        on_line = s.server._on_line                     # what the output-reader thread calls
+        s.stop()
+        assert spin(app, lambda: s.state == "ended")
+        messages = list(rec.messages)
+        delivered = []
+        reader = threading.Thread(target=lambda: delivered.append(on_line("late line from the server")))
+        reader.start()
+        reader.join(5)
+        for _ in range(20):
+            app.processEvents()
+>       assert delivered == [False] and rec.messages == messages
+E       assert ([True] == [False]
+E         
+E         At index 0 diff: True != False
+E         Use -v to get more diff)
+
+tests/test_debug_lifecycle.py:403: AssertionError
+___________ test_abandon_is_idempotent_detaches_and_still_cleans_up ____________
+
+app = <PySide6.QtWidgets.QApplication(0x16681f20) at 0x7fd0aec49d40>
+rig = <test_debug_lifecycle.Rig object at 0x7fd0ac7e5310>
+
+    def test_abandon_is_idempotent_detaches_and_still_cleans_up(app, rig):
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        started = time.monotonic()
+        s.abandon()
+        cleanup = s._cleanup
+        s.abandon()
+        s.stop()
+        assert time.monotonic() - started < 0.5, "abandon() must not wait on the GUI thread"
+        assert cleanup is not None and s._cleanup is cleanup and not cleanup.daemon
+        assert s.gdb.state() == s.gdb.ProcessState.NotRunning or spin(app, lambda: s.gdb.processId() == 0, 5)
+>       assert not s._post("_serverLine", "after abandon")
+E       AssertionError: assert not True
+E        +  where True = _post('_serverLine', 'after abandon')
+E        +    where _post = <forgem.ui.debug_session.DebugSession(0x7fd0a40305b0) at 0x7fd0abe53ac0>._post
+
+tests/test_debug_lifecycle.py:426: AssertionError
+___________ test_cleanup_failure_after_abandon_is_reported_on_stderr ___________
+
+app = <PySide6.QtWidgets.QApplication(0x16681f20) at 0x7fd0aec49d40>
+rig = <test_debug_lifecycle.Rig object at 0x7fd0acd23750>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd0b0d8aba0>
+
+    def test_cleanup_failure_after_abandon_is_reported_on_stderr(app, rig, capfd):
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        real_dispose = s.server.dispose
+    
+        def dispose_then_fail(grace=5.0):
+            real_dispose(grace)
+            raise OSError("work folder is busy")
+        s.server.dispose = dispose_then_fail
+        s.abandon()
+        s._cleanup.join(15)
+>       assert "Cleaning up the GDB server failed: work folder is busy" in capfd.readouterr().err
+E       AssertionError: assert 'Cleaning up the GDB server failed: work folder is busy' in ''
+E        +  where '' = CaptureResult(out='', err='').err
+E        +    where CaptureResult(out='', err='') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x7fd0b0d8aba0>.readouterr
+
+tests/test_debug_lifecycle.py:448: AssertionError
+____________ test_window_close_gives_up_waiting_but_still_cleans_up ____________
+
+app = <PySide6.QtWidgets.QApplication(0x16681f20) at 0x7fd0aec49d40>
+rig = <test_debug_lifecycle.Rig object at 0x7fd0b11ca8b0>
+window = <forgem.ui.main_window.MainWindow(0x169b0c90) at 0x7fd0abe4fd00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd0b11ae9c0>
+
+    def test_window_close_gives_up_waiting_but_still_cleans_up(app, rig, window, monkeypatch):
+        from forgem.ui import main_window
+        monkeypatch.setattr(main_window, "CLOSE_DEBUG_TIMEOUT_MS", 300)
+        monkeypatch.setenv("FAKE_GDB_ON_EXIT", "ignore")
+        monkeypatch.setattr("forgem.ui.debug_session.GDB_EXIT_TIMEOUT_MS", 60000)   # GDB is never killed by the timer
+        window._start_debug()
+        s = window.session
+        assert spin(app, lambda: s.state == "stopped")
+        leader, helper = rig.pids(app)
+        assert s.active and s.gdb.state() == s.gdb.ProcessState.Running
+        window.close()
+        assert spin(app, lambda: not window.isVisible(), 10)
+        assert "closing anyway" in window.output.log.toPlainText()
+>       assert window.session is None, "the window no longer holds the abandoned session"
+E       AssertionError: the window no longer holds the abandoned session
+E       assert <forgem.ui.debug_session.DebugSession(0x1732ffc0) at 0x7fd0abe37940> is None
+E        +  where <forgem.ui.debug_session.DebugSession(0x1732ffc0) at 0x7fd0abe37940> = <forgem.ui.main_window.MainWindow(0x169b0c90) at 0x7fd0abe4fd00>.session
+
+tests/test_debug_lifecycle.py:659: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+=========================== short test summary info ============================
+FAILED tests/test_debug_lifecycle.py::test_worker_output_after_the_session_ended_never_reaches_it
+FAILED tests/test_debug_lifecycle.py::test_abandon_is_idempotent_detaches_and_still_cleans_up
+FAILED tests/test_debug_lifecycle.py::test_cleanup_failure_after_abandon_is_reported_on_stderr
+FAILED tests/test_debug_lifecycle.py::test_window_close_gives_up_waiting_but_still_cleans_up
+4 failed, 1 passed, 24 deselected in 4.14s

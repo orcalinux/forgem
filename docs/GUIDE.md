@@ -461,8 +461,13 @@ check, with interrupt handlers in the right vector slots.
   `--screenshot` (opens without taking focus, loads a demo project, draws about
   120 frames, saves the window as PNG, exits).
 * `main_window.py` — menus, toolbar, docks, status bar and all actions. Builds run
-  in a `QThread` (`BuildWorker`) using `builder.run_plan`; flashing and the debug
-  session use `QProcess`, so the UI never blocks.
+  in a `QThread` (`BuildWorker`) using `builder.run_plan`; flashing uses `QProcess`, so the
+  UI never blocks. Closing the window during a debug session waits for the session to end
+  without blocking (at most 20 s).
+* `debug_session.py` — `DebugSession`, the single owner of one debug session (ADR 0005). The
+  GDB server (simulator, OpenOCD or pyOCD) runs in a shared `SimulationSession` on a worker
+  thread; GDB is a `QProcess`. `stop()` returns at once and `ended` is emitted when every
+  process, port and work folder it owned is released.
 * `editor.py` — `CodeEditor` (gutter with line numbers, breakpoints, diagnostics
   and the current-line arrow), `EditorTabs` and the find/replace `FindBar`.
 * `highlighter.py` — C/C++/GNU-assembler syntax highlighting.

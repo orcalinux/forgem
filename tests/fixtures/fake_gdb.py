@@ -4,10 +4,19 @@
 It understands just enough MI commands to exercise ForgeM's controller:
 it answers with realistic records (copied in *shape* from the GDB manual's
 examples) and pretends to run a target that halts at ``main``.
+
+Optional behaviour for lifecycle tests (environment variables):
+
+* ``FAKE_GDB_ON_EXIT=ignore`` answers ``-gdb-exit`` but keeps running (it must
+  be killed); ``FAKE_GDB_ON_EXIT=delay:<seconds>`` exits only after that delay;
+* ``FAKE_GDB_CONTINUE=run``: ``-exec-continue`` leaves the target running until
+  ``-exec-interrupt``.
 """
 
+import os
 import re
 import sys
+import time
 
 
 def out(line: str) -> None:
@@ -23,6 +32,8 @@ next_bp = 1
 out('=thread-group-added,id="i1"')
 out('~"GNU gdb (fake) 13.2\\n"')
 out("(gdb)")
+ON_EXIT = os.environ.get("FAKE_GDB_ON_EXIT", "")
+KEEP_RUNNING = os.environ.get("FAKE_GDB_CONTINUE", "") == "run"
 
 for raw in sys.stdin:
     raw = raw.strip()
@@ -33,6 +44,12 @@ for raw in sys.stdin:
         continue
     tok, cmd, args = m.groups()
     if cmd == "-gdb-exit":
+        if ON_EXIT == "ignore":
+            out(f"{tok}^done")
+            out("(gdb)")
+            continue
+        if ON_EXIT.startswith("delay:"):
+            time.sleep(float(ON_EXIT[6:]))
         out(f"{tok}^exit")
         break
     if cmd in ("-gdb-set", "-stack-select-frame", "-target-disconnect", "-data-write-memory-bytes"):
@@ -63,6 +80,9 @@ for raw in sys.stdin:
             out(f"{tok}^done")
         else:
             out(f'{tok}^error,msg="No breakpoint number {args}."')
+    elif cmd == "-exec-continue" and KEEP_RUNNING:
+        out(f"{tok}^running")
+        out('*running,thread-id="all"')
     elif cmd in ("-exec-continue", "-exec-next", "-exec-step", "-exec-finish", "-exec-next-instruction"):
         out(f"{tok}^running")
         out('*running,thread-id="all"')
@@ -94,6 +114,7 @@ for raw in sys.stdin:
         out(f"{tok}^done,register-values=[{body}]")
     elif cmd == "-data-read-memory-bytes":
         addr, length = args.split()
+        addr = addr.strip('"')                        # the memory panel quotes its address expression
         n = int(length)
         contents = "".join(f"{i & 0xFF:02x}" for i in range(n))
         out(f'{tok}^done,memory=[{{begin="{addr}",offset="0x00000000",end="0x{int(addr, 0) + n:08x}",'

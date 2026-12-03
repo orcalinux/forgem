@@ -17,7 +17,9 @@ import gc
 import os
 import shutil
 import stat
+import subprocess
 import sys
+import time
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
@@ -99,6 +101,34 @@ def _executable_copy(src: str, dest: str) -> None:
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write(f"#!/bin/sh\nexec {q(sys.executable)} {q(impl)} \"$@\"\n")
     os.chmod(dest, os.stat(dest).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def posix_process_state(pid: int) -> str | None:
+    """The one-letter process state (``Z`` for a zombie), or None when there is no such process.
+
+    Reads ``/proc`` on Linux and asks ``ps`` elsewhere (macOS has no ``/proc``),
+    so a liveness check never passes just because ``/proc`` is missing.
+    """
+    if sys.platform.startswith("linux"):
+        try:
+            with open(f"/proc/{pid}/status", encoding="utf-8") as fh:
+                status = fh.read()
+        except (FileNotFoundError, ProcessLookupError):     # ESRCH while the process is exiting
+            return None
+        return status.split("\nState:\t", 1)[1][:1]
+    result = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True)
+    return result.stdout.strip()[:1] or None
+
+
+def process_gone(pid: int, wait: float = 5.0) -> bool:
+    """True once ``pid`` has exited (a zombie counts as exited) within ``wait`` seconds."""
+    end = time.monotonic() + wait
+    while True:
+        if posix_process_state(pid) in (None, "Z"):
+            return True
+        if time.monotonic() >= end:
+            return False
+        time.sleep(0.02)
 
 
 @pytest.fixture

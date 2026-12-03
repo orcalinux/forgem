@@ -1,9 +1,61 @@
 # Current engineering handoff
 
-Last updated: 2 December 2026, end of **Phase 01 — Foundation recovery, safety, CI and persistent
-progress**, which is **accepted**: hosted run `46933971980` passed all 7 jobs on `f9c95f1`.
-This record and the queue are the source of truth, not conversation memory. Phase 02 needs a new
-directive.
+Last updated: 3 December 2026, **Phase 02A — Unified debug-session lifecycle (ENG-01)**:
+acceptance review done, commit and push authorized; hosted CI result is recorded below once the
+run on the implementation commit finishes. Phase 01 is **accepted** (hosted run `46933971980`,
+all 7 jobs, `f9c95f1`). This record and the queue are the source of truth, not conversation memory.
+
+## Phase 02A (ENG-01 debug-session lifecycle)
+
+- Base: `8183801`. Hosted CI evidence for a commit is recorded in a separate, later evidence
+  commit, never in the commit it tests.
+- Design: ADR `docs/decisions/0005-debug-session-lifecycle.md` (ADR 0002's GUI-lifecycle note is
+  marked superseded). `DebugSession` (`forgem/ui/debug_session.py`) is the single owner: a
+  `SessionStateMachine` for the session, a `SimulationSession` for the simulator or probe GDB
+  server (Phase 01 process-group/Job Object cleanup applies), and GDB as a `QProcess`.
+  Planning and server start run on a worker thread; GDB exit is asynchronous with a 1.5 s kill
+  timer; server disposal and thread joins run on a non-daemon worker; results return through
+  queued signals. `stop()` returns at once and is idempotent; late events from a finished
+  session are ignored. The window close waits asynchronously (up to 20 s) and then abandons.
+- `forgem/engines/session.py`: `cancel()`/`cancelled`, `start(require_ready=...)`,
+  `dispose(grace=...)`, `CONFIGURING -> STOPPING` (stop while planning is a cancellation).
+- Acceptance review (3 December 2026), six concerns:
+  - 20 s close timeout: `abandon()` kills GDB and starts the non-daemon cleanup; a child-process
+    test exits right after a forced close and the SIGTERM-ignoring server group is still killed.
+    Cleanup failure after abandonment now goes to stderr (no window is left to show it).
+  - Late worker signals: **defect fixed**. Worker threads emitted through a check-then-emit, and
+    the server's output reader (joined for 2 s only) could post after `ended` and `deleteLater`.
+    Workers now emit under a lock and stop once the session is *detached* (in `_on_disposed`
+    and `abandon()`); the window drops an abandoned session at once. 4 new tests failed before
+    the fix (`evidence/phase02a/acceptance-review-before-fix.txt`).
+  - GDB and server ordering, repeated stop/cancel/abandon: reviewed, covered by tests
+    (abandon twice, then stop: one cleanup thread, no `ended`, group and ports released).
+  - FreeRTOS assertion: Consumer (priority 3) preempts Producer (priority 2), so an arbitrary halt
+    can see it Ready (woken, PendSV pending) or Running; the CLI check of the same firmware
+    already accepted these states. Sleeper stays strictly Suspended. Comment added in the test.
+  - Phase 01 guarantees: Phase 01 safety tests pass. Found: the process-liveness helpers in
+    `test_debug_lifecycle.py` and `test_engines.py` read only `/proc`, so on macOS they always
+    said "gone"; they now use the portable `tests/conftest.py::process_gone` (`ps` off Linux).
+    The real-engine debug tests also check system-wide for orphaned engines.
+  - Found while checking: a QEMU left on 2 December by an interrupted test run (owner killed).
+    Normal paths leak nothing (30 real sessions); an engine outliving a killed ForgeM on
+    Linux/macOS is recorded in `known-issues.md`, the threat model and as an ENG-01 acceptance
+    line. The leftover test process was terminated.
+- Local results on the final tree (manifest `evidence/phase02a/manifest.json`, 28 files): full
+  suite 1093 collected, **1085 passed, 0 failed, 8 skipped**, 502.73 s; docs re-run 20 passed
+  after `mkdocs build --strict`; UI contracts, registry check and `git diff --check` pass. Earlier
+  failing runs are kept: `pytest-full-run1-failed.txt`, `pytest-full-run2-intermediate-failed.txt`.
+- GUI responsiveness (`evidence/phase02a/gui-stall-before-after.txt`): longest GUI-thread stall
+  2.51 s at `8183801` vs 0.021 s on the final tree; `start()` and `stop()` return at once.
+- Registry: ENG-01 stays **IMPLEMENTING**: only its ADR 0005 acceptance line is met
+  (verification `phase02a`, GUI-lifecycle scope). ENG-02 and REN-07 re-verified on `phase02a`
+  (CURRENT); FND-03 and FND-07 rebound to `phase02a`.
+- Still open in ENG-01 (acceptance lines): granular optional capability protocols, async health
+  checks and version negotiation, attach to an external GDB server, non-blocking live sampler
+  stop, engine supervision when ForgeM is killed. Session artifacts belong to CORE-02.
+  No physical probe was used.
+
+## Phase 01 record
 
 ## Repository state
 
@@ -123,13 +175,12 @@ commit that touches a verified task's sources or tests makes that verification S
   passed natively in runs `46926713678` and `46933971980`.
 - The original master engineering directive is not in the repository; `PRODUCT_VISION.md` is a
   reconciliation of it, not a verbatim recovery (requirements-traceability limitation).
-- The IDE debug session keeps its own `QProcess` lifecycle and waits with a blocking
-  `waitForFinished` on the GUI thread (`forgem/ui/debug_session.py:362`).
+- The IDE debug session now runs on the shared lifecycle without GUI-thread waits (Phase 02A,
+  Linux evidence only); the live sampler's stop can still join for up to 2 s on the GUI thread
+  (`known-issues.md`).
 
 ## Next task
 
-Highest-priority unblocked work: **ENG-01**, engine adapter framework and unified
-session lifecycle (Phase 02), starting with moving `ui/debug_session.py` onto `SimulationSession` and
-removing the GUI-thread wait. Run `python3 scripts/task_queue.py next 02` to see Phase 02 in order.
-ENG-01's dependencies (FND-01/02/03/07) are all VERIFIED. No user decision is pending; Phase 02
-starts only with a new directive.
+`python3 scripts/task_queue.py next 02` lists **ENG-01** (IMPLEMENTING) first among unblocked
+tasks; CORE-02 waits on it. Remaining ENG-01 scope is listed in the Phase 02A section. Phase 02B
+needs a new directive.

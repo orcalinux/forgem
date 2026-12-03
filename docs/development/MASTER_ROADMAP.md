@@ -58,7 +58,7 @@ Quality, security, documentation and licensing apply in every phase.
 | REN-08 | P1 | DISCOVERED | Renode execution tracing, profiling and coverage | §7.8 | — |
 | VS-01 | P1 | DISCOVERED | Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts | §41 | — |
 | DBG-01 | P1 | IMPLEMENTING | Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps | §17 | — |
-| ENG-01 | P1 | IMPLEMENTING | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle) |
+| ENG-01 | P1 | IMPLEMENTING | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | Verification CURRENT (phase02a); forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle); forgem/ui/debug_session.py; tests/test_debug_lifecycle.py (lifecycle, cancellation, stale events, GUI responsiveness); .forgem/development/evidence/phase02a/gui-stall-before-after.txt |
 | PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree; tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded); 2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1 |
 | QA-01 | P1 | IMPLEMENTING | Testing architecture and golden end-to-end workflows | §34 | — |
 | REN-01 | P1 | IMPLEMENTED | Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting) | §7.1 | Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. |
@@ -117,8 +117,8 @@ Quality, security, documentation and licensing apply in every phase.
 | AUD-01 | P0 | VERIFIED | Repository audit (docs/architecture/REPOSITORY_AUDIT.md) | §3 | Verification STALE (audit-20261202); docs/architecture/REPOSITORY_AUDIT.md; strict mkdocs build |
 | FND-01 | P0 | VERIFIED | Confine CMSIS-Pack destinations and preserve installations transactionally | Phase 01 A / audit FND-01 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_pack_*; against the original code the first version of this file failed 53 of 54 cases (.forgem/development/evidence/phase01/before-fix-foundation.txt); tests/test_foundation_safety.py::test_user_linked_pack_store_is_used_and_still_confined; Phase 01 commit tree: 1039 passed, 8 skipped (7 re-run and passed with the offline site built): .forgem/development/evidence/phase01/pytest-commit-tree.txt |
 | FND-02 | P0 | VERIFIED | Make Linux isolation imports safe on Windows without weakening isolation | Phase 01 C / audit FND-02 | Verification CURRENT (ci-46933971980); tests/test_foundation_safety.py::test_isolation_module_imports_without_fcntl, test_unavailable_isolation_starts_nothing; tests/test_network_exposure.py (real Renode 1.17.1, loopback only) in .forgem/development/evidence/phase01/pytest-commit-tree.txt; GitHub run 46933971980 on f9c95f1: native Windows 3.10/3.12 passed the isolation import/refusal tests and tests/test_simulator.py::test_isolated_renode_plan_relays_its_ports_on_loopback (.forgem/development/evidence/ci-46933971980/) |
-| FND-03 | P0 | VERIFIED | Retain session process ownership after leader exit and clean orphan helpers | Phase 01 D / audit FND-03 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit,crash] failed before the fix, helpers survived (.forgem/development/evidence/phase01/before-fix-orphans.txt); test_ready_timeout_cleans_the_whole_session, test_exited_leader_identity_is_held_until_cleanup; .forgem/development/evidence/phase01/pytest-commit-tree.txt |
-| FND-07 | P0 | VERIFIED | Confine Clean/Rebuild to recorded generated artifacts | Phase 01 B / audit FND-07 | Verification CURRENT (phase01-fix3); tests/test_foundation_safety.py::test_clean_* and test_rebuild_refuses_unsafe_cleanup_before_running_tools; tests/test_clean_ui.py (GUI refusal shown, window close deferred during Clean); .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| FND-03 | P0 | VERIFIED | Retain session process ownership after leader exit and clean orphan helpers | Phase 01 D / audit FND-03 | Verification CURRENT (phase02a); tests/test_foundation_safety.py::test_disposal_kills_helpers_after_leader_exit[early-exit,crash] failed before the fix, helpers survived (.forgem/development/evidence/phase01/before-fix-orphans.txt); test_ready_timeout_cleans_the_whole_session, test_exited_leader_identity_is_held_until_cleanup; .forgem/development/evidence/phase01/pytest-commit-tree.txt |
+| FND-07 | P0 | VERIFIED | Confine Clean/Rebuild to recorded generated artifacts | Phase 01 B / audit FND-07 | Verification CURRENT (phase02a); tests/test_foundation_safety.py::test_clean_* and test_rebuild_refuses_unsafe_cleanup_before_running_tools; tests/test_clean_ui.py (GUI refusal shown, window close deferred during Clean); .forgem/development/evidence/phase01/pytest-commit-tree.txt |
 | SEC-02 | P0 | VERIFIED | Renode GDB server and Monitor listen on all network interfaces | §32 | Verification STALE (audit-20261202); forgem/engines/isolate.py: private user+network namespace, loopback relay, fails closed, parent-death cleanup; tests/test_network_exposure.py::test_renode_ports_listen_on_this_computer_only (real Renode 1.17.1: 127.0.0.1 only, refused from outside, GDB reply through the relay); tests/test_network_exposure.py::test_wrapper_keeps_an_all_interfaces_server_on_this_computer and ::test_wrapper_starts_nothing_when_the_network_cannot_be_isolated; tests/test_network_exposure.py::test_renode_itself_still_binds_every_interface (upstream canary); 2026-12-02 manual: LAN 192.168.8.12 and Docker 172.17.0.1 refused; Monitor 'version' through the relay; GUI debug-live scene sampled 199 live values; wrapper SIGKILL and wrapper-only SIGTERM leave no Renode process; 95 real-simulation, breakpoint, checker, exposure, simulator and engine tests passed |
 | TRK-01 | P0 | VERIFIED | Persistent task registry and roadmap | §38, §44 | Verification CURRENT (phase01-fix2); tests/test_task_queue.py; scripts/task_queue.py check |
 | USER-01 | P0 | VERIFIED | Documentation icons render as raw SVG code in cards and tables | user 2026-12-01 | Verification STALE (audit-20261202); tests/test_docs_site.py::test_no_page_shows_markup_as_text; Chromium renders of the home page and User guide, 2026-12-01 |
@@ -132,8 +132,8 @@ Quality, security, documentation and licensing apply in every phase.
 | ARCH-01 | P1 | VERIFIED | Modular platform architecture and decision records | §4, §5 | Verification STALE (audit-20261202); docs/decisions/0001-modular-monolith.md; docs/decisions/0002-engine-adapters.md; docs/decisions/0003-event-model.md (Proposed); tests/test_architecture.py |
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | Verification STALE (audit-20261202); docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | Verification STALE (audit-20261202); docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
-| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | Verification STALE (audit-20261202); forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
-| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | Verification STALE (audit-20261202); tests/test_real_simulation.py (real GDB against Renode) |
+| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | Verification CURRENT (phase02a); forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
+| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | Verification CURRENT (phase02a); tests/test_real_simulation.py (real GDB against Renode) |
 | SEC-01 | P1 | VERIFIED | Threat model and workspace trust | §32 | Verification STALE (audit-20261202); docs/security/THREAT_MODEL.md; docs/decisions/0004-workspace-trust.md; tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions); docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb); tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses) |
 | UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | Verification STALE (audit-20261202); tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
 
@@ -298,6 +298,11 @@ Execution phase: 02
 - [ ] Session states CREATED..DISPOSED with tested transitions
 - [ ] Registry, port allocation, timeouts, process cleanup
 - [ ] Contract tests every adapter must pass
+- [ ] IDE debug session runs on the shared session lifecycle with no blocking waits on the Qt GUI thread (ADR 0005)
+- [ ] Asynchronous engine health checks and installed-version negotiation through the adapter contract
+- [ ] Attach to an external GDB server that ForgeM never stops or signals (ADR 0005)
+- [ ] Live sampler (Logic Analyzer, live graphs) stops without blocking the Qt GUI thread
+- [ ] Engine process groups do not outlive an abruptly killed ForgeM on Linux and macOS (Windows: Job Object kill-on-close)
 
 Dependencies: FND-01, FND-02, FND-03, FND-07
 
@@ -305,8 +310,8 @@ Execution phase: 02
 
 ### ENG-02 — Renode and QEMU behind the adapter framework
 
-- [ ] Existing simulator sessions run through adapters with no behaviour loss
-- [ ] Real-engine integration tests still pass
+- [x] Existing simulator sessions run through adapters with no behaviour loss
+- [x] Real-engine integration tests still pass
 
 Execution phase: 02
 
@@ -360,9 +365,9 @@ Execution phase: 06
 
 ### REN-07 — Renode GDB debugging
 
-- [ ] Implemented against official Renode documentation
-- [ ] Real-engine integration test
-- [ ] User guide page
+- [x] Implemented against official Renode documentation
+- [x] Real-engine integration test
+- [x] User guide page
 
 Execution phase: 03
 

@@ -197,16 +197,8 @@ FAKE_ENGINE = textwrap.dedent("""
 
 
 def _gone(pid: int, wait: float = 5.0) -> bool:
-    end = time.monotonic() + wait
-    while time.monotonic() < end:
-        try:
-            with open(f"/proc/{pid}/status") as fh:
-                if "\nState:\tZ" in fh.read():
-                    return True
-        except (FileNotFoundError, ProcessLookupError):     # ESRCH while the process is exiting
-            return True
-        time.sleep(0.05)
-    return False
+    from conftest import process_gone
+    return process_gone(pid, wait)
 
 
 @pytest.fixture
@@ -316,6 +308,81 @@ def test_engine_without_ready_pattern_is_ready_when_alive(fake_plan):
     with SimulationSession("qemu") as session:
         session.use_plan(fake_plan(ready=""))
         assert session.start() and session.state is S.PAUSED
+
+
+def test_stop_while_configuring_is_a_cancellation_not_a_failure():
+    m = SessionStateMachine()
+    m.advance(S.CONFIGURING)
+    m.advance(S.STOPPING, "stop requested while planning")
+    m.advance(S.STOPPED)
+    m.advance(S.DISPOSED)
+    assert S.FAILED not in [s for s, _ in m.history]
+
+
+def test_cancel_before_start_creates_no_process(fake_plan, tmp_path):
+    plan = fake_plan()
+    session = SimulationSession("renode")
+    session.use_plan(plan)
+    session.cancel()
+    assert not session.start(ready_timeout=20)
+    assert session.state is S.READY and session.pid is None and session.cancelled
+    assert not (tmp_path / "child.pid").exists()
+    session.dispose()
+    assert session.state is S.DISPOSED and not ports.is_reserved(plan.gdb_port)
+
+
+@posix_only
+def test_cancel_during_the_ready_wait_stops_the_group_quickly(fake_plan, tmp_path):
+    import threading
+    session = SimulationSession("renode")
+    session.use_plan(fake_plan("silent"))
+    threading.Timer(0.5, session.cancel).start()
+    started = time.monotonic()
+    assert not session.start(ready_timeout=60)
+    assert time.monotonic() - started < 5                 # not the 60 s ready timeout
+    assert session.state is S.STOPPED and not session.failure
+    assert [s for s, _ in session.machine.history][-2:] == [S.STOPPING, S.STOPPED]
+    assert _gone(int((tmp_path / "child.pid").read_text()))
+    session.dispose()
+    assert session.state is S.DISPOSED
+
+
+@posix_only
+def test_cancel_interrupts_the_no_pattern_grace(fake_plan):
+    session = SimulationSession("qemu")
+    session.use_plan(fake_plan(ready=""))
+    session.cancel()
+    assert not session.start() and session.state is S.READY
+    session.dispose()
+
+
+@posix_only
+def test_require_ready_false_accepts_a_live_server_that_never_said_so(fake_plan, tmp_path):
+    with SimulationSession("openocd") as session:
+        session.use_plan(fake_plan("silent"))
+        started = time.monotonic()
+        assert session.start(ready_timeout=0.5, require_ready=False)
+        assert time.monotonic() - started < 5
+        assert session.state is S.PAUSED and session.alive() and not session.ready_seen
+    assert _gone(int((tmp_path / "child.pid").read_text()))
+
+
+@posix_only
+def test_require_ready_false_still_fails_when_the_server_exits(fake_plan):
+    with SimulationSession("openocd") as session:
+        session.use_plan(fake_plan("exit"))
+        assert not session.start(ready_timeout=5, require_ready=False)
+        assert session.state is S.FAILED and "exited" in session.failure
+
+
+@posix_only
+def test_dispose_grace_bounds_a_stubborn_engine(fake_plan):
+    session = SimulationSession("renode")
+    session.use_plan(fake_plan("stubborn"))
+    assert session.start(ready_timeout=20)
+    started = time.monotonic()
+    session.dispose(grace=0.3)
+    assert session.state is S.DISPOSED and time.monotonic() - started < 3
 
 
 def test_configure_failure_and_consumer_errors(fake_plan):

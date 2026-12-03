@@ -38,7 +38,9 @@ def window(app):
     win = MainWindow(Settings())
     yield win
     if win.session:
-        win.session.stop()
+        session = win.session
+        session.stop()                        # asynchronous: wait until it released everything
+        spin(app, lambda: session.state == "ended", 15)
     win.editors.close_all = lambda: True  # don't prompt on close
     win.deleteLater()
     app.processEvents()
@@ -123,7 +125,9 @@ def test_debug_session_with_mock_gdb_and_openocd(app, window, tmp_path, fake_too
         assert spin(app, lambda: bool(got)) and got[0].results["value"] == "5021"
     finally:
         s.stop()
-    assert s.state == "ended"
+    assert s.state in ("stopping", "ended")   # stop() returns at once; cleanup finishes later
+    assert spin(app, lambda: s.state == "ended", 15), s.lifecycle
+    assert s.server.state.value == "disposed" and not s.server.alive()
 
 
 def test_screenshot_mode_writes_png(tmp_path):

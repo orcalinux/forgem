@@ -1,0 +1,104 @@
+# Intermediate full run (kept as history), 2026-12-03: 2 failed, 1083 passed, 8 skipped, 683 s.
+# Tree: acceptance-review fixes without the portable liveness helper and the registry refresh.
+# 1) test_task_queue: the Phase 02A manifest predated the edits (expected; regenerated before the final run).
+# 2) test_gpio_blink_on_simulated_stm32f103 (unchanged test; plain Popen + GdbProcess + live.Sampler, no Phase 02A code):
+#    39 sampler readings in 1.5 s where > 50 are required, while an unrelated Android emulator kept the load average at 10-14.
+#    It passed in the final run (pytest-full.txt) at load ~4.
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+.............................................................ssss..s.... [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 46%]
+.............................s.......................................... [ 52%]
+........................................................................ [ 59%]
+......................F............................ss................... [ 65%]
+........................................................................ [ 72%]
+....................F................................................... [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_gpio_blink_on_simulated_stm32f103 ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-37/test_gpio_blink_on_simulated_s0')
+
+    @needs_renode
+    def test_gpio_blink_on_simulated_stm32f103(tmp_path):
+        """Read the simulated GPIOC output register twice: the program really toggles PC13."""
+        from forgem.core.simulator import plan_simulation
+        from forgem.debug.gdb_controller import GdbProcess
+        import re
+        import subprocess
+    
+        p = create_project(str(tmp_path / "p"), "blink", "STM32F103C8", with_release=False)
+        write_main(p, GPIO_BLINK)
+        tc = toolchain(qemu=False)
+        assert builder.build(p, tc, lambda k, t: None).success
+        port = checker._free_port()
+        plan = plan_simulation(p, p.target(), tc, port)
+        proc = subprocess.Popen(plan.argv, cwd=plan.workdir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            deadline = time.monotonic() + 60
+            for line in proc.stdout:
+                if re.search(plan.ready_pattern, line) or time.monotonic() > deadline:
+                    break
+            with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", p.elf_path()]) as g:
+                g.ctl.setup()
+                assert not g.call(f"-target-select remote 127.0.0.1:{port}", 30).is_error
+                seen = set()
+                toggles = []
+                for _ in range(4):
+                    g.ctl.exec_continue()
+                    time.sleep(0.4)
+                    g.ctl.exec_interrupt()
+                    g.wait_for_stop(20)
+                    odr = int(g.call('-data-evaluate-expression "*(unsigned int *)0x4001100C"').results["value"])
+                    seen.add(odr & (1 << 13))
+                    toggles.append(int(g.call('-data-evaluate-expression "g_toggles"').results["value"]))
+                assert toggles == sorted(toggles) and toggles[-1] > toggles[0] > 0
+                crh = int(g.call('-data-evaluate-expression "*(unsigned int *)0x40011004"').results["value"])
+                assert (crh >> 20) & 0xF == 0x2      # the pin mode really landed in the GPIO model
+    
+                # The Logic Analyzer path: sample the pin and the counter while the CPU keeps running.
+                from forgem.core.elfinfo import read_elf
+                from forgem.debug import live
+                elf = read_elf(p.elf_path())
+                g.ctl.exec_continue()
+                smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=400)
+                smp.add(live.resolve_signal("0x4001100C.13", elf))
+                smp.add(live.resolve_signal("g_toggles", elf))
+                smp.start()
+                time.sleep(1.5)
+                smp.stop()
+                assert not smp.error, smp.error
+                _t, pin = smp.snapshot("0x4001100C.13")
+                _t, count = smp.snapshot("g_toggles")
+>               assert len(pin) > 50 and set(pin) == {0.0, 1.0}
+E               assert (39 > 50)
+E                +  where 39 = len([0, 0, 1, 0, 1, 1, ...])
+
+tests/test_real_simulation.py:239: AssertionError
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+>       assert task_queue.problems(data) == []
+E       AssertionError: assert ['FND-07: inv...g_session.py'] == []
+E         
+E         Left contains 4 more items, first extra item: 'FND-07: invalid verification metadata stale verification for forgem/ui/main_window.py'
+E         Use -v to get more diff
+
+tests/test_task_queue.py:18: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+2 failed, 1083 passed, 8 skipped in 683.11s (0:11:23)
+EXIT 1

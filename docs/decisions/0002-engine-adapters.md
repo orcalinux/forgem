@@ -51,6 +51,9 @@ code in place.
 * The UI debug session still runs the plan with `QProcess`, which its event loop
   needs. It reserves and releases the same ports and deletes the work folder on stop,
   but it does not use the session state machine yet.
+  *Superseded 2026-12-02 by [ADR 0005](0005-debug-session-lifecycle.md) (ENG-01):* the
+  UI debug session now runs its GDB server in a `SimulationSession` on a worker thread
+  and uses the shared state machine; only GDB itself remains a `QProcess`.
 * A new engine is one adapter module plus a registry entry. It must pass the
   contract tests in `tests/test_engines.py`, which run for every registered engine.
 * Session states describe what ForgeM knows. PAUSED and RUNNING come from the

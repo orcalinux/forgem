@@ -1,0 +1,118 @@
+# Phase 02A full suite, run 1 (kept as history): 1 failed, 1080 passed, 8 skipped.
+# The failure is a timing race in an existing assertion: the GUI RTOS view halts at an arbitrary instant, so Consumer can be Ready just after the producer wakes it.
+# Re-running that test 5 times in <export>: 5 passed (6.4-6.8 s each). Same command as pytest-full.txt.
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+.........................................................ssss..s........ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 46%]
+.........................s.............................................. [ 52%]
+........................................................................ [ 59%]
+.......................F.......................ss....................... [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+______________ test_gui_debug_session_in_simulator_with_rtos_view ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-25/test_gui_debug_session_in_simu0')
+packs = PosixPath('/tmp/pytest-of-<user>/pytest-25/test_gui_debug_session_in_simu0/forgem-config')
+
+    @needs_rtos
+    @pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+    def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
+        pytest.importorskip("PySide6")
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+    
+        from forgem.ui.debug_session import DebugSession
+        from forgem.ui.debug_views import RtosView
+    
+        app = QApplication.instance() or QApplication([])
+        p = create_project(str(tmp_path / "p"), "rtos", "STM32F103C8", example="freertos", with_release=False,
+                           probe="simulator")
+        tc = _sim_tc()
+        assert builder.build(p, tc, lambda k, t: None).success
+        s = DebugSession(p, p.target(), tc, Settings())
+        view = RtosView()
+        view.set_session(s)
+        stops, msgs = [], []
+        s.stopped.connect(stops.append)
+        s.message.connect(lambda t, k: msgs.append(t))
+    
+        def spin(cond, secs):
+            end = time.monotonic() + secs
+            while not cond() and time.monotonic() < end:
+                app.processEvents()
+                time.sleep(0.01)
+            return cond()
+    
+        try:
+            def at_main():
+                return any((st.get("frame") or {}).get("func") == "main" for st in stops)
+    
+            assert s.start([])
+            # (simulators also report a stop at the reset handler when GDB connects)
+            assert spin(at_main, 90), msgs
+            assert spin(lambda: s.state == "stopped", 10)
+            name_offsets = []
+            s.ctl.evaluate("(int)&((TCB_t *)0)->pcTaskName", name_offsets.append)
+            assert spin(lambda: bool(name_offsets), 10)
+            assert not name_offsets[0].is_error, name_offsets[0].results
+            name_offset = int(str(name_offsets[0].results["value"]).split()[0], 0)
+            assert 0 <= name_offset <= 65536
+            n = len(stops)
+            s.run()
+            assert spin(lambda: s.state == "running", 10)
+            # Live graphs while it runs: values and the running task are read without stopping the CPU.
+            from forgem.core.elfinfo import read_elf
+            from forgem.debug import live
+            elf = read_elf(p.elf_path())
+            chan = s.live_channel()
+            assert chan, "no live channel for the simulator"
+            smp = live.Sampler(lambda: live.connect(*chan), rate_hz=300)
+            smp.add(live.resolve_signal("g_consumed", elf))
+            rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value,
+                                  name_offset=name_offset)
+            smp.extra_reads.append(rt)
+            smp.start()
+            # CPU share is statistical (tasks run for microseconds): sample until a task other than
+            # IDLE has been caught running, rather than for a fixed time that a busy machine can miss.
+            spin(lambda: len(rt.cpu_share()) >= 2 and len(smp.snapshot("g_consumed")[1]) > 50, 8)
+            smp.stop()
+            assert not smp.error, smp.error
+            _t, consumed = smp.snapshot("g_consumed")
+            assert len(consumed) > 50 and consumed[-1] > consumed[0]
+            share = rt.cpu_share()
+            assert "IDLE" in share and len(share) >= 2, share
+            assert rt.switches > 0 and rt.tick_rate() > 0
+            s.halt()
+            assert spin(lambda: len(stops) > n and s.state == "stopped", 20)
+            view.refresh()
+            assert spin(lambda: view.snapshot is not None, 60)
+            snap = view.snapshot
+            assert snap.running and snap.tick > 0
+>           assert snap.task("Sleeper").state == "Suspended" and snap.task("Consumer").state == "Blocked"
+E           AssertionError: assert ('Suspended' == 'Suspended'
+E             
+E               Suspended and 'Ready' == 'Blocked'
+E             
+E             - Blocked
+E             + Ready)
+
+tests/test_real_simulation.py:442: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+1 failed, 1080 passed, 8 skipped in 511.28s (0:08:31)
+EXIT 1

@@ -6,7 +6,8 @@ States (``SessionState``)::
                     |                     |          |          |
                     v                     v          v          v
                   FAILED <--------------- + -------- + -------- +
-                                          STOPPING -> STOPPED -> DISPOSED
+                    |                     STOPPING -> STOPPED -> DISPOSED
+                    +-- (stop while planning) --^
 
 * CONFIGURING: an adapter is turning the target into a plan.
 * READY: the plan exists, no process yet.
@@ -16,8 +17,14 @@ States (``SessionState``)::
   :meth:`SimulationSession.mark_running` and :meth:`~SimulationSession.mark_halted`.
   The session never guesses target execution from the process alone.
 * FAILED keeps the reason in :attr:`SimulationSession.failure`.
+* STOPPING straight from CONFIGURING: the owner cancelled while the plan was
+  still being made (a cancellation, not a failure).
 * DISPOSED: the process is gone, its ports are released and a work folder the
   plan owns (Renode's generated scripts) is deleted.
+
+:meth:`SimulationSession.cancel` may be called from any thread.  It aborts a
+:meth:`~SimulationSession.start` that has not created the process yet, or
+one that is still waiting for the GDB server.
 
 The process runs in its own process group, so stopping it also stops any helper
 it started.  Stop sends SIGTERM to the group, waits, then SIGKILL.
@@ -132,7 +139,7 @@ class SessionState(str, enum.Enum):
 S = SessionState
 TRANSITIONS: dict[SessionState, frozenset[SessionState]] = {
     S.CREATED: frozenset({S.CONFIGURING, S.DISPOSED}),
-    S.CONFIGURING: frozenset({S.READY, S.FAILED}),
+    S.CONFIGURING: frozenset({S.READY, S.STOPPING, S.FAILED}),
     S.READY: frozenset({S.STARTING, S.DISPOSED}),
     S.STARTING: frozenset({S.PAUSED, S.RUNNING, S.STOPPING, S.FAILED}),
     S.PAUSED: frozenset({S.RUNNING, S.STOPPING, S.FAILED}),
@@ -200,6 +207,8 @@ class SimulationSession:
         self.failure = ""
         self.exit_code: int | None = None
         self.watchdog_fired = False
+        #: the ready pattern was seen (False when ``start(require_ready=False)`` went on without it)
+        self.ready_seen = False
         self._on_line = on_line
         self._lines: deque[str] = deque(maxlen=max_lines)
         self._lines_lock = threading.Lock()
@@ -214,6 +223,7 @@ class SimulationSession:
         self._leader_reaped = False
         self._watch: LeaderWatch | None = None
         self._exit_event = threading.Event()
+        self._cancel = threading.Event()
         self._job = None
 
     # ------------------------------------------------------------ state
@@ -224,6 +234,14 @@ class SimulationSession:
     def _fail(self, reason: str) -> None:
         if self.machine.advance_if(S.FAILED, reason):
             self.failure = reason
+
+    def cancel(self) -> None:
+        """Abort a start in progress; thread-safe.  Stopping and disposing stay the caller's job."""
+        self._cancel.set()
+
+    @property
+    def cancelled(self) -> bool:
+        return self._cancel.is_set()
 
     # ---------------------------------------------------------- planning
     def configure(self, make_plan: Callable[[], object]) -> object:
@@ -247,15 +265,25 @@ class SimulationSession:
         self.machine.advance(S.READY, plan.board)
 
     # ----------------------------------------------------------- running
-    def start(self, ready_timeout: float = 60.0, wall_clock_limit: float | None = None) -> bool:
+    def start(self, ready_timeout: float = 60.0, wall_clock_limit: float | None = None,
+              require_ready: bool = True) -> bool:
         """Start the process and wait until its GDB server is up.
 
         Returns True in PAUSED (target halted, waiting for the debugger).  On
         failure the session is FAILED, the process is stopped and
         :attr:`failure` says why.  ``wall_clock_limit`` kills the process if the
         whole session lasts longer (sets :attr:`watchdog_fired`).
+
+        ``require_ready=False`` accepts a process that is still alive when
+        ``ready_timeout`` runs out without printing the ready pattern
+        (:attr:`ready_seen` stays False).  After :meth:`cancel` it returns
+        False: in READY when the process was never created, otherwise STOPPED
+        with the process group stopped.
         """
         plan = self.plan
+        self.ready_seen = False
+        if self._cancel.is_set():
+            return False
         self.machine.advance(S.STARTING)
         self._ready_re = re.compile(plan.ready_pattern) if plan.ready_pattern else None
         try:
@@ -305,13 +333,25 @@ class SimulationSession:
                 if self._ready_event.wait(0.05):
                     ready = True
                     break
+                if self._cancel.is_set():
+                    break
                 if not self.alive():
                     self._drain.join(1)          # the ready line may be among the last ones
                     ready = self._ready_event.is_set()
                     break
+            self.ready_seen = ready
+            if not ready and not require_ready and self.alive() and not self._cancel.is_set():
+                ready = True
         else:
-            time.sleep(0.3)
+            self._cancel.wait(0.3)
             ready = self.alive()
+        if self._cancel.is_set():
+            if self.machine.advance_if(S.STOPPING, "cancelled"):
+                self._kill_group(grace=0)
+                self.machine.advance(S.STOPPED, "cancelled")
+            else:
+                self._kill_group(grace=0)
+            return False
         if not ready or not self.alive():
             tail = self.tail(5).strip()[:300]
             if self.state is S.STARTING:
@@ -448,16 +488,16 @@ class SimulationSession:
         else:
             self._kill_group(grace)
 
-    def dispose(self) -> None:
+    def dispose(self, grace: float = 5.0) -> None:
         """Stop, release the ports and delete the work folder the plan owns.  Safe to call twice."""
         if self.state is S.DISPOSED:
             return
         if self._watchdog is not None:
             self._watchdog.cancel()
         if self.state in ACTIVE:
-            self.stop()
+            self.stop(grace)
         else:
-            self._kill_group()
+            self._kill_group(grace)
         if self._drain is not None:
             self._drain.join(2)
         if self.state is S.CONFIGURING:

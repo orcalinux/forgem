@@ -2,6 +2,17 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Debugging (ENG-01): stopping a debug session or closing the window no longer freezes
+  ForgeM. The session used to wait on the GUI thread for GDB and the GDB server to exit, up
+  to 4.5 s, and starting it planned the simulator on the GUI thread too. Now the GDB server
+  runs in the same session lifecycle as the command line, started and stopped on a worker
+  thread. The status bar shows "Stopping…" until everything is released, a stop during startup
+  cancels the wait for the server, and closing the window waits for the session to end
+  (at most 20 s) before it closes. Probe servers (OpenOCD, pyOCD) now also get the process-group and
+  Windows Job Object cleanup that simulators had.
+  If the 20 s run out, the server is still stopped before ForgeM exits. Late output from a
+  server that is shutting down can no longer reach a session the window has already
+  deleted, and a cleanup failure at that point is written to stderr.
 - Safety (Phase 01): installing a CMSIS-Pack no longer trusts the vendor, name or version
   in its metadata as folder names. Each must be one plain path component, links below the
   pack store are refused, and only installs ForgeM made are replaced, through a staged copy

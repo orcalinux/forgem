@@ -108,6 +108,8 @@ class CheckWorker(QThread):
 
 #: Bump when the dock layout changes so an old saved layout is ignored.
 LAYOUT_VERSION = 6
+#: how long closing the window waits for a debug session to end before closing anyway
+CLOSE_DEBUG_TIMEOUT_MS = 20000
 
 
 class MainWindow(QMainWindow):
@@ -120,6 +122,11 @@ class MainWindow(QMainWindow):
         self.check_worker: CheckWorker | None = None
         self.flash_proc: QProcess | None = None
         self.session: DebugSession | None = None
+        # Closing the window during a debug session: unsaved files were resolved, the window
+        # closes when the session ends, or the wait timed out (CLOSE_DEBUG_TIMEOUT_MS).
+        self._close_confirmed = False
+        self._close_after_debug = False
+        self._close_forced = False
         self._after_build = None  # callable(result) run when the current build ends
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(icon("app"))
@@ -919,13 +926,14 @@ class MainWindow(QMainWindow):
         text, color = {
             "none": ("Not debugging", t.muted_text), "starting": ("Connecting…", t.info),
             "running": ("Running", t.success), "stopped": ("Halted", t.warning),
+            "stopping": ("Stopping…", t.info),
             "ended": ("Session ended", t.muted_text), "error": ("Debug error", t.error),
         }.get(state, (state.capitalize(), t.dim_text))
         self.st_debug.setText(f"<span style='color:{color}'>●</span>&nbsp; {text}")
         self.st_debug.setToolTip("Debugger: " + text)
         btn = self.toolbar.widgetForAction(self.a_debug) if hasattr(self, "toolbar") else None
         if btn is not None:
-            active = state in ("starting", "running", "stopped")
+            active = state in ("starting", "running", "stopped", "stopping")
             if bool(btn.property("state") == "active") != active:
                 btn.setProperty("state", "active" if active else "")
                 btn.style().unpolish(btn)
@@ -984,14 +992,15 @@ class MainWindow(QMainWindow):
         building = self.build_worker is not None
         flashing = self.flash_proc is not None
         debugging = self.session is not None
+        state = self.session.state if self.session else "none"
+        stopping = state == "stopping"
         for a in self.project_actions:
             a.setEnabled(has and not building and not flashing)
         self.a_stop_build.setEnabled(building and not self.build_worker.clean_only)
-        self.a_debug.setEnabled(has and not building and not flashing)
+        self.a_debug.setEnabled(has and not building and not flashing and not stopping)
         self.a_debug.setText("Stop &Debugging" if debugging else "Start &Debugging")
         self.a_debug.setIcon(icon("stop" if debugging else "debug"))
         self.a_debug.setIconText("Stop Debug" if debugging else "Start Debug")
-        state = self.session.state if self.session else "none"
         self.a_run.setEnabled(state == "stopped")
         self.a_halt.setEnabled(state == "running")
         for a in (self.a_step_over, self.a_step_into, self.a_step_out, self.a_step_insn, self.a_next_insn):
@@ -1025,6 +1034,9 @@ class MainWindow(QMainWindow):
                 reason = ("Open a project first." if not has and command.category in ("Project", "Build", "Debug")
                           else "Stop the active operation, or halt the target when inspecting runtime data.")
                 action.setProperty("unavailableReason", reason)
+        if stopping:
+            self.a_debug.setProperty("unavailableReason",
+                                     "The debug session is stopping; it can be started again once it has ended.")
 
     def _update_edit_actions(self, *_args) -> None:
         editor = self.editors.current_editor()
@@ -1669,9 +1681,11 @@ class MainWindow(QMainWindow):
         s.message.connect(self.output.write)
         s.consoleText.connect(self.console.write)
         s.serialText.connect(lambda _uart, text: self.console.write_raw(text))
-        s.stateChanged.connect(self._debug_state)
-        s.stopped.connect(self._debug_stopped)
-        s.ended.connect(self._debug_ended)
+        # A session that has been replaced or has ended must not drive the window any more.
+        s.stateChanged.connect(lambda state, s=s: self._debug_state(state) if self.session is s else None)
+        s.stopped.connect(lambda results, s=s: self._debug_stopped(results) if self.session is s else None)
+        s.ended.connect(lambda s=s: self._debug_ended() if self.session is s else None)
+        s.channelsReady.connect(lambda s=s, target=target: self._debug_channels_ready(s, target))
         self.session = s
         self.breakpoint_manager.attach(s)
         for v in self.debug_views:
@@ -1679,13 +1693,16 @@ class MainWindow(QMainWindow):
         self.docks["output"].raise_()
         if not s.start([]):
             self._debug_ended()
-        else:
-            # after start(): the session now knows its server and memory side channel
-            self.live_hub.set_session(s, self.project, target)
-            self._fill_analyzer_completer()
         self._update_actions()
 
+    def _debug_channels_ready(self, s: DebugSession, target) -> None:
+        """The session planned its server: it now knows its memory side channel."""
+        if self.session is s:
+            self.live_hub.set_session(s, self.project, target)
+            self._fill_analyzer_completer()
+
     def stop_debug(self) -> None:
+        """Ask the session to stop; it ends asynchronously (``ended``)."""
         if self.session:
             self.session.stop()
 
@@ -1693,9 +1710,12 @@ class MainWindow(QMainWindow):
         self.live_hub.set_session_state(state)
         for view in self.debug_views:
             view.execution_state_changed(state)
-        if state == "running":
+        if state in ("running", "stopping"):
             self.editors.clear_exec_location()
+        if state == "running":
             self.statusBar().showMessage("Running · inspectors show cached values from the last halt")
+        elif state == "stopping":
+            self.statusBar().showMessage("Stopping the debug session…")
         self._update_actions()
 
     def _debug_stopped(self, results: dict) -> None:
@@ -1774,6 +1794,8 @@ class MainWindow(QMainWindow):
         self.output.write("Debug session ended.", "info")
         self.statusBar().showMessage("Debug session ended.", 5000)
         self._update_actions()
+        if self._close_after_debug:
+            QTimer.singleShot(0, self.close)
 
     def _breakpoint_toggled(self, path: str, line: int, on: bool) -> None:
         self._save_session()
@@ -2069,9 +2091,20 @@ class MainWindow(QMainWindow):
             return
         transient.dismiss_all("window closed")
         # Ask about unsaved files first: Cancel must leave everything running as it was.
-        if self.project:
-            self._save_session()
-        if self.editors.unsaved() and not self.editors.resolve_unsaved(self.editors.unsaved()):
+        if not self._close_confirmed:
+            if self.project:
+                self._save_session()
+            if self.editors.unsaved() and not self.editors.resolve_unsaved(self.editors.unsaved()):
+                event.ignore()
+                return
+        if self.session is not None and not self._close_forced:
+            # Stop the debug session without freezing the window; close once it has ended.
+            self._close_confirmed = True
+            if not self._close_after_debug:
+                self._close_after_debug = True
+                self.stop_debug()
+                self.statusBar().showMessage("Stopping the debug session before closing…")
+                QTimer.singleShot(CLOSE_DEBUG_TIMEOUT_MS, self._force_close)
             event.ignore()
             return
         self.intel.shutdown()
@@ -2080,7 +2113,9 @@ class MainWindow(QMainWindow):
             self.build_worker.token.cancel()
             self.build_worker.wait(3000)
         if self.session:
-            self.session.stop()
+            # Detached: it ends in the background (non-daemon cleanup thread) and no longer signals the window.
+            session, self.session = self.session, None
+            session.abandon()
         if self.flash_proc:
             self.flash_proc.kill()
         # Window size/position and panel layout for next time (the start page hides the
@@ -2092,3 +2127,12 @@ class MainWindow(QMainWindow):
             self.settings.window_state = layout
         self.settings.save()
         event.accept()
+
+    def _force_close(self) -> None:
+        """The debug session did not end in time: close anyway (its cleanup thread still finishes)."""
+        if not self._close_after_debug or self.session is None:
+            return
+        self._close_forced = True
+        self.output.write(f"The debug session did not end within {CLOSE_DEBUG_TIMEOUT_MS // 1000} s; "
+                          "closing anyway while its GDB server is stopped in the background.", "warning")
+        self.close()
