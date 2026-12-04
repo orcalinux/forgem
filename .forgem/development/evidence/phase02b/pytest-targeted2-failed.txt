@@ -1,0 +1,24 @@
+F....................................................................... [ 61%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+____ test_firmware_and_physical_fixtures_do_not_require_unrelated_protocols ____
+
+tmp_path = PosixPath('<scratch>/pytest/pytest-52/test_firmware_and_physical_fix0')
+
+    def test_firmware_and_physical_fixtures_do_not_require_unrelated_protocols(tmp_path):
+        firmware, physical = FirmwareFixture(), PhysicalFixture()
+        registry = EngineRegistry([firmware, physical])
+        project = SimpleNamespace(directory=str(tmp_path))
+        target = Target()
+        session = registry.session(project, target, None, gdb_port=4567, engine_id=firmware.id)
+        try:
+            assert registry.select(project, target, None, firmware.id) is firmware
+>           assert session.start(ready_timeout=3)
+E           assert False
+E            +  where False = start(ready_timeout=3)
+E            +    where start = <forgem.engines.session.SimulationSession object at 0x7fcaf4740980>.start
+
+tests/test_capability_contracts.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_capability_contracts.py::test_firmware_and_physical_fixtures_do_not_require_unrelated_protocols
+1 failed, 117 passed in 30.33s

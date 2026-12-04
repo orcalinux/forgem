@@ -1,0 +1,573 @@
+........................................................................ [ 56%]
+......FF...F......FFFFFFFFFFFFFF.FF.........F..........                  [100%]
+=================================== FAILURES ===================================
+____________ test_start_then_stop_while_halted_releases_everything _____________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b1667620>
+
+    def test_start_then_stop_while_halted_releases_everything(app, rig):
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcd89db0) at 0x7f00b0ae2f80>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b16663c0>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_start_then_stop_while_hal0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+_______________ test_stop_while_running_interrupts_and_detaches ________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00a37682d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00b089e740>
+
+    def test_stop_while_running_interrupts_and_detaches(app, rig, monkeypatch):
+        monkeypatch.setenv("FAKE_GDB_CONTINUE", "run")    # run-to-main leaves the target running
+        s, rec = rig.session()
+        assert s.start([])
+>       assert spin(app, lambda: s.state == "running"), rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_stop_while_running_interr0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert False
+E        +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_stop_while_running_interrupts_and_detaches.<locals>.<lambda> at 0x7f00b087c900>)
+
+tests/test_debug_lifecycle.py:201: AssertionError
+__________ test_repeated_stop_is_idempotent_and_ended_is_emitted_once __________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0c27e30>
+
+    def test_repeated_stop_is_idempotent_and_ended_is_emitted_once(app, rig):
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcbd2df0) at 0x7f00b0ac8900>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0a3cb90>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_repeated_stop_is_idempote0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+______________________ test_server_crash_ends_the_session ______________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b7b5f310>
+
+    def test_server_crash_ends_the_session(app, rig):
+        rig.mode = "crash-later"
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcf2e4c0) at 0x7f00b0a6ddc0>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0ed7930>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_server_crash_ends_the_ses0/bin/fake-gdb-server crash-later /tmp/pyte...dbg.elf'), ('error', 'Could not connect to the GDB server: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+_________________ test_gdb_exiting_on_its_own_ends_the_session _________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0a24750>
+
+    def test_gdb_exiting_on_its_own_ends_the_session(app, rig):
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcc7d2c0) at 0x7f00a375d6c0>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0a07930>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_gdb_exiting_on_its_own_en0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+________________ test_stubborn_server_is_killed_after_the_grace ________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0cba8f0>
+
+    def test_stubborn_server_is_killed_after_the_grace(app, rig):
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xccfa7c0) at 0x7f00b0a20300>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0c7b050>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_stubborn_server_is_killed0/bin/fake-gdb-server stubborn /tmp/pytest-...dbg.elf'), ('error', 'Could not connect to the GDB server: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+_____________________ test_gdb_that_ignores_exit_is_killed _____________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0c79310>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00b089cde0>
+
+    def test_gdb_that_ignores_exit_is_killed(app, rig, monkeypatch):
+        monkeypatch.setenv("FAKE_GDB_ON_EXIT", "ignore")
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xd5b7400) at 0x7f00a377b780>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0c7b290>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_gdb_that_ignores_exit_is_0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB did not exit; killing it.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+________________ test_late_events_do_not_touch_an_ended_session ________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0c7af90>
+
+    def test_late_events_do_not_touch_an_ended_session(app, rig):
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:358: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcd8c1a0) at 0x7f00b0a6ef80>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0882360>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_late_events_do_not_touch_0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+_________ test_worker_output_after_the_session_ended_never_reaches_it __________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b08822b0>
+
+    def test_worker_output_after_the_session_ended_never_reaches_it(app, rig):
+        """The server's output reader may outlive dispose() (it is joined for 2 s only).
+    
+        Once ``ended`` was emitted the window deletes the session, so a line the
+        reader delivers afterwards must be dropped, not emitted on the Qt object.
+        """
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcece160) at 0x7f00a374c680>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b0882200>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_worker_output_after_the_s0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+___________ test_abandon_is_idempotent_detaches_and_still_cleans_up ____________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b0882360>
+
+    def test_abandon_is_idempotent_detaches_and_still_cleans_up(app, rig):
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:408: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcc9fdf0) at 0x7f00b0c60f40>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b087d590>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_abandon_is_idempotent_det0/bin/fake-gdb-server stubborn /tmp/pytest-...dbg.elf'), ('error', 'Could not connect to the GDB server: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+___________ test_cleanup_failure_after_abandon_is_reported_on_stderr ___________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087f6b0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7f00a3769450>
+
+    def test_cleanup_failure_after_abandon_is_reported_on_stderr(app, rig, capfd):
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:430: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcf2e560) at 0x7f00b0a92300>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b087fd90>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_cleanup_failure_after_aba0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+________ test_process_exit_after_a_forced_close_still_stops_the_server _________
+
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087e990>
+tmp_path = PosixPath('<scratch>/pytest/pytest-54/test_process_exit_after_a_forc0')
+
+    def test_process_exit_after_a_forced_close_still_stops_the_server(rig, tmp_path):
+        """The application exits right after giving up on a session whose server ignores SIGTERM.
+    
+        The interpreter must still finish the cleanup thread (SIGKILL after the
+        grace) rather than leave the server's process group behind, and it must
+        exit cleanly although the session object was already deleted.
+        """
+        import forgem
+        rig.mode = "stubborn"
+        script = tmp_path / "exit_after_forced_close.py"
+        script.write_text(EXIT_AFTER_FORCED_CLOSE)
+        env = dict(os.environ, FAKE_GDB_ON_EXIT="ignore")
+        child = subprocess.run(
+            [sys.executable, "-X", "faulthandler", str(script), os.path.dirname(os.path.dirname(forgem.__file__)),
+             rig.project.path, rig.gdb, rig.server, rig.mode, str(rig.pidfile)],
+            capture_output=True, text=True, timeout=60, env=env, cwd=str(tmp_path))
+>       assert child.returncode == 0, (child.stdout, child.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<scratch>/pytest/pytest-54/test_process_exit_after_a_forc0/exi...e 25, in <module>
+E             assert s.state == "stopped", s.state
+E                    ^^^^^^^^^^^^^^^^^^^^
+E         AssertionError: ended
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['<repo>/.venv/bin/python'...e 25, in <module>\n    assert s.state == "stopped", s.state\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: ended\n').returncode
+
+tests/test_debug_lifecycle.py:492: AssertionError
+______________ test_rapid_stop_and_restart_use_separate_sessions _______________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087f2f0>
+
+    def test_rapid_stop_and_restart_use_separate_sessions(app, rig):
+        first, rec1 = rig.session()
+>       start_until_halted(app, first, rec1)
+
+tests/test_debug_lifecycle.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcc7d2c0) at 0x7f00a375d200>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b08a1eb0>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_rapid_stop_and_restart_us0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+___________ test_unrelated_processes_and_an_external_server_survive ____________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087e5d0>
+
+    def test_unrelated_processes_and_an_external_server_survive(app, rig):
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        external_port = listener.getsockname()[1]
+        listener.close()
+        external = subprocess.Popen(
+            [sys.executable, "-c", "import socket, time; s = socket.socket(); "
+             f"s.bind(('127.0.0.1', {external_port})); s.listen(); time.sleep(60)"], start_new_session=True)
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            s, rec = rig.session()
+>           start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcf496a0) at 0x7f00b0ac8e00>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00a37c8ed0>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_unrelated_processes_and_a0/bin/fake-gdb-server ok <scratch>/pytestserver: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+_______________ test_event_loop_keeps_running_during_a_slow_stop _______________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087e0d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00b089fcb0>
+
+    def test_event_loop_keeps_running_during_a_slow_stop(app, rig, monkeypatch):
+        """GDB takes 1 s to exit and the server ignores SIGTERM (1.5 s grace): the GUI must keep ticking."""
+        monkeypatch.setenv("FAKE_GDB_ON_EXIT", "delay:1.0")
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+>       start_until_halted(app, s, rec)
+
+tests/test_debug_lifecycle.py:548: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+s = <forgem.ui.debug_session.DebugSession(0xcf49bc0) at 0x7f00b0c60700>
+rec = <test_debug_lifecycle.Recorder object at 0x7f00b08a9ad0>
+
+    def start_until_halted(app, s, rec) -> None:
+        assert s.start([])
+        assert spin(app, lambda: s.state == "stopped" or rec.ended), rec.messages
+>       assert s.state == "stopped", rec.messages
+E       AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_event_loop_keeps_running_0/bin/fake-gdb-server stubborn /tmp/pytest-...dbg.elf'), ('error', 'Could not connect to the GDB server: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E       assert 'ended' == 'stopped'
+E         
+E         - stopped
+E         + ended
+
+tests/test_debug_lifecycle.py:164: AssertionError
+______________ test_window_stop_button_is_disabled_while_stopping ______________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087f070>
+window = <forgem.ui.main_window.MainWindow(0xce38ae0) at 0x7f00b0ac9740>
+
+    def test_window_stop_button_is_disabled_while_stopping(app, rig, window):
+        window._start_debug()
+        s = window.session
+>       assert s is not None and spin(app, lambda: s.state == "stopped"), window.output.log.toPlainText()
+E       AssertionError: Opened project <scratch>/pytest/pytest-54/test_window_stop_button_is_dis0/dbg/dbg.forgem
+E         $ <scratch>/pytest/pytest-54/test_window_stop_button_is_dis0/bin/fake-gdb-server ok <scratch>/pytest/pytest-54/test_window_stop_button_is_dis0/server.pids -c tcl_port 3336
+E         Info : Listening on port 3333 for gdb connections
+E         $ <scratch>/pytest/pytest-54/test_window_stop_button_is_dis0/bin/arm-none-eabi-gdb --interpreter=mi2 -nx -q <scratch>/pytest/pytest-54/test_window_stop_button_is_dis0/dbg/build/Debug/dbg.elf
+E         Could not connect to the GDB server: localhost:9: Connection refused.
+E         GDB exited.
+E         Debug session ended.
+E       assert (<[RuntimeError('libshiboken: Internal C++ object (DebugSession) already deleted.') raised in repr()] DebugSession object at 0x7f00b0904200> is not None and False)
+E        +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_window_stop_button_is_disabled_while_stopping.<locals>.<lambda> at 0x7f00a372cc20>)
+
+tests/test_debug_lifecycle.py:595: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_window_close_waits_for_the_session_without_blocking[halted] _______
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b08da2b0>
+window = <forgem.ui.main_window.MainWindow(0xceed120) at 0x7f00b0ac81c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00a3767d90>
+phase = 'halted'
+
+    @pytest.mark.parametrize("phase", ["halted", "starting", "stopping"])
+    def test_window_close_waits_for_the_session_without_blocking(app, rig, window, monkeypatch, phase):
+        asked = []
+        monkeypatch.setattr(window.editors, "unsaved", lambda: ["main.c"] if not asked else [])
+        monkeypatch.setattr(window.editors, "resolve_unsaved", lambda _files: asked.append(1) or True)
+        if phase == "starting":
+            rig.mode = "silent"
+        window._start_debug()
+        s = window.session
+        if phase == "starting":
+            assert spin(app, lambda: s.lifecycle is S.STARTING)
+        else:
+>           assert spin(app, lambda: s.state == "stopped")
+E           assert False
+E            +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_window_close_waits_for_the_session_without_blocking.<locals>.<lambda> at 0x7f00b087ea20>)
+
+tests/test_debug_lifecycle.py:624: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_window_close_waits_for_the_session_without_blocking[stopping] ______
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b08d93b0>
+window = <forgem.ui.main_window.MainWindow(0xd96b640) at 0x7f00b08cef80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00a3766120>
+phase = 'stopping'
+
+    @pytest.mark.parametrize("phase", ["halted", "starting", "stopping"])
+    def test_window_close_waits_for_the_session_without_blocking(app, rig, window, monkeypatch, phase):
+        asked = []
+        monkeypatch.setattr(window.editors, "unsaved", lambda: ["main.c"] if not asked else [])
+        monkeypatch.setattr(window.editors, "resolve_unsaved", lambda _files: asked.append(1) or True)
+        if phase == "starting":
+            rig.mode = "silent"
+        window._start_debug()
+        s = window.session
+        if phase == "starting":
+            assert spin(app, lambda: s.lifecycle is S.STARTING)
+        else:
+>           assert spin(app, lambda: s.state == "stopped")
+E           assert False
+E            +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_window_close_waits_for_the_session_without_blocking.<locals>.<lambda> at 0x7f00b08dba60>)
+
+tests/test_debug_lifecycle.py:624: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_window_close_gives_up_waiting_but_still_cleans_up ____________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+rig = <test_debug_lifecycle.Rig object at 0x7f00b087e530>
+window = <forgem.ui.main_window.MainWindow(0xcd8ef00) at 0x7f008b7cb040>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f00b089f000>
+
+    def test_window_close_gives_up_waiting_but_still_cleans_up(app, rig, window, monkeypatch):
+        from forgem.ui import main_window
+        monkeypatch.setattr(main_window, "CLOSE_DEBUG_TIMEOUT_MS", 300)
+        monkeypatch.setenv("FAKE_GDB_ON_EXIT", "ignore")
+        monkeypatch.setattr("forgem.ui.debug_session.GDB_EXIT_TIMEOUT_MS", 60000)   # GDB is never killed by the timer
+        window._start_debug()
+        s = window.session
+>       assert spin(app, lambda: s.state == "stopped")
+E       assert False
+E        +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_window_close_gives_up_waiting_but_still_cleans_up.<locals>.<lambda> at 0x7f00b08af420>)
+
+tests/test_debug_lifecycle.py:645: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+--------------------------- Captured stderr teardown ---------------------------
+QProcess: Destroyed while process ("<scratch>/pytest/pytest-54/test_window_close_gives_up_wai0/bin/arm-none-eabi-gdb") is still running.
+_________________ test_debug_session_with_mock_gdb_and_openocd _________________
+
+app = <PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>
+window = <forgem.ui.main_window.MainWindow(0xd69fad0) at 0x7f00b0fa6300>
+tmp_path = PosixPath('<scratch>/pytest/pytest-54/test_debug_session_with_mock_g0')
+fake_toolchain = Toolchain(gcc='<scratch>/pytest/pytest-54/test_debug_session_with_mock_g0/fakebin/arm-none-eabi-gcc', gxx='/tmp/...t-54/test_debug_session_with_mock_g0/fakebin/pyocd', qemu='', renode='', make='', prefix='arm-none-eabi-', problems=[])
+
+    def test_debug_session_with_mock_gdb_and_openocd(app, window, tmp_path, fake_toolchain):
+        from forgem.ui.debug_session import DebugSession
+        p = create_project(str(tmp_path / "dbg"), "dbg", "STM32F103C8")
+        os.makedirs(p.output_dir(), exist_ok=True)
+        with open(p.elf_path(), "w") as fh:
+            fh.write("fake elf")
+        s = DebugSession(p, p.target(), fake_toolchain, Settings())
+        states, stops, msgs = [], [], []
+        s.stateChanged.connect(states.append)
+        s.stopped.connect(stops.append)
+        s.message.connect(lambda t, k: msgs.append((k, t)))
+        try:
+            assert s.start([(p.abspath("src/main.c"), 10)])
+>           assert spin(app, lambda: bool(stops)), msgs
+E           AssertionError: [('cmd', '$ <scratch>/pytest/pytest-54/test_debug_session_with_mock_g0/fakebin/openocd -f interface/stlink.cfg -...dbg.elf'), ('error', 'Could not connect to the GDB server: localhost:9: Connection refused.'), ('info', 'GDB exited.')]
+E           assert False
+E            +  where False = spin(<PySide6.QtWidgets.QApplication(0xca5cc00) at 0x7f00b5450140>, <function test_debug_session_with_mock_gdb_and_openocd.<locals>.<lambda> at 0x7f00a37a6480>)
+
+tests/test_ui.py:113: AssertionError
+20 failed, 107 passed in 141.47s (0:02:21)

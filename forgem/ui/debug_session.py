@@ -9,7 +9,7 @@ Start-up sequence (each step runs when the previous one answered):
    :class:`~forgem.engines.session.SimulationSession` and wait until it says it
    is listening (cancellable);
 3. start ``arm-none-eabi-gdb --interpreter=mi2 <firmware.elf>`` (a ``QProcess``);
-4. ``-target-select extended-remote localhost:<port>``;
+4. connect to the provider's loopback GDB endpoint (extended-remote for probes);
 5. ``monitor reset halt`` and ``-target-download`` (load the program);
 6. insert the editor's breakpoints;
 7. optionally run to ``main`` (temporary breakpoint + continue).
@@ -42,7 +42,6 @@ All MI logic lives in :class:`forgem.debug.gdb_controller.GdbController`.
 from __future__ import annotations
 
 import os
-import re
 import sys
 import threading
 
@@ -55,8 +54,10 @@ from forgem.core.toolchain import Toolchain
 from forgem.debug.gdb_controller import GdbController, breakpoint_from
 from forgem.debug.mi_parser import MiRecord
 from forgem.engines.session import ACTIVE, SessionState, SessionStateMachine, SimulationSession
-
-_LISTENING = re.compile(r"listening on port \d+|GDB server (?:started|listening)", re.IGNORECASE)
+from forgem.engines.capabilities import Availability, CapabilityContext, CapabilityUnavailable, Fact, SUPPORTED
+from forgem.engines.contracts import Capability, DebugEndpoint, LiveMemoryProvider, ResetCommand
+from forgem.engines.debugger import debugger_catalog
+from forgem.engines.providers import ProbeServer, server_provider
 
 S = SessionState
 _STATE_NAMES = {
@@ -108,6 +109,7 @@ class DebugSession(QObject):
         self.failure = ""
         self.server_argv: list[str] = []
         self.sim_plan = None
+        self.server_plan = None
         self._buffer = b""
         self._pending_breaks: list[tuple[str, int, bool]] = []
         #: (normpath, line) -> GDB breakpoint number
@@ -213,12 +215,7 @@ class DebugSession(QObject):
                 return plan_simulation(self.project, self.target, self.tc)
             except SimulatorError as exc:
                 raise flasher.FlashError(str(exc)) from None
-        from forgem.core.simulator import SimPlan
-        argv = flasher.gdbserver_command(self.project, self.tc, self.target, self.settings)
-        probe = self.target.debug.probe
-        return SimPlan(argv=list(argv), backend=probe, board=probe, description="debug probe GDB server",
-                       serial_logs={}, ready_pattern="(?i)" + _LISTENING.pattern,
-                       gdb_port=self.target.debug.gdb_port)
+        return ProbeServer(self.target.debug.probe).plan(self.project, self.target, self.tc, self.settings)
 
     def _start_worker(self) -> None:
         """Worker thread: plan, then start the server and wait until it listens."""
@@ -242,6 +239,7 @@ class DebugSession(QObject):
     def _on_planned(self, plan) -> None:
         if self.machine.state is not S.CONFIGURING:
             return                                 # stopped while planning: teardown disposes the plan
+        self.server_plan = plan
         self.sim_plan = plan if self.simulated else None
         self.server_argv = list(plan.argv)
         self.machine.advance(S.READY, plan.board)
@@ -309,29 +307,57 @@ class DebugSession(QObject):
 
         Known once :attr:`channelsReady` was emitted.
         """
-        if self.sim_plan is not None:
-            return self.sim_plan.live
-        if self.target.debug.probe == "openocd":
-            from forgem.core.simulator import live_port
-            for a in self.server_argv:          # the TCL port OpenOCD was really started with
-                if a.startswith("tcl_port ") and a.split()[1].isdigit():
-                    return "openocd", int(a.split()[1])
-            return "openocd", live_port(self.target.debug.gdb_port, "openocd")
+        if self.server_plan is not None:
+            catalog = self.server_capabilities()
+            if catalog.status(Capability.LIVE_MEMORY).available:
+                provider = catalog.require(Capability.LIVE_MEMORY, LiveMemoryProvider)
+                return provider.live_channel(self.server_plan)
         return None
+
+    def capability_context(self) -> CapabilityContext:
+        ready = self.lifecycle in (S.PAUSED, S.RUNNING)
+        return CapabilityContext(
+            toolchain=self.tc, project=self.project, target=self.target, plan=self.server_plan,
+            state=self.lifecycle.name,
+            environment=SUPPORTED if self._server_up else Fact(Availability.UNKNOWN, "Waiting for the GDB server."),
+            target_availability=SUPPORTED if ready else Fact(Availability.UNKNOWN, "Waiting for the target connection."))
+
+    def server_capabilities(self):
+        provider = server_provider(self.server_plan.backend if self.server_plan else self.target.debug.probe)
+        context = self.capability_context()
+        if self.server_plan and self.lifecycle is S.STARTING:
+            from dataclasses import replace
+            context = replace(context, target_availability=SUPPORTED)
+        return provider.capability_catalog(context)
+
+    def capability_status(self, capability: Capability):
+        if capability in (Capability.RESET, Capability.LIVE_MEMORY):
+            if self.server_plan is None:
+                from forgem.engines.capabilities import CapabilityCatalog
+                return CapabilityCatalog((), self.capability_context()).status(capability)
+            return self.server_capabilities().status(capability)
+        return self.debugger_capabilities().status(capability)
+
+    def debugger_capabilities(self):
+        return debugger_catalog(self.ctl, self.capability_context())
 
     @property
     def simulated(self) -> bool:
         return self.target.debug.probe in flasher.SIMULATOR_PROBES
 
     def _start_gdb(self) -> None:
+        try:
+            provider = self.server_capabilities().require(Capability.GDB_SERVER, DebugEndpoint)
+            host, port = provider.debug_endpoint(self.server_plan)
+        except (CapabilityUnavailable, ValueError) as exc:
+            self._fail(str(exc))
+            return
         elf = self.project.elf_path(self.target)
         args = ["--interpreter=mi2", "-nx", "-q", elf]
         self.message.emit(f"$ {self.tc.gdb} {' '.join(args)}", "cmd")
         self.gdb.setWorkingDirectory(self.project.directory)
         self.gdb.start(self.tc.gdb, args)
         self.ctl.setup()
-        host = "127.0.0.1" if self.simulated else "localhost"
-        port = self.sim_plan.gdb_port if self.sim_plan and self.sim_plan.gdb_port else self.target.debug.gdb_port
         self.ctl.connect_remote(host, port, self._connected, extended=not self.simulated)
 
     def _connected(self, rec: MiRecord) -> None:
@@ -455,29 +481,35 @@ class DebugSession(QObject):
                 self.ctl.break_delete(num)
 
     # --------------------------------------------------------- execution
+    def _execution_allowed(self) -> bool:
+        status = self.capability_status(Capability.EXECUTION)
+        if not status.available:
+            self.message.emit(f"Execution control unavailable: {status.reason}", "error")
+        return status.available
+
     def run(self) -> None:
-        if self.state == "stopped":
+        if self.state == "stopped" and self._execution_allowed():
             self.ctl.exec_continue()
 
     def halt(self) -> None:
-        if self.state == "running":
+        if self.state == "running" and self._execution_allowed():
             self.ctl.exec_interrupt()
 
     def step_over(self) -> None:
-        if self.state == "stopped":
+        if self.state == "stopped" and self._execution_allowed():
             self.ctl.exec_next()
 
     def step_into(self) -> None:
-        if self.state == "stopped":
+        if self.state == "stopped" and self._execution_allowed():
             self.ctl.exec_step()
 
     def step_out(self) -> None:
-        if self.state == "stopped":
+        if self.state == "stopped" and self._execution_allowed():
             self.ctl.exec_finish()
 
     def step_instruction(self, over: bool = False) -> None:
         """One machine instruction; ``over`` runs a called function to its return."""
-        if self.state == "stopped":
+        if self.state == "stopped" and self._execution_allowed():
             if over:
                 self.ctl.exec_next_instruction()
             else:
@@ -486,16 +518,24 @@ class DebugSession(QObject):
     def reset(self) -> None:
         if self.state not in ("stopped", "running"):
             return
+        try:
+            provider = self.server_capabilities().require(Capability.RESET, ResetCommand)
+        except CapabilityUnavailable as exc:
+            status = self.capability_status(Capability.RESET)
+            self.message.emit(f"Reset unavailable: {status.reason or exc}", "error")
+            return
         if self.state == "running":
             self.ctl.exec_interrupt()
-        # QEMU's GDB server understands its own monitor command name for a reset
-        if not self.simulated:
-            cmd = "reset halt"
-        elif self.sim_plan and self.sim_plan.backend == "renode":
-            cmd = "machine Reset"           # forwarded to the Renode monitor
-        else:
-            cmd = "system_reset"            # QEMU's own monitor command
-        self.ctl.monitor(cmd, lambda _r: self.ctl.list_frames(self._emit_initial_stop))
+        cmd = provider.reset_command()
+        self.ctl.monitor(cmd, self._reset_done)
+
+    def _reset_done(self, record: MiRecord) -> None:
+        if self.lifecycle not in (S.PAUSED, S.RUNNING):
+            return
+        if record.is_error:
+            self.message.emit(f"Reset failed: {record.error_message}", "error")
+            return
+        self.ctl.list_frames(self._emit_initial_stop)
 
     def console_command(self, text: str) -> None:
         self.ctl.console(text)

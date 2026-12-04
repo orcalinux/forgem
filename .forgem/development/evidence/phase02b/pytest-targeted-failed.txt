@@ -1,0 +1,61 @@
+FF....................................F................................. [ 61%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+_ test_non_cpu_categories_share_the_registry_without_becoming_firmware_engines _
+
+    def test_non_cpu_categories_share_the_registry_without_becoming_firmware_engines():
+        fixtures = [AnalogFixture(), RtlFixture(), WaveformFixture(), ProbeServer("pyocd"), QemuEngine()]
+        registry = EngineRegistry(fixtures)
+        assert registry.engines() == fixtures
+>       assert registry.capability_catalog("test_analog").require("test.analog", AnalogAnalysis).analyze("fixture")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_capability_contracts.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/engines/capabilities.py:166: in require
+    self.status(identifier).require()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CapabilityStatus(descriptor=CapabilityDescriptor(id='test.analog', label='Test-only analog analysis', engine=Fact(stat...by this provider.'), session=Fact(state=<Availability.SUPPORTED: 'supported'>, reason='Implemented by this provider.'))
+
+    def require(self) -> None:
+        if not self.available:
+>           raise CapabilityUnavailable(f"{self.descriptor.label}: {self.reason}")
+E           forgem.engines.capabilities.CapabilityUnavailable: Test-only analog analysis: Not queried or not established.
+
+forgem/engines/capabilities.py:120: CapabilityUnavailable
+_______ test_partial_and_wrong_service_bindings_fail_before_registration _______
+
+    def test_partial_and_wrong_service_bindings_fail_before_registration():
+        with pytest.raises(TypeError, match="does not implement"):
+            CapabilityBinding(CapabilityDescriptor("test.analog", "Analog"), AnalogAnalysis, object())
+>       with pytest.raises(TypeError, match="must be callable"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'must be callable'
+E         Actual message: 'test.analog: service does not implement AnalogAnalysis'
+
+tests/test_capability_contracts.py:114: AssertionError
+_______ test_cli_discloses_declarations_prerequisites_and_unknown_target _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7effb3d5e120>
+capsys = <_pytest.capture.CaptureFixture object at 0x7effb51b6f90>
+
+    def test_cli_discloses_declarations_prerequisites_and_unknown_target(monkeypatch, capsys):
+        from forgem.cli import cmd_engines
+        from forgem.core import toolchain
+        monkeypatch.setattr(toolchain, "detect", lambda: Toolchain(qemu=sys.executable))
+        for engine in default_registry().engines():
+            monkeypatch.setattr(engine, "version", lambda _path: "test-only version")
+        assert cmd_engines(SimpleNamespace()) == 0
+        text = capsys.readouterr().out
+        assert "declarations, not verification" in text
+>       assert "not negotiated" in text
+E       AssertionError: assert 'not negotiated' in 'Renode [renode]: not installed\n  capabilities (declarations, not verification):\n    Download checked against a publ...x-M3)\n  board mps2-an386         Arm MPS2 AN386 (Cortex-M4F)\n  board mps2-an500         Arm MPS2 AN500 (Cortex-M7)\n'
+
+tests/test_capability_ui_cli.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_capability_contracts.py::test_non_cpu_categories_share_the_registry_without_becoming_firmware_engines
+FAILED tests/test_capability_contracts.py::test_partial_and_wrong_service_bindings_fail_before_registration
+FAILED tests/test_capability_ui_cli.py::test_cli_discloses_declarations_prerequisites_and_unknown_target
+3 failed, 114 passed in 32.37s

@@ -1,11 +1,77 @@
 # Current engineering handoff
 
-Last updated: 3 December 2026, **Phase 02A — Unified debug-session lifecycle (ENG-01)**:
-**accepted as a milestone**. Implementation commit `cf37235` passed all 7 hosted jobs (run
-`47068830505`); ENG-01 itself stays **IMPLEMENTING**. Phase 01 is **accepted** (hosted run
-`46933971980`, all 7 jobs, `f9c95f1`). Phase 02B needs a new directive. This record and the queue are the source of truth, not conversation memory.
+Last updated: 3 December 2026, **Phase 02B — granular capability protocols**.
+Implementation is in the working tree on `168e4c656ab537088160341a76f65cb281e44648`;
+the milestone is **locally complete**. **ENG-01 remains IMPLEMENTING**.
+The user has authorized the Phase 02B acceptance review, commit and fast-forward
+push to origin/main. Hosted verification is pending on the implementation commit.
+This record and the queue are the source of truth, not conversation memory.
 
-## Phase 02A (ENG-01 debug-session lifecycle)
+## Current Phase 02B checkpoint
+
+- Acceptance review fixed reset capability refusal escaping from a Qt action slot.
+  The safe regression failed before the fix; the focused capability/lifecycle/GDB
+  suite then passed all 86 tests. Execution refusals now explain the reason.
+  Reviewed full suite: **1144 collected, 1143 passed, zero failed, one skipped**
+  in 604.44 s (`phase02b/pytest-acceptance-full.txt`). The skip requires native
+  Windows Job Objects. Earlier counts below are historical.
+  Final capability/lifecycle/GDB/queue/offline-Help run: **122 passed, zero failed,
+  zero skipped** in 63.22 s (`phase02b/pytest-acceptance-final.txt`).
+- ADR 0006: independent identity/discovery/planning, GDB endpoint/reset/live-memory,
+  and MI execution/breakpoints/memory/registers/variables/disassembly protocols.
+  Immutable catalogs keep engine, adapter, environment, target and session facts
+  separate. Unknown facts fail closed; declarations carry no verification claim.
+- The existing registry accepts specialized providers; legacy firmware workflows
+  retain their order and interface. No competing registry or session owner.
+  SimulationSession and Windows Job Object cleanup code is unchanged.
+- Renode/QEMU and OpenOCD/pyOCD facades expose existing operations only; pyOCD live
+  memory is explicitly unsupported. GDB services use the existing controller.
+  Real physical targets remain unverified; no flashing occurred.
+- Target Capabilities no longer calls a planner or isolation probe. Unavailable
+  reasons are first, with expandable five-fact details and full tooltips.
+  Debug actions and CLI consume the same model. Actual dark/light dialog renders
+  are under `.forgem/development/evidence/phase02b/ui/`.
+- Original implementation full suite: **1143 collected, 1142 passed, 0 failed, 1 skipped**, 634.89 s.
+  The only skip is the native Windows Job Object test on Linux.
+  Final focused review: **57 passed** (47 capability tests, 9 GDB controller tests,
+  1 semantic Help icon test). All 29 lifecycle and 35 tests in the simulation,
+  toolchain, real-breakpoint and network-exposure suites passed in the full run;
+  network-exposure also contains test-owned server/refusal cases.
+  Real engines: Renode 1.17.1, QEMU 9.2.4, GCC 14.2.1, GDB 16.3.
+  Host: Debian 13 x86_64, Python 3.13.5, PySide6/Qt 6.12.0.
+  UART output is verified on Renode; no new QEMU vendor-UART claim.
+- Rendered checks in that full suite: Help DOM 404 checks, zero failures;
+  intermediate-frame stability 1215 dark / 1218 light frames, zero failures.
+  The first full run failed the new ADR's missing semantic icon (1137 passed,
+  1 failed, 1 skipped); fixed, retained as intermediate evidence, then rerun in full.
+- Evidence and reproducible capture/manifest scripts:
+  `.forgem/development/evidence/phase02b/`. The SHA-256 manifest binds 45 files
+  with CRLF read as LF; `changed_files` lists exact modifications/additions and
+  `mixed_ownership` identifies the user's MkDocs hunk. FND-07, TRK-01, ENG-02,
+  REN-07 and the narrow ENG-01 milestone are CURRENT on local run `phase02b`.
+  USER-08 remains STALE until matching-revision hosted CI; no new native platform
+  verification is claimed. Existing Phase 01 process ownership code is unchanged.
+- Unrelated changes preserved: the user's `/audit/` exclusion in `mkdocs.yml` and
+  untracked `docs/audit/`. The only new MkDocs edit is ADR 0006 navigation.
+- Queue: 82 tasks, no competing registry or new IDs (22 VERIFIED, 2 IMPLEMENTED,
+  12 IMPLEMENTING, 46 DISCOVERED). Historical verification freshness stays separate
+  from these statuses. Final metadata/docs checks are recorded in the same evidence
+  bundle: **44 passed, 0 failed, 0 skipped** after metadata/docs updates
+  (24 task-queue tests plus 20 docs/rendering tests, 97.22 s); strict documentation
+  rebuilt successfully. No known new regression remains.
+- Exact full command: `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rs -p no:cacheprovider`.
+  Strict docs: `scripts/build-docs.sh`; contracts: `.venv/bin/python scripts/check_ui_contracts.py`;
+  queue: `.venv/bin/python scripts/task_queue.py render`, `check`, `next 02`;
+  diff: `git diff --check`. Detailed focused commands and outcomes are in run
+  `phase02b` in tasks.json. Metadata/handoff are finalized after execution and
+  excluded from the tested-source manifest; queue/docs tests are rerun afterward.
+- Stop after Phase 02B acceptance. No Phase 02C work or optional-engine installation.
+- Remaining ENG-01: async health/version negotiation, external debugger attach,
+  non-blocking live sampler shutdown, abrupt owner-death supervision and portable
+  fixtures for the 29 Windows-skipped lifecycle tests. Artifacts remain CORE-02.
+  The full original directive is still absent; PRODUCT_VISION.md retains authority.
+
+## Historical Phase 02A acceptance (ENG-01 debug-session lifecycle)
 
 - Base: `8183801`. Implementation commit: `cf372354c97f41752b74f33fa1fec5ca5e9eea5b`
   ("refactor(debug): unify session lifecycle and eliminate GUI-thread waits", 31 files; only the
@@ -169,7 +235,7 @@ New records: `AGENTS.md`, `docs/development/PRODUCT_VISION.md`, this file, and
 Evidence paths are relative to `.forgem/development/`. **Hosted CI results are recorded only after the run on the pushed commit finishes.** The audit's
 952-test result is historical and belongs to `0ba6ad2`.
 
-## Hosted verification
+## Historical hosted verification (Phase 01 and Phase 02A)
 
 Done. Run `46933971980` on `f9c95f1` passed every job (Phase 01); run `47068830505` on
 `cf37235` passed every job (Phase 02A); FND-02 and USER-08 are VERIFIED. A later
@@ -195,6 +261,6 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-`python3 scripts/task_queue.py next 02` lists **ENG-01** (IMPLEMENTING) first among unblocked
-tasks; CORE-02 waits on it. Remaining ENG-01 scope is listed in the Phase 02A section. Phase 02B
-needs a new directive.
+After Phase 02B acceptance, **ENG-01** remains IMPLEMENTING; CORE-02 waits on it.
+The next recommended milestone is asynchronous health and installed-version
+negotiation under ENG-01, subject to a new directive. Do not start it automatically.

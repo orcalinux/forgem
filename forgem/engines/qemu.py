@@ -6,20 +6,30 @@ import os
 
 from forgem.core import simulator as sim
 from forgem.engines.contracts import Capability, EngineTarget, Suitability
+from forgem.engines.providers import ServerCapabilities, simulator_target
 
 
 NOT_FOUND = ("QEMU for Arm was not found. Install it ('sudo apt install qemu-system-arm' or "
              "'forgem tools install qemu') or set its path in Settings.")
 
 
-class QemuEngine:
+class QemuEngine(ServerCapabilities):
     id = "qemu"
     display_name = "QEMU"
 
     def capabilities(self) -> frozenset[Capability]:
         return frozenset({Capability.GDB_SERVER, Capability.LIVE_MEMORY, Capability.SERIAL_CAPTURE,
+                          Capability.RESET, Capability.FIRMWARE_LOAD, Capability.TARGET_DISCOVERY,
                           Capability.CORE_PERIPHERALS, Capability.SEMIHOSTING, Capability.NVIC_PRIORITY_BITS,
                           Capability.MANAGED_INSTALL, Capability.CHECKSUM_VERIFIED_INSTALL})
+
+    def reset_command(self) -> str:
+        return "system_reset"
+
+    def target_availability(self, context):
+        from forgem.engines.capabilities import Availability, Fact
+        return simulator_target(self, context, Fact(
+            Availability.UNKNOWN, "Build the firmware and select a compatible board; ELF layout needs validation."))
 
     def executable(self, tc) -> str:
         return getattr(tc, "qemu", "") or ""

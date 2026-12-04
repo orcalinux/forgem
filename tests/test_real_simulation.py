@@ -489,6 +489,8 @@ def test_gui_debug_session_restarts_and_stops_cleanly(tmp_path, engine):
     from PySide6.QtWidgets import QApplication
 
     from forgem.engines import ports
+    from forgem.engines.contracts import Capability, LiveMemoryProvider
+    from forgem.engines.debugger import MemoryAccess, VariableInspection
     from forgem.engines.session import SessionState
     from forgem.ui.debug_session import DebugSession
 
@@ -526,14 +528,31 @@ def test_gui_debug_session_restarts_and_stops_cleanly(tmp_path, engine):
             assert stops[-1].get("reason") == "breakpoint-hit", stops[-1]
             assert int(stops[-1]["frame"]["line"]) == loop_line
             got = []
-            s.ctl.evaluate("g_count", got.append)
+            variables = s.debugger_capabilities().require(Capability.VARIABLES, VariableInspection)
+            variables.evaluate("g_count", got.append)
             assert spin(lambda: bool(got), 10) and not got[0].is_error, got
             first = int(got[0].results["value"])
+            address = []
+            variables.evaluate("&g_count", address.append)
+            assert spin(lambda: bool(address), 10) and not address[0].is_error, address
+            location = int(address[0].results["value"].split()[0], 16)
+            memory = []
+            s.debugger_capabilities().require(Capability.MEMORY, MemoryAccess).read_memory(
+                location, 4, memory.append)
+            assert spin(lambda: bool(memory), 10) and not memory[0].is_error, memory
+            raw = bytes.fromhex(memory[0].results["memory"][0]["contents"])
+            assert int.from_bytes(raw, "little") == first
+            provider = s.server_capabilities().require(Capability.LIVE_MEMORY, LiveMemoryProvider)
+            reader = provider.open_live(s.server_plan)
+            try:
+                assert int.from_bytes(reader.read(location, 4), "little") == first
+            finally:
+                reader.close()
             n = len(stops)
             s.run()                                     # once round the loop, back to the breakpoint
             assert spin(lambda: len(stops) > n and s.state == "stopped", 30), msgs
             got.clear()
-            s.ctl.evaluate("g_count", got.append)
+            variables.evaluate("g_count", got.append)
             assert spin(lambda: bool(got), 10) and int(got[0].results["value"]) == first + 1
         finally:
             s.stop()

@@ -6,7 +6,15 @@ the single checklist used to ensure no requested outcome is silently omitted.
 
 ## Active work and handoff rules
 
-Last reviewed: **2026-11-30**. This queue is an acceptance register, not a
+Current Phase 02B implementation acceptance is tracked only in the existing
+`.forgem/development/tasks.json` ENG-01 task, generated MASTER_ROADMAP.md and
+CURRENT_HANDOFF.md. The dated rows below are historical acceptance records;
+they do not certify this new working tree. USER-08 is STALE pending matching-commit
+hosted CI. The local Phase 02B evidence lives under
+`.forgem/development/evidence/phase02b/`; ENG-01 remains IMPLEMENTING.
+
+Last reviewed: **2026-12-03**. Older acceptance rows retain their original dates.
+This queue is an acceptance register, not a
 claim that the entire programme has been completed. Earlier rows are superseded by
 the dated reconciliation sections further down; read those before treating an
 original "Open" status as unimplemented.

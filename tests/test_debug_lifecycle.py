@@ -103,7 +103,8 @@ class Rig:
             self.planned += 1
             if self.plan_delay:
                 time.sleep(self.plan_delay)          # a slow plan (Renode's network probe can take seconds)
-            return [self.server, self.mode, str(self.pidfile)]
+            return [self.server, self.mode, str(self.pidfile),
+                    "-c", f"tcl_port {self.project.target().debug.gdb_port + 3}"]
         monkeypatch.setattr(flasher, "gdbserver_command", gdbserver_command)
 
     @property

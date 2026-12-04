@@ -1,0 +1,560 @@
+...................................FFFF.F..FFF.FFFF..F..FF.............. [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_start_then_stop_while_halted_releases_everything _____________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a12e78c0>
+
+    def test_start_then_stop_while_halted_releases_everything(app, rig):
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        assert s.lifecycle is S.PAUSED and s.server.state is S.PAUSED
+        assert ports.is_reserved(rig.project.target().debug.gdb_port)
+        assert rec.channels == 1 and s.server_argv[0] == rig.server
+>       assert s.live_channel() == ("openocd", rig.project.target().debug.gdb_port + 3)
+E       AssertionError: assert None == ('openocd', 3336)
+E        +  where None = live_channel()
+E        +    where live_channel = <forgem.ui.debug_session.DebugSession(0x1f4d0510) at 0x7fe99f0bec80>.live_channel
+
+tests/test_debug_lifecycle.py:183: AssertionError
+_______________ test_stop_while_running_interrupts_and_detaches ________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a0fbf9d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe99f103150>
+
+    def test_stop_while_running_interrupts_and_detaches(app, rig, monkeypatch):
+        monkeypatch.setenv("FAKE_GDB_CONTINUE", "run")    # run-to-main leaves the target running
+        s, rec = rig.session()
+        assert s.start([])
+        assert spin(app, lambda: s.state == "running"), rec.messages
+        leader, helper = rig.pids(app)
+        assert s.lifecycle is S.RUNNING and s.server.state is S.RUNNING
+        stops_before = len(rec.stops)
+        s.stop()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a0fbf9d0>
+s = <forgem.ui.debug_session.DebugSession(0x1f4be1b0) at 0x7fe99f0a88c0>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe9a0fbfed0>, leader = 3081808
+helper = 3081811
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_running_interr0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_running_interr0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a0fbf9d0>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+______ test_stop_while_waiting_for_the_server_cancels_without_the_timeout ______
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f15cb90>
+
+    def test_stop_while_waiting_for_the_server_cancels_without_the_timeout(app, rig):
+        rig.mode = "silent"                               # never says "listening": a 10 s ready wait
+        s, rec = rig.session()
+        assert s.start([])
+        assert spin(app, lambda: s.lifecycle is S.STARTING)
+        leader, helper = rig.pids(app)
+        started = time.monotonic()
+        s.stop()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f15cb90>
+s = <forgem.ui.debug_session.DebugSession(0x1f538980) at 0x7fe9a0ff2100>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99f15ce10>, leader = 3081815
+helper = 3081818
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_waiting_for_th0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_waiting_for_th0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f15cb90>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_______________ test_stop_while_planning_never_starts_the_server _______________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f0f8b00>
+
+    def test_stop_while_planning_never_starts_the_server(app, rig):
+        rig.plan_delay = 0.8
+        s, rec = rig.session()
+        assert s.start([])
+        assert s.lifecycle is S.CONFIGURING and s.state == "starting"
+        s.stop()
+        assert s.lifecycle is S.STOPPING
+        assert spin(app, lambda: s.state == "ended"), rec.messages
+        assert lifecycle(s) == [S.CREATED, S.CONFIGURING, S.STOPPING, S.STOPPED, S.DISPOSED]
+        assert rig.planned == 1 and not rig.pidfile.exists() and rec.channels == 0
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_planning_never0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stop_while_planning_never0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f0f8b00>.project
+
+tests/test_debug_lifecycle.py:235: AssertionError
+__________ test_repeated_stop_is_idempotent_and_ended_is_emitted_once __________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a122f410>
+
+    def test_repeated_stop_is_idempotent_and_ended_is_emitted_once(app, rig):
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        for _ in range(3):
+            s.stop()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a122f410>
+s = <forgem.ui.debug_session.DebugSession(0x1f4d4460) at 0x7fe99f0bf4c0>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe9a1270050>, leader = 3082042
+helper = 3082046
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_repeated_stop_is_idempote0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_repeated_stop_is_idempote0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a122f410>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_________________ test_failed_gdb_start_tears_the_server_down __________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a10eb150>
+
+    def test_failed_gdb_start_tears_the_server_down(app, rig):
+        s, rec = rig.session(gdb=str(rig.tmp / "no-such-gdb"))
+        assert s.start([])
+        leader, helper = rig.pids(app)
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a10eb150>
+s = <forgem.ui.debug_session.DebugSession(0x1f4c6730) at 0x7fe99f0bf5c0>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99f160350>, leader = 3082051
+helper = 3082054
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_failed_gdb_start_tears_th0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_failed_gdb_start_tears_th0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a10eb150>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_________________ test_failed_server_start_reports_its_output __________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f160850>
+
+    def test_failed_server_start_reports_its_output(app, rig):
+        rig.mode = "exit"
+        s, rec = rig.session()
+        assert s.start([])
+        leader, helper = rig.pids(app)
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f160850>
+s = <forgem.ui.debug_session.DebugSession(0x1f4b9020) at 0x7fe99f183f40>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99f125a90>, leader = 3082059
+helper = 3082062
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_failed_server_start_repor0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_failed_server_start_repor0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f160850>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_____________________ test_server_that_cannot_be_executed ______________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f124500>
+
+    def test_server_that_cannot_be_executed(app, rig):
+        rig.server = str(rig.tmp / "no-such-server")
+        s, rec = rig.session()
+        assert s.start([])
+        assert spin(app, lambda: s.state == "ended"), rec.messages
+        assert any("could not start" in e for e in rec.errors()), rec.messages
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_server_that_cannot_be_exe0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_server_that_cannot_be_exe0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f124500>.project
+
+tests/test_debug_lifecycle.py:304: AssertionError
+______________________ test_server_crash_ends_the_session ______________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a1216cf0>
+
+    def test_server_crash_ends_the_session(app, rig):
+        rig.mode = "crash-later"
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a1216cf0>
+s = <forgem.ui.debug_session.DebugSession(0x1f5c49f0) at 0x7fe9a0ff2040>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe9a126cad0>, leader = 3082097
+helper = 3082100
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_server_crash_ends_the_ses0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_server_crash_ends_the_ses0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a1216cf0>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_________________ test_gdb_exiting_on_its_own_ends_the_session _________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a126cc90>
+
+    def test_gdb_exiting_on_its_own_ends_the_session(app, rig):
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        s.gdb.kill()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:332: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a126cc90>
+s = <forgem.ui.debug_session.DebugSession(0x1f5ba360) at 0x7fe99d349640>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99f1954a0>, leader = 3082231
+helper = 3082234
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_gdb_exiting_on_its_own_en0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_gdb_exiting_on_its_own_en0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a126cc90>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+________________ test_stubborn_server_is_killed_after_the_grace ________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f0e6dd0>
+
+    def test_stubborn_server_is_killed_after_the_grace(app, rig):
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        s.stop()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f0e6dd0>
+s = <forgem.ui.debug_session.DebugSession(0x1f5c42c0) at 0x7fe99d2324c0>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe9a0fcb650>, leader = 3082239
+helper = 3082259
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stubborn_server_is_killed0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_stubborn_server_is_killed0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f0e6dd0>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+_____________________ test_gdb_that_ignores_exit_is_killed _____________________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a0fc9550>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe99f143c40>
+
+    def test_gdb_that_ignores_exit_is_killed(app, rig, monkeypatch):
+        monkeypatch.setenv("FAKE_GDB_ON_EXIT", "ignore")
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        s.stop()
+>       assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe9a0fc9550>
+s = <forgem.ui.debug_session.DebugSession(0x1f53cfc0) at 0x7fe99d348a40>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe9a0fcb4d0>, leader = 3082542
+helper = 3082549
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_gdb_that_ignores_exit_is_0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_gdb_that_ignores_exit_is_0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe9a0fc9550>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+___________ test_abandon_is_idempotent_detaches_and_still_cleans_up ____________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f14b490>
+
+    def test_abandon_is_idempotent_detaches_and_still_cleans_up(app, rig):
+        rig.mode = "stubborn"
+        s, rec = rig.session()
+        start_until_halted(app, s, rec)
+        leader, helper = rig.pids(app)
+        started = time.monotonic()
+        s.abandon()
+        cleanup = s._cleanup
+        s.abandon()
+        s.stop()
+        assert time.monotonic() - started < 0.5, "abandon() must not wait on the GUI thread"
+        assert cleanup is not None and s._cleanup is cleanup and not cleanup.daemon
+        assert s.gdb.state() == s.gdb.ProcessState.NotRunning or spin(app, lambda: s.gdb.processId() == 0, 5)
+        assert not s._post("_serverLine", "after abandon")
+        cleanup.join(15)
+        assert not cleanup.is_alive()
+        for _ in range(20):
+            app.processEvents()
+        assert rec.ended == 0, "an abandoned session no longer signals its owner"
+        assert s.server.state is S.DISPOSED and gone(leader) and gone(helper)
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_abandon_is_idempotent_det0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_abandon_is_idempotent_det0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f14b490>.project
+
+tests/test_debug_lifecycle.py:424: AssertionError
+______________ test_rapid_stop_and_restart_use_separate_sessions _______________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f18a530>
+
+    def test_rapid_stop_and_restart_use_separate_sessions(app, rig):
+        first, rec1 = rig.session()
+        start_until_halted(app, first, rec1)
+        leader1, helper1 = rig.pids(app)
+        first.stop()
+        rig.pidfile.unlink()
+        second, rec2 = rig.session()                      # started while the first is still stopping
+        assert first.state == "stopping"
+        start_until_halted(app, second, rec2)
+        leader2, helper2 = rig.pids(app)
+        assert spin(app, lambda: first.state == "ended")
+        assert gone(leader1) and gone(helper1)
+        assert second.state == "stopped" and not gone(leader2, 0.2) and rec2.ended == 0
+        assert ports.is_reserved(rig.project.target().debug.gdb_port)   # still held by the second session
+        second.stop()
+>       assert_released(app, rig, second, rec2, leader2, helper2)
+
+tests/test_debug_lifecycle.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f18a530>
+s = <forgem.ui.debug_session.DebugSession(0x1f4b8250) at 0x7fe99d31f840>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99f159e50>, leader = 3083239
+helper = 3083243
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_rapid_stop_and_restart_us0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_rapid_stop_and_restart_us0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f18a530>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+___________ test_unrelated_processes_and_an_external_server_survive ____________
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f18b110>
+
+    def test_unrelated_processes_and_an_external_server_survive(app, rig):
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        external_port = listener.getsockname()[1]
+        listener.close()
+        external = subprocess.Popen(
+            [sys.executable, "-c", "import socket, time; s = socket.socket(); "
+             f"s.bind(('127.0.0.1', {external_port})); s.listen(); time.sleep(60)"], start_new_session=True)
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            s, rec = rig.session()
+            start_until_halted(app, s, rec)
+            leader, helper = rig.pids(app)
+            s.stop()
+>           assert_released(app, rig, s, rec, leader, helper)
+
+tests/test_debug_lifecycle.py:531: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <PySide6.QtWidgets.QApplication(0x1f4660b0) at 0x7fe9a0faeb40>
+rig = <test_debug_lifecycle.Rig object at 0x7fe99f18b110>
+s = <forgem.ui.debug_session.DebugSession(0x1f4aac10) at 0x7fe99d229e00>
+rec = <test_debug_lifecycle.Recorder object at 0x7fe99d389350>, leader = 3083267
+helper = 3083271
+
+    def assert_released(app, rig, s, rec, leader, helper) -> None:
+        assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
+        assert rec.ended == 1
+        assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
+        assert gone(leader) and gone(helper), "the GDB server's process group survived"
+>       assert not ports.is_reserved(rig.project.target().debug.gdb_port)
+E       AssertionError: assert not True
+E        +  where True = <function is_reserved at 0x7fe9a114d120>(3333)
+E        +    where <function is_reserved at 0x7fe9a114d120> = ports.is_reserved
+E        +    and   3333 = DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True).gdb_port
+E        +      where DebugSettings(probe='openocd', sim_machine='', interface_cfg='interface/stlink.cfg', target_cfg='target/stm32f1x.cfg',...=0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True) = Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)).debug
+E        +        where Target(name='Debug', device='STM32F103C8', cpu='cortex-m3', float_abi='soft', fpu='', optimization='-Og', debug_info=T...0, gdb_port=3333, extra_args=[], svd_file='', run_to_main=True, erase_chip=False, verify=True, reset_after_flash=True)) = target()
+E        +          where target = Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_unrelated_processes_and_a0/dbg/dbg.forgem', notes=[]).target
+E        +            where Project(name='dbg', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', files...ctive_target='Debug', path='<scratch>/pytest/pytest-50/test_unrelated_processes_and_a0/dbg/dbg.forgem', notes=[]) = <test_debug_lifecycle.Rig object at 0x7fe99f18b110>.project
+
+tests/test_debug_lifecycle.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_debug_lifecycle.py::test_start_then_stop_while_halted_releases_everything
+FAILED tests/test_debug_lifecycle.py::test_stop_while_running_interrupts_and_detaches
+FAILED tests/test_debug_lifecycle.py::test_stop_while_waiting_for_the_server_cancels_without_the_timeout
+FAILED tests/test_debug_lifecycle.py::test_stop_while_planning_never_starts_the_server
+FAILED tests/test_debug_lifecycle.py::test_repeated_stop_is_idempotent_and_ended_is_emitted_once
+FAILED tests/test_debug_lifecycle.py::test_failed_gdb_start_tears_the_server_down
+FAILED tests/test_debug_lifecycle.py::test_failed_server_start_reports_its_output
+FAILED tests/test_debug_lifecycle.py::test_server_that_cannot_be_executed - A...
+FAILED tests/test_debug_lifecycle.py::test_server_crash_ends_the_session - As...
+FAILED tests/test_debug_lifecycle.py::test_gdb_exiting_on_its_own_ends_the_session
+FAILED tests/test_debug_lifecycle.py::test_stubborn_server_is_killed_after_the_grace
+FAILED tests/test_debug_lifecycle.py::test_gdb_that_ignores_exit_is_killed - ...
+FAILED tests/test_debug_lifecycle.py::test_abandon_is_idempotent_detaches_and_still_cleans_up
+FAILED tests/test_debug_lifecycle.py::test_rapid_stop_and_restart_use_separate_sessions
+FAILED tests/test_debug_lifecycle.py::test_unrelated_processes_and_an_external_server_survive
+15 failed, 58 passed in 30.01s
+QProcess: Destroyed while process ("<scratch>/pytest/pytest-50/test_start_then_stop_while_hal0/bin/arm-none-eabi-gdb") is still running.

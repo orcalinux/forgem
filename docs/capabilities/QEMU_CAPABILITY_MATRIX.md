@@ -15,6 +15,16 @@ different chip's, so the session is labelled "CPU core, NVIC and SysTick only".
 
 ## Status values
 
+Phase 02B contract update (3 December 2026): `QemuEngine.capability_catalog`
+binds existing firmware planning, static target discovery, GDB endpoint,
+`system_reset` and QMP live memory through independent typed protocols
+([ADR 0006](../decisions/0006-granular-capabilities.md)).
+Availability separates upstream/adapter/environment/target/session facts.
+Automatic board compatibility stays unknown until ELF planning; explicitly mapped
+boards still need firmware validation. Executable discovery does not negotiate
+installed-build features. These declarations add no QMP commands, device discovery,
+tracing, snapshots or replay. GDB/MI owns CPU operations separately from QEMU.
+
 | Status | Meaning |
 |---|---|
 | **Verified** | ForgeM uses it, and a test runs it against the real QEMU (marked *sim*) |

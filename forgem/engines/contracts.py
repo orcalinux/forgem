@@ -1,21 +1,24 @@
-"""What a simulation engine adapter is.
+"""Independent engine services and the legacy firmware-adapter contract.
 
-An adapter turns a project target into a :class:`~forgem.core.simulator.SimPlan`
-(argv, work folder, ready pattern, serial outputs, debugger and side-channel
-ports).  Starting, pausing, stepping and resetting the simulated CPU go through
-the GDB server every engine exposes, so the adapter does not repeat them; the
-process itself is run by :class:`forgem.engines.session.SimulationSession`.
+Existing Renode/QEMU adapters plan firmware sessions; GDB drives their CPUs and
+SimulationSession owns their processes. Other engine categories implement only
+the protocols they need, without requiring GDB, firmware or CPU access.
 
-Capabilities are declared per adapter and only for what ForgeM really drives
-today.  A capability absent from the set means "not available through ForgeM",
-not "the engine cannot do it".
+Capability catalogs bind operations to services and report contextual availability.
+The legacy enum remains an adapter declaration, never verification evidence.
 """
 
 from __future__ import annotations
 
 import enum
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from forgem.core.project import Project, Target
+    from forgem.core.simulator import SimPlan
+    from forgem.core.toolchain import Toolchain
+    from forgem.debug.gdb_controller import Callback
 
 
 class Capability(str, enum.Enum):
@@ -28,6 +31,15 @@ class Capability(str, enum.Enum):
     NVIC_PRIORITY_BITS = "nvic-priority-bits"  # the NVIC implements the real chip's priority bits
     MANAGED_INSTALL = "managed-install"        # ForgeM can download and install the engine
     CHECKSUM_VERIFIED_INSTALL = "checksum-verified-install"
+    FIRMWARE_LOAD = "firmware-load"
+    RESET = "reset"
+    EXECUTION = "execution"
+    BREAKPOINTS = "breakpoints"
+    MEMORY = "memory"
+    REGISTERS = "registers"
+    VARIABLES = "variables"
+    DISASSEMBLY = "disassembly"
+    TARGET_DISCOVERY = "target-discovery"
 
 
 #: Short user-facing wording for each capability (Tool Manager, docs, CLI).
@@ -41,6 +53,15 @@ CAPABILITY_LABELS = {
     Capability.NVIC_PRIORITY_BITS: "Real NVIC priority bits",
     Capability.MANAGED_INSTALL: "One-click install",
     Capability.CHECKSUM_VERIFIED_INSTALL: "Download checked against a published checksum",
+    Capability.FIRMWARE_LOAD: "Load firmware",
+    Capability.RESET: "Reset target",
+    Capability.EXECUTION: "Run and step through GDB",
+    Capability.BREAKPOINTS: "Breakpoints through GDB",
+    Capability.MEMORY: "Memory through GDB",
+    Capability.REGISTERS: "CPU registers through GDB",
+    Capability.VARIABLES: "Variables through GDB",
+    Capability.DISASSEMBLY: "Disassembly through GDB",
+    Capability.TARGET_DISCOVERY: "Mapped targets",
 }
 
 
@@ -65,23 +86,119 @@ class Suitability:
 
 
 @runtime_checkable
-class SimulationEngine(Protocol):
+class EngineIdentity(Protocol):
     id: str
     display_name: str
 
-    def capabilities(self) -> frozenset[Capability]: ...
 
+@runtime_checkable
+class EngineDiscovery(Protocol):
     def executable(self, tc) -> str:
         """Path of the engine program configured or found for this toolchain ("" when absent)."""
 
     def version(self, path: str) -> str:
         """The version the program reports ("" when it does not start)."""
 
+
+@runtime_checkable
+class TargetDiscovery(Protocol):
     def targets(self, tc) -> list[EngineTarget]:
         """Machines this engine offers with the installed program."""
 
+
+@runtime_checkable
+class FirmwarePlanner(Protocol):
     def suitability(self, project, target, tc) -> Suitability:
         """Whether :meth:`plan` would succeed for this target, without starting anything."""
 
-    def plan(self, project, target, tc, gdb_port: int):
+    def plan(self, project: Project, target: Target, tc: Toolchain, gdb_port: int) -> SimPlan:
         """A :class:`~forgem.core.simulator.SimPlan`; raises ``SimulatorError`` when impossible."""
+
+
+@runtime_checkable
+class SimulationEngine(EngineIdentity, EngineDiscovery, TargetDiscovery, FirmwarePlanner, Protocol):
+    """Compatibility contract for the existing firmware simulator adapters."""
+
+    def capabilities(self) -> frozenset[Capability]: ...
+
+
+@runtime_checkable
+class DebugEndpoint(Protocol):
+    def debug_endpoint(self, plan: SimPlan) -> tuple[str, int]: ...
+
+
+@runtime_checkable
+class ResetCommand(Protocol):
+    def reset_command(self) -> str: ...
+
+
+@runtime_checkable
+class MemoryReader(Protocol):
+    def read(self, addr: int, n: int) -> bytes: ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class LiveMemoryProvider(Protocol):
+    def live_channel(self, plan: SimPlan) -> tuple[str, int]: ...
+
+    def open_live(self, plan: SimPlan) -> MemoryReader: ...
+
+
+@runtime_checkable
+class ExecutionControl(Protocol):
+    def exec_continue(self) -> int: ...
+    def exec_interrupt(self) -> int: ...
+    def exec_next(self) -> int: ...
+    def exec_step(self) -> int: ...
+    def exec_finish(self) -> int: ...
+    def exec_next_instruction(self) -> int: ...
+    def exec_step_instruction(self) -> int: ...
+
+
+@runtime_checkable
+class BreakpointControl(Protocol):
+    def break_insert(self, location: str, cb: Callback | None = None, temporary: bool = False) -> int: ...
+    def break_delete(self, number: str, cb: Callback | None = None) -> int: ...
+
+
+@runtime_checkable
+class MemoryAccess(Protocol):
+    def read_memory(self, address: int | str, length: int, cb: Callback) -> int: ...
+    def write_memory(self, address: int, data: bytes, cb: Callback | None = None) -> int: ...
+
+
+@runtime_checkable
+class RegisterAccess(Protocol):
+    def register_names(self, cb: Callback) -> int: ...
+    def register_values(self, cb: Callback, fmt: str = "x") -> int: ...
+
+
+@runtime_checkable
+class VariableInspection(Protocol):
+    def list_variables(self, cb: Callback) -> int: ...
+    def evaluate(self, expr: str, cb: Callback) -> int: ...
+    def var_create(self, expr: str, frame: str | None = None, name: str = "-",
+                   cb: Callback | None = None) -> int: ...
+
+
+@runtime_checkable
+class Disassembly(Protocol):
+    def disassemble_function(self, address: int | str, cb: Callback) -> int: ...
+    def disassemble_range(self, start: int | str, length: int, cb: Callback) -> int: ...
+
+
+OPERATION_PROTOCOLS = {
+    Capability.FIRMWARE_LOAD: FirmwarePlanner,
+    Capability.TARGET_DISCOVERY: TargetDiscovery,
+    Capability.GDB_SERVER: DebugEndpoint,
+    Capability.RESET: ResetCommand,
+    Capability.LIVE_MEMORY: LiveMemoryProvider,
+    Capability.EXECUTION: ExecutionControl,
+    Capability.BREAKPOINTS: BreakpointControl,
+    Capability.MEMORY: MemoryAccess,
+    Capability.REGISTERS: RegisterAccess,
+    Capability.VARIABLES: VariableInspection,
+    Capability.DISASSEMBLY: Disassembly,
+}

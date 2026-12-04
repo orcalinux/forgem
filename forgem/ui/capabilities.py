@@ -3,6 +3,9 @@
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QTreeWidgetItem, QVBoxLayout
 
 from forgem.core.devices import get_device
+from forgem.engines.capabilities import CapabilityContext
+from forgem.engines.contracts import Capability
+from forgem.engines.registry import default_registry
 from forgem.ui.widgets import flat_tree, style_button_box
 
 
@@ -12,9 +15,10 @@ class CapabilityDialog(QDialog):
         self.setWindowTitle("Target Capabilities")
         self.resize(760, 500)
         self.tree = flat_tree(["Capability", "Evidence / prerequisite"])
-        self.tree.setRootIsDecorated(False)
+        self.tree.setRootIsDecorated(True)
         self.tree.setColumnWidth(0, 190)
         rows = []
+        details = {}
         if project:
             target = project.target()
             device = get_device(target.device)
@@ -26,25 +30,34 @@ class CapabilityDialog(QDialog):
                 rows += [(region.name, f"0x{region.start:08X} · {region.size:,} B · {region.access}")
                          for region in [device.flash, device.ram, *device.extra_ram]]
             rows.append(("Peripheral metadata", "SVD configured" if target.debug.svd_file else "Load a matching SVD"))
-            try:
-                from forgem.core.simulator import plan_simulation, SimulatorError
-                plan = plan_simulation(project, target, toolchain)
-                rows.append(("Simulation", f"{plan.backend}: {plan.description}; requires launching to verify"))
-            except (ValueError, OSError, SimulatorError) as exc:
-                rows.append(("Simulation", str(exc)))
+            context = CapabilityContext(toolchain=toolchain, project=project, target=target)
+            for engine in default_registry().engines():
+                catalog = engine.capability_catalog(context)
+                for capability in (Capability.FIRMWARE_LOAD, Capability.GDB_SERVER, Capability.LIVE_MEMORY):
+                    status = catalog.status(capability)
+                    name = f"{engine.display_name} / {status.descriptor.label}"
+                    rows.append((name, f"{'Available' if status.available else 'Unavailable'}: {status.reason}"))
+                    details[name] = [(label, f"{fact.state.value}: {fact.reason}") for label, fact in zip(
+                        ("Engine", "ForgeM adapter", "Environment", "Target", "Session"), status.facts)]
             rows.append(("Live sampled memory", f"Available through {hub.channel[0]}" if hub.available else hub.why_unavailable()))
         else:
             rows.append(("Project", "Open a project to inspect the target context"))
         rows += [
             ("Hardware breakpoints", "Probe/target resource count unknown until queried; GDB insertion can fail"),
-            ("Hardware watchpoints", "No capability-aware GUI configuration in this release"),
+            ("Hardware watchpoints", "GDB requests are supported; probe/target comparator limits are unknown"),
             ("FreeRTOS", "Requires compatible kernel debug symbols; verified by snapshot reader, not target name"),
             ("SWO / ITM / DWT", "No verified ForgeM acquisition/decoder pipeline; planned"),
             ("ETM / coverage", "No instruction-trace integration; specialized hardware and validation required"),
         ]
         for name, description in rows:
             item = QTreeWidgetItem([name, description])
+            item.setToolTip(0, name)
             item.setToolTip(1, description)
+            for label, explanation in details.get(name, ()):
+                child = QTreeWidgetItem([label, explanation])
+                child.setToolTip(0, label)
+                child.setToolTip(1, explanation)
+                item.addChild(child)
             self.tree.addTopLevelItem(item)
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         buttons.rejected.connect(self.reject)

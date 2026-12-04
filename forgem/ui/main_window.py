@@ -1030,6 +1030,9 @@ class MainWindow(QMainWindow):
         self.a_capabilities.setEnabled(has)
         for command in self.action_registry.commands.values():
             action = command.action
+            if action.property("capabilityBaseTip") is not None:
+                action.setToolTip(action.property("capabilityBaseTip"))
+                action.setStatusTip(action.property("capabilityBaseTip"))
             if not action.isEnabled():
                 reason = ("Open a project first." if not has and command.category in ("Project", "Build", "Debug")
                           else "Stop the active operation, or halt the target when inspecting runtime data.")
@@ -1037,6 +1040,29 @@ class MainWindow(QMainWindow):
         if stopping:
             self.a_debug.setProperty("unavailableReason",
                                      "The debug session is stopping; it can be started again once it has ended.")
+        if self.session:
+            from forgem.engines.contracts import Capability
+            for action, capability in (
+                (self.a_run, Capability.EXECUTION), (self.a_halt, Capability.EXECUTION),
+                (self.a_step_over, Capability.EXECUTION), (self.a_step_into, Capability.EXECUTION),
+                (self.a_step_out, Capability.EXECUTION), (self.a_step_insn, Capability.EXECUTION),
+                (self.a_next_insn, Capability.EXECUTION), (self.a_reset_target, Capability.RESET),
+            ):
+                status = self.session.capability_status(capability)
+                base_tip = action.property("capabilityBaseTip")
+                if base_tip is None:
+                    base_tip = action.toolTip()
+                    action.setProperty("capabilityBaseTip", base_tip)
+                if not status.available:
+                    action.setEnabled(False)
+                    action.setProperty("unavailableReason", status.reason)
+                    action.setStatusTip(status.reason)
+                    action.setToolTip(f"{base_tip}\n{status.reason}")
+                else:
+                    if action.isEnabled():
+                        action.setProperty("unavailableReason", "")
+                    action.setToolTip(base_tip)
+                    action.setStatusTip(base_tip)
 
     def _update_edit_actions(self, *_args) -> None:
         editor = self.editors.current_editor()

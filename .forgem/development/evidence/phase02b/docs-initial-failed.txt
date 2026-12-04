@@ -1,0 +1,6 @@
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <repo>/documentation-site
+WARNING -  The following pages exist in the docs directory, but are not included in the "nav" configuration:
+  - decisions/0006-granular-capabilities.md
+
+Aborted with 1 warnings in strict mode!

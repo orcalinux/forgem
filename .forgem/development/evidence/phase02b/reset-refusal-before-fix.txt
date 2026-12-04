@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_refused_capabilities_report_an_error_instead_of_raising_from_slots ____
+
+app = <PySide6.QtWidgets.QApplication(0xb1fb370) at 0x7f1f1fe682c0>
+window = <forgem.ui.main_window.MainWindow(0xae52b30) at 0x7f1f1d35ce80>
+
+    def test_refused_capabilities_report_an_error_instead_of_raising_from_slots(app, window):
+        session = session_for(window)
+        session._server_up = False
+        errors = []
+        session.message.connect(lambda text, kind: errors.append(text) if kind == "error" else None)
+        count = len(session.ctl.sent)
+        assert not session.capability_status(C.RESET).available
+>       session.reset()
+
+tests/test_capability_ui_cli.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/ui/debug_session.py:515: in reset
+    provider = self.server_capabilities().require(Capability.RESET, ResetCommand)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/engines/capabilities.py:172: in require
+    self.status(identifier).require()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CapabilityStatus(descriptor=CapabilityDescriptor(id='reset', label='Reset target', engine=Fact(state=<Availability.SUP...by this provider.'), session=Fact(state=<Availability.SUPPORTED: 'supported'>, reason='Implemented by this provider.'))
+
+    def require(self) -> None:
+        if not self.available:
+>           raise CapabilityUnavailable(f"{self.descriptor.label}: {self.reason}")
+E           forgem.engines.capabilities.CapabilityUnavailable: Reset target: Configure QEMU in Settings or Tool Manager.
+
+forgem/engines/capabilities.py:124: CapabilityUnavailable
+=========================== short test summary info ============================
+FAILED tests/test_capability_ui_cli.py::test_refused_capabilities_report_an_error_instead_of_raising_from_slots
+1 failed, 5 deselected in 0.29s

@@ -290,18 +290,23 @@ def cmd_simulate(args: argparse.Namespace) -> int:
 def cmd_engines(_args: argparse.Namespace) -> int:
     """List the simulation engine adapters: installation, capabilities and boards."""
     from forgem.core.toolchain import detect
-    from forgem.engines.contracts import CAPABILITY_LABELS
+    from forgem.engines.capabilities import CapabilityContext
+    from forgem.engines.contracts import EngineDiscovery, TargetDiscovery
     from forgem.engines.registry import default_registry
 
     tc = detect()
     for engine in default_registry().engines():
-        exe = engine.executable(tc)
-        version = engine.version(exe) if exe else ""
-        state = f"{exe} ({version or 'version unknown'})" if exe else "not installed"
+        exe = engine.executable(tc) if isinstance(engine, EngineDiscovery) else ""
+        version = engine.version(exe) if exe and isinstance(engine, EngineDiscovery) else ""
+        state = (f"{exe} ({version or 'version unknown'})" if exe else
+                 "not installed" if isinstance(engine, EngineDiscovery) else "installation discovery unavailable")
         print(f"{engine.display_name} [{engine.id}]: {state}")
-        caps = sorted(CAPABILITY_LABELS[c] for c in engine.capabilities())
-        print("  capabilities: " + ", ".join(caps))
-        for target in engine.targets(tc):
+        print("  capabilities (declarations, not verification):")
+        print("  installed-build features: not negotiated; executable discovery is not runtime proof")
+        for status in engine.capability_catalog(CapabilityContext(toolchain=tc)).statuses():
+            state = "available" if status.available else "unavailable"
+            print(f"    {status.descriptor.label}: {state}; {status.reason}")
+        for target in engine.targets(tc) if isinstance(engine, TargetDiscovery) else ():
             print(f"  board {target.id:<18} {target.description}")
     return 0
 

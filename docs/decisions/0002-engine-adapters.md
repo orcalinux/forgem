@@ -61,6 +61,17 @@ code in place.
 
 ## How it is checked
 
+### Phase 02B amendment (3 December 2026)
+
+[ADR 0006](0006-granular-capabilities.md) narrows the firmware/GDB assumptions above
+to the existing Renode/QEMU adapters. The registry now accepts independent typed
+capability providers; non-CPU engines need neither firmware planning nor GDB.
+The legacy `SimulationEngine` and enum remain available for current firmware
+workflows. Contextual catalogs separate declarations from executable services and
+environment, target and session availability. A new provider must supply a validated
+catalog; specialized operations use its own namespaced protocol. The category
+fixtures are tests only, not newly integrated engines.
+
 * `TestEngineContract` runs for every registered adapter.
 * Session tests start a real throwaway process with a child that ignores SIGTERM,
   and check group cleanup, ready timeouts, early and late exits, the wall-clock

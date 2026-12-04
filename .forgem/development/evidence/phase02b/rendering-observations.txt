@@ -1,0 +1,7 @@
+test_real_opening_and_navigati0 theme dark frames 1215 failures []
+page background #15161b
+test_real_opening_and_navigati1 theme light frames 1218 failures []
+page background #ffffff
+Actual Help DOM verifier: 404 checks; 0 failures
+Target Capabilities screenshots: actual production dialog, private no-tools profile, 760x500, both themes; collapsed and expanded facts inspected.
+Existing long technical explanations retain full tooltips; no full UI audit or physical-target inspection claimed.

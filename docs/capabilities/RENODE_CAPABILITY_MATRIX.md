@@ -14,6 +14,18 @@ this table is either not exposed or planned. Nothing here claims otherwise in th
 
 ## Status values
 
+Phase 02B contract update (3 December 2026): `RenodeEngine.capability_catalog`
+binds the existing firmware planner, mapped target discovery, GDB endpoint,
+Renode reset command and live Monitor memory reader to independent protocols
+([ADR 0006](../decisions/0006-granular-capabilities.md)). The legacy enum remains.
+Snapshots report upstream/adapter/environment/target/session separately; unknown
+facts refuse execution. Mapped platforms and an executable are prerequisites,
+not installed-version feature negotiation or end-to-end verification.
+The Target Capabilities dialog and debugger actions consume these snapshots
+without running a planner or isolation probe on the GUI thread.
+The existing capability-to-task mappings below are unchanged. Phase 02B does not
+add Monitor scripting, sensors, tracing, networks or HDL support.
+
 | Status | Meaning |
 |---|---|
 | **Verified** | ForgeM uses it, and a test runs it against the real Renode (marked *sim*) |

@@ -1,10 +1,15 @@
 """GdbController with canned lines, and GdbProcess against the mock GDB."""
 
+from pathlib import Path
+import sys
+
 import pytest
 
 from forgem.debug.gdb_controller import (GdbController, GdbProcess, breakpoint_from, frames_from, memory_from,
                                          register_names_from, register_values_from, variables_from)
 from forgem.debug.mi_parser import parse_record
+
+FAKE_MI_PROGRAM = [sys.executable, str(Path(__file__).parent / "fixtures" / "fake_gdb.py")]
 
 
 def make():
@@ -87,10 +92,11 @@ def test_decoders():
 
 
 # ---------------------------------------------------- against the mock GDB
-def test_session_against_mock_gdb(fake_gdb):
-    with GdbProcess([fake_gdb, "--interpreter=mi2"]) as g:
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1"])
+def test_session_against_mock_gdb(host):
+    with GdbProcess([*FAKE_MI_PROGRAM, "--interpreter=mi2"]) as g:
         g.ctl.setup()
-        rec = g.call("-target-select extended-remote localhost:3333")
+        rec = g.call(f"-target-select extended-remote {host}:3333")
         assert rec.cls == "connected" and rec.results["frame"]["func"] == "main"
         assert g.call("-target-download").results["load-size"] == "1234"
 
@@ -118,7 +124,8 @@ def test_session_against_mock_gdb(fake_gdb):
         assert g.call("-break-delete 1").is_error
 
 
-def test_connection_refused_is_reported(fake_gdb):
-    with GdbProcess([fake_gdb]) as g:
-        rec = g.call("-target-select extended-remote localhost:9")
+@pytest.mark.parametrize("endpoint", ["localhost:9", "127.0.0.1:9", "example.invalid:3333"])
+def test_connection_refused_is_reported(endpoint):
+    with GdbProcess(FAKE_MI_PROGRAM) as g:
+        rec = g.call(f"-target-select extended-remote {endpoint}")
         assert rec.is_error and "refused" in rec.error_message

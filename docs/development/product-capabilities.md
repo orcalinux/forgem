@@ -1,7 +1,7 @@
 # Product capability matrix
 
-Last reviewed: December 2, 2026, against the 0.4.0 source plus the Preferences / Tool Manager,
-engine adapters, workspace trust and tab lifecycle work.
+Last reviewed: December 3, 2026, Phase 02B working tree on `168e4c6`.
+Historical acceptance retains its original revision and platform scope.
 This is the single place that says what ForgeM really does today. Update it in the same change that
 adds, removes or re-verifies a feature. A feature is not "Implemented and verified" because a menu
 item, dialog or backend class exists: the whole user workflow must have been exercised.
@@ -70,7 +70,7 @@ person. Nothing here was run against physical hardware.
 | Feature | Status | Access | Evidence | Limits / next action |
 |---|---|---|---|---|
 | Simulator debug session (Renode, QEMU) | Verified | Debug › Start in Simulator (Ctrl+Shift+F5) | sim `test_real_simulation.py` (incl. process and work-folder cleanup) | Only the modelled machines |
-| Simulation engine adapters (capabilities, selection, session lifecycle) | Verified | `forgem engines`, `forgem simulate --engine renode\|qemu`; automatic in the IDE | contract + real-process `test_engines.py`; sim `test_engine_choice_runs_through_sessions_and_leaves_nothing_behind`; layering `test_architecture.py` | The IDE debug session runs on the same `SessionState` lifecycle (ADR 0005, `test_debug_lifecycle.py`); async SDK health, artifacts and version negotiation are not built (ENG-01) |
+| Simulation engine adapters (capabilities, selection, session lifecycle) | Partial | `forgem engines`, `forgem simulate --engine renode\|qemu`; automatic in the IDE | Independent typed catalogs: `test_capability_contracts.py`, `test_capability_ui_cli.py`; existing real-engine/session tests; ADR 0006 | Phase 02A lifecycle preserved. Phase 02B separates upstream, adapter, environment, target and session facts. Async health and version negotiation remain ENG-01; artifacts belong to CORE-02. Declarations are not verification |
 | Hardware debug session (OpenOCD, pyOCD) | Hardware-dependent | Debug › Start | unit `test_gdb_controller.py`; lifecycle with a fake server `test_debug_lifecycle.py` | Needs a probe; no attach to an already-running server |
 | Run / halt / step / run to cursor | Verified | Debug toolbar | sim `test_real_simulation.py`, unit `test_breakpoints.py` | — |
 | Arguments, Locals, Autos, Watch, Globals & Statics | Verified | Variables panel | sim + unit `test_debugger_variables.py`, `test_context_variables.py` | — |
@@ -101,7 +101,7 @@ person. Nothing here was run against physical hardware.
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
-| CI (Ubuntu, macOS, Windows) | Verified | GitHub Actions | `.github/workflows/ci.yml`; run `46933971980` passed all 7 jobs on `f9c95f1` (Ubuntu and macOS, Windows x Python 3.10/3.12, offline docs) | Hosted runners have no Renode, QEMU or Arm GCC, so real-engine tests are skipped there and disclosed under `-rs`. History: run `46865989513` on `0ba6ad2` failed Windows (`fcntl`); runs `46910279417`, `46918874169`, `46922313478` and `46926713678` on the Phase 01 fix commits each failed one cause (macOS `waitid`, CRLF evidence hashes, a Windows fixture, macOS `killpg` EPERM, a Breakpoints panel use-after-free), all fixed with regression tests. Verified per commit: a later commit needs its own green run |
+| CI (Ubuntu, macOS, Windows) | Under-verified for Phase 02B | GitHub Actions | Historical Phase 02A: run `47068830505` passed all 7 jobs on `cf37235`; this work starts from evidence commit `168e4c6` | Phase 02B is an uncommitted working tree: USER-08 verification is STALE; no hosted run claimed. Hosted runners lack real engines/toolchain; the 29 POSIX debugger lifecycle tests skip on Windows. Earlier failure and repair history remains in release-readiness and dated evidence |
 
 ## Settings inventory
 

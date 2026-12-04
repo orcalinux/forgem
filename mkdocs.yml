@@ -186,6 +186,7 @@ nav:
           - 0003 Event model (proposed): decisions/0003-event-model.md
           - 0004 Workspace trust: decisions/0004-workspace-trust.md
           - 0005 Debug session lifecycle: decisions/0005-debug-session-lifecycle.md
+          - 0006 Granular capabilities: decisions/0006-granular-capabilities.md
       - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md

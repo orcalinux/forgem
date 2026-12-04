@@ -55,7 +55,7 @@ for raw in sys.stdin:
     if cmd in ("-gdb-set", "-stack-select-frame", "-target-disconnect", "-data-write-memory-bytes"):
         out(f"{tok}^done")
     elif cmd == "-target-select":
-        if "localhost:3333" in args:
+        if args.split()[-1] in ("localhost:3333", "127.0.0.1:3333"):
             out(f"{tok}^connected,{FRAME_MAIN}")
         else:
             out(f'{tok}^error,msg="localhost:9: Connection refused."')

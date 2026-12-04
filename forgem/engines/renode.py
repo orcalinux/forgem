@@ -6,20 +6,33 @@ import os
 
 from forgem.core import simulator as sim
 from forgem.engines.contracts import Capability, EngineTarget, Suitability
+from forgem.engines.providers import ServerCapabilities, simulator_target
 
 
 NOT_FOUND = "Renode was not found ('forgem tools install renode' or set its path in Settings)."
 
 
-class RenodeEngine:
+class RenodeEngine(ServerCapabilities):
     id = "renode"
     display_name = "Renode"
 
     def capabilities(self) -> frozenset[Capability]:
         return frozenset({Capability.GDB_SERVER, Capability.LIVE_MEMORY, Capability.SERIAL_CAPTURE,
+                          Capability.RESET, Capability.FIRMWARE_LOAD, Capability.TARGET_DISCOVERY,
                           Capability.CORE_PERIPHERALS, Capability.VENDOR_PERIPHERALS,
                           Capability.NVIC_PRIORITY_BITS, Capability.MANAGED_INSTALL,
                           Capability.CHECKSUM_VERIFIED_INSTALL})
+
+    def reset_command(self) -> str:
+        return "machine Reset"
+
+    def target_availability(self, context):
+        from forgem.engines.capabilities import Availability, Fact
+        installed = sim.renode_platform_for(context.target.device, self.executable(context.toolchain))
+        automatic = (Fact(Availability.SUPPORTED, "Installed mapped platform; firmware is validated when planning.")
+                     if installed else Fact(Availability.UNAVAILABLE,
+                                            f"Renode has no installed model for {context.target.device}."))
+        return simulator_target(self, context, automatic)
 
     def executable(self, tc) -> str:
         return getattr(tc, "renode", "") or ""
