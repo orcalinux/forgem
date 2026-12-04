@@ -1,0 +1,6 @@
+Local platform: Linux x86_64 6.12.116+deb13-amd64
+Python: 3.13.5 PySide6: 6.12.0 Qt: 6.12.0
+Renode: 1.17.1
+QEMU: 9.2.4
+gcc: arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119
+gdb: GNU gdb (Debian 16.3-1) 16.3

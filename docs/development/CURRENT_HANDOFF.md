@@ -1,14 +1,29 @@
 # Current engineering handoff
 
 Last updated: 3 December 2026, **Phase 02B — granular capability protocols**.
-Implementation is in the working tree on `168e4c656ab537088160341a76f65cb281e44648`;
-the milestone is **locally complete**. **ENG-01 remains IMPLEMENTING**.
-The user has authorized the Phase 02B acceptance review, commit and fast-forward
-push to origin/main. Hosted verification is pending on the implementation commit.
+Implementation commit `5e0e7be1adc550f83757c01a0c1350fb7aaf69da` is pushed to
+origin/main; **Phase 02B is accepted locally and on hosted CI**.
+**ENG-01 remains IMPLEMENTING**. Hosted run `47234565722` passed all seven jobs
+on that exact implementation commit. The subsequent evidence-only commit records
+this result and does not claim to have been tested by the earlier run.
 This record and the queue are the source of truth, not conversation memory.
 
 ## Current Phase 02B checkpoint
 
+- Hosted workflow: https://github.com/orcalinux/forgem/actions/runs/47234565722 .
+  Ubuntu 3.10/3.12: **1098 passed, 46 skipped** each; macOS 3.10/3.12:
+  **1092 passed, 52 skipped** each; Windows 3.10/3.12: **1019 passed, 125 skipped**
+  each; offline docs: **12 passed**. Zero failures. Every matrix job collected 1144.
+  All 48 capability and nine GDB tests passed on all six native jobs. All 29
+  lifecycle tests passed on Ubuntu/macOS but still skip on Windows.
+  No new skips; Windows has two fewer because the GDB fixtures are portable.
+  Logs, job IDs and the tested-commit manifest:
+  `.forgem/development/evidence/ci-47234565722/` (316 committed blob hashes).
+  USER-08 is VERIFIED with CURRENT evidence on this run. Local real-engine
+  evidence stays separate; hosted runners lack Renode/QEMU/Arm GCC/CMSIS packs.
+  Evidence-only update checks: **36 passed, zero failed, zero skipped** in 44.47 s
+  (queue plus offline Help suites); strict docs, UI contracts, queue validation,
+  evidence hashes and diff checks pass. See `ci-47234565722/record-checks.txt`.
 - Acceptance review fixed reset capability refusal escaping from a Qt action slot.
   The safe regression failed before the fix; the focused capability/lifecycle/GDB
   suite then passed all 86 tests. Execution refusals now explain the reason.
@@ -49,8 +64,9 @@ This record and the queue are the source of truth, not conversation memory.
   with CRLF read as LF; `changed_files` lists exact modifications/additions and
   `mixed_ownership` identifies the user's MkDocs hunk. FND-07, TRK-01, ENG-02,
   REN-07 and the narrow ENG-01 milestone are CURRENT on local run `phase02b`.
-  USER-08 remains STALE until matching-revision hosted CI; no new native platform
-  verification is claimed. Existing Phase 01 process ownership code is unchanged.
+  USER-08 is CURRENT on hosted run `ci-47234565722` with explicitly scoped native
+  coverage and Windows lifecycle skips. Existing Phase 01 process ownership code
+  is unchanged.
 - Unrelated changes preserved: the user's `/audit/` exclusion in `mkdocs.yml` and
   untracked `docs/audit/`. The only new MkDocs edit is ADR 0006 navigation.
 - Queue: 82 tasks, no competing registry or new IDs (22 VERIFIED, 2 IMPLEMENTED,
@@ -70,6 +86,13 @@ This record and the queue are the source of truth, not conversation memory.
   non-blocking live sampler shutdown, abrupt owner-death supervision and portable
   fixtures for the 29 Windows-skipped lifecycle tests. Artifacts remain CORE-02.
   The full original directive is still absent; PRODUCT_VISION.md retains authority.
+- Files in the evidence-only update: task registry/generated roadmap, this handoff,
+  product capabilities, release readiness, production-readiness notes, known issues,
+  and the new hosted evidence bundle. Implementation paths are listed by
+  `git show --stat 5e0e7be`; the local manifest records exact source/test contents.
+  After the evidence-only push, only the user's MkDocs exclusion and untracked
+  audit directory should remain. No other approval is needed for this acceptance;
+  a new directive is required before starting Phase 02C.
 
 ## Historical Phase 02A acceptance (ENG-01 debug-session lifecycle)
 

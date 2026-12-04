@@ -1,0 +1,12 @@
+Commands: scripts/build-docs.sh; QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_task_queue.py tests/test_docs_site.py tests/test_docs_controls.py; .venv/bin/python scripts/task_queue.py check; .venv/bin/python scripts/check_ui_contracts.py; git diff --check
+
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <repo>/documentation-site
+INFO    -  Documentation built in 1.22 seconds
+
+....................................                                     [100%]
+36 passed in 44.47s
+
+82 tasks valid; roadmap current
+UI contracts: no unreviewed patterns; module inventory is complete.
+git diff --check: passed

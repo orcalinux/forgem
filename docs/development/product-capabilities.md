@@ -1,6 +1,6 @@
 # Product capability matrix
 
-Last reviewed: December 3, 2026, Phase 02B working tree on `168e4c6`.
+Last reviewed: December 3, 2026, Phase 02B implementation `5e0e7be`.
 Historical acceptance retains its original revision and platform scope.
 This is the single place that says what ForgeM really does today. Update it in the same change that
 adds, removes or re-verifies a feature. A feature is not "Implemented and verified" because a menu
@@ -101,7 +101,7 @@ person. Nothing here was run against physical hardware.
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
-| CI (Ubuntu, macOS, Windows) | Under-verified for Phase 02B | GitHub Actions | Historical Phase 02A: run `47068830505` passed all 7 jobs on `cf37235`; this work starts from evidence commit `168e4c6` | Phase 02B is an uncommitted working tree: USER-08 verification is STALE; no hosted run claimed. Hosted runners lack real engines/toolchain; the 29 POSIX debugger lifecycle tests skip on Windows. Earlier failure and repair history remains in release-readiness and dated evidence |
+| CI (Ubuntu, macOS, Windows) | Verified for Phase 02B milestone | GitHub Actions | Run `47234565722` passed all 7 jobs on `5e0e7be`; USER-08 CURRENT. Ubuntu: 1098 passed/46 skipped; macOS: 1092/52; Windows: 1019/125 per Python 3.10/3.12; docs: 12 passed | All 48 capability and 9 GDB tests passed in every matrix job. Hosted runners lack real engines/toolchain; the 29 POSIX debugger lifecycle tests still skip on Windows. ENG-01 remains IMPLEMENTING. The later evidence-only commit is separate from the tested implementation |
 
 ## Settings inventory
 

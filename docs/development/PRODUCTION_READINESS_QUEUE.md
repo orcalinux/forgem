@@ -9,9 +9,14 @@ the single checklist used to ensure no requested outcome is silently omitted.
 Current Phase 02B implementation acceptance is tracked only in the existing
 `.forgem/development/tasks.json` ENG-01 task, generated MASTER_ROADMAP.md and
 CURRENT_HANDOFF.md. The dated rows below are historical acceptance records;
-they do not certify this new working tree. USER-08 is STALE pending matching-commit
-hosted CI. The local Phase 02B evidence lives under
-`.forgem/development/evidence/phase02b/`; ENG-01 remains IMPLEMENTING.
+they do not certify later revisions. Phase 02B implementation `5e0e7be` passed
+all seven jobs in hosted run `47234565722`; USER-08 is VERIFIED/CURRENT.
+The local Phase 02B evidence lives under `.forgem/development/evidence/phase02b/`;
+hosted logs and committed-blob hashes are in `ci-47234565722/` alongside it.
+All 48 capability and nine GDB tests passed per matrix job; all 29 lifecycle
+tests still skip on Windows. ENG-01 remains IMPLEMENTING, with the remaining
+scope in its existing acceptance criteria. The evidence-record commit is
+subsequent to the tested implementation; no circular CI claim is made.
 
 Last reviewed: **2026-12-03**. Older acceptance rows retain their original dates.
 This queue is an acceptance register, not a

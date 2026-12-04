@@ -1,0 +1,80 @@
+{
+ "implementation_commit": "5e0e7be1adc550f83757c01a0c1350fb7aaf69da",
+ "run_id": 47234565722,
+ "url": "https://github.com/orcalinux/forgem/actions/runs/47234565722",
+ "conclusion": "success",
+ "created_at_utc": "2026-12-04T00:14:30Z",
+ "updated_at_utc": "2026-12-04T00:26:33Z",
+ "jobs": [
+  {
+   "key": "docs",
+   "name": "Offline documentation and rendering",
+   "job_id": 144710125257,
+   "conclusion": "success",
+   "test_summary": "12 passed in 58.97s",
+   "windows_lifecycle_skips": 0,
+   "capability_and_gdb_skips": 0,
+   "log": "docs.txt"
+  },
+  {
+   "key": "macos-py3.10",
+   "name": "macos-latest \u00b7 Python 3.10",
+   "job_id": 144710125563,
+   "conclusion": "success",
+   "test_summary": "1092 passed, 52 skipped in 571.10s (0:09:31)",
+   "windows_lifecycle_skips": 0,
+   "capability_and_gdb_skips": 0,
+   "log": "macos-py3.10.txt"
+  },
+  {
+   "key": "windows-py3.10",
+   "name": "windows-latest \u00b7 Python 3.10",
+   "job_id": 144710125759,
+   "conclusion": "success",
+   "test_summary": "1019 passed, 125 skipped in 620.56s (0:10:20)",
+   "windows_lifecycle_skips": 29,
+   "capability_and_gdb_skips": 0,
+   "log": "windows-py3.10.txt"
+  },
+  {
+   "key": "ubuntu-py3.10",
+   "name": "ubuntu-latest \u00b7 Python 3.10",
+   "job_id": 144710125836,
+   "conclusion": "success",
+   "test_summary": "1098 passed, 46 skipped in 682.19s (0:11:22)",
+   "windows_lifecycle_skips": 0,
+   "capability_and_gdb_skips": 0,
+   "log": "ubuntu-py3.10.txt"
+  },
+  {
+   "key": "ubuntu-py3.12",
+   "name": "ubuntu-latest \u00b7 Python 3.12",
+   "job_id": 144710125863,
+   "conclusion": "success",
+   "test_summary": "1098 passed, 46 skipped in 600.06s (0:10:00)",
+   "windows_lifecycle_skips": 0,
+   "capability_and_gdb_skips": 0,
+   "log": "ubuntu-py3.12.txt"
+  },
+  {
+   "key": "windows-py3.12",
+   "name": "windows-latest \u00b7 Python 3.12",
+   "job_id": 144710125883,
+   "conclusion": "success",
+   "test_summary": "1019 passed, 125 skipped in 455.86s (0:07:35)",
+   "windows_lifecycle_skips": 29,
+   "capability_and_gdb_skips": 0,
+   "log": "windows-py3.12.txt"
+  },
+  {
+   "key": "macos-py3.12",
+   "name": "macos-latest \u00b7 Python 3.12",
+   "job_id": 144710125972,
+   "conclusion": "success",
+   "test_summary": "1092 passed, 52 skipped in 394.73s (0:06:34)",
+   "windows_lifecycle_skips": 0,
+   "capability_and_gdb_skips": 0,
+   "log": "macos-py3.12.txt"
+  }
+ ]
+}
