@@ -4,6 +4,31 @@ Last updated: 10 December 2026. **Phase 02C is accepted** on `5441643`
 (tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
 The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 
+## Debugger lifecycle fixture checkpoint
+
+- Working tree on `0c9ea3b`. All 29 formerly Windows-skipped lifecycle cases
+  use Python subprocess fixtures and native Qt events. The tests retain
+  server/helper cleanup, real MI pipes, port identity and Qt responsiveness
+  assertions. Only test code and records changed.
+- Final focused Linux run: **233 collected, 232 passed, zero failed, one
+  skipped** (native Windows Job Objects), including all 29 lifecycle cases and
+  real Renode/QEMU/GDB workflows. No native Windows or macOS results are
+  available for the fixture revision. The per-case audit, logs and hashes are
+  under `.forgem/development/evidence/debug-lifecycle-portability/`. The
+  separate post-record receipt includes 24 queue tests, the strict docs build,
+  404 Help checks and both manifest verification results.
+- ENG-02 local evidence is current for its scoped regression. USER-08 remains
+  implemented and verified on the Phase 02C correction, with stale hosted
+  evidence for this working tree because the lifecycle test file changed.
+- Next: verify all 29 cases natively on Windows Python 3.10 and 3.12 and retain
+  the Linux/macOS matrix results. Then implement non-blocking sampler stop,
+  abrupt-owner-death supervision, external GDB attach and direct MI panel catalog
+  checks in that order before the ENG-01 acceptance review. Session artifacts
+  belong to CORE-02.
+- `PRODUCT_VISION.md` remains authoritative while the original master directive
+  is unavailable. The user's local `/audit/` navigation exclusion and audit
+  directory remain untouched.
+
 ## Current Phase 02C checkpoint
 
 - Design: ADR `docs/decisions/0007-engine-health.md`. One shared discovery path
@@ -112,8 +137,13 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   1,226/56 and Windows 1,152/130 per Python 3.10 and 3.12, plus 12 passing
   offline docs tests. Corrected staged tree locally: 1,281 passed, one Windows-only
   skip. Logs and source hashes are under `.forgem/development/evidence/ci-48669715436/`.
-- Next: port the 29 DebugSession lifecycle cases and verify them on native Windows.
-  External GDB server attach follows that milestone.
+- Evidence-only commit `0c9ea3b101dbe3307353b277c6c56af3a8daa4fd` (tree
+  `5cdc4c3`) passed all seven jobs independently in run `48672499403`,
+  with identical per-platform counts. Both Windows jobs still used the older
+  lifecycle module, which skipped 29 cases. The local fixture revision requires
+  separate hosted evidence.
+- At Phase 02C close, the next milestone was the portable DebugSession
+  lifecycle fixtures. The fixture checkpoint above records the current status.
 
 ## Historical Phase 02B acceptance (granular capability protocols)
 

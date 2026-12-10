@@ -1,0 +1,35 @@
+{
+  "revision": "0c9ea3b101dbe3307353b277c6c56af3a8daa4fd",
+  "identity": "Local working tree on revision. CRLF-normalized fingerprints bind the final focused test inputs. The initial log is a separate earlier fixture run.",
+  "files": {
+    "forgem/core/probe.py": "0d2fc3dc213811136740cc17ce9b245d05cc465c9a7a58b6ba5921aa5fbfab3d",
+    "forgem/debug/live.py": "43919ca5e6a969a452e5e3c843bee319f3b0eeb195f1069222bf46c99347ab4b",
+    "forgem/engines/contracts.py": "c878be991454125f2fd1ccf3e81f050a428a666810469ed4dd8cf010bed6413d",
+    "forgem/engines/ports.py": "ea1e1f9fa65fd545f5c12e9731a202e7c6cfad3d851319e301718f68a4b49f0c",
+    "forgem/engines/qemu.py": "64dc28079d90909d8977a320d46f3d9d65b2ba96083fcaeab17bbb4fa2a8a27b",
+    "forgem/engines/renode.py": "2079d04968b72b87a07ad02183e157882c83bb2fe42723259dfab0948da39c8f",
+    "forgem/engines/session.py": "76c8e33ab5f9d39030173716c3114454f90181033954e1ca913f74aa88b3915c",
+    "forgem/engines/windows_job.py": "50a0141f47e0d18db96047612c7c27120604ad53237bf8b832954e176b14e074",
+    "forgem/ui/debug_session.py": "fda08026c31a5d3c57aef72922dc68ebe0c2e06110a8e8ead0b91786ab1c2885",
+    "forgem/ui/main_window.py": "b7e157b923cf582765282dbac86a0792c6f63e7e8ce0c6431e149be85db323d9",
+    "pyproject.toml": "1c44351868707afdbf1bb09e155aac6f052c1c9f164ebf54c37655c6b0edb4f9",
+    "tests/conftest.py": "4b1dbe9dfe30f8e1d51b3314f51960020a4d900b89911c8fd0064d3b81c13b9b",
+    "tests/fixtures/fake_gdb.py": "88e415f6132e56d2d250dff0f330bedea24621fb139a81ecc3e7e2b7f70bcf38",
+    "tests/fixtures/lifecycle_process.py": "1318e1d902fa65863a706bfc275b70a33f1c7fcd19e970ee9b2df60a3e0f50bc",
+    "tests/test_breakpoints_real.py": "e72b7d1cc53fe50b74bb5e4dc82a6e716cf2d0ba7ea3a0f3beadf7a50fb9f9aa",
+    "tests/test_capability_contracts.py": "7793a2ebe9422be7bd6a838036a7f501b1d1f30723e3ab7f97c02ded3ec436b9",
+    "tests/test_capability_ui_cli.py": "18c4b8481814ac3a6dbfe71018cc6ef2a936d5ccf39721f5f2ef68b86bfc3d1c",
+    "tests/test_debug_lifecycle.py": "f07a61c08e3cd3781d503ca271bc97514b0b1fdb883831eda3040a8f2b292286",
+    "tests/test_engines.py": "e1582c8be7005426722b5bf38738a11e9c252673c26158a304ec08cf717e4b99",
+    "tests/test_foundation_safety.py": "c54f5391afb44eed3e31805d95fc0447f6c06d7722e9b39b0517a7398323cf68",
+    "tests/test_gdb_controller.py": "e50e0f65558c54d58a7ca29e147455c9f764130941aa2b522f8ec699d81d82c2",
+    "tests/test_probe.py": "28b653efe31cf30e545d7e0a8e7427bab67ed7d4b29283c44af9e4fb1791f583",
+    "tests/test_real_simulation.py": "1c44ecae920c49b29dcb0f6cf5a5a0d96ceed52292e833e5b43c9ff550907a1e",
+    "tests/test_ui.py": "affa0dfe0d3a4d247c30a5646231f6e3648b12244ede52473f3f10ced76c51f5"
+  },
+  "artifact_sha256": {
+    "README.md": "818ee10707da1bf41d7708a73330c90d6c056ec48acd873e953c3047aba9bf35",
+    "pytest-focused.txt": "1e594096aacd2ac033824067684b0ee92c101e7803051796b6c059c78fd226e3",
+    "pytest-initial.txt": "9988050f84442c97e2a8901c399ec3bd07104671d5134c7f3fde0782f3f54a45"
+  }
+}

@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- [workspace]/app/.venv/bin/python
+rootdir: [workspace]/app
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/test_debug_lifecycle.py::test_start_then_stop_while_halted_releases_everything PASSED [  3%]
+tests/test_debug_lifecycle.py::test_stop_while_running_interrupts_and_detaches PASSED [  6%]
+tests/test_debug_lifecycle.py::test_stop_while_waiting_for_the_server_cancels_without_the_timeout PASSED [ 10%]
+tests/test_debug_lifecycle.py::test_stop_while_planning_never_starts_the_server PASSED [ 13%]
+tests/test_debug_lifecycle.py::test_start_does_not_block_the_gui_thread_while_planning PASSED [ 17%]
+tests/test_debug_lifecycle.py::test_repeated_stop_is_idempotent_and_ended_is_emitted_once PASSED [ 20%]
+tests/test_debug_lifecycle.py::test_stop_before_start_and_start_twice PASSED [ 24%]
+tests/test_debug_lifecycle.py::test_missing_firmware_or_gdb_starts_nothing PASSED [ 27%]
+tests/test_debug_lifecycle.py::test_failed_gdb_start_tears_the_server_down PASSED [ 31%]
+tests/test_debug_lifecycle.py::test_failed_server_start_reports_its_output PASSED [ 34%]
+tests/test_debug_lifecycle.py::test_server_that_cannot_be_executed PASSED [ 37%]
+tests/test_debug_lifecycle.py::test_failed_connection_tears_down PASSED  [ 41%]
+tests/test_debug_lifecycle.py::test_server_crash_ends_the_session PASSED [ 44%]
+tests/test_debug_lifecycle.py::test_gdb_exiting_on_its_own_ends_the_session PASSED [ 48%]
+tests/test_debug_lifecycle.py::test_stubborn_server_is_killed_after_the_grace PASSED [ 51%]
+tests/test_debug_lifecycle.py::test_gdb_that_ignores_exit_is_killed PASSED [ 55%]
+tests/test_debug_lifecycle.py::test_late_events_do_not_touch_an_ended_session PASSED [ 58%]
+tests/test_debug_lifecycle.py::test_worker_output_after_the_session_ended_never_reaches_it PASSED [ 62%]
+tests/test_debug_lifecycle.py::test_abandon_is_idempotent_detaches_and_still_cleans_up PASSED [ 65%]
+tests/test_debug_lifecycle.py::test_cleanup_failure_after_abandon_is_reported_on_stderr PASSED [ 68%]
+tests/test_debug_lifecycle.py::test_process_exit_after_a_forced_close_still_stops_the_server PASSED [ 72%]
+tests/test_debug_lifecycle.py::test_rapid_stop_and_restart_use_separate_sessions PASSED [ 75%]
+tests/test_debug_lifecycle.py::test_unrelated_processes_and_an_external_server_survive PASSED [ 79%]
+tests/test_debug_lifecycle.py::test_event_loop_keeps_running_during_a_slow_stop PASSED [ 82%]
+tests/test_debug_lifecycle.py::test_window_stop_button_is_disabled_while_stopping PASSED [ 86%]
+tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[halted] PASSED [ 89%]
+tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[starting] PASSED [ 93%]
+tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[stopping] PASSED [ 96%]
+tests/test_debug_lifecycle.py::test_window_close_gives_up_waiting_but_still_cleans_up PASSED [100%]
+
+============================= 29 passed in 18.61s ==============================

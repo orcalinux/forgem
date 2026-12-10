@@ -73,7 +73,8 @@ server ran outside any Job Object.
 * Panels that compare `state` with `stopped` or `running` keep working. Code
   that waited for `stop()` to finish synchronously must now wait for `ended`.
 * The session lifecycle is not yet an asynchronous SDK interface for every
-  engine. Health checks, artifacts and version negotiation remain open in ENG-01.
+  engine. ADR 0007 covers asynchronous health checks and installed-version
+  negotiation. Session artifacts are tracked under CORE-02.
 
 ## How it is checked
 
@@ -87,7 +88,11 @@ server ran outside any Job Object.
   that `abandon()` is idempotent and detaches, that a cleanup failure after
   abandonment reaches stderr, and that a child process which deletes the session
   and exits right after a forced close still kills a SIGTERM-ignoring server
-  group before it exits.
+  group before it exits. Portable fixtures invoke Python directly for the server
+  and through a real `QProcess` for MI. That keeps Qt child events, server
+  ownership, PID and port assertions, and actual loopback sockets in the tests.
+  POSIX exercises signal escalation; Windows exercises the Job Object.
+  The fixture milestone requires a native Windows run of all 29 cases.
 * `tests/test_engines.py` checks the transition table and the new
   `cancel`/`require_ready` behaviour of `SimulationSession`.
 * `tests/test_real_simulation.py` and `tests/test_breakpoints_real.py` debug real

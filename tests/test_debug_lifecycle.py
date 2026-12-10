@@ -2,7 +2,7 @@
 
 Real processes throughout: the GDB server is a small Python program, started
 through :class:`forgem.engines.session.SimulationSession` like OpenOCD would
-be. It has a helper child in its process group that ignores SIGTERM. GDB is
+be. It has a helper child that ignores SIGTERM on POSIX. GDB is
 ``tests/fixtures/fake_gdb.py``. The tests check what the session owns, and
 what it must not touch, from the outside: process IDs, reserved ports, and an
 event loop that keeps ticking while a slow stop is in progress.
@@ -11,7 +11,6 @@ event loop that keeps ticking while a slow stop is in progress.
 from __future__ import annotations
 
 import os
-import signal
 import socket
 import subprocess
 import sys
@@ -26,7 +25,8 @@ import shiboken6  # noqa: E402
 from PySide6.QtCore import QCoreApplication, QEvent, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from conftest import FIXTURES, _executable_copy, process_gone  # noqa: E402
+from conftest import process_gone  # noqa: E402
+from fixtures.lifecycle_process import FAKE_GDB, FixtureGdbProcess  # noqa: E402
 from forgem.core import flasher  # noqa: E402
 from forgem.core.settings import Settings  # noqa: E402
 from forgem.core.templates import create_project  # noqa: E402
@@ -34,24 +34,32 @@ from forgem.core.toolchain import Toolchain  # noqa: E402
 from forgem.engines import ports  # noqa: E402
 from forgem.engines.session import SessionState as S  # noqa: E402
 
-pytestmark = pytest.mark.skipif(os.name != "posix", reason="POSIX process groups and shell-wrapped fake tools")
-
 FAKE_SERVER = textwrap.dedent("""
     import os, signal, subprocess, sys, time
+    from pathlib import Path
     mode, pidfile = sys.argv[1], sys.argv[2]
-    helper = subprocess.Popen([sys.executable, "-c",
-        "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(300)"])
+    helper_code = "import time; print('ready', flush=True); time.sleep(300)"
+    if os.name == "posix":
+        helper_code = "import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); " + helper_code
+    if mode == "stubborn" and os.name == "posix":
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    helper = subprocess.Popen([sys.executable, "-c", helper_code],
+                              stdout=subprocess.PIPE, text=True)
+    with helper.stdout:
+        assert helper.stdout.readline().strip() == "ready"
     with open(pidfile, "w") as fh:
         fh.write(f"{os.getpid()} {helper.pid}")
     if mode == "exit":
         print("Error: no device found", flush=True)
         sys.exit(3)
-    if mode == "stubborn":
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
     if mode != "silent":
         print("Info : Listening on port 3333 for gdb connections", flush=True)
-    if mode == "crash-later":
-        time.sleep(1.5)
+    if mode == "crash-on-request":
+        request = Path(pidfile).with_suffix(".crash")
+        deadline = time.monotonic() + 30
+        while not request.exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert request.exists(), "the test did not request the server crash"
         sys.exit(9)
     time.sleep(300)
 """)
@@ -80,16 +88,15 @@ class Rig:
     """A project, a fake toolchain and a fake GDB server for one test."""
 
     def __init__(self, tmp_path, monkeypatch) -> None:
+        from forgem.ui import debug_session
+
         self.tmp = tmp_path
         self.monkeypatch = monkeypatch
-        bin_dir = tmp_path / "bin"
-        bin_dir.mkdir()
-        _executable_copy(os.path.join(FIXTURES, "fake_gdb.py"), str(bin_dir / "arm-none-eabi-gdb"))
-        server_py = tmp_path / "fake_server.py"
-        server_py.write_text(FAKE_SERVER)
-        _executable_copy(str(server_py), str(bin_dir / "fake-gdb-server"))
-        self.server = str(bin_dir / "fake-gdb-server")
-        self.gdb = str(bin_dir / "arm-none-eabi-gdb")
+        self.server_script = tmp_path / "fake server.py"
+        self.server_script.write_text(FAKE_SERVER, encoding="utf-8")
+        self.server = sys.executable
+        self.gdb = FAKE_GDB
+        monkeypatch.setattr(debug_session, "QProcess", FixtureGdbProcess)
         self.pidfile = tmp_path / "server.pids"
         self.mode = "ok"
         self.plan_delay = 0.0
@@ -103,9 +110,12 @@ class Rig:
             self.planned += 1
             if self.plan_delay:
                 time.sleep(self.plan_delay)          # a slow plan (Renode's network probe can take seconds)
-            return [self.server, self.mode, str(self.pidfile),
-                    "-c", f"tcl_port {self.project.target().debug.gdb_port + 3}"]
+            return self.server_command()
         monkeypatch.setattr(flasher, "gdbserver_command", gdbserver_command)
+
+    def server_command(self) -> list[str]:
+        return [self.server, str(self.server_script), self.mode, str(self.pidfile),
+                "-c", f"tcl_port {self.project.target().debug.gdb_port + 3}"]
 
     @property
     def toolchain(self) -> Toolchain:
@@ -168,7 +178,7 @@ def assert_released(app, rig, s, rec, leader, helper) -> None:
     assert spin(app, lambda: s.state == "ended"), (s.lifecycle, rec.messages)
     assert rec.ended == 1
     assert s.lifecycle is S.DISPOSED and s.server.state is S.DISPOSED
-    assert gone(leader) and gone(helper), "the GDB server's process group survived"
+    assert gone(leader) and gone(helper), "an owned GDB server process survived"
     assert not ports.is_reserved(rig.project.target().debug.gdb_port)
     assert s.gdb.state() == s.gdb.ProcessState.NotRunning
 
@@ -178,16 +188,20 @@ def test_start_then_stop_while_halted_releases_everything(app, rig):
     s, rec = rig.session()
     start_until_halted(app, s, rec)
     leader, helper = rig.pids(app)
+    debugger = s.gdb.processId()
     assert s.lifecycle is S.PAUSED and s.server.state is S.PAUSED
-    assert ports.is_reserved(rig.project.target().debug.gdb_port)
-    assert rec.channels == 1 and s.server_argv[0] == rig.server
-    assert s.live_channel() == ("openocd", rig.project.target().debug.gdb_port + 3)
+    gdb_port = rig.project.target().debug.gdb_port
+    assert ports.is_reserved(gdb_port) and ports.is_reserved(gdb_port + 3)
+    assert rec.channels == 1 and s.server_argv == rig.server_command()
+    assert s.live_channel() == ("openocd", gdb_port + 3)
+    assert debugger and not gone(debugger, 0)
     assert any("Listening on port 3333" in t for k, t in rec.messages if k == "out")
     started = time.monotonic()
     s.stop()
     assert time.monotonic() - started < 0.5, "stop() must not wait on the GUI thread"
     assert s.state == "stopping" and rec.ended == 0
     assert_released(app, rig, s, rec, leader, helper)
+    assert gone(debugger) and not ports.is_reserved(gdb_port + 3)
     assert lifecycle(s)[:4] == [S.CREATED, S.CONFIGURING, S.READY, S.STARTING]
     assert lifecycle(s)[-3:] == [S.STOPPING, S.STOPPED, S.DISPOSED] and S.FAILED not in lifecycle(s)
     assert rec.states[0] == "starting" and rec.states[-2:] == ["stopping", "ended"] and "stopped" in rec.states
@@ -301,7 +315,12 @@ def test_server_that_cannot_be_executed(app, rig):
     s, rec = rig.session()
     assert s.start([])
     assert spin(app, lambda: s.state == "ended"), rec.messages
-    assert any("could not start" in e for e in rec.errors()), rec.messages
+    assert any("GDB server did not start" in error for error in rec.errors()), rec.messages
+    if os.name == "nt":
+        assert "FileNotFoundError" in s.server.output(), s.server.output()
+    else:
+        assert any("could not start" in error for error in rec.errors()), rec.messages
+    assert s.gdb.processId() == 0 and s.server.state is S.DISPOSED
     assert not ports.is_reserved(rig.project.target().debug.gdb_port)
 
 
@@ -316,10 +335,11 @@ def test_failed_connection_tears_down(app, rig):
 
 
 def test_server_crash_ends_the_session(app, rig):
-    rig.mode = "crash-later"
+    rig.mode = "crash-on-request"
     s, rec = rig.session()
     start_until_halted(app, s, rec)
     leader, helper = rig.pids(app)
+    rig.pidfile.with_suffix(".crash").touch()
     assert_released(app, rig, s, rec, leader, helper)
     assert any("GDB server stopped unexpectedly" in e and "code 9" in e for e in rec.errors()), rec.messages
     assert S.FAILED in lifecycle(s)
@@ -333,7 +353,8 @@ def test_gdb_exiting_on_its_own_ends_the_session(app, rig):
     assert_released(app, rig, s, rec, leader, helper)
 
 
-def test_stubborn_server_is_killed_after_the_grace(app, rig):
+def test_stop_kills_the_stubborn_server_and_its_helper(app, rig):
+    """POSIX escalates after SIGTERM. Windows stops the whole Job Object."""
     rig.mode = "stubborn"
     s, rec = rig.session()
     start_until_halted(app, s, rec)
@@ -445,6 +466,7 @@ EXIT_AFTER_FORCED_CLOSE = textwrap.dedent("""
     import os, sys
     app_root, project_file, gdb, *server = sys.argv[1:]
     sys.path.insert(0, app_root)
+    sys.path.insert(0, os.path.join(app_root, "tests"))
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     import shiboken6
     from PySide6.QtCore import QObject
@@ -453,12 +475,14 @@ EXIT_AFTER_FORCED_CLOSE = textwrap.dedent("""
     from forgem.core.project import Project
     from forgem.core.settings import Settings
     from forgem.core.toolchain import Toolchain
-    from forgem.ui.debug_session import DebugSession
+    from fixtures.lifecycle_process import FixtureGdbProcess
+    from forgem.ui import debug_session
+    debug_session.QProcess = FixtureGdbProcess
     flasher.gdbserver_command = lambda *_a, **_k: list(server)
     app = QApplication([])
     project = Project.load(project_file)
     window = QObject()                       # stands in for the main window that owns the session
-    s = DebugSession(project, project.target(), Toolchain(gdb=gdb), Settings(), window)
+    s = debug_session.DebugSession(project, project.target(), Toolchain(gdb=gdb), Settings(), window)
     assert s.start([])
     import time
     end = time.monotonic() + 15
@@ -487,7 +511,7 @@ def test_process_exit_after_a_forced_close_still_stops_the_server(rig, tmp_path)
     env = dict(os.environ, FAKE_GDB_ON_EXIT="ignore")
     child = subprocess.run(
         [sys.executable, "-X", "faulthandler", str(script), os.path.dirname(os.path.dirname(forgem.__file__)),
-         rig.project.path, rig.gdb, rig.server, rig.mode, str(rig.pidfile)],
+         rig.project.path, rig.gdb, *rig.server_command()],
         capture_output=True, text=True, timeout=60, env=env, cwd=str(tmp_path))
     assert child.returncode == 0, (child.stdout, child.stderr)
     assert "closed" in child.stdout
@@ -516,15 +540,16 @@ def test_rapid_stop_and_restart_use_separate_sessions(app, rig):
 
 # ----------------------------------------------------- what it must not own
 def test_unrelated_processes_and_an_external_server_survive(app, rig):
-    listener = socket.socket()
-    listener.bind(("127.0.0.1", 0))
-    external_port = listener.getsockname()[1]
-    listener.close()
+    port_file = rig.tmp / "external.port"
     external = subprocess.Popen(
-        [sys.executable, "-c", "import socket, time; s = socket.socket(); "
-         f"s.bind(('127.0.0.1', {external_port})); s.listen(); time.sleep(60)"], start_new_session=True)
+        [sys.executable, "-c", "import socket, sys, time; from pathlib import Path; server = socket.socket(); "
+         "server.bind(('127.0.0.1', 0)); server.listen(); "
+         "Path(sys.argv[1]).write_text(str(server.getsockname()[1])); time.sleep(60)", str(port_file)],
+        start_new_session=(os.name == "posix"))
     bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     try:
+        assert spin(app, lambda: port_file.is_file() and bool(port_file.read_text()))
+        external_port = int(port_file.read_text())
         s, rec = rig.session()
         start_until_halted(app, s, rec)
         leader, helper = rig.pids(app)
@@ -541,8 +566,9 @@ def test_unrelated_processes_and_an_external_server_survive(app, rig):
 
 # ------------------------------------------------------------ responsiveness
 def test_event_loop_keeps_running_during_a_slow_stop(app, rig, monkeypatch):
-    """GDB takes 1 s to exit and the server ignores SIGTERM (1.5 s grace): the GUI must keep ticking."""
-    monkeypatch.setenv("FAKE_GDB_ON_EXIT", "delay:1.0")
+    """A deliberately delayed GDB quit must leave Qt's event loop responsive on every OS."""
+    monkeypatch.setenv("FAKE_GDB_ON_EXIT", "delay:2.2")
+    monkeypatch.setattr("forgem.ui.debug_session.GDB_EXIT_TIMEOUT_MS", 4500)
     rig.mode = "stubborn"
     s, rec = rig.session()
     start_until_halted(app, s, rec)
@@ -562,8 +588,9 @@ def test_event_loop_keeps_running_during_a_slow_stop(app, rig, monkeypatch):
     # The previous implementation stalled here for at least 2.5 s (waitForFinished on GDB, then on the server).
     assert stop_returned < 0.5
     assert elapsed > 2.0, "the slow stop finished too fast to prove anything"
-    gaps = [b - a for a, b in zip(ticks, ticks[1:])]
-    assert ticks and ticks[0] - started < 0.5 and max(gaps) < 0.5, f"longest GUI stall {max(gaps):.2f} s"
+    samples = [started, *ticks, started + elapsed]
+    longest_gap = max(after - before for before, after in zip(samples, samples[1:]))
+    assert longest_gap < 0.5, f"longest gap between Qt events: {longest_gap:.2f} s"
     assert gone(leader) and gone(helper)
 
 
