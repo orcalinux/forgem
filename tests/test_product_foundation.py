@@ -11,7 +11,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
-from PySide6.QtCore import Qt, QTimer, QProcess
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence, QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMenu
@@ -198,12 +198,11 @@ def test_about_diagnostics_omit_paths_and_close_workers(app, window):
     dialog.copy_diagnostics()
     assert QApplication.clipboard().text() == dialog.diagnostic_text()
     dialog.reject()
-    # Closing kills the probes without blocking; their exit arrives through the event loop.
-    deadline = time.monotonic() + 2
-    while (time.monotonic() < deadline
-           and any(process.state() != QProcess.NotRunning for process in dialog.diagnostics.processes)):
+    # Closing gives up the probes without blocking; the health workers finish or kill them.
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and dialog.diagnostics.pending():
         QTest.qWait(10)
-    assert all(process.state() == QProcess.NotRunning for process in dialog.diagnostics.processes)
+    assert dialog.diagnostics.pending() == 0
     dialog.deleteLater()
 
 

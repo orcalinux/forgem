@@ -1,0 +1,60 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+.................................................................F...... [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+....................s........................F.......................... [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+...............................F........................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+_________ test_production_modules_have_only_reviewed_design_exceptions _________
+
+    def test_production_modules_have_only_reviewed_design_exceptions():
+>       assert checker().check() == []
+E       AssertionError: assert ['UI module m...lth_model.py'] == []
+E         
+E         Left contains one more item: 'UI module missing from inventory: health_model.py'
+E         Use -v to get more diff
+
+tests/test_design_compliance.py:16: AssertionError
+______ test_every_published_help_page_has_a_semantic_locally_bundled_icon ______
+
+    def test_every_published_help_page_has_a_semantic_locally_bundled_icon():
+        from forgem.docs_site import PAGE_ICONS, ROUTES, documentation_icon
+        root = Path(__file__).resolve().parents[1]
+        import re
+        pages = re.findall(r"^\s+- [^:\n]+:\s+([\w/-]+\.md)\s*$",
+                           (root / "mkdocs.yml").read_text(), re.MULTILINE)
+        assert len(pages) >= 30
+        for page in pages:
+>           assert page.removesuffix(".md") in PAGE_ICONS, page
+E           AssertionError: decisions/0007-engine-health.md
+E           assert 'decisions/0007-engine-health' in {'index': 'house', 'getting-started/index': 'rocket', 'getting-started/install': 'download', 'getting-started/toolchains': 'settings', ...}
+E            +  where 'decisions/0007-engine-health' = <built-in method removesuffix of str object at 0x7fb2de8f8f80>('.md')
+E            +    where <built-in method removesuffix of str object at 0x7fb2de8f8f80> = 'decisions/0007-engine-health.md'.removesuffix
+
+tests/test_gutter_graphs.py:168: AssertionError
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+>       assert task_queue.problems(data) == []
+E       AssertionError: assert ['FND-07: inv...es/renode.py'] == []
+E         
+E         Left contains 6 more items, first extra item: 'FND-07: invalid verification metadata stale verification for forgem/cli.py'
+E         Use -v to get more diff
+
+tests/test_task_queue.py:18: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:523: requires native Windows Job Objects
+3 failed, 1273 passed, 1 skipped in 604.47s (0:10:04)

@@ -287,23 +287,39 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     return cmd_check(args)
 
 
-def cmd_engines(_args: argparse.Namespace) -> int:
-    """List the simulation engine adapters: installation, capabilities and boards."""
+def _health_line(found) -> str:
+    from forgem.core.health import COMPAT_TEXT, STATE_TEXT
+    version = f" {found.version_text}" if found.version_text else ""
+    compat = f"; {COMPAT_TEXT[found.compat].lower()}" if found.usable else ""
+    features = "features negotiated" if found.negotiated else "features not negotiated"
+    reason = f" ({found.reason})" if found.reason and not found.usable else ""
+    return f"{STATE_TEXT[found.state]}{version}{compat}; {features}{reason}"
+
+
+def cmd_engines(args: argparse.Namespace) -> int:
+    """List the simulation engine adapters: installation, health, capabilities and boards."""
+    from forgem.core import health
     from forgem.core.toolchain import detect
     from forgem.engines.capabilities import CapabilityContext
     from forgem.engines.contracts import EngineDiscovery, TargetDiscovery
     from forgem.engines.registry import default_registry
 
     tc = detect()
-    for engine in default_registry().engines():
+    engines = default_registry().engines()
+    checked = health.check_toolchain(tc, force=getattr(args, "refresh", False),
+                                     ids=tuple(engine.id for engine in engines))
+    context = CapabilityContext(toolchain=tc, health=tuple(checked.values()))
+    for engine in engines:
         exe = engine.executable(tc) if isinstance(engine, EngineDiscovery) else ""
-        version = engine.version(exe) if exe and isinstance(engine, EngineDiscovery) else ""
+        found = checked.get(engine.id)
+        version = found.version_text if found is not None else ""
         state = (f"{exe} ({version or 'version unknown'})" if exe else
                  "not installed" if isinstance(engine, EngineDiscovery) else "installation discovery unavailable")
         print(f"{engine.display_name} [{engine.id}]: {state}")
+        if exe and found is not None:
+            print(f"  installed build: {_health_line(found)}; a version answer is not runtime proof")
         print("  capabilities (declarations, not verification):")
-        print("  installed-build features: not negotiated; executable discovery is not runtime proof")
-        for status in engine.capability_catalog(CapabilityContext(toolchain=tc)).statuses():
+        for status in engine.capability_catalog(context).statuses():
             state = "available" if status.available else "unavailable"
             print(f"    {status.descriptor.label}: {state}; {status.reason}")
         for target in engine.targets(tc) if isinstance(engine, TargetDiscovery) else ():
@@ -350,15 +366,53 @@ def cmd_devices(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_toolchain(_args: argparse.Namespace) -> int:
+#: ``forgem toolchain --check`` exit codes.
+EXIT_HEALTHY, EXIT_REQUIRED_MISSING, EXIT_REQUIRED_UNUSABLE = 0, 3, 4
+
+
+def _redactor(enabled: bool):
+    home = os.path.expanduser("~")
+
+    def redact(text: str) -> str:
+        if not enabled or not text or not home or home == os.sep:
+            return text
+        return text.replace(home, "~")
+    return redact
+
+
+def cmd_toolchain(args: argparse.Namespace) -> int:
+    """Detected tools with their checked version and compatibility (one shared health policy)."""
+    import json
+    from forgem.core import health, tools
     from forgem.core.toolchain import detect
 
     tc = detect()
-    for name, path in tc.summary():
-        print(f"{name:<8} {path}")
-    for p in tc.problems:
-        print("note: " + p)
-    return 0
+    checked = health.check_toolchain(tc, force=getattr(args, "refresh", False))
+    required = {spec.id for spec in tools.TOOLS if spec.requirement is tools.Requirement.REQUIRED}
+    missing = sorted(tid for tid in required if checked[tid].state is health.HealthState.MISSING)
+    unusable = sorted(tid for tid in required if checked[tid].state in (
+        health.HealthState.INCOMPATIBLE, health.HealthState.UNRESPONSIVE, health.HealthState.PROBE_FAILED,
+        health.HealthState.UNKNOWN))
+    code = (EXIT_REQUIRED_MISSING if missing else EXIT_REQUIRED_UNUSABLE if unusable else EXIT_HEALTHY)
+    redact = _redactor(getattr(args, "redact", False))
+    if getattr(args, "json", False):
+        print(json.dumps({"tools": [found.to_dict(redact) for found in checked.values()],
+                          "notes": [redact(text) for text in tc.problems],
+                          "required_missing": missing, "required_unusable": unusable,
+                          "exit_code": code if getattr(args, "check", False) else EXIT_HEALTHY}, indent=2))
+    else:
+        for name, path in tc.summary():
+            print(f"{name:<8} {redact(path)}")
+        for p in tc.problems:
+            print("note: " + redact(p))
+        print("\nhealth (a version answer is not proof that a board, probe or firmware works):")
+        for tool_id, found in checked.items():
+            print(f"  {tool_id:<13} {_health_line(found)}")
+            for _key, text in found.restrictions:
+                print(f"  {'':<13} restricted: {text}")
+            for text in found.diagnostics:
+                print(f"  {'':<13} {redact(text)}")
+    return code if getattr(args, "check", False) else EXIT_HEALTHY
 
 
 def cmd_gui(args: argparse.Namespace) -> int:
@@ -447,8 +501,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="use this simulator instead of choosing one (Renode when it models the chip)")
     p.set_defaults(func=cmd_simulate)
 
-    sub.add_parser("engines", help="list simulation engines, their capabilities and boards").set_defaults(
-        func=cmd_engines)
+    p = sub.add_parser("engines", help="list simulation engines, their health, capabilities and boards")
+    p.add_argument("--refresh", action="store_true", help="check the installed tools again, ignoring cached answers")
+    p.set_defaults(func=cmd_engines)
 
     p = sub.add_parser("tools", help="list or install helper programs (simulators)")
     p.add_argument("action", choices=["list", "install"])
@@ -456,7 +511,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_tools)
 
     sub.add_parser("devices", help="list known devices").set_defaults(func=cmd_devices)
-    sub.add_parser("toolchain", help="show detected tools").set_defaults(func=cmd_toolchain)
+    p = sub.add_parser("toolchain", help="show detected tools, their versions and compatibility")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--check", action="store_true",
+                   help="exit 3 when a required tool is missing, 4 when one does not answer or is incompatible")
+    p.add_argument("--refresh", action="store_true", help="check again, ignoring cached answers")
+    p.add_argument("--redact", action="store_true", help="replace the home folder with ~ in paths")
+    p.set_defaults(func=cmd_toolchain)
     return ap
 
 

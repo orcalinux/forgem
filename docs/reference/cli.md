@@ -23,10 +23,28 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `new folder` | `--device`, `--name`, `--probe`, `--example blinky\|freertos`, `--fetch-packs` |
 | `check paths...` | Build/verify project files or recursively discovered folders |
 | `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice |
-| `engines` | List simulation engines: installed path and version, capabilities and boards |
+| `engines [--refresh]` | List simulation engines: path, checked version and compatibility, capabilities and boards |
 | `tools list` / `tools install` | Managed Renode/QEMU helpers |
 | `devices` | Known device metadata |
-| `toolchain` | Detected compiler/debug tools |
+| `toolchain` | Detected tools with checked version, compatibility and restrictions; `--json`, `--check`, `--refresh`, `--redact` |
+
+## Tool health
+
+`forgem toolchain` runs each detected tool's version query once (bounded, no shell, cached
+for five minutes) and, for GDB and QEMU, asks the installed build what it supports
+(`-list-features`, `-machine help`). It prints how each tool was found, its version, and
+whether that version is one ForgeM's own tests ran against (**tested**) or **untested**.
+Untested versions are not blocked. A version answer is not proof that a board, a probe or
+a firmware workflow works.
+
+| Option | Effect |
+|---|---|
+| `--json` | Machine-readable report (state, version, compatibility, restrictions, probe outcome) |
+| `--check` | Exit 3 when a required tool (Arm GCC, Arm binutils, GDB) is missing, 4 when one is incompatible, does not answer or cannot be read; otherwise 0 |
+| `--refresh` | Ask the tools again instead of using cached answers |
+| `--redact` | Replace your home folder with `~` in paths (for sharing a report) |
+
+Without `--check` the command always exits 0.
 
 ## Batch verification
 

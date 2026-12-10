@@ -12,6 +12,7 @@ the decision is made but the code does not exist yet.
 | [0004 Workspace trust for project-supplied code](0004-workspace-trust.md) | Accepted | `tests/test_trust.py` |
 | [0005 The IDE debug session runs on the shared session lifecycle](0005-debug-session-lifecycle.md) | Accepted | `tests/test_debug_lifecycle.py`, `tests/test_engines.py` |
 | [0006 Independent capability contracts and contextual availability](0006-granular-capabilities.md) | Accepted | `tests/test_capability_contracts.py`, `tests/test_capability_ui_cli.py`, `tests/test_real_simulation.py` |
+| [0007 Asynchronous installed-tool health and version negotiation](0007-engine-health.md) | Accepted | `tests/test_health.py`, `tests/test_health_integration.py`, `tests/test_probe.py`, `tests/test_versions.py`, `tests/test_discovery_precedence.py` |
 
 To add a record, copy the shape of an existing one: Context, Decision,
 Consequences, and how the decision is checked. Number records in order and never

@@ -122,6 +122,30 @@ def posix_process_state(pid: int) -> str | None:
 
 def process_gone(pid: int, wait: float = 5.0) -> bool:
     """True once ``pid`` has exited (a zombie counts as exited) within ``wait`` seconds."""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel.CloseHandle.restype = wintypes.BOOL
+        handle = kernel.OpenProcess(0x00100000, False, pid)
+        if not handle:
+            error = ctypes.get_last_error()
+            if error == 87:
+                return True
+            raise ctypes.WinError(error)
+        try:
+            result = kernel.WaitForSingleObject(handle, int(wait * 1000))
+            if result == 0xFFFFFFFF:
+                raise ctypes.WinError(ctypes.get_last_error())
+            return result == 0
+        finally:
+            kernel.CloseHandle(handle)
     end = time.monotonic() + wait
     while True:
         if posix_process_state(pid) in (None, "Z"):

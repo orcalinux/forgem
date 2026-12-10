@@ -1,0 +1,15 @@
+F.......................................................                 [100%]
+=================================== FAILURES ===================================
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+>       assert task_queue.problems(data) == []
+E       AssertionError: assert ['phase02c: i...t-record.txt'] == []
+E         
+E         Left contains one more item: 'phase02c: invalid verification metadata broken evidence reference .forgem/development/evidence/phase02c/pytest-post-record.txt'
+E         Use -v to get more diff
+
+tests/test_task_queue.py:18: AssertionError
+1 failed, 55 passed in 95.47s (0:01:35)
+EXIT=1

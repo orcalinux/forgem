@@ -17,7 +17,11 @@ dependencies**. End users open the generated site without executing these tools.
 
 **Tools → Tool Manager** detects every tool, runs it to confirm it works and shows its
 version and owner. An explicit path in **Preferences → Toolchains** overrides
-discovery. `forgem toolchain` reports CLI detection.
+discovery; when that executable is invalid ForgeM says so and does not silently use another
+installation. Discovery order: the executable chosen in Preferences, the toolchain folder (or
+ForgeM's own tools folder for Renode/QEMU), absolute `PATH` entries, then well-known install
+folders. `forgem toolchain` reports the same detection with each tool's checked version and
+compatibility ([command line](cli.md#tool-health)).
 
 !!! note "Version compatibility"
     The project metadata constrains affected PySide6 releases on older Python

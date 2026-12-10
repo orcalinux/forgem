@@ -1,0 +1,554 @@
+{
+ "measured": "2026-12-09, Linux x86-64, local; three runs per mode",
+ "command": "QT_QPA_PLATFORM=offscreen .venv/bin/python .forgem/development/evidence/phase02c/measure_health.py --source <tree> --mode {before,after}",
+ "before_source": "git archive of parent revision 139ef9d exported to <scratch>",
+ "runs": {
+  "before": [
+   {
+    "mode": "before",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.507,
+     "all_rows_answered_seconds": 0.507,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.5072,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    }
+   },
+   {
+    "mode": "before",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.4961,
+     "all_rows_answered_seconds": 0.4961,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.4963,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    }
+   },
+   {
+    "mode": "before",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.493,
+     "all_rows_answered_seconds": 0.493,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.4932,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    }
+   }
+  ],
+  "after": [
+   {
+    "mode": "after",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.0723,
+     "all_rows_answered_seconds": 0.6316,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.0725,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    },
+    "detect_seconds_filesystem_only": 0.0041,
+    "initial_check_seconds": 0.2908,
+    "initial_counts": {
+     "probes": 9,
+     "processes": 11
+    },
+    "cached_check_seconds": 0.0005,
+    "cached_counts": {
+     "probes": 0,
+     "processes": 0
+    },
+    "cached_lookup_seconds": 3.2e-05,
+    "health": {
+     "arm-gcc": [
+      "available",
+      "14.2.1",
+      "tested",
+      false
+     ],
+     "arm-binutils": [
+      "available",
+      "2.44",
+      "tested",
+      false
+     ],
+     "arm-gxx": [
+      "available",
+      "14.2.1",
+      "unknown",
+      false
+     ],
+     "gdb": [
+      "available",
+      "16.3",
+      "tested",
+      true
+     ],
+     "openocd": [
+      "available",
+      "0.12.0",
+      "unknown",
+      false
+     ],
+     "pyocd": [
+      "available",
+      "0.13.1",
+      "unknown",
+      false
+     ],
+     "renode": [
+      "available",
+      "1.17.1",
+      "tested",
+      false
+     ],
+     "qemu": [
+      "available",
+      "9.2.4",
+      "tested",
+      true
+     ],
+     "make": [
+      "available",
+      "4.4.1",
+      "unknown",
+      false
+     ]
+    },
+    "delayed_probe_1s": {
+     "delivered": true,
+     "max_event_loop_gap_seconds": 0.0108,
+     "timer_ticks": 101
+    },
+    "timeout_0_5s": {
+     "state": "unresponsive",
+     "seconds": 0.507,
+     "probe_process_alive_after": false
+    },
+    "cancel": {
+     "result_discarded": true,
+     "seconds": 0.002,
+     "probe_process_alive_after": false
+    }
+   },
+   {
+    "mode": "after",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.0745,
+     "all_rows_answered_seconds": 0.6542,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.0747,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    },
+    "detect_seconds_filesystem_only": 0.0056,
+    "initial_check_seconds": 0.3077,
+    "initial_counts": {
+     "probes": 9,
+     "processes": 11
+    },
+    "cached_check_seconds": 0.0003,
+    "cached_counts": {
+     "probes": 0,
+     "processes": 0
+    },
+    "cached_lookup_seconds": 2.1e-05,
+    "health": {
+     "arm-gcc": [
+      "available",
+      "14.2.1",
+      "tested",
+      false
+     ],
+     "arm-binutils": [
+      "available",
+      "2.44",
+      "tested",
+      false
+     ],
+     "arm-gxx": [
+      "available",
+      "14.2.1",
+      "unknown",
+      false
+     ],
+     "gdb": [
+      "available",
+      "16.3",
+      "tested",
+      true
+     ],
+     "openocd": [
+      "available",
+      "0.12.0",
+      "unknown",
+      false
+     ],
+     "pyocd": [
+      "available",
+      "0.13.1",
+      "unknown",
+      false
+     ],
+     "renode": [
+      "available",
+      "1.17.1",
+      "tested",
+      false
+     ],
+     "qemu": [
+      "available",
+      "9.2.4",
+      "tested",
+      true
+     ],
+     "make": [
+      "available",
+      "4.4.1",
+      "unknown",
+      false
+     ]
+    },
+    "delayed_probe_1s": {
+     "delivered": true,
+     "max_event_loop_gap_seconds": 0.0107,
+     "timer_ticks": 101
+    },
+    "timeout_0_5s": {
+     "state": "unresponsive",
+     "seconds": 0.508,
+     "probe_process_alive_after": false
+    },
+    "cancel": {
+     "result_discarded": true,
+     "seconds": 0.003,
+     "probe_process_alive_after": false
+    }
+   },
+   {
+    "mode": "after",
+    "platform": "linux",
+    "python": "3.13.5",
+    "tool_manager_open": {
+     "constructor_seconds": 0.0723,
+     "all_rows_answered_seconds": 0.6246,
+     "rows_settled": true,
+     "max_event_loop_gap_seconds": 0.0725,
+     "rows": {
+      "arm-gcc": [
+       "installed",
+       "14.2.1"
+      ],
+      "arm-binutils": [
+       "installed",
+       "2.44"
+      ],
+      "arm-gxx": [
+       "installed",
+       "14.2.1"
+      ],
+      "gdb": [
+       "installed",
+       "16.3"
+      ],
+      "openocd": [
+       "installed",
+       "0.12.0"
+      ],
+      "pyocd": [
+       "installed",
+       "0.13.1"
+      ],
+      "renode": [
+       "installed",
+       "1.17.1"
+      ],
+      "qemu": [
+       "installed",
+       "9.2.4"
+      ],
+      "make": [
+       "installed",
+       "4.4.1"
+      ]
+     }
+    },
+    "detect_seconds_filesystem_only": 0.0018,
+    "initial_check_seconds": 0.288,
+    "initial_counts": {
+     "probes": 9,
+     "processes": 11
+    },
+    "cached_check_seconds": 0.0003,
+    "cached_counts": {
+     "probes": 0,
+     "processes": 0
+    },
+    "cached_lookup_seconds": 2.2e-05,
+    "health": {
+     "arm-gcc": [
+      "available",
+      "14.2.1",
+      "tested",
+      false
+     ],
+     "arm-binutils": [
+      "available",
+      "2.44",
+      "tested",
+      false
+     ],
+     "arm-gxx": [
+      "available",
+      "14.2.1",
+      "unknown",
+      false
+     ],
+     "gdb": [
+      "available",
+      "16.3",
+      "tested",
+      true
+     ],
+     "openocd": [
+      "available",
+      "0.12.0",
+      "unknown",
+      false
+     ],
+     "pyocd": [
+      "available",
+      "0.13.1",
+      "unknown",
+      false
+     ],
+     "renode": [
+      "available",
+      "1.17.1",
+      "tested",
+      false
+     ],
+     "qemu": [
+      "available",
+      "9.2.4",
+      "tested",
+      true
+     ],
+     "make": [
+      "available",
+      "4.4.1",
+      "unknown",
+      false
+     ]
+    },
+    "delayed_probe_1s": {
+     "delivered": true,
+     "max_event_loop_gap_seconds": 0.0108,
+     "timer_ticks": 101
+    },
+    "timeout_0_5s": {
+     "state": "unresponsive",
+     "seconds": 0.507,
+     "probe_process_alive_after": false
+    },
+    "cancel": {
+     "result_discarded": true,
+     "seconds": 0.002,
+     "probe_process_alive_after": false
+    }
+   }
+  ]
+ }
+}

@@ -20,7 +20,10 @@ Renode reset command and live Monitor memory reader to independent protocols
 ([ADR 0006](../decisions/0006-granular-capabilities.md)). The legacy enum remains.
 Snapshots report upstream/adapter/environment/target/session separately; unknown
 facts refuse execution. Mapped platforms and an executable are prerequisites,
-not installed-version feature negotiation or end-to-end verification.
+not end-to-end verification. Phase 02C ([ADR 0007](../decisions/0007-engine-health.md)) reads
+`renode --version` off the GUI thread (locally observed; not documented upstream) and reports
+1.17.1 as the tested release; Renode has no documented runtime feature query, so no features
+are negotiated.
 The Target Capabilities dialog and debugger actions consume these snapshots
 without running a planner or isolation probe on the GUI thread.
 The existing capability-to-task mappings below are unchanged. Phase 02B does not

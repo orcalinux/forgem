@@ -4,7 +4,8 @@ Run every row before tagging a release, from `app/`, and record the date and res
 green when its command passed on the commit being released.
 
 Phase 02B implementation `5e0e7be` passed all seven hosted jobs in run
-`47234565722`; USER-08 evidence is CURRENT. All 48 capability and nine GDB tests
+`47234565722`. USER-08 evidence is stale pending matching Phase 02C hosted
+verification. All 48 capability and nine GDB tests
 passed on native Ubuntu/macOS/Windows with Python 3.10 and 3.12. ENG-01 remains
 IMPLEMENTING: the 29 Windows-skipped debugger lifecycle fixtures remain an
 explicit acceptance requirement. This verifies the implementation commit, not
@@ -45,6 +46,7 @@ No package or physical-hardware release acceptance was performed in this phase.
 
 | Date | Commit | Result |
 |---|---|---|
+| 2026-12-09 | Phase 02C uncommitted working tree on `139ef9d` | Full local run: 1277 collected, **1276 passed, 0 failed, 1 skipped** (native Windows Job Object test), 590.22 s; an earlier run with 3 failures was fixed and its log retained. Real-engine suites: 69 passed, 0 skipped. Help DOM: 404 checks, 0 failures. Strict docs, UI contracts, queue check and `git diff --check` pass. Local Linux only. No hosted CI (commit/push not authorized); USER-08 hosted verification STALE; ENG-01 IMPLEMENTING. Evidence: `phase02c/` under `.forgem/development/evidence/`. |
 | 2026-12-03 | Phase 02B acceptance on `5e0e7be` | Run `47234565722`: all 7 jobs pass. Ubuntu Python 3.10/3.12: 1098 passed/46 skipped each; macOS: 1092/52 each; Windows: 1019/125 each; docs: 12 passed. Zero failures, no new skips. All 48 capability and nine GDB tests passed natively per matrix job; Windows still skips all 29 lifecycle tests. Local reviewed tree: 1144 collected, 1143 passed, one Windows-only skip; final focused run: 122 passed. Reset-refusal regression failed before the fix. Logs/hashes: `phase02b/` and `ci-47234565722/` under `.forgem/development/evidence/`. USER-08 CURRENT; ENG-01 IMPLEMENTING. Evidence recorded in a subsequent commit. |
 | 2026-12-03 | Phase 02B working tree on `168e4c6` (historical implementation checkpoint) | 1143 collected: **1142 passed, 0 failed, 1 skipped**, 634.89 s. Only skip: native Windows Job Object test on Linux. Focused final review: 57 passed (47 new capability tests, 9 portable GDB controller cases, semantic icon check). Existing real Renode/QEMU, GCC/GDB, breakpoint and exposure suites passed; physical probes unverified. Help DOM: 404 checks, zero failures; frame stability: dark 1215/light 1218 frames, zero failures. Strict docs, UI contracts and queue checks pass; source manifest and failed attempts retained under `.forgem/development/evidence/phase02b/`. ENG-01 remains IMPLEMENTING; no commit/push or hosted Phase 02B acceptance at that checkpoint |
 | 2026-12-03 | `cf37235` hosted CI | GitHub run `47068830505`: **all 7 jobs passed** on the Phase 02A implementation commit. Ubuntu 3.10 and 3.12: 1047 passed, 46 skipped; macOS 3.10 and 3.12: 1041 passed, 52 skipped; Windows 3.10 and 3.12: 966 passed, 127 skipped; offline docs: 12 passed. Skips are the real-engine and real-toolchain tests and platform-specific tests, listed under `-rs` in `.forgem/development/evidence/ci-47068830505/`. Natively: all 29 DebugSession lifecycle tests on Ubuntu and macOS (skipped on Windows: POSIX fake tools); Job Object test on Windows. Real-engine evidence: local run `phase02a` (1085 passed, 8 skipped) on byte-identical sources. Phase 02A accepted as a milestone; ENG-01 stays IMPLEMENTING |

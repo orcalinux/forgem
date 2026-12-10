@@ -29,8 +29,10 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QMenu, QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 
+from forgem.core import health as hs
 from forgem.core import tools
 from forgem.core.settings import Settings
+from forgem.core.toolchain import SOURCE_TEXT
 from forgem.core.tools import Requirement, ToolState, ToolStatus
 from forgem.ui import message
 from forgem.ui.design import SPACE
@@ -63,6 +65,33 @@ def chip_for(status: ToolStatus) -> tuple[str, str]:
     if status.state in tools.BUSY:
         return "busy", BUSY_WORD[status.state]
     return CHIP.get(status.state, ("missing", status.state.value.replace("_", " ").capitalize()))
+
+
+def compat_text(status: ToolStatus) -> str:
+    """Compatibility of the checked version ("" before a check answered)."""
+    found = status.health
+    if found is None or found.state in (hs.HealthState.MISSING, hs.HealthState.PROBE_FAILED,
+                                        hs.HealthState.UNRESPONSIVE, hs.HealthState.CHECKING):
+        return ""
+    return hs.COMPAT_TEXT.get(found.compat, found.compat.value)
+
+
+def health_lines(status: ToolStatus) -> list[str]:
+    """How the program was found, what the check saw and what it restricts."""
+    found = status.health
+    lines = [f"Found by: {SOURCE_TEXT.get(status.source, status.source)}"] if status.source else []
+    lines += [f"Other installation: {path}" for path in status.alternatives]
+    if found is None:
+        return lines + (["Check: not run yet"] if status.path else [])
+    lines.append(f"Check: {hs.STATE_TEXT[found.state]}"
+                 + (f" ({found.outcome}, {found.seconds:.2f} s)" if found.outcome else ""))
+    if compat_text(status):
+        lines.append(f"Compatibility: {compat_text(status)}" + (f" - {found.reason}" if found.reason else ""))
+    if found.negotiated:
+        lines.append("Features: " + (", ".join(found.features) or "none reported"))
+    lines += [f"Restricted: {text}" for _key, text in found.restrictions]
+    lines += [f"Diagnostic: {text}" for text in found.diagnostics]
+    return lines
 
 
 def _mb(n: int) -> str:
@@ -297,15 +326,18 @@ class ToolRow(QFrame):
         self.primary.setToolTip({
             "install": f"Install {spec.name}", "verify": f"Run {spec.name} once to check that it works",
             "update": "Install the version ForgeM ships", "repair": f"Install {spec.name} again",
-            "browse": f"Choose the {spec.name} program yourself", "cancel": "Stop this installation",
+            "browse": f"Choose the {spec.name} program yourself",
+            "cancel": "Cancel tool detection" if s.state is ToolState.DETECTING else "Stop this installation",
         }[key])
         set_state(self.primary, "primary", key in ("install", "update", "repair"))
         self.primary.setEnabled(key != "browse" or bool(spec.setting))
         self.more.setEnabled(not s.busy)
         parts = [f"v{s.version}" if s.version else ("version unknown" if s.path else "")]
+        parts.append(compat_text(s) if s.path else "")
         parts.append(tools.OWNERSHIP_TEXT[s.ownership] if s.path else "")
         parts.append(s.path)
-        self.meta.setText("  ·  ".join(p for p in parts if p) or self.offer or "Not found")
+        fallback = "Looking for the executable…" if s.state is ToolState.DETECTING else self.offer or "Not found"
+        self.meta.setText("  ·  ".join(p for p in parts if p) or fallback)
         self.meta.setToolTip(s.path)
         set_state(self, "busy", s.busy)
         if s.busy:
@@ -348,7 +380,7 @@ class ToolManagerDialog(QDialog):
         self.categories = [c for c in tools.CATEGORIES if categories is None or c in categories]
         self._save = save or settings.save
         self._runner, self._run_command, self._info, self._which = runner, run, info, which
-        self._discover = discover or (lambda ids=None: tools.discover(self.settings, self._runner, ids))
+        self._discover = discover or (lambda ids=None: tools.discover(self.settings, self._runner, ids, force=True))
         self.worker: InstallWorker | None = None
         self.detector: DetectWorker | None = None
         self.rows: dict[str, ToolRow] = {}
@@ -384,7 +416,8 @@ class ToolManagerDialog(QDialog):
         body = QVBoxLayout(canvas)
         body.setContentsMargins(0, 0, SPACE["sm"], 0)
         body.setSpacing(SPACE["sm"])
-        statuses = self._discover(None)
+        statuses = (self._discover(None) if discover is not None else
+                    [ToolStatus(spec, state=ToolState.DETECTING) for spec in tools.TOOLS])
         for category in self.categories:
             members = [s for s in statuses if s.spec.category == category]
             if not members:
@@ -439,6 +472,9 @@ class ToolManagerDialog(QDialog):
         screen = (parent.screen() if parent is not None else None) or QGuiApplication.primaryScreen()
         limit = int(screen.availableGeometry().height() * 0.85) if screen else wanted
         self.resize(820, min(wanted, limit))
+        waiting = [tid for tid, row in self.rows.items() if row.status.state is ToolState.DETECTING]
+        if waiting:
+            self._start_detection(waiting, waiting, "")
 
     # ................................................................ helpers
     def busy(self) -> bool:
@@ -468,8 +504,14 @@ class ToolManagerDialog(QDialog):
         required = [s for s in statuses if s.spec.requirement is Requirement.REQUIRED]
         text = f"{info['ready']} of {info['total']} tools ready"
         if required:
-            missing = [tools.SPEC[t].name for t in info["required_missing"]]
-            text += (" · every required tool works" if not missing else " · required and missing: " + ", ".join(missing))
+            pending = any(s.state is ToolState.DETECTING for s in required)
+            missing = [s.spec.name for s in required if not s.present and not s.busy]
+            if pending:
+                text += " · checking required tools…"
+            elif missing:
+                text += " · required and missing: " + ", ".join(missing)
+            elif all(s.present for s in required):
+                text += " · every required tool works"
         self.summary.setText(text)
         label, ids = self._suggested()
         if ids:
@@ -491,6 +533,9 @@ class ToolManagerDialog(QDialog):
         targets = [tid for tid in (ids or list(self.rows)) if tid in self.rows and not self.rows[tid].status.busy]
         for tid in targets:
             self.rows[tid].move("detect")
+        self._start_detection(targets, ids, note)
+
+    def _start_detection(self, targets: list[str], ids: list[str] | None, note: str) -> None:
         self._update_header()
         self._detect_request = (targets, note)
         self.detector = DetectWorker(self._discover, ids)
@@ -589,6 +634,7 @@ class ToolManagerDialog(QDialog):
             s = row.status
             lines.append(f"{s.spec.name}: {chip_for(s)[1]}"
                          + (f", {s.version}" if s.version else "")
+                         + (f", {compat_text(s)}" if compat_text(s) else "")
                          + (f", {tools.OWNERSHIP_TEXT[s.ownership]}, {s.path}" if s.path else "")
                          + (f" ({s.detail})" if s.detail else ""))
         return "\n".join(lines)
@@ -607,6 +653,7 @@ class ToolManagerDialog(QDialog):
         detail = "\n".join([
             f"Status: {chip_for(s)[1]}", f"Version: {s.version or 'unknown'}",
             f"Program: {s.path or 'not found'}", f"Owner: {tools.OWNERSHIP_TEXT[s.ownership]}",
+            *health_lines(s),
             *(f"Companion {name}: {path or 'missing'}" for name, path in s.companions.items()),
             f"Requirement: {REQUIREMENT_TEXT[spec.requirement]}", f"Used for: {spec.used_for or '-'}",
             f"ForgeM can install it: {how}",

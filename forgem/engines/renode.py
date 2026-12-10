@@ -38,15 +38,8 @@ class RenodeEngine(ServerCapabilities):
         return getattr(tc, "renode", "") or ""
 
     def version(self, path: str) -> str:
-        if not path:
-            return ""
-        from forgem.core import tools
-        spec = next(s for s in tools.TOOLS if s.id == "renode")
-        try:
-            _code, output = tools._default_runner([path, *spec.version_args], 30)
-        except (OSError, tools.subprocess.SubprocessError):
-            return ""
-        return tools.read_version(spec, output)
+        from forgem.engines.providers import installed_version
+        return installed_version(self.id, path)
 
     def targets(self, tc) -> list[EngineTarget]:
         renode = self.executable(tc)

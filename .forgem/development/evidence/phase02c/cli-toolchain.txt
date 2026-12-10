@@ -1,0 +1,112 @@
+$ forgem toolchain --check --redact
+gcc      /usr/bin/arm-none-eabi-gcc
+gxx      /usr/bin/arm-none-eabi-g++
+objcopy  /usr/bin/arm-none-eabi-objcopy
+size     /usr/bin/arm-none-eabi-size
+objdump  /usr/bin/arm-none-eabi-objdump
+gdb      /usr/bin/gdb-multiarch
+openocd  /usr/bin/openocd
+pyocd    /usr/bin/pyocd
+qemu     ~/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+renode   ~/.config/forgem/tools/renode/1.17.1/renode
+make     /usr/bin/make
+
+health (a version answer is not proof that a board, probe or firmware works):
+  arm-gcc       Available 14.2.1; tested version; features not negotiated
+  arm-binutils  Available 2.44; tested version; features not negotiated
+  arm-gxx       Available 14.2.1; untested version; features not negotiated
+  gdb           Available 16.3; tested version; features negotiated
+  openocd       Available 0.12.0; untested version; features not negotiated
+  pyocd         Available 0.13.1; untested version; features not negotiated
+  renode        Available 1.17.1; tested version; features not negotiated
+  qemu          Available 9.2.4; tested version; features negotiated
+  make          Available 4.4.1; untested version; features not negotiated
+exit=0
+
+$ forgem toolchain --json --redact
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-gcc",
+      "source": "path",
+      "version": "14.2.1",
+      "vendor": "15:14.2.rel1-1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.002
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-objcopy",
+      "source": "path",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (2.44-3+23+b1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.003
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-g++",
+      "source": "path",
+      "version": "14.2.1",
+      "vendor": "15:14.2.rel1-1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-g++ (15:14.2.rel1-1) 14.2.1 20241119",
+      "compat": "unknown",
+      "reason": "14.2.1 has not been tested with ForgeM; nothing is blocked.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.002
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "available",
+      "path": "/usr/bin/gdb-multiarch",
+      "source": "path",
+      "version": "16.3",
+      "vendor": "Debian 16.3-1",
+      "build": "",
+      "banner": "GNU gdb (Debian 16.3-1) 16.3",
+      "compat": "tested",
+      "reason": "16.3 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [
+        "frozen-varobjs",
+        "pending-breakpoints",
+        "thread-info",
+        "data-read-memory-by
+exit=0

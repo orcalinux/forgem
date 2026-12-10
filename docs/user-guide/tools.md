@@ -9,13 +9,19 @@ and the one action that makes sense right now.
 
 ## What "Installed" means
 
-ForgeM does more than look for a file. It **runs each tool once** and reads its version.
+ForgeM does more than look for a file. It **runs each tool once**, in the background, and
+reads its version. For GDB and QEMU it also asks the installed build what it supports: a GDB
+that cannot debug Arm is **Incompatible**, and a QEMU build without one of ForgeM's boards
+does not offer that board. The window opens at once and rows show **Detecting…** until their
+tool answers; a tool that does not answer within 8 seconds is stopped and marked
+**Repair required**. Answers are reused for five minutes; **Detect Again** asks again.
 
 | Status | Meaning |
 |---|---|
 | Installed | Found, runs, version read |
 | Not installed | Not found in PATH, the usual folders or your chosen path |
-| Repair required | Found, but it does not run (broken link, wrong architecture, missing library) |
+| Repair required | Found, but it does not run or does not answer (broken link, wrong architecture, missing library, hangs) |
+| Incompatible | Runs, but ForgeM cannot use this build (for example a GDB without Arm support) |
 | Update available | A copy ForgeM installed is older than the version ForgeM offers |
 | Downloading, Verifying, Installing… | An installation is running; the progress bar shows real progress |
 | Failed / Cancelled | The last attempt did not finish; the reason is shown on the row |
@@ -72,7 +78,8 @@ a plain Install. The **⋯** menu holds the other actions:
   Detection**: set or clear your own location. This is the same setting as in
   Preferences → Toolchains.
 - **Open Installation Folder** and **Copy Path**.
-- **Installation Details**: path, version, owner, install method and the output of the
+- **Installation Details**: path, how it was found, other installations, version, compatibility
+  (**tested** by ForgeM or **untested**, never blocked for that alone), restrictions, owner, install method and the output of the
   last check.
 - **Remove…**: only for copies ForgeM installed.
 
@@ -109,7 +116,7 @@ forgem simulate ./uart/uart.forgem --engine qemu
 forgem engines
 ```
 
-`forgem engines` prints each simulator's path and version, what ForgeM uses it for (serial
+`forgem engines` prints each simulator's path, checked version and compatibility, what ForgeM uses it for (serial
 output, live memory, chip peripherals and so on) and the boards it offers. When a session
 ends, ForgeM stops the simulator and any helper it started, and deletes the scripts it
 generated for Renode.

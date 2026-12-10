@@ -1,0 +1,38 @@
+$ forgem engines
+Renode [renode]: <home>/.config/forgem/tools/renode/1.17.1/renode (1.17.1)
+  installed build: Available 1.17.1; tested version; features not negotiated; a version answer is not runtime proof
+  capabilities (declarations, not verification):
+    Download checked against a published checksum: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+    Cortex-M core peripherals: unavailable; Not queried or not established.
+    Load firmware: unavailable; Not queried or not established.
+    Debugging through GDB: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Live memory while running: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    One-click install: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+    Real NVIC priority bits: unavailable; Not queried or not established.
+    Reset target: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Serial output: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Mapped targets: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+    Chip peripherals (GPIO, UART, timers): unavailable; Not queried or not established.
+  board renode:stm32f103   STM32F103 with GPIO, USART, timers, EXTI (Renode)
+  board renode:stm32f4     STM32F4 with RCC, GPIO, USART, timers (Renode)
+  board renode:nrf52840    nRF52840 with GPIO, UART, timers (Renode)
+QEMU [qemu]: <home>/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm (9.2.4)
+  installed build: Available 9.2.4; tested version; features negotiated; a version answer is not runtime proof
+  capabilities (declarations, not verification):
+    Download checked against a published checksum: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+    Cortex-M core peripherals: unavailable; Not queried or not established.
+    Load firmware: unavailable; Not queried or not established.
+    Debugging through GDB: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Live memory while running: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    One-click install: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+    Real NVIC priority bits: unavailable; Not queried or not established.
+    Reset target: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Semihosting: unavailable; Not queried or not established.
+    Serial output: unavailable; Not queried or not established.; Start a session to establish runtime availability.
+    Mapped targets: available; Available through this adapter; runtime requests can still fail. Not verification evidence.
+  board netduino2          STM32F205 board (Cortex-M3)
+  board netduinoplus2      STM32F405 board (Cortex-M4F)
+  board mps2-an385         Arm MPS2 AN385 (Cortex-M3)
+  board mps2-an386         Arm MPS2 AN386 (Cortex-M4F)
+  board mps2-an500         Arm MPS2 AN500 (Cortex-M7)
+exit=0

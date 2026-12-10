@@ -57,7 +57,8 @@ from forgem.engines.session import ACTIVE, SessionState, SessionStateMachine, Si
 from forgem.engines.capabilities import Availability, CapabilityContext, CapabilityUnavailable, Fact, SUPPORTED
 from forgem.engines.contracts import Capability, DebugEndpoint, LiveMemoryProvider, ResetCommand
 from forgem.engines.debugger import debugger_catalog
-from forgem.engines.providers import ProbeServer, server_provider
+from forgem.engines.health_facts import debugger_override
+from forgem.engines.providers import ProbeServer, installed_health, server_provider
 
 S = SessionState
 _STATE_NAMES = {
@@ -199,6 +200,11 @@ class DebugSession(QObject):
             self.message.emit("No GDB found (arm-none-eabi-gdb or gdb-multiarch). Set it in Tools > Settings.", "error")
             self.machine.advance(S.DISPOSED, "no GDB")
             return False
+        refusal = debugger_override(installed_health("gdb", self.tc.gdb))
+        if refusal is not None:
+            self.message.emit(f"{refusal.reason} Choose another GDB in Tools > Settings.", "error")
+            self.machine.advance(S.DISPOSED, "incompatible GDB")
+            return False
         self._initial_breakpoints = list(breakpoints)
         self.server = SimulationSession(self.target.debug.probe or "gdb-server", cwd=self.project.directory,
                                         on_line=lambda line: self._post("_serverLine", line))
@@ -339,7 +345,7 @@ class DebugSession(QObject):
         return self.debugger_capabilities().status(capability)
 
     def debugger_capabilities(self):
-        return debugger_catalog(self.ctl, self.capability_context())
+        return debugger_catalog(self.ctl, self.capability_context(), installed_health("gdb", self.tc.gdb))
 
     @property
     def simulated(self) -> bool:

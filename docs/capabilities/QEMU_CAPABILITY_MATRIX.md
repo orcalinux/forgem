@@ -21,8 +21,10 @@ binds existing firmware planning, static target discovery, GDB endpoint,
 ([ADR 0006](../decisions/0006-granular-capabilities.md)).
 Availability separates upstream/adapter/environment/target/session facts.
 Automatic board compatibility stays unknown until ELF planning; explicitly mapped
-boards still need firmware validation. Executable discovery does not negotiate
-installed-build features. These declarations add no QMP commands, device discovery,
+boards still need firmware validation. Phase 02C (9 December 2026, [ADR 0007](../decisions/0007-engine-health.md)):
+the installed build's `-version` and `-machine help` are read off the GUI thread; once
+negotiated, only mapped boards that build offers are listed, and a build offering none is
+incompatible. This is installation evidence, not firmware validation. These declarations add no QMP commands, device discovery,
 tracing, snapshots or replay. GDB/MI owns CPU operations separately from QEMU.
 
 | Status | Meaning |

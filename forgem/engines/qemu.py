@@ -35,12 +35,19 @@ class QemuEngine(ServerCapabilities):
         return getattr(tc, "qemu", "") or ""
 
     def version(self, path: str) -> str:
-        return sim.qemu_version(path) if path else ""
+        from forgem.engines.providers import installed_version
+        return installed_version(self.id, path)
 
     def targets(self, tc) -> list[EngineTarget]:
-        if not self.executable(tc):
+        """The mapped boards; once ``-machine help`` was negotiated, only those this build offers."""
+        executable = self.executable(tc)
+        if not executable:
             return []
-        return [EngineTarget(self.id, m.name, m.description) for m in sim.MACHINES]
+        from forgem.engines.providers import installed_health
+        health = installed_health(self.id, executable)
+        offered = set(health.features) if health is not None and health.negotiated else None
+        return [EngineTarget(self.id, m.name, m.description) for m in sim.MACHINES
+                if offered is None or f"board:{m.name}" in offered]
 
     def claims(self, choice: str) -> bool:
         """Saved board choices without an engine prefix are QEMU machine names."""

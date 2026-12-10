@@ -57,7 +57,7 @@ forgem toolchain      # show which tools were found
 forgem --screenshot shot.png   # open the IDE with a demo project, save a picture, exit
 ```
 
-Exit status: `0` success, `1` build/flash failure, `2` usage error.
+Exit status: `0` success, `1` build/flash failure, `2` usage error. `forgem toolchain --check` also uses `3` (a required tool is missing) and `4` (a required tool is incompatible, does not answer or cannot be read).
 
 ### Simulator: run and debug without a board
 

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03",
+ "updated": "2026-12-09",
  "phases": [
   {"id": "01", "title": "Foundation recovery, safety, CI and persistent progress"},
   {"id": "02", "title": "Unified engine lifecycle and capability SDK"},
@@ -26,6 +26,82 @@
   {"id": "22", "title": "Performance, security, licensing, packaging and release"}
  ],
  "verification_runs": {
+  "phase02c": {
+   "date": "2026-12-09",
+   "revision": "139ef9dccae4f967abb9568e2a9dc1504a02c16c",
+   "identity_kind": "working_tree",
+   "manifest": ".forgem/development/evidence/phase02c/manifest.json",
+   "platform": "Debian 13 x86_64",
+   "environment": {
+    "python": "3.13.5",
+    "pyside6": "6.12.0",
+    "qt": "6.12.0",
+    "renode": "1.17.1",
+    "qemu": "9.2.4 (xPack)",
+    "gcc": "14.2.1 (arm-none-eabi)",
+    "gdb": "16.3 (gdb-multiarch)",
+    "openocd": "0.12.0 (version answer only)",
+    "pyocd": "0.13.1 (version answer only)"
+   },
+   "commands": [
+    "QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rs -p no:cacheprovider",
+    "QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_real_simulation.py tests/test_real_toolchain.py tests/test_breakpoints_real.py tests/test_health_integration.py",
+    "QT_QPA_PLATFORM=offscreen .venv/bin/python .forgem/development/evidence/phase02c/measure_health.py --source <tree> --mode {before,after}",
+    ".venv/bin/python -m forgem toolchain --check --redact; .venv/bin/python -m forgem toolchain --json --redact; .venv/bin/python -m forgem engines",
+    "scripts/build-docs.sh",
+    ".venv/bin/python scripts/check_ui_contracts.py",
+    "xvfb-run -a .venv/bin/python scripts/verify_help.py",
+    ".venv/bin/python scripts/task_queue.py render; .venv/bin/python scripts/task_queue.py check; .venv/bin/python scripts/task_queue.py next 02",
+    "git diff --check"
+   ],
+   "results": {
+    "collected": 1277,
+    "passed": 1276,
+    "failed": 0,
+    "skipped": 1,
+    "duration_seconds": 590.22,
+    "skip": "Native Windows Job Object test on Linux; no new skip",
+    "new_tests": "133 (test_health 39, test_health_integration 39, test_versions 29, test_discovery_precedence 15, test_probe 11)",
+    "earlier_failures": "Intermediate full run: 1273 passed, 3 failed, 1 skipped (missing ADR 0007 Help icon, health_model.py missing from UI inventory, stale verification hashes); record fixes only, retained as pytest-full-intermediate-failed.txt",
+    "real_workflows": "69 passed, 0 skipped in 72.10 s: real Arm GCC 14.2.1 builds, Renode 1.17.1 and QEMU 9.2.4 with GDB 16.3 (breakpoints, variables, memory, execution control, repeated sessions, cleanup) and real version answers",
+    "performance": "Tool Manager open: 0.49-0.51 s GUI block before vs 0.072-0.075 s constructor after; first check 9 tools 0.29-0.31 s (9 probes), cached 0.0003-0.0005 s (0 probes); delayed 1 s probe worst event-loop gap 0.011 s; 0.5 s timeout UNRESPONSIVE at 0.507 s; cancel 2-3 ms; probe processes gone",
+    "gui": "Help DOM verifier 404 checks, 0 failures; health model event-loop and no-emission-after-close tests passed",
+    "checks": "Strict docs, UI contracts, task queue check and git diff --check pass",
+    "hosted": "The December 9 working-tree run has no hosted counterpart. Hosted acceptance is recorded separately.",
+    "acceptance_review": "2026-12-10: 400 collected, 399 passed, 0 failed, 1 skipped (native Windows Job Objects), 119.45 s. Full command in the Phase 02C README. Includes real GNU Arm, Renode and QEMU workflows and post-fix probe and Tool Manager coverage."
+   },
+   "evidence_types": [
+    "unit_tests",
+    "mocked_integration",
+    "real_process",
+    "real_engine",
+    "gui_widget",
+    "performance",
+    "documentation"
+   ],
+   "evidence_files": [
+    ".forgem/development/evidence/phase02c/README.md",
+    ".forgem/development/evidence/phase02c/pytest-full.txt",
+    ".forgem/development/evidence/phase02c/pytest-full-intermediate-failed.txt",
+    ".forgem/development/evidence/phase02c/pytest-real.txt",
+    ".forgem/development/evidence/phase02c/performance.json",
+    ".forgem/development/evidence/phase02c/docs-build.txt",
+    ".forgem/development/evidence/phase02c/help-report.txt",
+    ".forgem/development/evidence/phase02c/checks.txt",
+    ".forgem/development/evidence/phase02c/cli-toolchain.txt",
+    ".forgem/development/evidence/phase02c/cli-engines.txt",
+    ".forgem/development/evidence/phase02c/pytest-post-record.txt",
+    ".forgem/development/evidence/phase02c/pytest-reviewed.txt",
+    ".forgem/development/evidence/phase02c/docs-acceptance.txt",
+    ".forgem/development/evidence/phase02c/help-acceptance.txt"
+   ],
+   "limitations": [
+    "The December 9 full run is historical. The December 10 acceptance review is documented separately in the Phase 02C README and focused execution logs. Hosted evidence is recorded against the pushed revision.",
+    "Version probes of OpenOCD and pyOCD read version answers only; no probe or physical target was used.",
+    "The Windows Job Object path of the probe runner and Windows executable naming are not natively verified.",
+    "Mocked health checks (scripted runners, Python fake tools) are kept apart from real-tool checks in the logs and README."
+   ]
+  },
   "ci-47234565722": {
    "date": "2026-12-03",
    "revision": "5e0e7be1adc550f83757c01a0c1350fb7aaf69da",
@@ -125,10 +201,10 @@
   }
  },
  "verifications": {
-  "FND-03": {"run": "ci-47068830505", "state": "CURRENT", "scope": "POSIX leader kept unreaped until group cleanup (Linux waitid WNOWAIT; macOS/BSD kqueue NOTE_EXIT; fail-closed without either; macOS EPERM from killpg for a group of zombies treated as nothing left to signal); whole-group SIGTERM/SIGKILL after leader exit, crash, cancel, ready timeout and start failure; repeated disposal; ports released; unrelated process preserved", "sources": ["forgem/engines/session.py", "forgem/engines/windows_job.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_engines.py"], "limitations": ["Native evidence for the ENG-01 session.py: macOS 3.10/3.12 passed the kqueue leader watch, killpg EPERM handling and every POSIX orphan-cleanup test; Ubuntu 3.10/3.12 passed them with real helper processes; Windows 3.10/3.12 passed the Job Object helper test (POSIX process-group tests skip there).", "Local Linux run phase02a on byte-identical sources also passed; 30 repeated real Renode/QEMU sessions left no orphan.", "An engine still outlives an abruptly killed ForgeM on Linux/macOS (open ENG-01 acceptance line, known-issues.md)."]},
+  "FND-03": {"run": "ci-47068830505", "state": "STALE", "scope": "POSIX leader kept unreaped until group cleanup (Linux waitid WNOWAIT; macOS/BSD kqueue NOTE_EXIT; fail-closed without either; macOS EPERM from killpg for a group of zombies treated as nothing left to signal); whole-group SIGTERM/SIGKILL after leader exit, crash, cancel, ready timeout and start failure; repeated disposal; ports released; unrelated process preserved", "sources": ["forgem/engines/session.py", "forgem/engines/windows_job.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_engines.py"], "limitations": ["Native evidence for the ENG-01 session.py: macOS 3.10/3.12 passed the kqueue leader watch, killpg EPERM handling and every POSIX orphan-cleanup test; Ubuntu 3.10/3.12 passed them with real helper processes; Windows 3.10/3.12 passed the Job Object helper test (POSIX process-group tests skip there).", "The guarded launcher changed in the Phase 02C review to support health probes. Native confirmation against the changed launcher is pending.", "An engine still outlives an abruptly killed ForgeM on Linux/macOS (open ENG-01 acceptance line, known-issues.md)."]},
   "FND-02": {"run": "ci-46933971980", "state": "CURRENT", "scope": "Lazy fcntl import, explicit non-Linux refusal, real Linux loopback isolation; native import and planning on Windows", "sources": ["forgem/engines/isolate.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_network_exposure.py", "tests/test_simulator.py"], "limitations": ["Native Windows 3.10/3.12 ran the isolation import, refusal and loopback-plan tests (the test that failed on fcntl in run 46865989513 now passes); Windows has no Linux namespaces and ForgeM refuses to pretend otherwise.", "Real Renode loopback/private-network tests need Renode and are skipped on hosted runners; they passed locally in phase01-fix3 against byte-identical sources and tests."]},
-  "USER-08": {"run": "ci-47234565722", "state": "CURRENT", "scope": "Full hosted matrix (Ubuntu, macOS, Windows x Python 3.10/3.12, offline docs) green on exact Phase 02B implementation commit 5e0e7be with every failing assertion kept enabled", "sources": [".github/workflows/ci.yml", "pyproject.toml", "forgem/engines/capabilities.py", "forgem/engines/contracts.py", "forgem/engines/providers.py", "forgem/engines/debugger.py", "forgem/engines/registry.py", "forgem/ui/debug_session.py", "forgem/ui/capabilities.py", "forgem/ui/main_window.py", "forgem/cli.py"], "tests": ["tests/test_simulator.py", "tests/test_foundation_safety.py", "tests/test_breakpoints.py", "tests/test_task_queue.py", "tests/test_debug_lifecycle.py", "tests/test_capability_contracts.py", "tests/test_capability_ui_cli.py", "tests/test_gdb_controller.py"], "limitations": ["Hosted runners skip real-engine and real-toolchain tests; local phase02b evidence is separate and all skips are listed in each log.", "Native Windows still skips the 29 POSIX-only DebugSession lifecycle tests; all 48 capability and 9 GDB tests passed natively on every matrix job.", "No new skips. This implementation run does not cover the later evidence-only commit that records it. ENG-01 remains IMPLEMENTING."]},
-  "FND-07": {"run": "phase02b", "state": "CURRENT", "scope": "Artifact record, Clean/Rebuild confinement, CLI/Makefile/GUI surfaces, worker-thread GUI clean", "sources": ["forgem/core/builder.py", "forgem/cli.py", "forgem/ui/main_window.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_build.py", "tests/test_clean_ui.py"], "limitations": ["Hostile concurrent same-user filesystem races are not defended (SEC-03).", "External output folders build but are never cleaned automatically; pre-Phase-01 outputs have no record and are reported, not deleted.", "Phase 02B changes capability consumers in cli.py and main_window.py; unchanged Clean/Rebuild paths passed the complete local regression. No new native platform claim."]},
+  "USER-08": {"run": "ci-47234565722", "state": "STALE", "scope": "Full hosted matrix (Ubuntu, macOS, Windows x Python 3.10/3.12, offline docs) green on exact Phase 02B implementation commit 5e0e7be with every failing assertion kept enabled", "sources": [".github/workflows/ci.yml", "pyproject.toml", "forgem/engines/capabilities.py", "forgem/engines/contracts.py", "forgem/engines/providers.py", "forgem/engines/debugger.py", "forgem/engines/registry.py", "forgem/ui/debug_session.py", "forgem/ui/capabilities.py", "forgem/ui/main_window.py", "forgem/cli.py"], "tests": ["tests/test_simulator.py", "tests/test_foundation_safety.py", "tests/test_breakpoints.py", "tests/test_task_queue.py", "tests/test_debug_lifecycle.py", "tests/test_capability_contracts.py", "tests/test_capability_ui_cli.py", "tests/test_gdb_controller.py"], "limitations": ["Hosted runners skip real-engine and real-toolchain tests; local phase02b evidence is separate and all skips are listed in each log.", "Native Windows still skips the 29 POSIX-only DebugSession lifecycle tests; all 48 capability and 9 GDB tests passed natively on every matrix job.", "No new skips. This implementation run does not cover the later evidence-only commit that records it. ENG-01 remains IMPLEMENTING.", "STALE since 2026-12-09: the uncommitted Phase 02C tree changes cli.py, capabilities.py, providers.py, debugger.py, debug_session.py and main_window.py. Run 47234565722 does not cover them; a matching-revision hosted run is needed after an authorized commit and push."]},
+  "FND-07": {"run": "phase02c", "state": "CURRENT", "scope": "Artifact record, Clean/Rebuild confinement, CLI/Makefile/GUI surfaces, worker-thread GUI clean", "sources": ["forgem/core/builder.py", "forgem/cli.py", "forgem/ui/main_window.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_build.py", "tests/test_clean_ui.py"], "limitations": ["Hostile concurrent same-user filesystem races are not defended (SEC-03).", "External output folders build but are never cleaned automatically; pre-Phase-01 outputs have no record and are reported, not deleted.", "Phase 02C changes tool-health reporting in cli.py and main_window.py; unchanged Clean/Rebuild paths passed the complete local regression. No new native platform claim."]},
   "FND-01": {"run": "phase01-fix3", "state": "CURRENT", "scope": "Pack identity validation, portable member paths, link/reparse refusal below the store, ownership record, staged transactional replacement with rollback, user-linked store root", "sources": ["forgem/packs/cmsis_pack.py", "forgem/core/paths.py"], "tests": ["tests/test_foundation_safety.py", "tests/test_devices_packs.py"], "limitations": ["Hostile concurrent same-user filesystem races are not defended (SEC-03).", "Windows drive/UNC/backslash forms are rejected by validation tests on Linux; the same pack identity, link and rollback tests also ran and passed on native Windows 3.10/3.12 in hosted run 46933971980."]},
   "USER-07": {"run": "audit-20261202", "state": "STALE", "scope": "README screenshot provenance retained; not recaptured in Phase 01", "sources": ["README.md"], "tests": ["tests/test_docs_site.py"], "limitations": ["Screenshot capture/manual inspection belongs to docs/screenshots/current/README.md, not the unit suite."]},
   "USER-01": {"run": "audit-20261202", "state": "STALE", "scope": "Markup and Help tests passed at audited commit", "sources": ["forgem/docs_site.py", "forgem/ui/help.py"], "tests": ["tests/test_docs_site.py", "tests/test_docs_controls.py"], "limitations": ["Historical widget/browser evidence; no new visual acceptance implied."]},
@@ -140,11 +216,11 @@
   "AUD-01": {"run": "audit-20261202", "state": "STALE", "scope": "Old audit retained as dated history; recovery audit supersedes its current-state claims", "sources": ["docs/architecture/REPOSITORY_AUDIT.md"], "tests": ["tests/test_architecture.py"], "limitations": ["Counts, checksum claim and fixture labels in old report are historical."]},
   "AUD-02": {"run": "audit-20261202", "state": "STALE", "scope": "Renode documentation inventory, not verification of every upstream capability", "sources": ["docs/capabilities/RENODE_CAPABILITY_MATRIX.md"], "tests": ["tests/test_real_simulation.py"], "limitations": ["Stale task references being repaired; only named real-engine tests establish operation."]},
   "AUD-03": {"run": "audit-20261202", "state": "STALE", "scope": "QEMU documented inventory and narrow QMP memory workflow", "sources": ["docs/capabilities/QEMU_CAPABILITY_MATRIX.md"], "tests": ["tests/test_real_simulation.py"], "limitations": ["No general QMP events/snapshots/plugins acceptance."]},
-  "TRK-01": {"run": "phase02b", "state": "CURRENT", "scope": "Registry validation: dependencies/cycles, statuses, acceptance, evidence paths, verification runs and source fingerprints, requirement/phase/capability mappings, generated roadmap", "sources": ["scripts/task_queue.py", "docs/capabilities/RENODE_CAPABILITY_MATRIX.md"], "tests": ["tests/test_task_queue.py"], "limitations": ["Fingerprints bind sources and tests, not the behaviour of untouched modules they depend on.", "Phase 02B adds a contract section to the existing matrix; pinned capability/task mappings remain unchanged. Queue tests pass locally; hosted verification remains separate."]},
+  "TRK-01": {"run": "phase02c", "state": "CURRENT", "scope": "Registry validation: dependencies/cycles, statuses, acceptance, evidence paths, verification runs and source fingerprints, requirement/phase/capability mappings, generated roadmap", "sources": ["scripts/task_queue.py", "docs/capabilities/RENODE_CAPABILITY_MATRIX.md"], "tests": ["tests/test_task_queue.py"], "limitations": ["Fingerprints bind sources and tests, not the behaviour of untouched modules they depend on.", "Phase 02C adds an installed-version note to the existing matrices; pinned capability/task mappings remain unchanged. Queue tests pass locally; hosted verification remains separate."]},
   "ARCH-01": {"run": "audit-20261202", "state": "STALE", "scope": "Import direction and ADR inventory", "sources": ["docs/decisions/0001-modular-monolith.md"], "tests": ["tests/test_architecture.py"], "limitations": ["Event model remains Proposed; this is not a complete platform SDK."]},
-  "ENG-02": {"run": "phase02b", "state": "CURRENT", "scope": "Renode/QEMU adapters and SimulationSession from CLI and IDE; existing firmware, debug, variable, typed memory/live transport, restart and cleanup workflows", "sources": ["forgem/engines/renode.py", "forgem/engines/qemu.py", "forgem/engines/session.py", "forgem/ui/debug_session.py"], "tests": ["tests/test_real_simulation.py", "tests/test_debug_lifecycle.py"], "limitations": ["Local Linux with Renode 1.17.1 and QEMU 9.2.4 only; no new hosted verification.", "Engine-specific features beyond GDB, Renode UART and the narrow Monitor/QMP memory paths remain in REN-*/QEMU-* tasks; no new QEMU vendor-UART claim."]},
-  "REN-07": {"run": "phase02b", "state": "CURRENT", "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms", "sources": ["forgem/engines/renode.py", "forgem/core/simulator.py", "forgem/ui/debug_session.py"], "tests": ["tests/test_real_simulation.py"], "limitations": ["Not all Renode CPUs, binaries or physical devices verified.", "Local Linux and Renode 1.17.1 only; no new native Windows/macOS engine acceptance."]},
-  "ENG-01": {"run": "phase02b", "state": "CURRENT", "scope": "Phase 02A lifecycle and Phase 02B independent typed capabilities only: validated service bindings, contextual availability, existing registry extended beyond firmware, GUI/CLI consumers and real Renode/QEMU regression; not complete ENG-01 acceptance", "sources": ["forgem/engines/contracts.py", "forgem/engines/capabilities.py", "forgem/engines/providers.py", "forgem/engines/debugger.py", "forgem/engines/registry.py", "forgem/ui/debug_session.py", "forgem/engines/session.py", "forgem/ui/main_window.py", "forgem/ui/capabilities.py", "forgem/cli.py"], "tests": ["tests/test_capability_contracts.py", "tests/test_capability_ui_cli.py", "tests/test_gdb_controller.py", "tests/test_debug_lifecycle.py", "tests/test_engines.py", "tests/test_ui.py", "tests/test_real_simulation.py"], "limitations": ["ENG-01 stays IMPLEMENTING: async health, version negotiation, external attach, non-blocking sampler stop, abrupt owner termination and portable Windows lifecycle fixtures remain open.", "Session artifacts belong to CORE-02, not ENG-01. Declarations and executable discovery do not establish installed-build features.", "Local real-engine evidence is Linux only. Hosted run 47234565722 on 5e0e7be passed seven jobs and the capability/GDB tests on all native matrix platforms. The 29 Windows lifecycle skips remain outstanding. No physical probe or optional simulation engine was used."]},
+  "ENG-02": {"run": "phase02c", "state": "CURRENT", "scope": "Renode/QEMU adapters and SimulationSession from CLI and IDE; existing firmware, debug, variable, typed memory/live transport, restart and cleanup workflows", "sources": ["forgem/engines/renode.py", "forgem/engines/qemu.py", "forgem/engines/session.py", "forgem/ui/debug_session.py"], "tests": ["tests/test_real_simulation.py", "tests/test_debug_lifecycle.py"], "limitations": ["Local Linux with Renode 1.17.1 and QEMU 9.2.4 only; no new hosted verification. Phase 02C adds QEMU board filtering by the installed binary's negotiated machine list.", "Engine-specific features beyond GDB, Renode UART and the narrow Monitor/QMP memory paths remain in REN-*/QEMU-* tasks; no new QEMU vendor-UART claim."]},
+  "REN-07": {"run": "phase02c", "state": "CURRENT", "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms", "sources": ["forgem/engines/renode.py", "forgem/core/simulator.py", "forgem/ui/debug_session.py"], "tests": ["tests/test_real_simulation.py"], "limitations": ["Not all Renode CPUs, binaries or physical devices verified.", "Local Linux and Renode 1.17.1 only; no new native Windows/macOS engine acceptance."]},
+  "ENG-01": {"run": "phase02c", "state": "CURRENT", "scope": "Phase 02A lifecycle, Phase 02B independent typed capabilities and Phase 02C asynchronous tool health with installed-version negotiation (shared discovery precedence, bounded cancellable probes, compatibility policy, cache with invalidation, environment facts in capability snapshots, GUI/CLI consumers) and real Renode/QEMU regression; not complete ENG-01 acceptance", "sources": ["forgem/engines/contracts.py", "forgem/engines/capabilities.py", "forgem/engines/providers.py", "forgem/engines/debugger.py", "forgem/engines/registry.py", "forgem/ui/debug_session.py", "forgem/engines/session.py", "forgem/ui/main_window.py", "forgem/ui/capabilities.py", "forgem/cli.py", "forgem/core/health.py", "forgem/core/probe.py", "forgem/core/versions.py", "forgem/core/toolchain.py", "forgem/core/tools.py", "forgem/engines/health_facts.py", "forgem/ui/health_model.py"], "tests": ["tests/test_capability_contracts.py", "tests/test_capability_ui_cli.py", "tests/test_gdb_controller.py", "tests/test_debug_lifecycle.py", "tests/test_engines.py", "tests/test_ui.py", "tests/test_real_simulation.py", "tests/test_health.py", "tests/test_probe.py", "tests/test_versions.py", "tests/test_discovery_precedence.py", "tests/test_health_integration.py"], "limitations": ["ENG-01 stays IMPLEMENTING: external GDB server attach, non-blocking live sampler stop, abrupt owner termination, portable Windows lifecycle fixtures and catalog checks for direct MI panel operations remain open.", "Session artifacts belong to CORE-02, not ENG-01. A version answer establishes installed-build facts only; declarations and version checks are not end-to-end verification.", "Compatibility marks only versions ForgeM's real tests ran (Linux x86-64) as tested; no minimum or maximum version is claimed. pyOCD and Renode --version behaviour is observed locally, not found in official documentation.", "Local real-engine evidence is Linux only; Phase 02C has no hosted run yet. The 29 Windows lifecycle skips remain outstanding and the probe's Windows Job Object path is not natively verified. No physical probe or optional simulation engine was used."]},
   "UX-02": {"run": "audit-20261202", "state": "STALE", "scope": "Start-page readiness/cards/shared-column widget contracts", "sources": ["forgem/ui/start_page.py"], "tests": ["tests/test_workflows.py"], "limitations": ["Narrow-window overflow remains; not all start-page geometry accepted."]},
   "SEC-01": {"run": "audit-20261202", "state": "STALE", "scope": "Known execution settings and workspace-trust gates", "sources": ["forgem/core/trust.py"], "tests": ["tests/test_trust.py"], "limitations": ["Not a sandbox; accepted script contents are not hashed; newly found deletion paths need separate fixes."]},
   "SEC-02": {"run": "audit-20261202", "state": "STALE", "scope": "Renode private-network isolation where Linux allows unprivileged namespaces", "sources": ["forgem/engines/isolate.py"], "tests": ["tests/test_network_exposure.py"], "limitations": ["Restricted hosts retain disclosed exposure fallback; no Linux namespace claim on Windows/macOS."]}
@@ -581,10 +657,18 @@
     "tests/test_capability_contracts.py (portable test-only firmware, physical, RTL, analog and waveform providers)",
     "tests/test_capability_ui_cli.py",
     ".forgem/development/evidence/phase02b/README.md",
-    ".forgem/development/evidence/ci-47234565722/README.md (seven hosted jobs passed on implementation 5e0e7be)"
+    ".forgem/development/evidence/ci-47234565722/README.md (seven hosted jobs passed on implementation 5e0e7be)",
+    "docs/decisions/0007-engine-health.md",
+    "forgem/core/health.py",
+    "forgem/core/probe.py",
+    "forgem/core/versions.py",
+    "forgem/engines/health_facts.py",
+    "forgem/ui/health_model.py",
+    "tests/test_health.py, tests/test_probe.py, tests/test_versions.py, tests/test_discovery_precedence.py, tests/test_health_integration.py",
+    ".forgem/development/evidence/phase02c/README.md (local Linux, uncommitted; no hosted run)"
    ],
-   "notes": "Phase 02A accepted (cf37235, local phase02a, hosted 47068830505: seven jobs). Phase 02B accepted on 2026-12-03 (ADR 0006): implementation 5e0e7be, hosted run 47234565722 passed all seven jobs. Independent typed services, contextual availability, generalized existing registry, shared GUI/CLI consumers. Acceptance review fixed reset refusal escaping a Qt slot; regression failed before the fix. Local full suite: 1144 collected, 1143 passed, 1 Windows-only skip, zero failures in 604.44 s; final focused run 122 passed. All 48 capability and nine GDB tests passed per native matrix job; all 29 Windows lifecycle tests still skip. Still open: asynchronous health/version negotiation, external attach, non-blocking sampler stop, abrupt owner-death supervision and portable Windows lifecycle fixtures. Session artifacts belong to CORE-02. Declarations are not verification evidence. ENG-01 stays IMPLEMENTING.",
-   "evidence_files": [".forgem/development/evidence/phase02b/README.md", ".forgem/development/evidence/phase02b/manifest.json", ".forgem/development/evidence/phase02b/pytest-full.txt", "docs/decisions/0006-granular-capabilities.md", ".forgem/development/evidence/ci-47234565722/README.md", ".forgem/development/evidence/ci-47234565722/manifest.json"]
+   "notes": "Phase 02A accepted (cf37235, local phase02a, hosted 47068830505: seven jobs). Phase 02B accepted on 2026-12-03 (ADR 0006). GitHub confirms run 47234565722 tested implementation 5e0e7be and run 47237531331 tested evidence commit eb72529. Their respective origin/main equivalents 1114373 and 139ef9d have identical trees and distinct commit IDs. Phase 02C (ADR 0007): asynchronous health checks and installed-version negotiation through shared discovery, bounded cancellable probes and capability environment facts. Local acceptance review covers asynchronous Tool Manager discovery, stale results and process ownership. Hosted acceptance is pending. Next: port the 29 Windows-skipped debugger lifecycle cases, before external GDB attach. Non-blocking live sampler stop, abrupt owner-death supervision, and catalog checks for direct MI panel operations remain open. Session artifacts belong to CORE-02. ENG-01 stays IMPLEMENTING.",
+   "evidence_files": [".forgem/development/evidence/phase02b/README.md", ".forgem/development/evidence/phase02b/manifest.json", ".forgem/development/evidence/phase02b/pytest-full.txt", "docs/decisions/0006-granular-capabilities.md", ".forgem/development/evidence/ci-47234565722/README.md", ".forgem/development/evidence/ci-47234565722/manifest.json", ".forgem/development/evidence/phase02c/README.md", ".forgem/development/evidence/phase02c/manifest.json", ".forgem/development/evidence/phase02c/pytest-full.txt", ".forgem/development/evidence/phase02c/performance.json", "docs/decisions/0007-engine-health.md"]
   },
   {
    "id": "ENG-02",
@@ -619,7 +703,7 @@
     "User guide page"
    ],
    "evidence": [],
-   "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking."
+   "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007)."
   },
   {
    "id": "REN-02",
@@ -835,7 +919,7 @@
     "tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded)",
     "2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1"
    ],
-   "notes": "Tool Manager and Simulator Manager exist (0.4.0). Both managed downloads are SHA-256 checked (QEMU published, Renode pinned). Remaining: package manifests, multiple versions, project pinning, repair."
+   "notes": "Tool Manager and Simulator Manager exist (0.4.0). Both managed downloads are SHA-256 checked (QEMU published, Renode pinned). Remaining: package manifests, multiple versions, project pinning, repair. Installed-version detection and health are shared with ENG-01 Phase 02C (forgem/core/health.py); no package-manager scope was added there."
   },
   {
    "id": "DEV-01",

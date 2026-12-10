@@ -48,6 +48,12 @@ class CapabilityContext:
     environment: Fact = UNKNOWN
     target_availability: Fact = UNKNOWN
     temporary_reason: str = ""
+    health: tuple = ()
+
+    def health_for(self, tool_id: str, path: str = ""):
+        """The supplied :class:`~forgem.core.health.ToolHealth` for ``tool_id`` (and ``path``, when given)."""
+        return next((item for item in self.health
+                     if item.tool_id == tool_id and (not path or not item.path or item.path == path)), None)
 
 
 @dataclass(frozen=True)

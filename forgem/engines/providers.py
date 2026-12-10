@@ -10,9 +10,31 @@ from forgem.engines.capabilities import (
     Availability, CapabilityBinding, CapabilityCatalog, CapabilityContext, CapabilityDescriptor, CapabilityUnavailable,
     Fact, SUPPORTED, UNKNOWN,
 )
+from forgem.engines.health_facts import environment_fact
 from forgem.engines.contracts import (
     CAPABILITY_LABELS, Capability, DebugEndpoint, FirmwarePlanner, LiveMemoryProvider, ResetCommand, TargetDiscovery,
 )
+
+
+def installed_health(tool_id: str, executable: str, context: CapabilityContext | None = None):
+    """Health supplied in ``context``, else the shared service's cached answer; never runs a probe."""
+    if not executable:
+        return None
+    supplied = context.health_for(tool_id, executable) if context is not None else None
+    if supplied is not None:
+        return supplied
+    from forgem.core.health import default_service
+    return default_service().lookup(tool_id, executable)
+
+
+def installed_version(tool_id: str, path: str, timeout: float = 30.0) -> str:
+    """The parsed version through the shared health service (cached; blocks the calling thread)."""
+    if not path:
+        return ""
+    from forgem.core.health import FEATURE_TIMEOUT, ToolRequest, default_service
+    ticket = default_service().request(ToolRequest(tool_id, path, timeout=timeout))
+    found = ticket.wait(timeout + FEATURE_TIMEOUT + 5)
+    return found.version_text if found is not None else ""
 
 
 class ServerCapabilities:
@@ -22,9 +44,8 @@ class ServerCapabilities:
         executable = self.executable(context.toolchain) if context.toolchain else ""
         found = bool(executable and (shutil.which(executable) or
                                     (os.path.isfile(executable) and os.access(executable, os.X_OK))))
-        environment = (Fact(Availability.SUPPORTED, "Executable found; installed-build features not negotiated.")
-                       if found else Fact(Availability.UNAVAILABLE,
-                                          f"Configure {self.display_name} in Settings or Tool Manager."))
+        health = installed_health(self.id, executable, context) if found else None
+        environment = environment_fact(health, self.display_name, found)
         if context.environment.state is not Availability.UNKNOWN:
             environment = context.environment
         target = context.target_availability

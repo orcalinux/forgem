@@ -1,14 +1,112 @@
 # Current engineering handoff
 
-Last updated: 3 December 2026, **Phase 02B — granular capability protocols**.
-Implementation commit `5e0e7be1adc550f83757c01a0c1350fb7aaf69da` is pushed to
-origin/main; **Phase 02B is accepted locally and on hosted CI**.
-**ENG-01 remains IMPLEMENTING**. Hosted run `47234565722` passed all seven jobs
-on that exact implementation commit. The subsequent evidence-only commit records
-this result and does not claim to have been tested by the earlier run.
-This record and the queue are the source of truth, not conversation memory.
+Last updated: 10 December 2026, **Phase 02C — asynchronous engine health and
+installed-version negotiation** (ENG-01). The acceptance review is on the working
+tree based on `139ef9d`. Hosted acceptance requires the seven jobs on the pushed
+implementation commit. **ENG-01 remains IMPLEMENTING**.
 
-## Current Phase 02B checkpoint
+## Current Phase 02C checkpoint
+
+- Design: ADR `docs/decisions/0007-engine-health.md`. One shared discovery path
+  (`core/toolchain.py`, `core/tools.py`) with this precedence: a path set in Settings (an
+  invalid one is reported, never replaced), then ForgeM-managed installs, then absolute
+  `PATH` folders (relative or empty entries are skipped). New modules:
+  - `core/probe.py`: bounded, cancellable argv-only probes; whole tree killed on timeout or
+    cancel; output capped at 64 KiB and control characters stripped.
+  - `core/versions.py`: tool-specific parsers; an ambiguous answer means unknown, never a guess.
+  - `core/health.py`: `HealthService` with bounded workers and deduplication. The cache is
+    keyed by tool, path, negotiation, missing companions and an environment hash. An entry
+    is reused only while the executable's identity (real path, mtime, size) is unchanged.
+    Soft TTL 300 s, maximum 3600 s, failures 15 s, 64 entries.
+  - `engines/health_facts.py`: environment facts in the Phase 02B capability snapshots.
+  - `ui/health_model.py`: queued Qt delivery and no emission after close.
+- Compatibility policy: "tested" only for releases ForgeM's real tests ran on Linux x86-64
+  (Arm GCC 14.2.1, binutils 2.44, GDB 16.3, QEMU 9.2.4, Renode 1.17.1). No minimum or
+  maximum version is claimed; other versions are "untested". Runtime negotiation:
+  - GDB: `-list-features` and the architectures it knows (ARM missing makes it incompatible).
+  - QEMU: `-machine help` filters boards.
+  - Unknown or stale health fails closed for engine selection.
+- Consumers:
+  - Tool Manager, Diagnostics and debug start: no GUI-thread probes. `DebugSession.start`
+    refuses an incompatible GDB.
+  - CLI: `forgem toolchain --check/--json/--redact` (exits 3 for missing and 4 for
+    incompatible or unresponsive required tools); `forgem engines`.
+- Defect fixed in scope: the Tool Manager showed GDB `16.3` as `14.2` (Arm toolchain release
+  number in the banner); regression test in `tests/test_health_integration.py`.
+- Layering: `core/probe.py` may import the ctypes-only `engines/windows_job.py`
+  (allowlisted in `tests/test_architecture.py`, explained in ADR 0007).
+- Measurements (`.forgem/development/evidence/phase02c/performance.json`, three runs):
+  - Tool Manager open: GUI-thread block 0.49–0.51 s before, constructor 0.072–0.075 s after;
+    all rows answer after about 0.63 s.
+  - First check: 9 tools in about 0.29–0.31 s with 9 probes; a cached repeat about
+    0.0003–0.0005 s with 0 probes.
+  - Probe delayed by 1 s: worst event-loop gap 0.011 s.
+  - 0.5 s timeout: UNRESPONSIVE at 0.507 s, process gone. Cancel: 2–3 ms, result
+    discarded, process gone.
+- December 9 full local run: `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rs -p no:cacheprovider`:
+  **1277 collected, 1276 passed, 0 failed, 1 skipped**, 590.22 s. The only skip is the native
+  Windows Job Object test (`tests/test_foundation_safety.py:523`). Log: `phase02c/pytest-full.txt`.
+- An earlier full run failed (1273 passed, 3 failed, 1 skipped: Help icon, module inventory and a
+  stale-hash gap). All three were fixed; the failed log is kept as
+  `phase02c/pytest-full-intermediate-failed.txt`.
+- Real-engine suites (Renode, QEMU, GCC/GDB): 69 passed, 0 skipped (`phase02c/pytest-real.txt`).
+  Local Linux only; no physical hardware and no native Windows/macOS execution.
+- Help DOM verifier: 404 checks, 0 failures. Strict docs build, UI contracts, queue check,
+  `next 02` and `git diff --check` all pass (`phase02c/checks.txt`, `docs-build.txt`).
+- December 10 acceptance review moved Tool Manager's initial filesystem discovery
+  into its worker, corrected its checking labels, and made queued health replies
+  generation-safe. Probe cleanup now handles helpers after POSIX leader exit and
+  assigns the Windows launcher to its Job Object before allowing it to start a tool.
+  The reviewed implementation collected **400 focused tests** on Linux.
+  **399 passed, zero failed, one skipped** (native Windows Job Objects).
+  The focused run includes real Arm GCC, GDB, Renode and QEMU workflows.
+  The original failed post-record log and the completed review runs are under
+  `.forgem/development/evidence/phase02c/`.
+- Registry (`.forgem/development/tasks.json`):
+  - New local run `phase02c` (working tree, manifest-bound).
+  - FND-07, TRK-01, ENG-02, REN-07 and the ENG-01 milestone verification are rebound to it
+    (CURRENT).
+  - USER-08 stays VERIFIED, but its hosted verification `ci-47234565722` is now **STALE**:
+    Phase 02C changes files it covers.
+  - PKG-01 and REN-01 notes point at the shared health service; no new task IDs.
+  - 82 tasks (22 VERIFIED, 2 IMPLEMENTED, 12 IMPLEMENTING, 46 DISCOVERED).
+- GitHub reports Phase 02B run `47234565722` on `5e0e7be` and evidence run
+  `47237531331` on `eb72529`. Git verifies that `1114373` and `139ef9d` have the
+  corresponding identical trees and different commit identities. Full hashes
+  and attribution are recorded in `.forgem/development/evidence/phase02c/README.md`.
+- Remaining ENG-01 work:
+  - external GDB server attach (ForgeM never stops or signals it);
+  - non-blocking live sampler stop;
+  - abrupt owner-death supervision;
+  - portable fixtures for the 29 Windows-skipped lifecycle tests;
+  - catalog checks for direct MI panel operations (`known-issues.md`).
+
+  Session artifacts belong to CORE-02. The original master directive is still absent;
+  `PRODUCT_VISION.md` remains authoritative.
+- Limitations: local Linux only. The probe's Windows Job Object path is not natively verified.
+  OpenOCD and pyOCD answered version queries only; no probe or board was used. `detect()`
+  stays synchronous filesystem work (under 6 ms). The managed simulators'
+  `installed_version` still reads synchronously (`known-issues.md`).
+- Files changed:
+  - Source: `forgem/cli.py`, `forgem/core/{health,probe,versions}.py` (new),
+    `forgem/core/{simulator,toolchain,tools}.py`,
+    `forgem/engines/{capabilities,debugger,providers,qemu,renode}.py`,
+    `forgem/engines/health_facts.py` (new), `forgem/docs_site.py`,
+    `forgem/ui/{app,debug_session,diagnostics,main_window,tool_manager}.py`,
+    `forgem/ui/health_model.py` (new).
+  - Tests: `tests/test_{health,health_integration,probe,versions,discovery_precedence}.py`
+    (new, 133 tests), `tests/test_architecture.py`, `tests/test_product_foundation.py`.
+  - Docs: ADR 0007 and decision index; `mkdocs.yml` (ADR 0007 nav hunk only); CLI, tools and
+    toolchains reference; both capability matrices; known issues; product capabilities;
+    release readiness; UI module registry; threat model (boundary 15); `docs/GUIDE.md`.
+  - Records: registry and generated roadmap, this handoff, `evidence/phase02c/`.
+- Unrelated changes preserved: the user's `/audit/` exclusion in `mkdocs.yml` and the
+  untracked `docs/audit/`.
+- Next: verify the authorized Phase 02C push on its exact revision. After hosted
+  acceptance, make the 29 DebugSession lifecycle cases portable and verify them
+  on native Windows. External GDB server attach follows that milestone.
+
+## Historical Phase 02B acceptance (granular capability protocols)
 
 - Hosted workflow: https://github.com/orcalinux/forgem/actions/runs/47234565722 .
   Ubuntu 3.10/3.12: **1098 passed, 46 skipped** each; macOS 3.10/3.12:
@@ -284,6 +382,7 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-After Phase 02B acceptance, **ENG-01** remains IMPLEMENTING; CORE-02 waits on it.
-The next recommended milestone is asynchronous health and installed-version
-negotiation under ENG-01, subject to a new directive. Do not start it automatically.
+Complete Phase 02C hosted acceptance, then make the 29 Windows-skipped debugger
+lifecycle tests portable and verify them on native runners. **ENG-01 remains
+IMPLEMENTING** and CORE-02 depends on it. External GDB attach follows the lifecycle
+fixture milestone.

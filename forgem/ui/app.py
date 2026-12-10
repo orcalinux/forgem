@@ -163,7 +163,10 @@ def run_gui(project: str | None = None, screenshot: str | None = None) -> int:
     start = startup_project(settings, project)
     if start:
         win.open_project(start)
-    return app.exec()
+    code = app.exec()
+    from forgem.core.health import default_service
+    default_service().shutdown(wait=True, timeout=2.0)
+    return code
 
 
 def startup_project(settings: Settings, project: str | None) -> str:

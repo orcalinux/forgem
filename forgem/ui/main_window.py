@@ -38,9 +38,11 @@ from forgem.core import builder, flasher
 from forgem.core.project import Project, ProjectError
 from forgem.core.settings import Settings
 from forgem.core.templates import create_project
+from forgem.core.health import COMPAT_TEXT, STATE_TEXT, HealthState
 from forgem.core.toolchain import Toolchain, detect
 from forgem.ui import message, themes, transient
 from forgem.ui.debug_session import DebugSession
+from forgem.ui.health_model import HealthModel
 from forgem.ui.debug_views import CallStackView, MemoryView, PeripheralView, RegistersView, RtosView, WatchView
 from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog
 from forgem.ui.editor import EditorTabs
@@ -116,7 +118,10 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: Settings | None = None) -> None:
         super().__init__()
         self.settings = settings or Settings.load()
-        self.tc: Toolchain = detect(self.settings)
+        self.health = HealthModel(self)
+        self.health.changed.connect(self._health_changed)
+        self.tc: Toolchain = Toolchain()
+        self._detect_tools()
         self.project: Project | None = None
         self.build_worker: BuildWorker | None = None
         self.check_worker: CheckWorker | None = None
@@ -889,21 +894,47 @@ class MainWindow(QMainWindow):
         sb.addPermanentWidget(self.st_cursor)
         self._update_tool_status()
 
+    def _detect_tools(self) -> None:
+        """Find the tools (filesystem only) and ask the health service about them without waiting."""
+        self.tc = detect(self.settings)
+        self.health.refresh_toolchain(self.tc)
+
+    def _health_changed(self, _tool_id: str) -> None:
+        if getattr(self, "st_tools", None) is not None:
+            self._update_tool_status()
+
+    def _tool_problem(self, tool_id: str) -> bool:
+        found = self.health.health(tool_id)
+        return found is not None and found.state in (HealthState.INCOMPATIBLE, HealthState.PROBE_FAILED,
+                                                     HealthState.UNRESPONSIVE)
+
     def _update_tool_status(self) -> None:
         t = themes.current()
 
-        def item(name: str, ok: bool) -> str:
-            mark = f"<span style='color:{t.success if ok else t.muted_text}'>●</span>"
+        def item(name: str, ok: bool, problem: bool = False) -> str:
+            colour = t.warning if problem else (t.success if ok else t.muted_text)
+            mark = f"<span style='color:{colour}'>●</span>"
             return f"{mark} <span style='color:{t.dim_text if ok else t.muted_text}'>{name}</span>"
 
         probe = "OpenOCD" if self.tc.openocd else ("pyOCD" if self.tc.pyocd else "Probe")
+        probe_id = "openocd" if self.tc.openocd else "pyocd"
         sim = "Simulator" if (self.tc.renode or self.tc.qemu) else ""
-        parts = [item("GCC", bool(self.tc.gcc)), item("GDB", bool(self.tc.gdb)),
-                 item(probe, bool(self.tc.openocd or self.tc.pyocd))]
+        parts = [item("GCC", bool(self.tc.gcc), self._tool_problem("arm-gcc")),
+                 item("GDB", bool(self.tc.gdb), self._tool_problem("gdb")),
+                 item(probe, bool(self.tc.openocd or self.tc.pyocd), self._tool_problem(probe_id))]
         if sim:
-            parts.append(item(sim, True))
+            engines = [tool_id for tool_id in ("renode", "qemu") if getattr(self.tc, tool_id)]
+            parts.append(item(sim, True, all(self._tool_problem(tool_id) for tool_id in engines)))
         self.st_tools.setText("&nbsp;&nbsp;".join(parts))
-        self.st_tools.setToolTip("\n".join(f"{n}: {p}" for n, p in self.tc.summary()))
+        lines = []
+        for name, path in self.tc.summary():
+            lines.append(f"{name}: {path}")
+        for tool_id, found in sorted(self.health.results.items()):
+            if found.path:
+                version = f" {found.version_text}" if found.version_text else ""
+                compat = f" · {COMPAT_TEXT[found.compat]}" if found.usable else ""
+                lines.append(f"{tool_id}{version}: {STATE_TEXT[found.state]}{compat}")
+        self.st_tools.setToolTip("\n".join(lines))
 
     def _update_evaluator(self) -> None:
         """While the target is halted, hovering a variable shows its value (asked from GDB)."""
@@ -1557,7 +1588,7 @@ class MainWindow(QMainWindow):
             if self.editors.unsaved():          # a file could not be saved: don't build stale sources
                 self.statusBar().showMessage("Build cancelled - a file could not be saved", 6000)
                 return
-        self.tc = detect(self.settings)
+        self._detect_tools()
         self._update_tool_status()
         self.docks["build"].show()
         self.docks["build"].raise_()
@@ -1637,7 +1668,7 @@ class MainWindow(QMainWindow):
             return
         if not self.ensure_trusted({"flash": "Downloading", "erase": "Erasing the chip"}.get(what, "Resetting")):
             return
-        self.tc = detect(self.settings)
+        self._detect_tools()
         t = self.project.target()
         try:
             if what == "flash":
@@ -1696,7 +1727,7 @@ class MainWindow(QMainWindow):
             return
         if not self.ensure_trusted("Debugging"):
             return
-        self.tc = detect(self.settings)
+        self._detect_tools()
         target = self.project.target()
         if getattr(self, "_force_simulator", False):
             import copy
@@ -1905,7 +1936,7 @@ class MainWindow(QMainWindow):
         self.settings.shortcuts = self.action_registry.apply_keymap(new.shortcuts)
         self.settings.validated()
         self.settings.save()
-        self.tc = detect(self.settings)
+        self._detect_tools()
         self._update_tool_status()
         s = self.settings
         self.editors.apply_settings(s.editor_font_family, s.editor_font_size, s.tab_width, s.editor_zoom)
@@ -2039,7 +2070,7 @@ class MainWindow(QMainWindow):
     show_toolchain = open_tool_manager
 
     def _simulators_installed(self) -> None:
-        self.tc = detect(self.settings)
+        self._detect_tools()
         self._update_tool_status()
         self.start_page.refresh(self.settings.recent_projects, self._tool_pills())
 
@@ -2075,7 +2106,7 @@ class MainWindow(QMainWindow):
         if self.settings.save_before_build:
             self.editors.save_all()
         self.save_project()
-        self.tc = detect(self.settings)
+        self._detect_tools()
         self.docks["output"].raise_()
         self.output.write(f"Checking {self.project.name}" + (" on the board" if on_board else "") + "…", "info")
         w = CheckWorker(self.project.path, self.tc, self.settings, on_board, self)
@@ -2135,6 +2166,7 @@ class MainWindow(QMainWindow):
             return
         self.intel.shutdown()
         self.live_hub.stop_all()
+        self.health.close()
         if self.build_worker:
             self.build_worker.token.cancel()
             self.build_worker.wait(3000)

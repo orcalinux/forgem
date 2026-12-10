@@ -596,10 +596,10 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
 
 
 def qemu_version(path: str) -> str:
-    import subprocess
-    try:
-        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=10).stdout
-    except (OSError, subprocess.SubprocessError):
+    from forgem.core.probe import run_probe
+    result = run_probe([path, "--version"], 10)
+    if not result.ran:
         return ""
+    out = result.output
     m = re.search(r"version\s+([\w.\-]+)", out)
     return m.group(1) if m else out.strip().splitlines()[0] if out.strip() else ""

@@ -42,6 +42,7 @@ geometry exception reviewed in `tests/fixtures/ui-contract-exceptions.json`.
 | `start_page.py` | Projects, system tools, recent project removal | Compliant; token spacing and shared theme | Keyboard-reachable cards and removal, full-path tips | Recent-project/file tests; no user recent entries modified by QA |
 | `transient.py`, `tips.py` | Dismissal, hover cards and contextual tooltips | Compliant; owner/generation lifecycle and token padding | Escape, context invalidation | Transient/production suites; no tooltip suppression workaround |
 | `showcase.py` | Developer-only real component gallery | Compliant with explicit specimen exceptions | Real widget keyboard behavior | Deliberately constrained widths test long-text behavior; never loaded in normal workspace |
+| `health_model.py` | Qt adapter over the shared tool-health service (`core/health.py`) for the Tool Manager, Diagnostics and debug start | Support; no widgets, results delivered through a queued signal under a lock, nothing emitted after `close()` | Tool Manager Detect Again; Tools guide Help | `test_health_integration.py` (event-loop gap, no emission after close, stale-path drop); Windows probe path not natively verified |
 | `app.py`, `debug_session.py` | Startup, backend transport and session lifecycle | Support; no independent component styling | CLI and debug actions | CLI, mock transport and real simulation tests |
 | `__init__.py` | Package marker | Support | — | No widgets |
 

@@ -235,6 +235,11 @@ class ToolStatus:
     state: ToolState = ToolState.NOT_DETECTED
     detail: str = ""               # one-line explanation (missing companion, run error…)
     companions: dict[str, str] = field(default_factory=dict)
+    #: How the executable was found (``configured``, ``path``, ``managed``…) and other installations seen.
+    source: str = ""
+    alternatives: tuple[str, ...] = ()
+    #: Health and compatibility from :mod:`forgem.core.health` (``None`` until the tool was run).
+    health: object = None
 
     @property
     def present(self) -> bool:
@@ -272,9 +277,14 @@ def ownership_of(path: str, explicit: str = "", system_prefixes: tuple[str, ...]
 
 
 def _default_runner(argv: list[str], timeout: float) -> tuple[int, str]:
-    out = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
-                         stdin=subprocess.DEVNULL)
-    return out.returncode, (out.stdout or "") + (out.stderr or "")
+    """Run ``argv`` through the bounded probe (no shell, capped output, process tree killed on timeout)."""
+    from forgem.core.probe import ProbeOutcome, run_probe
+    result = run_probe(argv, timeout)
+    if result.outcome is ProbeOutcome.NOT_STARTED:
+        raise OSError(result.error)
+    if result.outcome in (ProbeOutcome.TIMEOUT, ProbeOutcome.CANCELLED):
+        raise subprocess.TimeoutExpired(argv, timeout)
+    return (result.exit_code if result.exit_code is not None else 1), result.output
 
 
 def read_version(spec: ToolSpec, output: str) -> str:
@@ -292,23 +302,52 @@ def _version_key(text: str) -> tuple:
     return tuple(int(part) if part.isdigit() else 0 for part in re.split(r"[.\-]", text))
 
 
-def verify(status: ToolStatus, runner=None, timeout: float = 15.0) -> ToolStatus:
-    """Run the tool once.  It is *installed* only if it starts and prints a version."""
+def verify(status: ToolStatus, runner=None, timeout: float = 15.0, negotiate: bool | None = None,
+           missing: tuple[str, ...] = (), service=None, force: bool = False) -> ToolStatus:
+    """Run the tool once.  It is *installed* only if it starts and prints a version.
+
+    With no ``runner`` the check goes through the shared :class:`~forgem.core.health.HealthService`
+    (bounded, cached, feature-negotiated).  An injected ``runner(argv, timeout) -> (code, output)``
+    is used as given, without feature negotiation unless ``negotiate`` says otherwise."""
+    from forgem.core import health as hs
     spec = status.spec
-    runner = runner or _default_runner
-    try:
-        code, output = runner([status.path, *spec.version_args], timeout)
-    except (OSError, subprocess.SubprocessError) as exc:
+    request = hs.ToolRequest(spec.id, status.path, negotiate=(runner is None) if negotiate is None else negotiate,
+                             missing_companions=missing, version_args=spec.version_args, timeout=timeout)
+    if runner is None:
+        ticket = (service or hs.default_service()).request(request, force=force)
+        found = ticket.wait(hs.VERSION_TIMEOUT + hs.FEATURE_TIMEOUT + 15)
+        if found is None:
+            status.state = ToolState.REPAIR_REQUIRED
+            status.detail = f"{os.path.basename(status.path)}: the check was cancelled."
+            return status
+    else:
+        found = hs.inspect_tool(request, hs.adapt_runner(runner))
+    return apply_health(status, found)
+
+
+def apply_health(status: ToolStatus, found) -> ToolStatus:
+    """Classify ``status`` from one :class:`~forgem.core.health.ToolHealth` answer."""
+    from forgem.core import health as hs
+    spec = status.spec
+    status.health = found
+    status.version = found.version_text or read_version(spec, found.banner)
+    if found.state in (hs.HealthState.PROBE_FAILED, hs.HealthState.UNRESPONSIVE):
         status.state = ToolState.REPAIR_REQUIRED
-        status.detail = f"{os.path.basename(status.path)} is present but does not start: {exc}"
+        status.detail = found.reason
         return status
-    status.version = read_version(spec, output)
-    if code != 0 and not status.version:
-        status.state = ToolState.REPAIR_REQUIRED
-        first = output.strip().splitlines()[0] if output.strip() else f"exit status {code}"
-        status.detail = f"{os.path.basename(status.path)} exits with an error: {first}"
+    if found.state is hs.HealthState.INCOMPATIBLE:
+        status.state = ToolState.INCOMPATIBLE
+        status.detail = found.reason
         return status
     status.state = ToolState.INSTALLED
+    if found.compat is hs.Compat.MISSING_DEPENDENCY:
+        status.state = ToolState.MISSING_DEPENDENCY
+        status.detail = found.reason
+        return status
+    if found.state is hs.HealthState.LIMITED:
+        status.detail = found.reason
+    elif found.state is hs.HealthState.UNKNOWN or found.compat is hs.Compat.UNRECOGNIZED:
+        status.detail = "It runs, but its version text was not recognised."
     if status.ownership is Ownership.MANAGED:
         managed = next((m for m in spec.methods if m.kind == "managed"), None)
         have = _managed_version(spec, status.path)
@@ -319,8 +358,12 @@ def verify(status: ToolStatus, runner=None, timeout: float = 15.0) -> ToolStatus
 
 
 def discover(settings: Settings | None = None, runner=None, ids: list[str] | None = None,
-             toolchain=None) -> list[ToolStatus]:
-    """Find, run and classify every registered tool (or only ``ids``)."""
+             toolchain=None, negotiate: bool | None = None, service=None, force: bool = False,
+             probe: bool = True) -> list[ToolStatus]:
+    """Find, run and classify every registered tool (or only ``ids``).
+
+    With ``probe=False`` nothing is run: a found tool takes its cached health answer, or stays
+    ``DETECTING`` until a probing pass (off the GUI thread) answers it."""
     from forgem.core.toolchain import detect
     settings = settings or Settings.load()
     tc = toolchain or detect(settings)
@@ -332,15 +375,24 @@ def discover(settings: Settings | None = None, runner=None, ids: list[str] | Non
         explicit = getattr(settings, spec.setting, "") if spec.setting else ""
         status = ToolStatus(spec, path=path, ownership=ownership_of(path, explicit))
         status.companions = {name: getattr(tc, name, "") or "" for name in spec.companions}
+        found = getattr(tc, "resolutions", {}).get(spec.attr)
+        if found is not None:
+            status.source, status.alternatives = found.source, found.alternatives
         if not path:
             status.state = ToolState.NOT_DETECTED
-            status.detail = "Not found on PATH, in the configured folders or in ForgeM's tools folder."
+            status.detail = (found.problem if found is not None and found.problem else
+                             "Not found on PATH, in the configured folders or in ForgeM's tools folder.")
         else:
-            verify(status, runner)
-            missing = [name for name, found in status.companions.items() if not found]
-            if status.state is ToolState.INSTALLED and missing:
-                status.state = ToolState.MISSING_DEPENDENCY
-                status.detail = "Missing: " + ", ".join(tc.prefix + name for name in missing)
+            missing = tuple(tc.prefix + name for name, found_path in status.companions.items() if not found_path)
+            if probe:
+                verify(status, runner, negotiate=negotiate, missing=missing, service=service, force=force)
+            else:
+                from forgem.core import health as hs
+                cached = (service or hs.default_service()).lookup(spec.id, path)
+                if cached is not None and cached.state is not hs.HealthState.STALE:
+                    apply_health(status, cached)
+                else:
+                    status.state = ToolState.DETECTING
         result.append(status)
     return result
 

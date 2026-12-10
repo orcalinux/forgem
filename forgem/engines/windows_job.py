@@ -9,8 +9,9 @@ from ctypes import wintypes
 from pathlib import Path
 
 
-def guarded_command(command: list[str]) -> list[str]:
-    return [sys.executable, "-I", str(Path(__file__).resolve()), "--", *command]
+def guarded_command(command: list[str], *, startup_error: Path | None = None) -> list[str]:
+    options = [str(startup_error)] if startup_error is not None else []
+    return [sys.executable, "-I", str(Path(__file__).resolve()), *options, "--", *command]
 
 
 class Job:
@@ -71,7 +72,14 @@ def main() -> int:
 
     if sys.stdin.readline() != "start\n":
         return 125
-    child = subprocess.Popen(sys.argv[2:], stdin=subprocess.DEVNULL)
+    separator = sys.argv.index("--", 1)
+    try:
+        child = subprocess.Popen(sys.argv[separator + 1:], stdin=subprocess.DEVNULL)
+    except (OSError, ValueError) as exc:
+        if separator == 1:
+            raise
+        Path(sys.argv[1]).write_text(str(exc), encoding="utf-8")
+        return 125
     return child.wait()
 
 

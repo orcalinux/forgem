@@ -1,0 +1,14 @@
+$ .venv/bin/python scripts/check_ui_contracts.py
+UI contracts: no unreviewed patterns; module inventory is complete.
+exit=0
+$ .venv/bin/python scripts/task_queue.py check
+82 tasks valid; roadmap current
+exit=0
+$ .venv/bin/python scripts/task_queue.py next 02
+P1 DISCOVERED   CORE-02  Shared project/workspace and session-artifact services [waiting: ENG-01]
+P1 IMPLEMENTING ENG-01   Engine adapter framework (contracts, capabilities, registry, session state machine)
+P2 IMPLEMENTING CMD-01   Unified command registry shared by GUI, palette and CLI (doctor, tools, devices)
+P2 DISCOVERED   DEV-01   Device database and board packages with capability levels
+exit=0
+$ git diff --check
+exit=0
