@@ -1,6 +1,7 @@
 """Health inspection, compatibility policy, feature negotiation and the caching service."""
 
 import dataclasses
+import sys
 import threading
 import time
 
@@ -92,11 +93,16 @@ def test_no_path_is_missing_with_the_resolution_problem():
     assert inspect_tool(ToolRequest("gdb", "")).reason.startswith("Not found")
 
 
-def test_a_healthy_tool_reports_version_vendor_probe_and_timing(tmp_path):
+@pytest.mark.parametrize("tested_platforms,expected", [
+    ((sys.platform,), Compat.TESTED),
+    ((), Compat.UNKNOWN),
+])
+def test_a_healthy_tool_reports_version_vendor_probe_and_timing(tmp_path, tested_platforms, expected):
     path = tool(tmp_path)
     run = scripted({"--version": result(["x"], GDB_VERSION), "-nx": result(["x"], GDB_OK)})
-    found = inspect_tool(ToolRequest("gdb", path), run)
-    assert found.state is HealthState.AVAILABLE and found.compat is Compat.TESTED and found.usable
+    policy = dataclasses.replace(hs.DEFAULT_POLICY, tested_platforms=tested_platforms)
+    found = inspect_tool(ToolRequest("gdb", path), run, policy=policy)
+    assert found.state is HealthState.AVAILABLE and found.compat is expected and found.usable
     assert found.version_text == "16.3" and found.vendor == "Debian 16.3-1" and found.raw_version.startswith("GNU gdb")
     assert found.probe[-1] == "--version" and found.negotiated and "pending-breakpoints" in found.features
     assert found.identity.size > 0 and found.checked_at > 0

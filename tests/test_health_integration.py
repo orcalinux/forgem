@@ -468,17 +468,23 @@ def test_toolchain_check_exit_codes(case, code, service, tmp_path, monkeypatch, 
     assert cli.cmd_toolchain(args) == 0
 
 
-def test_toolchain_text_output_discloses_health_and_redacts_the_home_folder(service, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("tested_platforms,label", [
+    ((sys.platform,), "tested version"),
+    ((), "untested version"),
+])
+def test_toolchain_text_output_discloses_health_and_redacts_the_home_folder(
+        service, tmp_path, monkeypatch, capsys, tested_platforms, label):
     from forgem import cli
     from forgem.core import toolchain
-    service(Runner())
+    service(Runner(), policy=dataclasses.replace(hs.DEFAULT_POLICY, tested_platforms=tested_platforms))
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     tc = cli_toolchain(tmp_path)
     monkeypatch.setattr(toolchain, "detect", lambda: tc)
     assert cli.cmd_toolchain(SimpleNamespace(json=False, check=True, refresh=False, redact=True)) == 0
     text = capsys.readouterr().out
     assert "a version answer is not proof" in text
-    assert "Available 16.3; tested version; features negotiated" in text
+    assert f"Available 16.3; {label}; features negotiated" in text
     assert str(tmp_path) not in text and "~" in text
 
 

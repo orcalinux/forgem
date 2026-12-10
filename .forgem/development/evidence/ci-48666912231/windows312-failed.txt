@@ -1,0 +1,155 @@
+2026-12-10T23:06:55.3688794Z ================================== FAILURES ===================================
+2026-12-10T23:06:55.3689894Z _________ test_a_healthy_tool_reports_version_vendor_probe_and_timing _________
+2026-12-10T23:06:55.3690475Z 
+2026-12-10T23:06:55.3691330Z tmp_path = WindowsPath('<runner-temp>/pytest/pytest-0/test_a_healthy_tool_reports_ve0')
+2026-12-10T23:06:55.3692073Z 
+2026-12-10T23:06:55.3692372Z     def test_a_healthy_tool_reports_version_vendor_probe_and_timing(tmp_path):
+2026-12-10T23:06:55.3693461Z         path = tool(tmp_path)
+2026-12-10T23:06:55.3694596Z         run = scripted({"--version": result(["x"], GDB_VERSION), "-nx": result(["x"], GDB_OK)})
+2026-12-10T23:06:55.3695341Z         found = inspect_tool(ToolRequest("gdb", path), run)
+2026-12-10T23:06:55.3696116Z >       assert found.state is HealthState.AVAILABLE and found.compat is Compat.TESTED and found.usable
+2026-12-10T23:06:55.3697451Z E       AssertionError: assert (<HealthState.AVAILABLE: 'available'> is <HealthState.AVAILABLE: 'available'> and <Compat.UNKNOWN: 'unknown'> is <Compat.TESTED: 'tested'>)
+2026-12-10T23:06:55.3702279Z E        +  where <HealthState.AVAILABLE: 'available'> = ToolHealth(tool_id='gdb', state=<HealthState.AVAILABLE: 'available'>, path='C:\\Users\\runneradmin\\AppData\\Local\\Te...-runneradmin\\pytest-0\\test_a_healthy_tool_reports_ve0\\tool', mtime_ns=1796943332465514400, size=1), alternatives=()).state
+2026-12-10T23:06:55.3703817Z E        +  and   <HealthState.AVAILABLE: 'available'> = HealthState.AVAILABLE
+2026-12-10T23:06:55.3705168Z E        +  and   <Compat.UNKNOWN: 'unknown'> = ToolHealth(tool_id='gdb', state=<HealthState.AVAILABLE: 'available'>, path='C:\\Users\\runneradmin\\AppData\\Local\\Te...-runneradmin\\pytest-0\\test_a_healthy_tool_reports_ve0\\tool', mtime_ns=1796943332465514400, size=1), alternatives=()).compat
+2026-12-10T23:06:55.3706443Z E        +  and   <Compat.TESTED: 'tested'> = Compat.TESTED
+2026-12-10T23:06:55.3706695Z 
+2026-12-10T23:06:55.3706852Z tests\test_health.py:99: AssertionError
+2026-12-10T23:06:55.3707343Z ___ test_toolchain_text_output_discloses_health_and_redacts_the_home_folder ___
+2026-12-10T23:06:55.3707717Z 
+2026-12-10T23:06:55.3707936Z service = <function service.<locals>.make at 0x0000024383169DA0>
+2026-12-10T23:06:55.3708696Z tmp_path = WindowsPath('<runner-temp>/pytest/pytest-0/test_toolchain_text_output_dis0')
+2026-12-10T23:06:55.3709531Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000243FFBB7C80>
+2026-12-10T23:06:55.3710149Z capsys = <_pytest.capture.CaptureFixture object at 0x0000024383040560>
+2026-12-10T23:06:55.3710500Z 
+2026-12-10T23:06:55.3710915Z     def test_toolchain_text_output_discloses_health_and_redacts_the_home_folder(service, tmp_path, monkeypatch, capsys):
+2026-12-10T23:06:55.3711540Z         from forgem import cli
+2026-12-10T23:06:55.3711864Z         from forgem.core import toolchain
+2026-12-10T23:06:55.3712204Z         service(Runner())
+2026-12-10T23:06:55.3712543Z         monkeypatch.setenv("HOME", str(tmp_path))
+2026-12-10T23:06:55.3712903Z         tc = cli_toolchain(tmp_path)
+2026-12-10T23:06:55.3713287Z         monkeypatch.setattr(toolchain, "detect", lambda: tc)
+2026-12-10T23:06:55.3713908Z         assert cli.cmd_toolchain(SimpleNamespace(json=False, check=True, refresh=False, redact=True)) == 0
+2026-12-10T23:06:55.3714926Z         text = capsys.readouterr().out
+2026-12-10T23:06:55.3715308Z         assert "a version answer is not proof" in text
+2026-12-10T23:06:55.3715804Z >       assert "Available 16.3; tested version; features negotiated" in text
+2026-12-10T23:06:55.3717221Z E       assert 'Available 16.3; tested version; features negotiated' in "gcc      ~\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_toolchain_text_output_dis0\\arm-none-eabi-gcc...      Not found; features not negotiated (Not found on PATH, in the configured folders or in ForgeM's tools folder.)\n"
+2026-12-10T23:06:55.3718366Z 
+2026-12-10T23:06:55.3718550Z tests\test_health_integration.py:481: AssertionError
+2026-12-10T23:06:55.3719131Z =========================== short test summary info ===========================
+2026-12-10T23:06:55.3719833Z SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-10T23:06:55.3720443Z SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3720992Z SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3721757Z SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3722323Z SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3722874Z SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3723434Z SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3724033Z SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3724596Z SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3725637Z SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3726290Z SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3726882Z SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3727422Z SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3727945Z SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.3728473Z SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+2026-12-10T23:06:55.3729094Z SKIPPED [1] tests\test_debug_lifecycle.py:177: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3729801Z SKIPPED [1] tests\test_debug_lifecycle.py:197: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3730491Z SKIPPED [1] tests\test_debug_lifecycle.py:212: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3731206Z SKIPPED [1] tests\test_debug_lifecycle.py:226: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3731898Z SKIPPED [1] tests\test_debug_lifecycle.py:239: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3732589Z SKIPPED [1] tests\test_debug_lifecycle.py:250: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3733277Z SKIPPED [1] tests\test_debug_lifecycle.py:262: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3733993Z SKIPPED [1] tests\test_debug_lifecycle.py:270: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3735117Z SKIPPED [1] tests\test_debug_lifecycle.py:280: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3735830Z SKIPPED [1] tests\test_debug_lifecycle.py:289: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3736540Z SKIPPED [1] tests\test_debug_lifecycle.py:299: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3737227Z SKIPPED [1] tests\test_debug_lifecycle.py:308: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3737916Z SKIPPED [1] tests\test_debug_lifecycle.py:318: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3738597Z SKIPPED [1] tests\test_debug_lifecycle.py:328: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3739333Z SKIPPED [1] tests\test_debug_lifecycle.py:336: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3740030Z SKIPPED [1] tests\test_debug_lifecycle.py:345: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3740734Z SKIPPED [1] tests\test_debug_lifecycle.py:356: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3741460Z SKIPPED [1] tests\test_debug_lifecycle.py:377: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3742149Z SKIPPED [1] tests\test_debug_lifecycle.py:405: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3742846Z SKIPPED [1] tests\test_debug_lifecycle.py:428: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3743543Z SKIPPED [1] tests\test_debug_lifecycle.py:476: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3744253Z SKIPPED [1] tests\test_debug_lifecycle.py:499: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3745082Z SKIPPED [1] tests\test_debug_lifecycle.py:518: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3745772Z SKIPPED [1] tests\test_debug_lifecycle.py:543: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3746495Z SKIPPED [1] tests\test_debug_lifecycle.py:592: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3747186Z SKIPPED [3] tests\test_debug_lifecycle.py:612: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3747871Z SKIPPED [1] tests\test_debug_lifecycle.py:638: POSIX process groups and shell-wrapped fake tools
+2026-12-10T23:06:55.3748912Z SKIPPED [1] tests\test_debugger_variables.py:696: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-10T23:06:55.3749793Z SKIPPED [1] tests\test_disassembly.py:244: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-10T23:06:55.3750648Z SKIPPED [1] tests\test_discovery_precedence.py:63: Windows has no executable permission bit; every file passes os.access(X_OK)
+2026-12-10T23:06:55.3751449Z SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-10T23:06:55.3752121Z SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-10T23:06:55.3752747Z SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-10T23:06:55.3753388Z SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-10T23:06:55.3754029Z SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-10T23:06:55.3754979Z SKIPPED [1] tests\test_engines.py:221: process groups
+2026-12-10T23:06:55.3755422Z SKIPPED [1] tests\test_engines.py:250: process groups
+2026-12-10T23:06:55.3755832Z SKIPPED [1] tests\test_engines.py:261: process groups
+2026-12-10T23:06:55.3756229Z SKIPPED [1] tests\test_engines.py:274: process groups
+2026-12-10T23:06:55.3756659Z SKIPPED [1] tests\test_engines.py:284: process groups
+2026-12-10T23:06:55.3757064Z SKIPPED [1] tests\test_engines.py:296: process groups
+2026-12-10T23:06:55.3757462Z SKIPPED [1] tests\test_engines.py:334: process groups
+2026-12-10T23:06:55.4358465Z SKIPPED [1] tests\test_engines.py:350: process groups
+2026-12-10T23:06:55.4359496Z SKIPPED [1] tests\test_engines.py:359: process groups
+2026-12-10T23:06:55.4360177Z SKIPPED [1] tests\test_engines.py:370: process groups
+2026-12-10T23:06:55.4360733Z SKIPPED [1] tests\test_engines.py:378: process groups
+2026-12-10T23:06:55.4361382Z SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4362210Z SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4363086Z SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4363916Z SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+2026-12-10T23:06:55.4364894Z SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4366023Z SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4368311Z SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4369352Z SKIPPED [1] tests\test_foundation_safety.py:362: unreaped-leader ownership is POSIX
+2026-12-10T23:06:55.4370132Z SKIPPED [1] tests\test_foundation_safety.py:410: wait statuses are POSIX
+2026-12-10T23:06:55.4370824Z SKIPPED [1] tests\test_foundation_safety.py:437: process groups are POSIX
+2026-12-10T23:06:55.4371500Z SKIPPED [2] tests\test_foundation_safety.py:482: emulates macOS killpg from /proc
+2026-12-10T23:06:55.4372178Z SKIPPED [1] tests\test_foundation_safety.py:555: checks real POSIX process groups
+2026-12-10T23:06:55.4373044Z SKIPPED [1] tests\test_health_integration.py:508: arm-gcc is not installed here
+2026-12-10T23:06:55.4375145Z SKIPPED [1] tests\test_health_integration.py:508: gdb is not installed here
+2026-12-10T23:06:55.4375810Z SKIPPED [1] tests\test_health_integration.py:508: qemu is not installed here
+2026-12-10T23:06:55.4376448Z SKIPPED [1] tests\test_health_integration.py:508: renode is not installed here
+2026-12-10T23:06:55.4377108Z SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+2026-12-10T23:06:55.4377757Z SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+2026-12-10T23:06:55.4378372Z SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+2026-12-10T23:06:55.4379419Z SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+2026-12-10T23:06:55.4380025Z SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+2026-12-10T23:06:55.4380698Z SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+2026-12-10T23:06:55.4381393Z SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-10T23:06:55.4382035Z SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-10T23:06:55.4382651Z SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4383286Z SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4383887Z SKIPPED [1] tests\test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4384719Z SKIPPED [1] tests\test_real_simulation.py:336: no simulator, Arm GCC or GDB
+2026-12-10T23:06:55.4385819Z SKIPPED [1] tests\test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4386579Z SKIPPED [1] tests\test_real_simulation.py:358: no simulator, Arm GCC or GDB
+2026-12-10T23:06:55.4387135Z SKIPPED [1] tests\test_real_simulation.py:368: no simulator, Arm GCC or GDB
+2026-12-10T23:06:55.4387743Z SKIPPED [1] tests\test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4388370Z SKIPPED [1] tests\test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4388946Z SKIPPED [1] tests\test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+2026-12-10T23:06:55.4389520Z SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4390093Z SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4390703Z SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4391274Z SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4391834Z SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4392408Z SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4393173Z SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4393734Z SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4394302Z SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-10T23:06:55.4394916Z SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+2026-12-10T23:06:55.4395642Z SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+2026-12-10T23:06:55.4396314Z SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-10T23:06:55.4396935Z SKIPPED [1] tests\test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+2026-12-10T23:06:55.4397656Z SKIPPED [1] tests\test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+2026-12-10T23:06:55.4398337Z SKIPPED [1] tests\test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+2026-12-10T23:06:55.4398956Z SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4399746Z SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4400347Z SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4400926Z SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4401459Z SKIPPED [1] tests\test_ui.py:100: the fake tools are POSIX shell wrappers
+2026-12-10T23:06:55.4401983Z 2 failed, 1148 passed, 130 skipped in 774.48s (0:12:54)

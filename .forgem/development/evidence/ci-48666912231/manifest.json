@@ -1,0 +1,24 @@
+{
+ "revision": "ef0f002234edaab82894e8bf4997778c5f3f6b66",
+ "tree": "3f74d3fb78e6b342debb7ec7b8d3651dc2c8dbd4",
+ "files": {
+  ".github/workflows/ci.yml": "0e0c3aa43653d0e2aaa215934367f7e47f5baecf685b76d2e23407ab1cb69e77",
+  "forgem/core/health.py": "42903c6cb92a69b2184fd59e636a133c278181b44d921f5a651ccae957217ff4",
+  "forgem/core/probe.py": "0d2fc3dc213811136740cc17ce9b245d05cc465c9a7a58b6ba5921aa5fbfab3d",
+  "forgem/engines/windows_job.py": "50a0141f47e0d18db96047612c7c27120604ad53237bf8b832954e176b14e074",
+  "tests/test_foundation_safety.py": "c54f5391afb44eed3e31805d95fc0447f6c06d7722e9b39b0517a7398323cf68",
+  "tests/test_health.py": "88caab9d1b876fc9fe5e2aa28416ebbdff48507df8013882b40b16c8028d8a22",
+  "tests/test_health_integration.py": "fa6dd80312661779699d3aee8f32245394b342830dc7a09e7190c776434d6a2d",
+  "tests/test_probe.py": "28b653efe31cf30e545d7e0a8e7427bab67ed7d4b29283c44af9e4fb1791f583"
+ },
+ "artifact_sha256": {
+  "README.md": "b6c6e6502b87ef1dad3aa72a234ca54ca67a2699557ad984a8138c1078cae125",
+  "jobs.json": "2b5c4ee65e5b6c89dd63ee2c427a2378f0e53bd5aca533accafb87465ba9812d",
+  "macos310-failed.txt": "dd947d5fbfff9db034ad928655ea7707a5a55d47513043dfe9bf76ca4a653348",
+  "macos312-failed.txt": "709ed80a1845c4781d83ce1e3bafa1ca771abcab3019a8a49b216bc3cd85ad45",
+  "pytest-ci-correction.txt": "cb9e5325d990084c8fabe33276ad5c15e8f6fcdcfc2bb64c269806bff9b6d29f",
+  "pytest-reviewed-full.txt": "b6857947db6e20c5eff9cd773add539dd2691e0918ceb3ef5ebd2d8d98b89e7f",
+  "windows310-failed.txt": "412e630350f87c7d5297e0ead907093242d74a714929a4298cc084aafdd47f31",
+  "windows312-failed.txt": "53cf50323ce42d1a355ccceed1cdcf0b4c8d84bfe6cfec12438e83eb7ca32a8d"
+ }
+}

@@ -102,7 +102,14 @@ implementation commit. **ENG-01 remains IMPLEMENTING**.
   - Records: registry and generated roadmap, this handoff, `evidence/phase02c/`.
 - Unrelated changes preserved: the user's `/audit/` exclusion in `mkdocs.yml` and the
   untracked `docs/audit/`.
-- Next: verify the authorized Phase 02C push on its exact revision. After hosted
+- Hosted run `48666912231` tested `ef0f002` (tree `3f74d3f`). Ubuntu and offline
+  docs passed. macOS and Windows each exposed two fixture assertions that assumed
+  Linux compatibility labels. The correction tests both labels on every platform
+  and injects the home directory using each platform's convention. The original
+  failed excerpts are under `.forgem/development/evidence/ci-48666912231/`.
+  The exact original implementation tree passed 1,279 of 1,280 local tests with
+  one native-Windows-only skip. The local correction suite passed 94 tests.
+- Next: verify the Phase 02C correction push on its exact revision. After hosted
   acceptance, make the 29 DebugSession lifecycle cases portable and verify them
   on native Windows. External GDB server attach follows that milestone.
 
