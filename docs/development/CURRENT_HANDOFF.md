@@ -1,9 +1,8 @@
 # Current engineering handoff
 
-Last updated: 10 December 2026, **Phase 02C — asynchronous engine health and
-installed-version negotiation** (ENG-01). The acceptance review is on the working
-tree based on `139ef9d`. Hosted acceptance requires the seven jobs on the pushed
-implementation commit. **ENG-01 remains IMPLEMENTING**.
+Last updated: 10 December 2026. **Phase 02C is accepted** on `5441643`
+(tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
+The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 
 ## Current Phase 02C checkpoint
 
@@ -66,8 +65,7 @@ implementation commit. **ENG-01 remains IMPLEMENTING**.
   - New local run `phase02c` (working tree, manifest-bound).
   - FND-07, TRK-01, ENG-02, REN-07 and the ENG-01 milestone verification are rebound to it
     (CURRENT).
-  - USER-08 stays VERIFIED, but its hosted verification `ci-47234565722` is now **STALE**:
-    Phase 02C changes files it covers.
+  - USER-08 is VERIFIED with CURRENT evidence from `ci-48669715436`.
   - PKG-01 and REN-01 notes point at the shared health service; no new task IDs.
   - 82 tasks (22 VERIFIED, 2 IMPLEMENTED, 12 IMPLEMENTING, 46 DISCOVERED).
 - GitHub reports Phase 02B run `47234565722` on `5e0e7be` and evidence run
@@ -83,7 +81,8 @@ implementation commit. **ENG-01 remains IMPLEMENTING**.
 
   Session artifacts belong to CORE-02. The original master directive is still absent;
   `PRODUCT_VISION.md` remains authoritative.
-- Limitations: local Linux only. The probe's Windows Job Object path is not natively verified.
+- Limitations: real-engine verification is local Linux only. The probe's Job Object
+  path passed both native Windows jobs, which still skip 29 debugger lifecycle cases.
   OpenOCD and pyOCD answered version queries only; no probe or board was used. `detect()`
   stays synchronous filesystem work (under 6 ms). The managed simulators'
   `installed_version` still reads synchronously (`known-issues.md`).
@@ -109,9 +108,12 @@ implementation commit. **ENG-01 remains IMPLEMENTING**.
   failed excerpts are under `.forgem/development/evidence/ci-48666912231/`.
   The exact original implementation tree passed 1,279 of 1,280 local tests with
   one native-Windows-only skip. The local correction suite passed 94 tests.
-- Next: verify the Phase 02C correction push on its exact revision. After hosted
-  acceptance, make the 29 DebugSession lifecycle cases portable and verify them
-  on native Windows. External GDB server attach follows that milestone.
+- Correction run `48669715436`: Ubuntu 1,232 passed/50 skipped, macOS
+  1,226/56 and Windows 1,152/130 per Python 3.10 and 3.12, plus 12 passing
+  offline docs tests. Corrected staged tree locally: 1,281 passed, one Windows-only
+  skip. Logs and source hashes are under `.forgem/development/evidence/ci-48669715436/`.
+- Next: port the 29 DebugSession lifecycle cases and verify them on native Windows.
+  External GDB server attach follows that milestone.
 
 ## Historical Phase 02B acceptance (granular capability protocols)
 
@@ -389,7 +391,7 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-Complete Phase 02C hosted acceptance, then make the 29 Windows-skipped debugger
-lifecycle tests portable and verify them on native runners. **ENG-01 remains
+Make the 29 Windows-skipped debugger lifecycle tests portable and verify them
+on native runners. **ENG-01 remains
 IMPLEMENTING** and CORE-02 depends on it. External GDB attach follows the lifecycle
 fixture milestone.
