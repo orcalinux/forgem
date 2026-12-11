@@ -23,7 +23,7 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   evidence.
 - Next: external GDB attach, direct MI panel catalog checks and then the ENG-01
   acceptance review. Non-blocking sampler stop and abrupt owner-death
-  supervision are implemented and locally verified (see the checkpoint below).
+  supervision are hosted-accepted in run `48685056768` (see the checkpoint below).
   Session artifacts belong to CORE-02.
 - `PRODUCT_VISION.md` remains authoritative while the original master directive
   is unavailable. The user's local `/audit/` navigation exclusion and audit
@@ -51,10 +51,15 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   **1300 passed, 0 failed, 1 skipped** (native Windows Job Object case), with
   strict docs, UI contracts, Help verification and the registry check passing
   (`owner-death/final-full-run.txt`).
-- Hosted verification for both changes is pending the implementation commit.
-  FND-01/02/07 and USER-08 verification entries are STALE because the shared
-  `tests/test_foundation_safety.py` input changed; they are re-verified on the
-  next hosted run.
+- Both changes (`ef77adc`, `5fb9320`) arrived in one push. Hosted run
+  `48685056768` passed all seven jobs on `5fb9320`: Ubuntu 1,251 passed/50
+  skipped, macOS 1,244/57, Windows 1,199/102 per interpreter, docs 12 passed.
+  `test_owner_death.py` and `test_live_stop.py` ran on every native job; Windows
+  exercises the Job Object path. The one new macOS/Windows skip is the Linux
+  `/proc` emulation of macOS EPERM. FND-01/02/03/07, USER-08 and ENG-01
+  verifications are CURRENT on that run
+  (`.forgem/development/evidence/ci-48685056768/`); ENG-02 keeps its local
+  real-engine evidence.
 
 ## Current Phase 02C checkpoint
 
@@ -441,7 +446,8 @@ commit that touches a verified task's sources or tests makes that verification S
 - The IDE debug session now runs on the shared lifecycle without GUI-thread waits (Phase 02A:
   real engines on local Linux; lifecycle tests natively on hosted Ubuntu and macOS; not natively
   on Windows). Live sampler stop is non-blocking and an owner-death guardian supervises POSIX
-  engine groups (local Linux; hosted pending). No physical probe and no attach mode yet.
+  engine groups (hosted run `48685056768` on all three platforms; real engines local Linux
+  only). No physical probe and no attach mode yet.
 
 ## Next task
 

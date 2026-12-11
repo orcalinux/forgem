@@ -101,7 +101,7 @@ person. Nothing here was run against physical hardware.
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
-| CI (Ubuntu, macOS, Windows) | Verified for Phase 02C correction | GitHub Actions | Run `48669715436` passed all seven jobs on `5441643`. Ubuntu: 1,232 passed/50 skipped; macOS: 1,226/56; Windows: 1,152/130 per Python 3.10/3.12; real WebEngine and offline docs: 12 passed | Hosted runners lack the real engines/toolchain. Phase 02C still skipped 29 Windows debugger lifecycle tests. The local fixture port changes the USER-08 test fingerprint; matching hosted evidence is pending for that working tree. ENG-01 remains IMPLEMENTING. |
+| CI (Ubuntu, macOS, Windows) | Verified for `5fb9320` | GitHub Actions | Run `48685056768` passed all seven jobs on `5fb9320`. Ubuntu: 1,251 passed/50 skipped; macOS: 1,244/57; Windows: 1,199/102 per Python 3.10/3.12; real WebEngine and offline docs: 12 passed | Hosted runners lack the real engines/toolchain; all 29 debugger lifecycle cases and the owner-death test run natively on Windows. Later revisions need their own run. ENG-01 remains IMPLEMENTING. |
 
 ## Settings inventory
 
