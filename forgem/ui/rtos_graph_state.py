@@ -13,6 +13,7 @@ class GraphState:
     running: bool = False
     recorded: bool = False
     error: str = ""
+    closing: bool = False
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,10 @@ def derive(state: GraphState, unavailable: str = "") -> GraphControls:
     elif state.error and state.requested:
         status = "Acquisition failed"
         text = state.error + " · Recorded observations remain available. Start retries the connection."
+    elif state.closing and state.connected and state.available:
+        status = "Stopped · closing the side channel"
+        text = ("Acquisition has stopped; the live-memory connection is closing in the background. "
+                "Recorded observations are kept, and Start reconnects once it has closed.")
     elif not state.connected:
         status = "Recorded observations" if state.recorded else "Not connected"
         text = unavailable or "Start a debug session with a live-memory channel to sample FreeRTOS."

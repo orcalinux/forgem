@@ -337,6 +337,7 @@ def test_clear_and_export_enable_when_the_first_samples_arrive_during_acquisitio
     sampler = live.Sampler(lambda: None)
     trace = sampler.add(live.Signal("g_ticks", 0x20000000))
     sampler._thread = _AliveThread()
+    sampler._workers.add(sampler._thread)
     hub.session, hub.sampler, hub.channel = object(), sampler, ("renode", "")
     hub.session_state = "running"
     hub.users.add("analyzer")
@@ -351,6 +352,7 @@ def test_clear_and_export_enable_when_the_first_samples_arrive_during_acquisitio
     sampler.clear()
     analyzer._tick()
     assert not analyzer.export_btn.isEnabled() and not analyzer.clear_btn.isEnabled()
+    sampler._workers.discard(sampler._thread)
     sampler._thread = None
     analyzer.deleteLater()
 

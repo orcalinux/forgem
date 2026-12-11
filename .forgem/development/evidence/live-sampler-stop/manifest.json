@@ -1,0 +1,20 @@
+{
+ "revision": "a12e538836e69537c11e38fb6e56d6a24be1dbf0",
+ "identity": "Local working tree on revision. CRLF-normalized fingerprints bind the recorded test inputs and outputs.",
+ "files": {
+  "forgem/debug/live.py": "468faba7208cd97d3b9f431a04bbd128670dae0ca63f9d7fded468b56619b752",
+  "forgem/ui/analyzer.py": "778b1c3a3dec68228bee276fcac1c68fa84af738c078159adfeaefb4e5d7f092",
+  "forgem/ui/analyzer_state.py": "081d4f314188480dc402b00fd00661e085c97ec45eebeaff495b9348c4f649c8",
+  "forgem/ui/rtos_graph_state.py": "fa6592704b50d756ae2a0fd28a597e8e4b1e33653e01debb7177f56698b59beb",
+  "scripts/capture_ui.py": "d040ac067c6b1649769b2185940561677c6fd1d990ca3d32d2a0cecacf46c2d2",
+  "tests/test_live_stop.py": "c7e80b64a84455387a07f4952a19bc4861295e950ce3a821b2b5f7dbe4dda738",
+  "tests/test_ui_precision.py": "ecbe00f094cc05c8a6519209a7524293a034d6e2e75e44478933431349f59cac",
+  ".forgem/development/evidence/live-sampler-stop/before-head.txt": "85549515b7d61729f5925f219b2b516d6b55e8561121c353e9cca896b2221bc5",
+  ".forgem/development/evidence/live-sampler-stop/before-closing-guard.txt": "29c59e02dc49b6996a0e8e8b65582d3ca82e2e95ac77b3c32595ec746af92727",
+  ".forgem/development/evidence/live-sampler-stop/focused-run.txt": "64a2eb48c3eb40f9ba8c67537fa5fc8868fa3fee6b931ce6c343867241cbfb88",
+  ".forgem/development/evidence/live-sampler-stop/full-run.txt": "37bd822a602ff26fca7d1999b5bc1e9e15bc3e9b3fd557215ce46ce06246ef42",
+  ".forgem/development/evidence/live-sampler-stop/real-live.txt": "d7fc4cafd7fcdf70e36169d8050649f33f28a90ff3cd10dd133537e82e70e8b6",
+  ".forgem/development/evidence/live-sampler-stop/acquisition-states-dark.json": "479555512974826986d30bf37d716da52b2ae3cf9e635d51388e7ad0daea6f14",
+  ".forgem/development/evidence/live-sampler-stop/acquisition-states-light.json": "1b0d2579929d1edfa0b262352902549983fb90961f478129fb5953223b42a7f9"
+ }
+}

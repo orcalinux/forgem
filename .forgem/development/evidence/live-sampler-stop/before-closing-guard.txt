@@ -1,0 +1,45 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_closing_status_never_hides_that_the_debug_session_ended _________
+
+    def test_closing_status_never_hides_that_the_debug_session_ended():
+        from forgem.ui.analyzer_state import (CLOSING_STATUS, Acquisition, AnalyzerState, Link,
+                                              Target, derive)
+        ended = derive(AnalyzerState(link=Link.DISCONNECTED, acquisition=Acquisition.IDLE,
+                                     recorded=True, closing=True, signals=1, enabled_signals=1))
+>       assert ended.status == "Debug session ended · showing the last recording"
+E       AssertionError: assert 'Acquisition ... side channel' == 'Debug sessio...ast recording'
+E         
+E         - Debug session ended · showing the last recording
+E         + Acquisition stopped · closing the side channel
+
+tests/test_live_stop.py:370: AssertionError
+_ test_session_end_while_the_old_channel_is_closing_reports_the_ended_session __
+
+app = <PySide6.QtWidgets.QApplication(0x3bdc86e0) at 0x7fe3b9128d40>
+
+    def test_session_end_while_the_old_channel_is_closing_reports_the_ended_session(app):
+        from forgem.ui.analyzer import LogicAnalyzer
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        analyzer = LogicAnalyzer(hub)
+        analyzer.add_signal(live.Signal("g", 0x20000000))
+        sampler = hub.sampler
+        try:
+            hub.acquire("analyzer")
+            assert entered.wait(5)
+            assert _wait(lambda: len(sampler.snapshot("g")[0]) > 0)
+            hub.release("analyzer")
+            hub.set_session(None)
+            assert hub.closing
+            analyzer._update_state()
+>           assert analyzer._controls.status == "Debug session ended · showing the last recording"
+E           AssertionError: assert 'Acquisition ... side channel' == 'Debug sessio...ast recording'
+E             
+E             - Debug session ended · showing the last recording
+E             + Acquisition stopped · closing the side channel
+
+tests/test_live_stop.py:393: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_live_stop.py::test_closing_status_never_hides_that_the_debug_session_ended
+FAILED tests/test_live_stop.py::test_session_end_while_the_old_channel_is_closing_reports_the_ended_session
+2 failed, 14 deselected in 0.20s

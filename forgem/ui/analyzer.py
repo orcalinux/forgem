@@ -20,6 +20,7 @@ while sampling goes on.
 from __future__ import annotations
 
 import bisect
+import functools
 import math
 import os
 import json
@@ -93,9 +94,15 @@ def fmt_value(v: float, display_format: str = "decimal") -> str:
 
 # ===================================================================== hub
 class LiveHub(QObject):
-    """One live-memory sampler per debug session, shared by the analyzer views."""
+    """One live-memory sampler per debug session, shared by the analyzer views.
+
+    Nothing here waits for a sampler: stopping returns at once and the worker
+    closes its side channel in the background, then ``_workerFinished`` (queued
+    to this object's thread) re-derives the views.
+    """
 
     stateChanged = Signal()
+    _workerFinished = Signal()
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -111,6 +118,7 @@ class LiveHub(QObject):
         self._elf_mtime = 0.0
         self._elf_path = ""
         self.rate_hz = 200
+        self._workerFinished.connect(self.stateChanged, Qt.QueuedConnection)
 
     def set_context(self, project, target=None) -> None:
         self.project, self.target = project, target
@@ -127,17 +135,22 @@ class LiveHub(QObject):
         self.session, self.project, self.target = session, project, target
         self.session_state = getattr(session, "state", "") if session is not None else ""
         self.channel = session.live_channel() if session is not None else None
-        self.sampler = live.Sampler(self._open, self.rate_hz) if self.channel else None
+        self.sampler = live.Sampler(functools.partial(live.connect, *self.channel), self.rate_hz,
+                                    on_finished=self._worker_finished) if self.channel else None
         self.stateChanged.emit()
+
+    def _worker_finished(self) -> None:
+        """Called on a sampler thread once its connection is closed."""
+        try:
+            self._workerFinished.emit()
+        except RuntimeError:          # the hub was destroyed first (application exit)
+            pass
 
     def set_session_state(self, state: str) -> None:
         """Target execution state (running/stopped); independent of acquisition."""
         if state != self.session_state:
             self.session_state = state
             self.stateChanged.emit()
-
-    def _open(self):
-        return live.connect(*self.channel)
 
     @property
     def available(self) -> bool:
@@ -186,18 +199,23 @@ class LiveHub(QObject):
     def release(self, who: str) -> None:
         self.users.discard(who)
         if not self.users and self.sampler:
-            self.sampler.stop()
+            self.sampler.request_stop()
         self.stateChanged.emit()
 
     def stop_all(self) -> None:
         self.users.clear()
         if self.sampler:
-            self.sampler.stop()
+            self.sampler.request_stop()
         self.stateChanged.emit()
 
     @property
     def running(self) -> bool:
         return bool(self.sampler and self.sampler.running)
+
+    @property
+    def closing(self) -> bool:
+        """A stopped acquisition is still closing its side channel in the background."""
+        return any(sampler is not None and sampler.closing for sampler in (self.sampler, self.recorded))
 
 
 # ================================================================== scope
@@ -907,7 +925,7 @@ class LogicAnalyzer(QWidget):
         return AnalyzerState(link=link, target=from_session_state(hub.session_state), acquisition=acquisition,
                              view_paused=self.paused, enabled_signals=sum(s.enabled for s in self.signals),
                              signals=len(self.signals), recorded=bool(data and data.has_samples()),
-                             channel=hub.channel[0] if hub.channel else "", error=error)
+                             channel=hub.channel[0] if hub.channel else "", error=error, closing=hub.closing)
 
     def _apply_controls(self) -> AnalyzerControls:
         state = self.analyzer_state()
@@ -1117,7 +1135,7 @@ class RtosGraphs(QWidget):
         state = GraphState(connected=self.hub.session is not None, available=self.hub.available,
                            kernel=bool(elf and "pxCurrentTCB" in elf.symbols), target=self.hub.session_state,
                            requested="rtos" in self.hub.users, running=self.hub.running, recorded=recorded,
-                           error=self.hub.sampler.error if self.hub.sampler else "")
+                           error=self.hub.sampler.error if self.hub.sampler else "", closing=self.hub.closing)
         controls = derive(state, self.hub.why_unavailable())
         self.run_btn.setText(controls.label)
         self.run_btn.setIcon(icon(controls.glyph, themes.current().p.text_on_accent))

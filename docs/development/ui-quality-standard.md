@@ -242,6 +242,10 @@ Proof: `tests/test_ui_precision.py` (state), `test_debugger_variables::test_stal
   conservative C-expression guard, not a general C++ side-effect proof.
 - Cancel an RTOS reader between requests as well as ignoring its final stale
   callback. A transport error and absent kernel symbols are different states.
+- Stop never waits on the GUI thread for live sampling: `request_stop()` ends
+  the run at once, the worker closes the side channel in the background, and
+  the `closing` fact drives the status line while Start stays available.
+  Session end takes precedence over the transitional closing status.
 - Custom-painted explanations use measured wrapped text height. Never reserve an
   arbitrary two-line rectangle for text that can become four lines in a narrow dock.
 

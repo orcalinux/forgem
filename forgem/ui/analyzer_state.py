@@ -12,6 +12,11 @@ two booleans, which let *Pause* look active while nothing was connected:
 * **view** - is the waveform following the newest samples, or frozen
   (*Pause View*)?  Freezing the view never stops acquisition.
 
+``closing`` is a transitional fact, not an acquisition state: a stopped run
+may still be closing its side-channel connection in the background.  Stop
+never waits for it and Start stays available (the new run connects once the
+old connection has closed); only the status line says so.
+
 ``derive()`` turns one ``AnalyzerState`` into the complete set of control
 properties, so every button, label and empty state is computed from the same
 facts and no impossible combination can be shown.  It has no Qt dependency
@@ -54,6 +59,7 @@ class AnalyzerState:
     recorded: bool = False
     channel: str = ""
     error: str = ""
+    closing: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,6 +85,7 @@ STOP_TIP = "Stop acquisition. Recorded samples stay available to inspect and exp
 PAUSE_TIP = "Pause View: freeze the waveform to inspect it. Acquisition continues in the background"
 RESUME_TIP = "Resume View: follow the newest samples again"
 PAUSE_IDLE_TIP = "Pause View is available while acquisition is running"
+CLOSING_STATUS = "Acquisition stopped · closing the side channel"
 
 
 def from_session_state(state: str | None) -> Target:
@@ -122,6 +129,8 @@ def derive(state: AnalyzerState, why_unavailable: str = "") -> AnalyzerControls:
         status = f"Acquisition stopped: {state.error or 'the side channel closed'}"
     elif active:
         status = ""      # the analyzer writes the live sampling line every frame
+    elif state.closing and connected:
+        status = CLOSING_STATUS
     elif connected:
         halted = " · target halted: values will not change until it runs" if state.target is Target.HALTED else ""
         status = f"Ready · sampled memory via {state.channel} · host timing, not hardware trace{halted}"

@@ -1,0 +1,303 @@
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+__ test_request_stop_returns_while_a_read_is_blocked_and_records_nothing_late __
+
+    def test_request_stop_returns_while_a_read_is_blocked_and_records_nothing_late():
+        sampler, gate, entered, made = _blocked_sampler(free_reads=3)
+        try:
+            sampler.start()
+            assert entered.wait(5)
+            recorded = len(sampler.snapshot("g")[0])
+            samples = sampler.samples
+            began = time.monotonic()
+>           sampler.request_stop()
+            ^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Sampler' object has no attribute 'request_stop'
+
+tests/test_live_stop.py:81: AttributeError
+_ test_request_stop_during_connect_closes_the_late_connection_without_an_error _
+
+    def test_request_stop_during_connect_closes_the_late_connection_without_an_error():
+        gate, opened = threading.Event(), []
+        connecting = threading.Event()
+    
+        def slow_open():
+            connecting.set()
+            gate.wait(10)
+            opened.append(GatedMemory(threading.Event(), threading.Event(), free_reads=NEVER))
+            return opened[-1]
+    
+        sampler = live.Sampler(slow_open)
+        sampler.add(live.Signal("g", 0x20000000))
+        sampler.start()
+        assert connecting.wait(5)
+        began = time.monotonic()
+>       sampler.request_stop()
+        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Sampler' object has no attribute 'request_stop'
+
+tests/test_live_stop.py:109: AttributeError
+_ test_a_connection_failure_after_stop_is_not_reported_but_one_before_stop_is __
+
+    def test_a_connection_failure_after_stop_is_not_reported_but_one_before_stop_is():
+        gate = threading.Event()
+    
+        def refused():
+            gate.wait(10)
+            raise live.LiveError("connection refused")
+    
+        sampler = live.Sampler(refused)
+        sampler.start()
+>       sampler.request_stop()
+        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Sampler' object has no attribute 'request_stop'
+
+tests/test_live_stop.py:126: AttributeError
+_ test_restart_while_closing_waits_for_the_old_connection_and_only_the_new_run_records _
+
+    def test_restart_while_closing_waits_for_the_old_connection_and_only_the_new_run_records():
+        log = []
+        gates = [threading.Event(), threading.Event()]
+        entered = [threading.Event(), threading.Event()]
+        runs = []
+    
+        def open_memory():
+            index = len(runs)
+            runs.append(GatedMemory(gates[index], entered[index], value=10 + index,
+                                    free_reads=2 if index == 0 else NEVER, log=log, tag=str(index)))
+            return runs[-1]
+    
+        sampler = live.Sampler(open_memory, rate_hz=500)
+        sampler.add(live.Signal("g", 0x20000000))
+        try:
+            sampler.start()
+            assert entered[0].wait(5)
+>           sampler.request_stop()
+            ^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Sampler' object has no attribute 'request_stop'
+
+tests/test_live_stop.py:155: AttributeError
+____________ test_late_rtos_observation_is_not_committed_after_stop ____________
+
+    def test_late_rtos_observation_is_not_committed_after_stop():
+        gate, entered = threading.Event(), threading.Event()
+        memory = GatedMemory(gate, entered, value=0x2000, free_reads=NEVER)
+        rtos = live.RtosSampler(0x100, 0)
+        calls = []
+>       original = rtos.observe
+                   ^^^^^^^^^^^^
+E       AttributeError: 'RtosSampler' object has no attribute 'observe'
+
+tests/test_live_stop.py:180: AttributeError
+___________ test_blocking_stop_contract_is_kept_for_non_gui_callers ____________
+
+    def test_blocking_stop_contract_is_kept_for_non_gui_callers():
+        sampler, gate, entered, made = _blocked_sampler(free_reads=1)
+        sampler.start()
+        assert entered.wait(5)
+        threading.Timer(0.2, gate.set).start()
+        sampler.stop(wait=5)
+>       assert not sampler.running and not sampler.closing and made[0].closed_on is not None
+                                           ^^^^^^^^^^^^^^^
+E       AttributeError: 'Sampler' object has no attribute 'closing'
+
+tests/test_live_stop.py:211: AttributeError
+______ test_on_finished_runs_on_the_worker_after_the_transport_is_closed _______
+
+    def test_on_finished_runs_on_the_worker_after_the_transport_is_closed():
+        sampler, gate, entered, made = _blocked_sampler(free_reads=0)
+        seen = []
+        sampler.on_finished = lambda: seen.append((threading.current_thread(), made[0].closed_on))
+        sampler.start()
+        assert entered.wait(5)
+>       sampler.request_stop()
+        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Sampler' object has no attribute 'request_stop'
+
+tests/test_live_stop.py:220: AttributeError
+_ test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[release] _
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+how = 'release'
+
+    @pytest.mark.parametrize("how", ["release", "stop_all", "session_end"])
+    def test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes(app, how):
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        changes = []
+        hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+        sampler = hub.sampler
+        try:
+            hub.acquire("analyzer")
+            assert entered.wait(5)
+            began = time.monotonic()
+            if how == "release":
+                hub.release("analyzer")
+            elif how == "stop_all":
+                hub.stop_all()
+            else:
+                hub.set_session(None)
+                assert hub.recorded is sampler          # disconnecting keeps the waveform
+            returned = time.monotonic() - began
+>           assert returned < FAST_S, f"{how} blocked the GUI thread for {returned:.3f} s"
+E           AssertionError: release blocked the GUI thread for 2.001 s
+E           assert 2.0010769839991553 < 0.25
+
+tests/test_live_stop.py:290: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+_ test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[stop_all] _
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+how = 'stop_all'
+
+    @pytest.mark.parametrize("how", ["release", "stop_all", "session_end"])
+    def test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes(app, how):
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        changes = []
+        hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+        sampler = hub.sampler
+        try:
+            hub.acquire("analyzer")
+            assert entered.wait(5)
+            began = time.monotonic()
+            if how == "release":
+                hub.release("analyzer")
+            elif how == "stop_all":
+                hub.stop_all()
+            else:
+                hub.set_session(None)
+                assert hub.recorded is sampler          # disconnecting keeps the waveform
+            returned = time.monotonic() - began
+>           assert returned < FAST_S, f"{how} blocked the GUI thread for {returned:.3f} s"
+E           AssertionError: stop_all blocked the GUI thread for 2.001 s
+E           assert 2.000952579999648 < 0.25
+
+tests/test_live_stop.py:290: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+_ test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[session_end] _
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+how = 'session_end'
+
+    @pytest.mark.parametrize("how", ["release", "stop_all", "session_end"])
+    def test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes(app, how):
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        changes = []
+        hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+        sampler = hub.sampler
+        try:
+            hub.acquire("analyzer")
+            assert entered.wait(5)
+            began = time.monotonic()
+            if how == "release":
+                hub.release("analyzer")
+            elif how == "stop_all":
+                hub.stop_all()
+            else:
+                hub.set_session(None)
+                assert hub.recorded is sampler          # disconnecting keeps the waveform
+            returned = time.monotonic() - began
+>           assert returned < FAST_S, f"{how} blocked the GUI thread for {returned:.3f} s"
+E           AssertionError: session_end blocked the GUI thread for 2.001 s
+E           assert 2.000724490000721 < 0.25
+
+tests/test_live_stop.py:290: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+Traceback (most recent call last):
+  File "/tmp/forgem-head-sampler.DHHi/tests/test_live_stop.py", line 276, in <lambda>
+    hub.stateChanged.connect(lambda: changes.append((threading.current_thread(), hub.closing)))
+                                                                                 ^^^^^^^^^^^
+AttributeError: 'LiveHub' object has no attribute 'closing'
+_______ test_analyzer_shows_closing_then_ready_and_start_stays_available _______
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+
+    def test_analyzer_shows_closing_then_ready_and_start_stays_available(app):
+        from forgem.ui.analyzer import LogicAnalyzer
+>       from forgem.ui.analyzer_state import CLOSING_STATUS
+E       ImportError: cannot import name 'CLOSING_STATUS' from 'forgem.ui.analyzer_state' (/tmp/forgem-head-sampler.DHHi/forgem/ui/analyzer_state.py)
+
+tests/test_live_stop.py:308: ImportError
+______ test_late_worker_completion_after_the_hub_is_destroyed_is_harmless ______
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+
+    def test_late_worker_completion_after_the_hub_is_destroyed_is_harmless(app):
+        from PySide6.QtCore import QCoreApplication, QEvent
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        sampler = hub.sampler
+        hub.acquire("analyzer")
+        assert entered.wait(5)
+        hub.stop_all()
+        hub.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        gate.set()
+>       assert sampler.wait_closed(5) and made[0].closed_on is not None
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Sampler' object has no attribute 'wait_closed'
+
+tests/test_live_stop.py:341: AttributeError
+___ test_a_previous_sessions_late_read_cannot_touch_the_new_sessions_sampler ___
+
+app = <PySide6.QtWidgets.QApplication(0x234e7870) at 0x7f675af80240>
+
+    def test_a_previous_sessions_late_read_cannot_touch_the_new_sessions_sampler(app):
+        hub, gate, entered, made = _hub_with_gated_sampler(app)
+        old = hub.sampler
+        try:
+            hub.acquire("analyzer")
+            assert entered.wait(5)
+            before = len(old.snapshot("g")[0])
+            hub.set_session(_Session(("renode", 2)))
+            new = hub.sampler
+            assert new is not old and hub.recorded is None and not new.running
+            gate.set()
+>           assert old.wait_closed(5)
+                   ^^^^^^^^^^^^^^^
+E           AttributeError: 'Sampler' object has no attribute 'wait_closed'
+
+tests/test_live_stop.py:356: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_live_stop.py::test_request_stop_returns_while_a_read_is_blocked_and_records_nothing_late
+FAILED tests/test_live_stop.py::test_request_stop_during_connect_closes_the_late_connection_without_an_error
+FAILED tests/test_live_stop.py::test_a_connection_failure_after_stop_is_not_reported_but_one_before_stop_is
+FAILED tests/test_live_stop.py::test_restart_while_closing_waits_for_the_old_connection_and_only_the_new_run_records
+FAILED tests/test_live_stop.py::test_late_rtos_observation_is_not_committed_after_stop
+FAILED tests/test_live_stop.py::test_blocking_stop_contract_is_kept_for_non_gui_callers
+FAILED tests/test_live_stop.py::test_on_finished_runs_on_the_worker_after_the_transport_is_closed
+FAILED tests/test_live_stop.py::test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[release]
+FAILED tests/test_live_stop.py::test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[stop_all]
+FAILED tests/test_live_stop.py::test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[session_end]
+FAILED tests/test_live_stop.py::test_analyzer_shows_closing_then_ready_and_start_stays_available
+FAILED tests/test_live_stop.py::test_late_worker_completion_after_the_hub_is_destroyed_is_harmless
+FAILED tests/test_live_stop.py::test_a_previous_sessions_late_read_cannot_touch_the_new_sessions_sampler
+13 failed in 10.54s

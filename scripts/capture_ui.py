@@ -822,8 +822,15 @@ def main() -> int:
                             "export_enabled": analyzer.export_btn.isEnabled(),
                             "window": analyzer.window.currentText(),
                             "samples": len(sampler.snapshot("g_ticks")[0]) if sampler else 0,
+                            "closing": window.live_hub.closing,
+                            "status": analyzer._controls.status if analyzer._controls else "",
                         })
                         grab(label, window.frameGeometry())
+
+                    def click_stop():
+                        began = time.perf_counter()
+                        QTest.mouseClick(analyzer.run_btn, Qt.LeftButton)
+                        return round((time.perf_counter() - began) * 1000, 2)
 
                     assert analyzer.pause_btn.isEnabled() and analyzer.run_btn.text() == "Stop"
                     record_state("acquisition-active")
@@ -833,9 +840,23 @@ def main() -> int:
                     QTest.mouseClick(analyzer.pause_btn, Qt.LeftButton)
                     assert analyzer.pause_btn.text() == "Pause View"
                     record_state("acquisition-resumed-view")
-                    QTest.mouseClick(analyzer.run_btn, Qt.LeftButton)
+                    stop_ms = click_stop()
                     assert analyzer.run_btn.text() == "Start" and not analyzer.pause_btn.isEnabled()
                     record_state("acquisition-stopped")
+                    records[-1]["stop_click_ms"] = stop_ms
+                    # Start again at once: the new run connects after the old side channel has closed
+                    before = records[-1]["samples"]
+                    QTest.mouseClick(analyzer.run_btn, Qt.LeftButton)
+                    assert analyzer.run_btn.text() == "Stop"
+                    wait_for(lambda: len(window.live_hub.data.snapshot("g_ticks")[0]) > before + 20)
+                    record_state("acquisition-restarted")
+                    stop_ms = click_stop()
+                    assert analyzer.run_btn.text() == "Start"
+                    wait_for(lambda: not window.live_hub.running and not window.live_hub.closing)
+                    settle(200)
+                    analyzer._update_state()
+                    record_state("acquisition-stopped-again")
+                    records[-1]["stop_click_ms"] = stop_ms
                     window.session.stop()
                     wait_for(lambda: window.session is None)
                     assert not analyzer.run_btn.isEnabled() and not analyzer.pause_btn.isEnabled()

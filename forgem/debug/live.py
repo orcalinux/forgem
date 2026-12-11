@@ -369,20 +369,33 @@ class Sampler:
     ``rate_hz`` is the wanted sampling rate; the real one (shown in the UI)
     depends on the side channel.  ``open_memory`` is called on the sampler's
     thread (sockets stay on one thread).
+
+    Stopping never waits on the caller's thread: :meth:`request_stop` ends the
+    run at once (no sample is recorded after it returns) and the worker closes
+    the side channel in the background.  Each run owns its own stop token, so a
+    run that is still closing cannot record into, or stop, a newer run. A new
+    run waits on its worker for the side channel, because QEMU
+    serves one QMP client at a time.  :meth:`stop` keeps the blocking contract
+    for non-GUI callers.  ``on_finished`` is called on the worker thread after
+    its connection is closed.
     """
 
-    def __init__(self, open_memory, rate_hz: float = 200.0) -> None:
+    def __init__(self, open_memory, rate_hz: float = 200.0, on_finished=None) -> None:
         self.open_memory = open_memory
         self.rate_hz = rate_hz
+        self.on_finished = on_finished
         self.traces: list[Trace] = []
-        self.extra_reads: list = []         # callables(memory, t) run each round (RTOS sampler)
+        self.extra_reads: list = []         # run each round (RTOS sampler): observe/commit or callable(memory, t)
         self.error = ""
         self.backend = ""
         self.samples = 0
         self.started = 0.0
         self._lock = threading.Lock()
+        self._transport_lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._threads: list[threading.Thread] = []
+        self._workers: set[threading.Thread] = set()
         self._generation = 0
         self._active_seconds = 0.0
         self._active_since = 0.0
@@ -410,11 +423,22 @@ class Sampler:
             self.samples = 0
             self._generation += 1
             self._active_seconds = 0.0
-            self._active_since = time.monotonic() if self.running else 0.0
+            self._active_since = time.monotonic() if self._active_since else 0.0
 
     @property
     def running(self) -> bool:
-        return self._thread is not None and self._thread.is_alive()
+        """The current run is acquiring (or connecting) and no stop was requested."""
+        with self._lock:
+            return self._running()
+
+    def _running(self) -> bool:
+        return self._thread in self._workers and not self._stop.is_set()
+
+    @property
+    def closing(self) -> bool:
+        """A stopped run is still closing its side-channel connection in the background."""
+        with self._lock:
+            return len(self._workers) > int(self._running())
 
     def has_samples(self) -> bool:
         """True when any trace holds recorded samples (safe from the UI thread)."""
@@ -427,33 +451,82 @@ class Sampler:
         return self.samples / el if el > 0 else 0.0
 
     def start(self) -> None:
-        if self.running:
-            return
-        self._stop.clear()
-        self.error = ""
-        if not self.started:
-            self.started = time.monotonic()
-        self._thread = threading.Thread(target=self._run, name="forgem-live-sampler", daemon=True)
-        self._thread.start()
+        with self._lock:
+            if self._running():
+                return
+            stop = self._stop = threading.Event()
+            self.error = ""
+            if not self.started:
+                self.started = time.monotonic()
+            thread = threading.Thread(target=self._run, args=(stop,), name="forgem-live-sampler",
+                                      daemon=True)
+            self._thread = thread
+            self._threads = [entry for entry in self._threads if entry.is_alive()] + [thread]
+            self._workers.add(thread)
+            try:
+                thread.start()
+            except RuntimeError:
+                self._threads.remove(thread)
+                self._workers.remove(thread)
+                raise
+
+    def request_stop(self) -> None:
+        """End the current run without waiting: safe on the Qt GUI thread."""
+        with self._lock:
+            self._stop.set()
+            if self._active_since:
+                self._active_seconds += time.monotonic() - self._active_since
+                self._active_since = 0.0
 
     def stop(self, wait: float = 2.0) -> None:
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(wait)
-        if self._thread is not None and not self._thread.is_alive():
-            self._thread = None
+        """End the current run and wait up to ``wait`` seconds for every run to close (blocking)."""
+        self.request_stop()
+        self.wait_closed(wait)
+
+    def wait_closed(self, timeout: float) -> bool:
+        """Join every run's worker within ``timeout`` seconds in total; True when all have closed."""
+        deadline = time.monotonic() + max(0.0, timeout)
+        with self._lock:
+            threads = list(self._threads)
+        for thread in threads:
+            if thread is threading.current_thread():
+                continue
+            thread.join(max(0.0, deadline - time.monotonic()))
+        with self._lock:
+            self._threads = [thread for thread in self._threads if thread.is_alive()]
+            return not self._threads
 
     # ------------------------------------------------------------------ loop
-    def _run(self) -> None:
+    def _run(self, stop: threading.Event) -> None:
+        try:
+            with self._transport_lock:
+                if not stop.is_set():
+                    self._acquire(stop)
+        finally:
+            with self._lock:
+                self._workers.remove(threading.current_thread())
+            callback = self.on_finished
+            if callback is not None:
+                try:
+                    callback()
+                except Exception:  # noqa: BLE001 - a notification must not keep a worker alive
+                    pass
+
+    def _acquire(self, stop: threading.Event) -> None:
         try:
             mem = self.open_memory()
         except Exception as exc:  # noqa: BLE001 - shown in the UI
-            self.error = str(exc)
+            with self._lock:
+                if not stop.is_set():
+                    self.error = str(exc) or type(exc).__name__
             return
-        self.backend = mem.name
-        self._active_since = time.monotonic()
         try:
-            while not self._stop.is_set():
+            with self._lock:
+                if stop.is_set():
+                    return
+                self.backend = mem.name
+                self._active_since = time.monotonic()
+            while not stop.is_set():
                 t0 = time.monotonic()
                 with self._lock:
                     traces = [trace for trace in self.traces if trace.signal.enabled]
@@ -464,22 +537,42 @@ class Sampler:
                     raw = mem.read(tr.signal.address, tr.signal.size)
                     value = tr.signal.decode(raw)
                     with self._lock:
+                        if stop.is_set():
+                            return
                         if generation == self._generation and tr in self.traces:
                             tr.times.append(stamp)
                             tr.values.append(value)
                 for fn in extra:
-                    fn(mem, stamp)
-                self.samples += 1
+                    if stop.is_set():
+                        return
+                    if isinstance(fn, RtosSampler):
+                        observation = fn.observe(mem)
+                        with self._lock:
+                            if stop.is_set():
+                                return
+                            fn.commit(observation, stamp)
+                    else:
+                        fn(mem, stamp)
+                with self._lock:
+                    if stop.is_set():
+                        return
+                    self.samples += 1
                 left = 1.0 / max(1.0, self.rate_hz) - (time.monotonic() - t0)
                 if left > 0:
-                    self._stop.wait(left)
+                    stop.wait(left)
         except Exception as exc:  # noqa: BLE001 - the session ended or the target went away
-            if not self._stop.is_set():
-                self.error = str(exc) or type(exc).__name__
+            with self._lock:
+                if not stop.is_set():
+                    self.error = str(exc) or type(exc).__name__
         finally:
-            self._active_seconds += time.monotonic() - self._active_since
-            self._active_since = 0.0
-            mem.close()
+            with self._lock:
+                if stop is self._stop and self._active_since:
+                    self._active_seconds += time.monotonic() - self._active_since
+                    self._active_since = 0.0
+            try:
+                mem.close()
+            except Exception:  # noqa: BLE001 - closing a transport that already failed
+                pass
 
     def snapshot(self, label: str) -> tuple[list[float], list[float]]:
         with self._lock:
@@ -525,18 +618,30 @@ class RtosSampler:
         self._lock = threading.Lock()
 
     def __call__(self, mem: LiveMemory, t: float) -> None:
+        self.commit(self.observe(mem), t)
+
+    def observe(self, mem: LiveMemory) -> tuple[int, int, str | None]:
+        """Read the running task, the tick and a new task's name (blocking memory reads)."""
         tcb = mem.read_u32(self.current_tcb_addr)
         tick = mem.read_u32(self.tick_addr) if self.tick_addr else 0
-        if not tcb:                 # no task created yet / scheduler not started: nothing to count
-            return
+        name = None
         if tcb and tcb not in self.names:
             try:
                 raw = mem.read(tcb + self.name_offset, 16) if self.name_offset is not None else b""
-                name = raw.split(b"\0", 1)[0].decode("ascii", "replace")
-                self.names[tcb] = name if name.isprintable() and name else f"TCB@{tcb:#x}"
+                text = raw.split(b"\0", 1)[0].decode("ascii", "replace")
+                name = text if text.isprintable() and text else f"TCB@{tcb:#x}"
             except LiveError:
-                self.names[tcb] = f"TCB@{tcb:#x}"
+                name = f"TCB@{tcb:#x}"
+        return tcb, tick, name
+
+    def commit(self, observation: tuple[int, int, str | None], t: float) -> None:
+        """Record one observation (no memory access): the sampler calls it only while its run is current."""
+        tcb, tick, name = observation
+        if not tcb:                 # no task created yet / scheduler not started: nothing to count
+            return
         with self._lock:
+            if name is not None and tcb not in self.names:
+                self.names[tcb] = name
             if tcb != self._last:
                 self.timeline.append((t, tcb))
                 if self._last is not None:

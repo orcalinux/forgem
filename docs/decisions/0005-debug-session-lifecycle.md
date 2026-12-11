@@ -61,6 +61,16 @@ server ran outside any Job Object.
   so the window may delete the session at any time after that. An abandoned
   session emits no `ended`; the window drops it at once, and a cleanup failure
   after abandonment is written to stderr because no window is left to show it.
+* Live sampling (Logic Analyzer, RTOS live graphs) stops without waiting on the
+  Qt GUI thread. `Sampler.request_stop()` ends the current run at once; its
+  worker closes the side-channel connection in the background and reports the
+  result through the queued `LiveHub` signal. `Sampler.stop(wait)` keeps the
+  blocking contract only for non-GUI callers. Each run owns its stop token, so
+  a run that is still closing cannot record into, or stop, a newer run. A new
+  run waits on its own worker for the transport, because QEMU serves one QMP
+  client at a time. The analyzer and RTOS graph models expose a `closing` fact
+  while the background close is pending; Start stays available and the status
+  line says so. Session end still takes precedence over that transitional text.
 
 ## Consequences
 
@@ -97,3 +107,9 @@ server ran outside any Job Object.
   `cancel`/`require_ready` behaviour of `SimulationSession`.
 * `tests/test_real_simulation.py` and `tests/test_breakpoints_real.py` debug real
   firmware in Renode and QEMU through `DebugSession`.
+* `tests/test_live_stop.py` holds a side-channel close open and verifies the Qt
+  event loop keeps running, `closing` is reported on the GUI thread, Start
+  stays available, a cancelled restart cannot bypass the still-closing
+  transport, late workers cannot touch a newer session, and session end wins
+  over the transitional closing status. `scripts/capture_ui.py analyzer-states`
+  records the real Renode stop-click latency and the rapid-restart flow.
