@@ -31,6 +31,21 @@ class CapabilityDialog(QDialog):
                          for region in [device.flash, device.ram, *device.extra_ram]]
             rows.append(("Peripheral metadata", "SVD configured" if target.debug.svd_file else "Load a matching SVD"))
             context = CapabilityContext(toolchain=toolchain, project=project, target=target)
+            if target.debug.attach is True:
+                from forgem.engines.providers import ExternalServer, attach_plan
+                try:
+                    plan = attach_plan(target)
+                    rows.append(("Debug server", f"Attach to {plan.host}:{plan.gdb_port}; ForgeM never starts, "
+                                                 "stops or signals it"))
+                except ValueError as exc:
+                    rows.append(("Debug server", f"Attach refused: {exc}"))
+                catalog = ExternalServer(target.debug.probe).capability_catalog(context)
+                for capability in (Capability.GDB_SERVER, Capability.RESET, Capability.LIVE_MEMORY):
+                    status = catalog.status(capability)
+                    name = f"External GDB server / {status.descriptor.label}"
+                    rows.append((name, f"{'Available' if status.available else 'Unavailable'}: {status.reason}"))
+                    details[name] = [(label, f"{fact.state.value}: {fact.reason}") for label, fact in zip(
+                        ("Engine", "ForgeM adapter", "Environment", "Target", "Session"), status.facts)]
             for engine in default_registry().engines():
                 catalog = engine.capability_catalog(context)
                 for capability in (Capability.FIRMWARE_LOAD, Capability.GDB_SERVER, Capability.LIVE_MEMORY):

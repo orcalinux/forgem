@@ -81,9 +81,16 @@ server ran outside any Job Object.
   ForgeM's death: when its owner pipe closes it ends the group after a bounded
   grace, and a status pipe preserves the real engine exit code for the session
   state machine. Windows keeps the kill-on-close Job Object.
-* ForgeM only stops servers it started. There is no "attach to an external GDB
-  server" mode; such a server would never be signalled, because nothing ForgeM
-  owns contains it.
+* ForgeM only stops servers it started. In attach mode (`debug.attach`, Project
+  Options › Debug › GDB server) the session creates no `SimulationSession`: it
+  starts, stops or signals no server and reserves no port. GDB connects to a
+  loopback `gdb_host:gdb_port` (extended-remote for the OpenOCD and pyOCD
+  dialects, plain remote otherwise). Unless `attach_load` is set, it neither
+  resets the target nor loads the program. Stop sends `-target-disconnect`, then
+  `-gdb-exit`, and leaves the server running. Application close kills only GDB.
+  The `ExternalServer` provider offers reset only for a known dialect and reports
+  live memory as unsupported. "Debug in simulator" always clears `attach`,
+  because the simulator is started and owned by ForgeM.
 * Panels that compare `state` with `stopped` or `running` keep working. Code
   that waited for `stop()` to finish synchronously must now wait for `ended`.
 * The session lifecycle is not yet an asynchronous SDK interface for every
@@ -120,3 +127,12 @@ server ran outside any Job Object.
 * `tests/test_owner_death.py` kills a real ForgeM owner process and checks that
   the engine, its SIGTERM-ignoring helper and the guardian die, the loopback
   port is released and an unrelated bystander survives.
+* `tests/test_external_attach.py` runs a portable external GDB server started
+  by the test (not by ForgeM). It checks that attach, stop while running,
+  repeated sessions and application close leave that server running and
+  unsignalled. It also checks the following: a refused connection fails
+  cleanly; non-loopback hosts and invalid ports are refused before anything
+  starts; reset and load follow the dialect; and "Debug in simulator" never
+  attaches. Its real-engine case attaches GDB twice to a QEMU started outside
+  ForgeM, hits a breakpoint, reads a variable each time, and checks that QEMU
+  is still running afterwards.

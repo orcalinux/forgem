@@ -108,6 +108,13 @@ class DebugSettings:
     adapter_speed_khz: int = 0
     #: TCP port of the GDB server.
     gdb_port: int = 3333
+    #: Attach to a GDB server that is already listening on ``gdb_host:gdb_port`` instead of
+    #: starting one. ForgeM never starts, stops or signals that server (ADR 0005).
+    attach: bool = False
+    #: Host of the external GDB server; only loopback addresses are accepted.
+    gdb_host: str = "127.0.0.1"
+    #: After attaching, reset the target and load the program (otherwise symbols only).
+    attach_load: bool = False
     #: Extra command-line arguments for the probe tool.
     extra_args: list[str] = field(default_factory=list)
     #: CMSIS-SVD file for the peripheral view (project-relative or absolute).

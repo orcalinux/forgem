@@ -150,6 +150,10 @@ FIELDS = {
     "OpenOCD target:": "Chip script passed to OpenOCD with -f (e.g. target/stm32f1x.cfg).",
     "pyOCD target:": "pyOCD's name for the chip (pyocd list --targets).",
     "Adapter speed:": "Debug clock; lower it if the connection is unreliable.",
+    "GDB server:": "Start it with ForgeM, or attach GDB to a server you started yourself (OpenOCD, pyOCD, "
+                   "J-Link, a simulator). ForgeM never stops or signals a server it attached to.",
+    "Server host:": "Host of the running server. Only this computer is accepted; forward a remote server "
+                    "to a local port with an SSH tunnel.",
     "GDB port:": "TCP port of the GDB server.",
     "Extra arguments:": "Additional command-line arguments for the probe tool.",
     "SVD file:": "Register description used by the Peripherals panel.",

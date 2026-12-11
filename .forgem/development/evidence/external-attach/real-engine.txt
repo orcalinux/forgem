@@ -1,0 +1,4 @@
+$ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rfs -p no:cacheprovider tests/test_real_simulation.py tests/test_breakpoints_real.py
+................                                                         [100%]
+16 passed in 65.82s (0:01:05)
+exit 0

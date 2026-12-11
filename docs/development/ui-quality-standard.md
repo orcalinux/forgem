@@ -284,11 +284,18 @@ states are captured by `scripts/capture_ui.py ... analyzer-states --renode <path
   from most to least detailed. It shows the longest variant that fits and never
   cuts an example mid-word ("Add signal: g_cou…" at 150 %). The shortest variant is
   the field's minimum width, and the full list stays in the tooltip.
+- A form field that applies only in one mode is disabled while another mode is
+  selected, not hidden, so the form keeps its rows. Project Options › Debug
+  disables Server host and "Reset and load the program after attaching" while
+  the GDB server is started by ForgeM. Help text for a form row lives in
+  `tips.FIELDS`, so both the label and the field get the tooltip.
 
 Proof: `test_ui_precision.py` (memory bar at 300/400/700 px, peripheral bar, first
 samples enable Clear/Export), `test_debugger_variables.py` (section notes span the
 row, a read global survives frame changes, RTOS panel width and room for tasks),
-`test_ui_polish.py` (default split after a project opens).
+`test_ui_polish.py` (default split after a project opens),
+`test_external_attach.py` (attach fields follow the server mode),
+`test_code_intel.py` (every dialog field has help).
 
 ## 18. Window presentation and current-context inspection (added 2026-11-30)
 

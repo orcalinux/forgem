@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_debug_in_simulator_never_attaches ____________________
+
+app = <PySide6.QtWidgets.QApplication(0x149b6270) at 0x7f1e16c70bc0>
+rig = Project(name='attach', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', fi...target='Debug', path='/tmp/pytest-of-<user>/pytest-48/test_debug_in_simulator_never_0/attach/attach.forgem', notes=[])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1e1b7ca650>
+
+    def test_debug_in_simulator_never_attaches(app, rig, monkeypatch):
+        from forgem.ui import main_window
+    
+        started = []
+    
+        def record_start(self, _args):
+            started.append(self.target)
+            return False
+    
+        monkeypatch.setattr(main_window.DebugSession, "start", record_start)
+        monkeypatch.setattr(main_window.MainWindow, "ensure_trusted", lambda self, *a, **k: True)
+        configure(rig, 3333).save()
+        win = main_window.MainWindow(Settings())
+        try:
+            assert win.open_project(rig.path)
+            win._force_simulator = True
+            win._start_debug()
+            assert len(started) == 1
+>           assert (started[0].debug.probe, started[0].debug.attach) == ("simulator", False)
+E           AssertionError: assert ('simulator', True) == ('simulator', False)
+E             
+E             At index 1 diff: True != False
+E             Use -v to get more diff
+
+tests/test_external_attach.py:412: AssertionError
+1 failed, 27 deselected in 0.39s
+exit 1

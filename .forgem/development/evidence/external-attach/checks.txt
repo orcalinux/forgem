@@ -1,0 +1,18 @@
+$ scripts/build-docs.sh
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /tmp/forgem-attach-full.eGsQ/documentation-site
+INFO    -  Documentation built in 1.20 seconds
+exit 0
+$ .venv/bin/python scripts/check_ui_contracts.py
+UI contracts: no unreviewed patterns; module inventory is complete.
+exit 0
+$ xvfb-run -a .venv/bin/python scripts/verify_help.py --out <scratch>/help
+GLX: No DRI3 Extension.
+[1248138:7:1210/203148.366071:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/client/command_buffer_proxy_impl.cc:127] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+{"checks": 404, "failures": [], "lost_replies": 0, "renderer_terminations": []}
+exit 0
+$ python3 scripts/task_queue.py check
+82 tasks valid; roadmap current
+exit 0
+$ git diff --check
+exit 0

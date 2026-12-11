@@ -14,6 +14,14 @@ Start-up sequence (each step runs when the previous one answered):
 6. insert the editor's breakpoints;
 7. optionally run to ``main`` (temporary breakpoint + continue).
 
+Attach mode (``debug.attach``): steps 1-2 are skipped.  The target's
+``gdb_host:gdb_port`` must be a loopback endpoint (:func:`~forgem.engines.providers.attach_plan`);
+no :class:`~forgem.engines.session.SimulationSession` is created, so the server is
+never started, stopped or signalled and no port is reserved.  GDB connects
+(extended-remote for OpenOCD/pyOCD, plain remote otherwise) and, unless
+``debug.attach_load`` is set, neither resets the target nor loads the program.
+Stopping disconnects GDB and leaves the server running.
+
 Lifecycle (ADR 0005): :attr:`DebugSession.machine` holds the shared
 :class:`~forgem.engines.session.SessionState`.  :attr:`DebugSession.state` is the
 short name the panels use, derived from it:
@@ -58,7 +66,7 @@ from forgem.engines.capabilities import Availability, CapabilityContext, Capabil
 from forgem.engines.contracts import Capability, DebugEndpoint, LiveMemoryProvider, ResetCommand
 from forgem.engines.debugger import debugger_catalog
 from forgem.engines.health_facts import debugger_override
-from forgem.engines.providers import ProbeServer, installed_health, server_provider
+from forgem.engines.providers import ExternalServer, ProbeServer, attach_plan, installed_health, server_provider
 
 S = SessionState
 _STATE_NAMES = {
@@ -206,6 +214,17 @@ class DebugSession(QObject):
             self.machine.advance(S.DISPOSED, "incompatible GDB")
             return False
         self._initial_breakpoints = list(breakpoints)
+        if self.attached:
+            try:
+                plan = attach_plan(self.target)
+            except ValueError as exc:
+                self.message.emit(str(exc), "error")
+                self.machine.advance(S.DISPOSED, "invalid attach endpoint")
+                return False
+            self.machine.advance(S.CONFIGURING, "attaching to an external GDB server")
+            self._attach_target = plan
+            QTimer.singleShot(0, self, self._begin_attach)   # dropped by Qt if the session is deleted first
+            return True
         self.server = SimulationSession(self.target.debug.probe or "gdb-server", cwd=self.project.directory,
                                         on_line=lambda line: self._post("_serverLine", line))
         self.server.machine.subscribe(self._server_state_changed)
@@ -213,6 +232,24 @@ class DebugSession(QObject):
         self._worker = threading.Thread(target=self._start_worker, name="forgem-debug-start", daemon=True)
         self._worker.start()
         return True
+
+    @property
+    def attached(self) -> bool:
+        """The session uses a GDB server started outside ForgeM (``debug.attach``)."""
+        return self.target.debug.attach is True
+
+    def _begin_attach(self) -> None:
+        plan = self._attach_target
+        if self.machine.state is not S.CONFIGURING:
+            return                                 # stopped before the event loop ran this
+        self.server_plan = plan
+        self.machine.advance(S.READY, plan.board)
+        self.machine.advance(S.STARTING, "connecting to the external GDB server")
+        self.message.emit(f"Attaching to the GDB server at {plan.host}:{plan.gdb_port}. "
+                          "ForgeM did not start it and will leave it running.", "info")
+        self.channelsReady.emit()
+        self._server_up = True
+        self._start_gdb()
 
     def _make_plan(self):
         if self.simulated:
@@ -329,7 +366,10 @@ class DebugSession(QObject):
             target_availability=SUPPORTED if ready else Fact(Availability.UNKNOWN, "Waiting for the target connection."))
 
     def server_capabilities(self):
-        provider = server_provider(self.server_plan.backend if self.server_plan else self.target.debug.probe)
+        if self.attached:
+            provider = ExternalServer(self.target.debug.probe)
+        else:
+            provider = server_provider(self.server_plan.backend if self.server_plan else self.target.debug.probe)
         context = self.capability_context()
         if self.server_plan and self.lifecycle is S.STARTING:
             from dataclasses import replace
@@ -349,7 +389,7 @@ class DebugSession(QObject):
 
     @property
     def simulated(self) -> bool:
-        return self.target.debug.probe in flasher.SIMULATOR_PROBES
+        return not self.attached and self.target.debug.probe in flasher.SIMULATOR_PROBES
 
     def _start_gdb(self) -> None:
         try:
@@ -364,7 +404,8 @@ class DebugSession(QObject):
         self.gdb.setWorkingDirectory(self.project.directory)
         self.gdb.start(self.tc.gdb, args)
         self.ctl.setup()
-        self.ctl.connect_remote(host, port, self._connected, extended=not self.simulated)
+        extended = self.server_plan.extended if self.attached else not self.simulated
+        self.ctl.connect_remote(host, port, self._connected, extended=extended)
 
     def _connected(self, rec: MiRecord) -> None:
         if self.machine.state not in ACTIVE:
@@ -372,14 +413,38 @@ class DebugSession(QObject):
         if rec.is_error:
             self._fail(f"Could not connect to the GDB server: {rec.error_message}")
             return
+        if self.attached and not self.target.debug.attach_load:
+            self.message.emit("Attached to the external GDB server; the target was not reset or reloaded.", "ok")
+            self._attached_without_load()
+            return
         if self.simulated:
             # The simulator loaded the ELF itself and waits at the reset vector.
             self.message.emit("Connected to the simulator; program loaded.", "ok")
             self._loaded(MiRecord("result", "done"))
             return
         self.message.emit("Connected to target, loading program...", "info")
-        self.ctl.monitor("reset halt")
+        self._monitor_reset()
         self.ctl.load(self._loaded)
+
+    def _monitor_reset(self) -> None:
+        """``monitor reset halt`` where the server's dialect is known (always for a started probe server)."""
+        if not self.attached or self.server_plan.extended:
+            self.ctl.monitor("reset halt")
+
+    def _attached_without_load(self) -> None:
+        """Install breakpoints and report the halted frame; never resets, loads or runs to main."""
+        if self.breakpoint_manager is not None:
+            self.breakpoint_manager.install_startup(self._attach_halted)
+        else:
+            for path, line in self._initial_breakpoints:
+                self.insert_breakpoint(path, line)
+            self._attach_halted()
+
+    def _attach_halted(self) -> None:
+        if self.machine.state not in ACTIVE:
+            return
+        self.ctl.state = "stopped"
+        self.ctl.list_frames(self._emit_initial_stop)
 
     def _loaded(self, rec: MiRecord) -> None:
         if self.machine.state not in ACTIVE:
@@ -389,7 +454,7 @@ class DebugSession(QObject):
             return
         if not self.simulated:
             self.message.emit("Program loaded.", "ok")
-            self.ctl.monitor("reset halt")
+            self._monitor_reset()
         if self.breakpoint_manager is not None:
             self.breakpoint_manager.install_startup(self._breakpoints_ready)
         else:

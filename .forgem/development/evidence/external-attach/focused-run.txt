@@ -1,0 +1,7 @@
+$ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rfs -p no:cacheprovider tests/test_external_attach.py tests/test_debug_lifecycle.py tests/test_gdb_controller.py tests/test_capability_ui_cli.py tests/test_capability_contracts.py tests/test_ui.py tests/test_code_intel.py tests/test_live_stop.py tests/test_health.py tests/test_owner_death.py tests/test_engines.py
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+229 passed in 44.79s
+exit 0

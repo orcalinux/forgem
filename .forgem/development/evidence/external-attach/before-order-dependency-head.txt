@@ -1,0 +1,25 @@
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+_____ test_selection_target_changes_and_installed_build_limits_are_honest ______
+
+    def test_selection_target_changes_and_installed_build_limits_are_honest():
+        target = Target(debug=DebugSettings(sim_machine="netduino2"))
+        context = CapabilityContext(toolchain=Toolchain(qemu=sys.executable), target=target)
+        registry = default_registry()
+        qemu = registry.capability_catalog("qemu", context)
+        assert qemu.status(C.FIRMWARE_LOAD).target.available
+        assert not qemu.status(C.RESET).available
+        assert qemu.status(C.RESET).session.state is A.UNKNOWN
+>       assert "not negotiated" in qemu.status(C.RESET).environment.reason
+E       AssertionError: assert 'not negotiated' in 'QEMU: The version text was not recognised, so compatibility is unknown.'
+E        +  where 'QEMU: The version text was not recognised, so compatibility is unknown.' = Fact(state=<Availability.UNKNOWN: 'unknown'>, reason='QEMU: The version text was not recognised, so compatibility is unknown.').reason
+E        +    where Fact(state=<Availability.UNKNOWN: 'unknown'>, reason='QEMU: The version text was not recognised, so compatibility is unknown.') = CapabilityStatus(descriptor=CapabilityDescriptor(id='reset', label='Reset target', engine=Fact(state=<Availability.SUP...'), session=Fact(state=<Availability.UNKNOWN: 'unknown'>, reason='Start a session to establish runtime availability.')).environment
+E        +      where CapabilityStatus(descriptor=CapabilityDescriptor(id='reset', label='Reset target', engine=Fact(state=<Availability.SUP...'), session=Fact(state=<Availability.UNKNOWN: 'unknown'>, reason='Start a session to establish runtime availability.')) = status(<Capability.RESET: 'reset'>)
+E        +        where status = CapabilityCatalog(bindings=(CapabilityBinding(descriptor=CapabilityDescriptor(id='checksum-verified-install', label='D... 'supported'>, reason='Mapped platform; firmware layout is validated when planning.'), temporary_reason='', health=())).status
+E        +        and   <Capability.RESET: 'reset'> = C.RESET
+
+tests/test_capability_contracts.py:351: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_capability_contracts.py::test_selection_target_changes_and_installed_build_limits_are_honest
+1 failed, 6 passed in 0.59s
+exit 1

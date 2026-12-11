@@ -1,0 +1,4 @@
+$ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rfs -p no:cacheprovider tests/test_docs_site.py tests/test_render_stability.py tests/test_task_queue.py tests/test_docs_controls.py
+............................................                             [100%]
+44 passed in 93.13s (0:01:33)
+exit 0

@@ -170,6 +170,9 @@ class LiveHub(QObject):
     def why_unavailable(self) -> str:
         if self.session is None:
             return "Start debugging (on a board with OpenOCD, or in the simulator) to sample live."
+        if getattr(self.session, "attached", False) is True:
+            return ("Live sampling is not available while attached to an external GDB server; values update "
+                    "when the program halts.")
         return ("Live sampling needs OpenOCD or the simulator (pyOCD has no side channel); values update "
                 "when the program halts.")
 

@@ -319,6 +319,14 @@ class ProjectOptionsDialog(QDialog):
         self.port = QSpinBox()
         self.port.setRange(1024, 65535)
         self.port.setValue(d.gdb_port)
+        self.server_mode = QComboBox()
+        self.server_mode.addItem("Start it with ForgeM", False)
+        self.server_mode.addItem("Attach to a running server", True)
+        self.server_mode.setCurrentIndex(1 if d.attach is True else 0)
+        self.gdb_host = QLineEdit(d.gdb_host)
+        self.gdb_host.setPlaceholderText("127.0.0.1")
+        self.attach_load = QCheckBox("Reset and load the program after attaching")
+        self.attach_load.setChecked(d.attach_load)
         self.extra = QLineEdit(" ".join(d.extra_args))
         self.svd = QLineEdit(d.svd_file)
         self.run_main = QCheckBox("Run to main() when debugging starts")
@@ -335,13 +343,19 @@ class ProjectOptionsDialog(QDialog):
         f.addRow("OpenOCD target:", self.tcfg)
         f.addRow("pyOCD target:", self.pyocd_t)
         f.addRow("Adapter speed:", self.speed)
+        f.addRow("GDB server:", self.server_mode)
+        f.addRow("Server host:", self.gdb_host)
         f.addRow("GDB port:", self.port)
+        f.addRow("", self.attach_load)
         f.addRow("Extra tool args:", self.extra)
         f.addRow("SVD file:", _path_row(self.svd, "CMSIS-SVD file", filt="SVD (*.svd *.xml)", base=project.directory))
         f.addRow("", self.run_main)
         f.addRow("", self.erase)
         f.addRow("", self.verify)
         f.addRow("", self.reset)
+        self.server_mode.currentIndexChanged.connect(self._attach_mode_changed)
+        self.attach_load.toggled.connect(self._attach_mode_changed)
+        self._attach_mode_changed()
         tabs.addTab(dbg, "Debug / Flash")
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -368,6 +382,12 @@ class ProjectOptionsDialog(QDialog):
             self.pyocd_t.setText(d.pyocd_target)
         if d.svd_path and not self.svd.text():
             self.svd.setText(d.svd_path)
+
+    def _attach_mode_changed(self) -> None:
+        attach = self.server_mode.currentData() is True
+        self.gdb_host.setEnabled(attach)
+        self.attach_load.setEnabled(attach)
+        self.run_main.setEnabled(not attach or self.attach_load.isChecked())
 
     def apply(self) -> None:
         """Copy widget values back into the target."""
@@ -402,6 +422,9 @@ class ProjectOptionsDialog(QDialog):
         d.pyocd_target = self.pyocd_t.text().strip()
         d.adapter_speed_khz = self.speed.value()
         d.gdb_port = self.port.value()
+        d.attach = self.server_mode.currentData() is True
+        d.gdb_host = self.gdb_host.text().strip() or "127.0.0.1"
+        d.attach_load = self.attach_load.isChecked()
         d.extra_args = self.extra.text().split()
         d.svd_file = self._rel(self.svd.text().strip())
         d.run_to_main = self.run_main.isChecked()

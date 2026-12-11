@@ -4,6 +4,39 @@ Last updated: 10 December 2026. **Phase 02C is accepted** on `5441643`
 (tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
 The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 
+## External GDB attach checkpoint
+
+- Attach mode (`debug.attach`, `debug.gdb_host`, `debug.attach_load`; Project
+  Options › Debug / Flash › GDB server) connects GDB to a server that someone
+  else started. ForgeM creates no `SimulationSession` for it. It never starts,
+  stops or signals the server and reserves no port. Stop sends
+  `-target-disconnect`, then `-gdb-exit`.
+- Attach accepts only loopback hosts, because of GDB's File-I/O protocol and
+  because the address comes from the project file (threat model boundary 16).
+  Reset is offered only for the OpenOCD and pyOCD dialects. Live memory is
+  unsupported while attached.
+- Fixed in scope: "Debug in simulator" now clears `attach`. A regression test
+  fails at `74cd69f` and passes now.
+- Test-isolation fix: `tests/conftest.py` resets the process-wide
+  `HealthService` around every test. At `74cd69f`, a capability test failed
+  when `test_capability_ui_cli.py` ran first. Alphabetical order hid this in
+  the full suite. No assertion changed.
+- Local evidence: `.forgem/development/evidence/external-attach/`.
+  - Focused suites: 229 passed.
+  - A real QEMU started outside ForgeM was attached twice. It hit the
+    breakpoint and read `g_count` 1 and 2, and it was still running afterwards.
+  - Real Renode, QEMU and GDB workflows: 16 passed.
+  - Full suite on the commit tree: 1,329 collected, 1,321 passed, 0 failed,
+    8 skipped. Seven skips need the built offline site and passed 44/44 once it
+    was built; one is the native-Windows Job Object case.
+  - Screenshots of both modes in dark and light.
+- Registry:
+  - ENG-01, ENG-02 and REN-07 are CURRENT on the local `external-attach` run.
+  - FND-07 and USER-08 are STALE: their sources changed after hosted run
+    `48685056768`. They are rebound only after a hosted run on the
+    implementation commit.
+- Not verified: no OpenOCD, pyOCD or J-Link server and no physical probe.
+
 ## Debugger lifecycle fixture checkpoint
 
 - Fixture implementation `349fb47`. All 29 formerly Windows-skipped lifecycle cases
@@ -21,8 +54,8 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   in `.forgem/development/evidence/ci-48675407640/`. USER-08 is VERIFIED with
   CURRENT evidence for that scoped matrix. ENG-02 retains its local real-engine
   evidence.
-- Next: external GDB attach, direct MI panel catalog checks and then the ENG-01
-  acceptance review. Non-blocking sampler stop and abrupt owner-death
+- Next: direct MI panel catalog checks, then the ENG-01 acceptance review.
+  External GDB attach is described above. Non-blocking sampler stop and abrupt owner-death
   supervision are hosted-accepted in run `48685056768` (see the checkpoint below).
   Session artifacts belong to CORE-02.
 - `PRODUCT_VISION.md` remains authoritative while the original master directive
@@ -447,10 +480,11 @@ commit that touches a verified task's sources or tests makes that verification S
   real engines on local Linux; lifecycle tests natively on hosted Ubuntu and macOS; not natively
   on Windows). Live sampler stop is non-blocking and an owner-death guardian supervises POSIX
   engine groups (hosted run `48685056768` on all three platforms; real engines local Linux
-  only). No physical probe and no attach mode yet.
+  only). Attach to an external GDB server is verified locally with a portable
+  server and a real QEMU; no physical probe has been used.
 
 ## Next task
 
-Implement external GDB attach (never stopping or signalling the external server,
-ADR 0005), then route the direct MI panel operations through the typed capability
-catalog. **ENG-01 remains IMPLEMENTING** and CORE-02 depends on it.
+Route the direct MI panel operations (variables, memory, registers, frames) through
+the typed capability catalog (`known-issues.md`), then review ENG-01 against all
+eleven acceptance lines. **ENG-01 remains IMPLEMENTING** and CORE-02 depends on it.

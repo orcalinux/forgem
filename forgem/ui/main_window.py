@@ -1733,6 +1733,7 @@ class MainWindow(QMainWindow):
             import copy
             target = copy.deepcopy(target)           # this session only; the project keeps its probe
             target.debug.probe = "simulator"
+            target.debug.attach = False              # the simulator is started and owned by ForgeM
         self._force_simulator = False
         s = DebugSession(self.project, target, self.tc, self.settings, self)
         s.message.connect(self.output.write)

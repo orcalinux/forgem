@@ -57,6 +57,17 @@ def collect_widgets_between_tests():
     gc.collect()
 
 
+@pytest.fixture(autouse=True)
+def isolated_health_service():
+    """The process-wide health service caches probe answers by executable identity, so a
+    test that probed ``sys.executable`` as QEMU decided what a later test saw (the result
+    depended on test order). Every test starts without it; its checks are cancelled after."""
+    from forgem.core import health
+    health.reset_default_service()
+    yield
+    health.reset_default_service()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def private_temp_folder(tmp_path_factory):
     """Temporary folders the code under test creates (Renode work folders, check

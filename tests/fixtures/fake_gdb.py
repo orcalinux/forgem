@@ -11,10 +11,14 @@ Optional behaviour for lifecycle tests (environment variables):
   be killed); ``FAKE_GDB_ON_EXIT=delay:<seconds>`` exits only after that delay;
 * ``FAKE_GDB_CONTINUE=run``: ``-exec-continue`` leaves the target running until
   ``-exec-interrupt``.
+* ``FAKE_GDB_CONNECT=tcp``: ``-target-select`` really opens a TCP connection to
+  the given ``host:port`` (refused -> MI error) and ``-target-disconnect`` closes
+  it, so a test-owned server can observe what GDB did to it.
 """
 
 import os
 import re
+import socket
 import sys
 import time
 
@@ -34,6 +38,8 @@ out('~"GNU gdb (fake) 13.2\\n"')
 out("(gdb)")
 ON_EXIT = os.environ.get("FAKE_GDB_ON_EXIT", "")
 KEEP_RUNNING = os.environ.get("FAKE_GDB_CONTINUE", "") == "run"
+REAL_CONNECT = os.environ.get("FAKE_GDB_CONNECT", "") == "tcp"
+remote = None
 
 for raw in sys.stdin:
     raw = raw.strip()
@@ -52,8 +58,19 @@ for raw in sys.stdin:
             time.sleep(float(ON_EXIT[6:]))
         out(f"{tok}^exit")
         break
-    if cmd in ("-gdb-set", "-stack-select-frame", "-target-disconnect", "-data-write-memory-bytes"):
+    if cmd == "-target-disconnect" and remote is not None:
+        remote.close()
+        remote = None
         out(f"{tok}^done")
+    elif cmd in ("-gdb-set", "-stack-select-frame", "-target-disconnect", "-data-write-memory-bytes"):
+        out(f"{tok}^done")
+    elif cmd == "-target-select" and REAL_CONNECT:
+        host, _, port = args.split()[-1].rpartition(":")
+        try:
+            remote = socket.create_connection((host, int(port)), timeout=5)
+            out(f"{tok}^connected,{FRAME_MAIN}")
+        except OSError as exc:
+            out(f'{tok}^error,msg="{host}:{port}: {exc.strerror or exc}."')
     elif cmd == "-target-select":
         if args.split()[-1] in ("localhost:3333", "127.0.0.1:3333"):
             out(f"{tok}^connected,{FRAME_MAIN}")

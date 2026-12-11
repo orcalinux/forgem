@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
+import ipaddress
 import os
 import shutil
 
@@ -169,5 +170,107 @@ class ProbeServer(ServerCapabilities):
 def server_provider(engine_id: str):
     if engine_id in ("openocd", "pyocd"):
         return ProbeServer(engine_id)
+    if engine_id == ExternalServer.id:
+        return ExternalServer("")
     from forgem.engines.registry import default_registry
     return default_registry().get(engine_id)
+
+
+#: Server dialects whose ``monitor reset halt`` and extended-remote mode ForgeM knows.
+ATTACH_DIALECTS = ("openocd", "pyocd")
+
+
+@dataclass(frozen=True)
+class AttachPlan:
+    """A GDB server that is already running. ForgeM connects to it and owns nothing of it."""
+
+    host: str
+    gdb_port: int
+    #: the target's ``debug.probe``: decides the reset command and the remote mode
+    dialect: str
+    backend: str = "external"
+    board: str = "external GDB server"
+    description: str = "GDB server started outside ForgeM"
+    argv: tuple[str, ...] = ()
+    live: None = None
+
+    @property
+    def extended(self) -> bool:
+        return self.dialect in ATTACH_DIALECTS
+
+
+def _loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def attach_plan(target) -> AttachPlan:
+    """The validated external endpoint of ``target``; ValueError explains a refusal.
+
+    Only loopback hosts are accepted: a GDB server can read and write host files through
+    GDB's File-I/O protocol, and the address comes from the project file. A server on
+    another machine is reached through an SSH tunnel to a local port.
+    """
+    debug = target.debug
+    host = debug.gdb_host.strip() if isinstance(debug.gdb_host, str) else ""
+    port = debug.gdb_port
+    if not host:
+        raise ValueError("Set the host of the GDB server to attach to (for example 127.0.0.1).")
+    if not _loopback(host):
+        raise ValueError(f"ForgeM attaches only to a GDB server on this computer, not '{host}'. "
+                         "Forward the remote server to a local port (for example with an SSH tunnel).")
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 < port <= 65535:
+        raise ValueError(f"The GDB port must be a number from 1 to 65535, not {port!r}.")
+    return AttachPlan(host, port, debug.probe if isinstance(debug.probe, str) else "")
+
+
+class ExternalServer(ServerCapabilities):
+    """Capabilities of a GDB server ForgeM did not start; nothing here starts, stops or signals it."""
+
+    id = "external"
+    display_name = "External GDB server"
+
+    def __init__(self, dialect: str) -> None:
+        self.dialect = dialect
+
+    def executable(self, tc) -> str:
+        return ""
+
+    def capabilities(self) -> frozenset[Capability]:
+        if self.dialect in ATTACH_DIALECTS:
+            return frozenset({Capability.GDB_SERVER, Capability.RESET})
+        return frozenset({Capability.GDB_SERVER})
+
+    def target_availability(self, context: CapabilityContext) -> Fact:
+        return Fact(Availability.UNKNOWN, "Reachable only once GDB connects to the running server.")
+
+    def capability_catalog(self, context: CapabilityContext = CapabilityContext()) -> CapabilityCatalog:
+        if context.environment.state is Availability.UNKNOWN:
+            context = replace(context, environment=Fact(
+                Availability.SUPPORTED, "Uses a GDB server that is already running; ForgeM starts nothing."))
+        catalog = super().capability_catalog(context)
+        extra = [CapabilityBinding(CapabilityDescriptor(
+            Capability.LIVE_MEMORY, CAPABILITY_LABELS[Capability.LIVE_MEMORY], engine=UNKNOWN,
+            adapter=Fact(Availability.UNSUPPORTED, "An external server's live-memory side channel is not known "
+                                                   "to ForgeM; values update at each halt.")))]
+        if Capability.RESET not in self.capabilities():
+            extra.append(CapabilityBinding(CapabilityDescriptor(
+                Capability.RESET, CAPABILITY_LABELS[Capability.RESET], engine=UNKNOWN,
+                adapter=Fact(Availability.UNSUPPORTED, "The reset command of this server is not known; "
+                                                       "choose OpenOCD or pyOCD as the probe tool, or use the "
+                                                       "GDB console."))))
+        return CapabilityCatalog((*catalog.bindings, *extra), catalog.context)
+
+    def debug_endpoint(self, plan) -> tuple[str, int]:
+        if not isinstance(plan, AttachPlan) or not 0 < plan.gdb_port <= 65535:
+            raise ValueError("No external GDB endpoint was configured.")
+        return plan.host, plan.gdb_port
+
+    def reset_command(self) -> str:
+        if self.dialect not in ATTACH_DIALECTS:
+            raise CapabilityUnavailable("The reset command of this server is not known.")
+        return "reset halt"
