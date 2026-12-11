@@ -1,0 +1,51 @@
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+SKIPPED [1] tests/test_debugger_variables.py:696: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_disassembly.py:244: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+SKIPPED [2] tests/test_foundation_safety.py:482: emulates macOS killpg from /proc
+SKIPPED [1] tests/test_foundation_safety.py:532: emulates macOS killpg from /proc
+SKIPPED [1] tests/test_foundation_safety.py:558: requires native Windows Job Objects
+SKIPPED [1] tests/test_health_integration.py:514: arm-gcc is not installed here
+SKIPPED [1] tests/test_health_integration.py:514: gdb is not installed here
+SKIPPED [1] tests/test_health_integration.py:514: qemu is not installed here
+SKIPPED [1] tests/test_health_integration.py:514: renode is not installed here
+SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests/test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests/test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+1271 passed, 58 skipped in 558.35s (0:09:18)
+UI contracts: no unreviewed patterns; module inventory is complete.

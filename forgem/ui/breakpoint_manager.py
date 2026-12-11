@@ -1,15 +1,23 @@
-"""One owner for saved breakpoint intentions and their current GDB installations."""
+"""One owner for saved breakpoint intentions and their current GDB installations.
+
+Every request is checked against the session's debugger catalog when it is sent, like the
+panels' :class:`~forgem.engines.debugger.CheckedDebugger`; a refused request is never sent and its
+callback receives the refusal as an MI error.  Installing the saved breakpoints during startup is
+the session's own step after connection, before it publishes a halted target.
+"""
 
 from __future__ import annotations
 
 import os
 from dataclasses import replace
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from forgem.debug.breakpoints import (BreakpointSpec, Installation, deserialize, insert_command,
                                       serialize, update_commands)
 from forgem.debug.mi_parser import mi_quote
+from forgem.engines.contracts import Capability
+from forgem.engines.debugger import refusal_record
 
 
 class BreakpointManager(QObject):
@@ -22,6 +30,7 @@ class BreakpointManager(QObject):
         self.installed: dict[str, Installation] = {}
         self._applied: dict[str, BreakpointSpec] = {}
         self._controller = None
+        self._session = None
         self._generation = 0
         self._busy = False
         self._ready = False
@@ -156,6 +165,7 @@ class BreakpointManager(QObject):
         self.detach()
         self.specs.update(pending_temporary)
         self._controller = session.ctl
+        self._session = session
         generation = self._generation
         session.breakpoint_manager = self
         session.stateChanged.connect(lambda state: self.execution_state(state) if generation == self._generation else None)
@@ -171,6 +181,7 @@ class BreakpointManager(QObject):
     def detach(self) -> None:
         self._generation += 1
         self._controller = None
+        self._session = None
         self._ready = self._halted = self._busy = False
         self._startup_done = None
         self._applied.clear()
@@ -189,11 +200,26 @@ class BreakpointManager(QObject):
             self.sync()
         self.changed.emit()
 
-    def _send(self, command: str, callback) -> None:
+    def _refusal(self, capability: Capability) -> str:
+        status = self._session.capability_status(capability)
+        if (capability is Capability.BREAKPOINTS and self._startup_done is not None
+                and self._session.state == "starting"):
+            facts = (status.descriptor.engine, status.descriptor.adapter, status.environment)
+            reasons = "; ".join(dict.fromkeys(fact.reason for fact in facts if not fact.available))
+            return f"{status.descriptor.label}: {reasons}" if reasons else ""
+        return "" if status.available else f"{status.descriptor.label}: {status.reason}"
+
+    def _send(self, command: str, callback, capability: Capability = Capability.BREAKPOINTS) -> None:
         generation = self._generation
-        if self._controller:
-            self._controller.send(command, lambda record: callback(record)
-                                  if generation == self._generation else None)
+        if not self._controller:
+            return
+        reason = self._refusal(capability)
+        if reason:
+            record = refusal_record(reason)
+            QTimer.singleShot(0, self, lambda: callback(record) if generation == self._generation else None)
+            return
+        self._controller.send(command, lambda record: callback(record)
+                              if generation == self._generation else None)
 
     def sync(self) -> None:
         if not self._ready or not self._halted or self._busy or not self._controller:
@@ -369,6 +395,6 @@ class BreakpointManager(QObject):
                     self.error.emit(record.error_message)
                     self.remove(spec.id)
                     self._run_to = ""
-            self._send("-exec-continue", continued)
+            self._send("-exec-continue", continued, Capability.EXECUTION)
         self._startup_done = ready
         self.sync()

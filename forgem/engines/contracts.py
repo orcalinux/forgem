@@ -59,7 +59,7 @@ CAPABILITY_LABELS = {
     Capability.BREAKPOINTS: "Breakpoints through GDB",
     Capability.MEMORY: "Memory through GDB",
     Capability.REGISTERS: "CPU registers through GDB",
-    Capability.VARIABLES: "Variables through GDB",
+    Capability.VARIABLES: "Variables and call stack through GDB",
     Capability.DISASSEMBLY: "Disassembly through GDB",
     Capability.TARGET_DISCOVERY: "Mapped targets",
 }
@@ -177,10 +177,17 @@ class RegisterAccess(Protocol):
 
 @runtime_checkable
 class VariableInspection(Protocol):
+    """Frames, locals, expressions and GDB variable objects; ``var_delete`` releases GDB-side state only."""
+
+    def list_frames(self, cb: Callback) -> int: ...
+    def select_frame(self, level: int, cb: Callback | None = None) -> int: ...
     def list_variables(self, cb: Callback) -> int: ...
     def evaluate(self, expr: str, cb: Callback) -> int: ...
     def var_create(self, expr: str, frame: str | None = None, name: str = "-",
                    cb: Callback | None = None) -> int: ...
+    def var_list_children(self, name: str, cb: Callback, from_index: int = 0, to_index: int = -1) -> int: ...
+    def var_path_expression(self, name: str, cb: Callback) -> int: ...
+    def var_delete(self, name: str) -> int: ...
 
 
 @runtime_checkable

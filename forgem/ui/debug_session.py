@@ -45,6 +45,11 @@ Once the session has ended or was abandoned it is *detached*: worker threads
 that are still finishing (the server's output reader, the cleanup) no longer
 touch the Qt object, so the GUI thread may delete it from then on.
 All MI logic lives in :class:`forgem.debug.gdb_controller.GdbController`.
+
+Panels reach GDB only through :attr:`DebugSession.mi`, a
+:class:`~forgem.engines.debugger.CheckedDebugger` that checks a fresh debugger catalog
+for every request; :attr:`DebugSession.ctl` is the session's own channel (startup,
+breakpoint installation, execution control after its own catalog check, teardown).
 """
 
 from __future__ import annotations
@@ -64,7 +69,7 @@ from forgem.debug.mi_parser import MiRecord
 from forgem.engines.session import ACTIVE, SessionState, SessionStateMachine, SimulationSession
 from forgem.engines.capabilities import Availability, CapabilityContext, CapabilityUnavailable, Fact, SUPPORTED
 from forgem.engines.contracts import Capability, DebugEndpoint, LiveMemoryProvider, ResetCommand
-from forgem.engines.debugger import debugger_catalog
+from forgem.engines.debugger import CheckedDebugger, debugger_catalog
 from forgem.engines.health_facts import debugger_override
 from forgem.engines.providers import ExternalServer, ProbeServer, attach_plan, installed_health, server_provider
 
@@ -114,6 +119,8 @@ class DebugSession(QObject):
         self.server: SimulationSession | None = None
         self.gdb = QProcess(self)
         self.ctl = GdbController(self._write)
+        self.mi = CheckedDebugger(self.ctl, lambda capability: self.debugger_capabilities().status(capability),
+                                  lambda deliver: QTimer.singleShot(0, self, deliver))
         self.state = "idle"
         self.failure = ""
         self.server_argv: list[str] = []

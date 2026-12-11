@@ -10,6 +10,7 @@ import subprocess
 import time
 
 import pytest
+from conftest import checked_mi
 
 from forgem.debug.gdb_controller import GdbController, instructions_from
 from forgem.debug.mi_parser import parse_record
@@ -84,7 +85,7 @@ class Ctl:
 
 class Session:
     def __init__(self, ctl, state="stopped"):
-        self.ctl, self.state = ctl, state
+        self.ctl, self.mi, self.state = ctl, checked_mi(ctl), state
 
 
 @pytest.fixture

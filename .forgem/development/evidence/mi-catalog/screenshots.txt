@@ -1,0 +1,6 @@
+dark sent 0 | registers: unavailable | CPU registers through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.
+dark stack: Call stack unavailable | Variables and call stack through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.
+dark memory: Cannot read memory: Memory through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.
+light sent 0 | registers: unavailable | CPU registers through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.
+light stack: Call stack unavailable | Variables and call stack through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.
+light memory: Cannot read memory: Memory through GDB: GDB: this GDB cannot debug Arm Cortex-M. The request was not sent to GDB.

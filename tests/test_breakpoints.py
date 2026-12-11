@@ -7,6 +7,7 @@ import pytest
 
 from forgem.debug.breakpoints import BreakpointSpec, deserialize, insert_command, serialize, update_commands
 from forgem.debug.mi_parser import parse_record
+from conftest import available_capability
 
 
 @pytest.fixture(scope="module")
@@ -50,6 +51,8 @@ def connect(manager):
 
     session = Session()
     session.ctl = HeldController()
+    session.state = "stopped"
+    session.capability_status = available_capability
     manager.attach(session)
     completed = []
     manager.install_startup(lambda: completed.append(True))

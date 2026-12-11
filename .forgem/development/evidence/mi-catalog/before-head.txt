@@ -1,0 +1,310 @@
+FFFFF.FFFFFF.FF                                                          [100%]
+=================================== FAILURES ===================================
+__ test_no_panel_request_reaches_gdb_when_the_installed_gdb_cannot_debug_arm ___
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19215de0) at 0x7ff847110e00>
+
+    def test_no_panel_request_reaches_gdb_when_the_installed_gdb_cannot_debug_arm(app, window):
+        session = with_gdb(session_for(window), NOT_ARM)
+        registers, stack, watch, memory, disassembly, rtos = views = panels()
+        before = list(session.ctl.sent)
+        for view in views:
+            view.set_session(session)
+            view.refresh()
+        watch.set_frame({"level": "0", "func": "main", "addr": "0x08000100"})
+        settle(app)
+>       assert session.ctl.sent == before
+E       assert ['1-data-list...entTCB"', ...] == []
+E         
+E         Left contains 7 more items, first extra item: '1-data-list-register-names'
+E         Use -v to get more diff
+
+tests/test_mi_catalog.py:78: AssertionError
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_a_negotiated_memory_restriction_refuses_only_memory_requests _______
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19ceb690) at 0x7ff845270740>
+
+    def test_a_negotiated_memory_restriction_refuses_only_memory_requests(app, window):
+        from forgem.ui.debug_views import MemoryView, RegistersView
+        session = with_gdb(session_for(window), NO_MEMORY)
+        memory, registers = MemoryView(), RegistersView()
+        for view in (memory, registers):
+            view.set_session(session)
+        count = len(session.ctl.sent)
+        memory.refresh()
+        settle(app)
+>       assert len(session.ctl.sent) == count
+E       assert 1 == 0
+E        +  where 1 = len(['1-data-read-memory-bytes "0x20000000" 256'])
+E        +    where ['1-data-read-memory-bytes "0x20000000" 256'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff8445847d0>.sent
+E        +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff8445847d0> = <forgem.ui.debug_session.DebugSession(0x1a5c5950) at 0x7ff84c1d59c0>.ctl
+
+tests/test_mi_catalog.py:102: AssertionError
+_____________ test_peripheral_reads_and_writes_are_checked[False] ______________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19edb940) at 0x7ff84527de40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff8472b9a30>
+changes_session = False
+
+    @pytest.mark.parametrize("changes_session", [False, True])
+    def test_peripheral_reads_and_writes_are_checked(app, window, monkeypatch, changes_session):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QInputDialog, QTreeWidgetItem
+        from forgem.svd.parser import parse_svd
+        from forgem.ui import message
+        from forgem.ui.debug_views import PeripheralView
+        device = parse_svd("""<device><name>D</name><peripherals><peripheral><name>PORT</name>
+            <baseAddress>0x40000000</baseAddress><registers><register><name>OUT</name>
+            <addressOffset>0</addressOffset><size>32</size><access>read-write</access>
+            </register></registers></peripheral></peripherals></device>""")
+        session = with_gdb(session_for(window), NO_MEMORY)
+        view = PeripheralView()
+        view.device = device
+        view.set_session(session)
+        parent = QTreeWidgetItem(["PORT"])
+        parent.setData(0, Qt.UserRole, ("p", "PORT"))
+        child = QTreeWidgetItem(["OUT", ""])
+        child.setData(0, Qt.UserRole, ("r", "PORT", "OUT"))
+        parent.addChild(child)
+        view.tree.addTopLevelItem(parent)
+        count = len(session.ctl.sent)
+        view._read_peripheral(parent)
+        settle(app)
+>       assert len(session.ctl.sent) == count
+E       AssertionError: assert 1 == 0
+E        +  where 1 = len(['1-data-read-memory-bytes 0x40000000 4'])
+E        +    where ['1-data-read-memory-bytes 0x40000000 4'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff847473750>.sent
+E        +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff847473750> = <forgem.ui.debug_session.DebugSession(0x1a573770) at 0x7ff84c1bda40>.ctl
+
+tests/test_mi_catalog.py:133: AssertionError
+______________ test_peripheral_reads_and_writes_are_checked[True] ______________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19d83260) at 0x7ff8471defc0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff8456fff00>
+changes_session = True
+
+    @pytest.mark.parametrize("changes_session", [False, True])
+    def test_peripheral_reads_and_writes_are_checked(app, window, monkeypatch, changes_session):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QInputDialog, QTreeWidgetItem
+        from forgem.svd.parser import parse_svd
+        from forgem.ui import message
+        from forgem.ui.debug_views import PeripheralView
+        device = parse_svd("""<device><name>D</name><peripherals><peripheral><name>PORT</name>
+            <baseAddress>0x40000000</baseAddress><registers><register><name>OUT</name>
+            <addressOffset>0</addressOffset><size>32</size><access>read-write</access>
+            </register></registers></peripheral></peripherals></device>""")
+        session = with_gdb(session_for(window), NO_MEMORY)
+        view = PeripheralView()
+        view.device = device
+        view.set_session(session)
+        parent = QTreeWidgetItem(["PORT"])
+        parent.setData(0, Qt.UserRole, ("p", "PORT"))
+        child = QTreeWidgetItem(["OUT", ""])
+        child.setData(0, Qt.UserRole, ("r", "PORT", "OUT"))
+        parent.addChild(child)
+        view.tree.addTopLevelItem(parent)
+        count = len(session.ctl.sent)
+        view._read_peripheral(parent)
+        settle(app)
+>       assert len(session.ctl.sent) == count
+E       AssertionError: assert 1 == 0
+E        +  where 1 = len(['1-data-read-memory-bytes 0x40000000 4'])
+E        +    where ['1-data-read-memory-bytes 0x40000000 4'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff8472e7e10>.sent
+E        +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff8472e7e10> = <forgem.ui.debug_session.DebugSession(0x1a29a170) at 0x7ff844535900>.ctl
+
+tests/test_mi_catalog.py:133: AssertionError
+_________________ test_hover_and_rtos_name_lookups_are_checked _________________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x18f575f0) at 0x7ff84a0ef480>
+
+    def test_hover_and_rtos_name_lookups_are_checked(app, window):
+        session = with_gdb(session_for(window), NOT_ARM)
+        window._update_evaluator()
+        evaluate = window.editors.evaluator
+        assert evaluate is not None
+        answers = []
+        count = len(session.ctl.sent)
+        evaluate("g_ticks", answers.append)
+        settle(app)
+>       assert len(session.ctl.sent) == count and answers == [None]
+E       assert (1 == 0)
+E        +  where 1 = len(['1-data-evaluate-expression "g_ticks"'])
+E        +    where ['1-data-evaluate-expression "g_ticks"'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff845265940>.sent
+E        +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff845265940> = <forgem.ui.debug_session.DebugSession(0x1a62b540) at 0x7ff8472b5a40>.ctl
+
+tests/test_mi_catalog.py:169: AssertionError
+______________ test_refusals_are_deferred_and_name_the_capability ______________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x1a5a5310) at 0x7ff8471b0400>
+
+    def test_refusals_are_deferred_and_name_the_capability(app, window):
+        session = session_for(window)
+        session.machine.advance(S.RUNNING)
+        answers = []
+        count = len(session.ctl.sent)
+>       assert session.mi.read_memory(0x20000000, 4, answers.append) == 0
+               ^^^^^^^^^^
+E       AttributeError: 'DebugSession' object has no attribute 'mi'
+
+tests/test_mi_catalog.py:198: AttributeError
+______ test_releasing_a_variable_object_needs_gdb_but_not_a_halted_target ______
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19a51c20) at 0x7ff845320e40>
+
+    def test_releasing_a_variable_object_needs_gdb_but_not_a_halted_target(app, window):
+        session = session_for(window)
+        session.machine.advance(S.RUNNING)
+        count = len(session.ctl.sent)
+>       session.mi.var_create("g_ticks", None, "v1", lambda _record: None)
+        ^^^^^^^^^^
+E       AttributeError: 'DebugSession' object has no attribute 'mi'
+
+tests/test_mi_catalog.py:215: AttributeError
+___________ test_a_refusal_for_a_deleted_session_is_never_delivered ____________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x18fce8a0) at 0x7ff8445eb6c0>
+
+    def test_a_refusal_for_a_deleted_session_is_never_delivered(app, window):
+        import shiboken6
+        session = with_gdb(session_for(window), NOT_ARM)
+        answers = []
+>       session.mi.evaluate("g_ticks", answers.append)
+        ^^^^^^^^^^
+E       AttributeError: 'DebugSession' object has no attribute 'mi'
+
+tests/test_mi_catalog.py:230: AttributeError
+_ test_every_checked_operation_belongs_to_one_catalog_contract_and_matches_the_controller _
+
+    def test_every_checked_operation_belongs_to_one_catalog_contract_and_matches_the_controller():
+>       from forgem.engines.debugger import OPERATION_CAPABILITIES, RELEASE_OPERATIONS, CheckedDebugger
+E       ImportError: cannot import name 'OPERATION_CAPABILITIES' from 'forgem.engines.debugger' (<tmp>/forgem/engines/debugger.py)
+
+tests/test_mi_catalog.py:240: ImportError
+_________ test_ui_modules_reach_gdb_only_through_the_checked_debugger __________
+
+    def test_ui_modules_reach_gdb_only_through_the_checked_debugger():
+        """Only the session itself and its breakpoint manager (which checks its own requests) use the raw controller."""
+        ui = pathlib.Path(__file__).resolve().parents[1] / "forgem" / "ui"
+        allowed = {"debug_session.py", "breakpoint_manager.py"}
+        offenders = [f"{path.name}:{number}" for path in sorted(ui.glob("*.py")) if path.name not in allowed
+                     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+                     if re.search(r"\.ctl\b", line)]
+>       assert offenders == []
+E       AssertionError: assert ['analyzer.py....py:886', ...] == []
+E         
+E         Left contains 15 more items, first extra item: 'analyzer.py:1124'
+E         Use -v to get more diff
+
+tests/test_mi_catalog.py:261: AssertionError
+____________ test_a_refused_breakpoint_is_not_sent_and_reports_why _____________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19b7a980) at 0x7ff847258280>
+
+    def test_a_refused_breakpoint_is_not_sent_and_reports_why(app, window):
+        from forgem.debug.breakpoints import BreakpointSpec
+        session = with_gdb(session_for(window), NOT_ARM)
+        manager = breakpoints_for(session)
+        errors, done = [], []
+        manager.error.connect(errors.append)
+        count = len(session.ctl.sent)
+        manager.install_startup(lambda: done.append(True))
+        spec = BreakpointSpec(file="/src/main.c", line=12)
+        manager.add(spec)
+>       assert len(session.ctl.sent) == count and manager.status(spec.id) != "error"     # delivered later
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (1 == 0)
+E        +  where 1 = len(['1-break-insert -f "/src/main.c:12"'])
+E        +    where ['1-break-insert -f "/src/main.c:12"'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff845288a50>.sent
+E        +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff845288a50> = <forgem.ui.debug_session.DebugSession(0x1a4eb050) at 0x7ff84c1d6140>.ctl
+
+tests/test_mi_catalog.py:289: AssertionError
+_ test_startup_breakpoints_check_health_without_waiting_for_the_paused_state[health1-False] _
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x19cb9550) at 0x7ff845333680>
+health = ToolHealth(tool_id='gdb', state=<HealthState.INCOMPATIBLE: 'incompatible'>, path='/x/gdb', source='', version=None, ve... features=(), negotiated=True, diagnostics=(), identity=FileIdentity(realpath='', mtime_ns=0, size=0), alternatives=())
+allowed = False
+
+    @pytest.mark.parametrize("health,allowed", [(gdb_health(), True), (NOT_ARM, False)])
+    def test_startup_breakpoints_check_health_without_waiting_for_the_paused_state(app, window, health, allowed):
+        from forgem.debug.breakpoints import BreakpointSpec
+        from forgem.ui.debug_session import DebugSession
+        session = session_for(window)
+        starting = DebugSession(session.project, session.target, session.tc, session.settings)
+        finish(app, window, session)
+        starting.server_plan = starting.sim_plan = SimPlan([], "qemu", "netduino2", "test-only plan", {}, "",
+                                                           gdb_port=4566)
+        starting._server_up = True
+        for state in (S.CONFIGURING, S.READY, S.STARTING):
+            starting.machine.advance(state)
+        with_gdb(starting, health)
+        window.session = starting
+        assert starting.state == "starting" and not starting.capability_status(C.BREAKPOINTS).available
+        manager = breakpoints_for(starting)
+        spec = BreakpointSpec(file="/src/main.c", line=12)
+        manager.add(spec)
+        count = len(starting.ctl.sent)
+        manager.install_startup(lambda: None)
+        if allowed:
+            assert len(starting.ctl.sent) == count + 1
+            assert '-break-insert -f "/src/main.c:12"' in starting.ctl.sent[-1]
+        else:
+            settle(app)
+>           assert len(starting.ctl.sent) == count
+E           assert 1 == 0
+E            +  where 1 = len(['1-break-insert -f "/src/main.c:12"'])
+E            +    where ['1-break-insert -f "/src/main.c:12"'] = <forgem.debug.gdb_controller.GdbController object at 0x7ff845772dd0>.sent
+E            +      where <forgem.debug.gdb_controller.GdbController object at 0x7ff845772dd0> = <forgem.ui.debug_session.DebugSession(0x19e954a0) at 0x7ff8472b5bc0>.ctl
+
+tests/test_mi_catalog.py:324: AssertionError
+________ test_run_to_cursor_continues_only_when_execution_is_available _________
+
+app = <PySide6.QtWidgets.QApplication(0x196191a0) at 0x7ff849f4f840>
+window = <forgem.ui.main_window.MainWindow(0x197161a0) at 0x7ff84710fec0>
+
+    def test_run_to_cursor_continues_only_when_execution_is_available(app, window):
+        no_execution = gdb_health(HealthState.LIMITED, (("execution", "test-only execution restriction"),))
+        session = with_gdb(session_for(window), no_execution)
+        manager = breakpoints_for(session)
+        errors = []
+        manager.error.connect(errors.append)
+        manager.install_startup(lambda: None)
+        manager.run_to("/src/main.c", 20)
+        insert = session.ctl.sent[-1]
+        assert "-break-insert" in insert and " -t " in insert
+        token = insert.split("-", 1)[0]
+        count = len(session.ctl.sent)
+        session.ctl.feed(f'{token}^done,bkpt={{number="3",addr="0x08000120"}}')
+        settle(app)
+>       assert all("-exec-continue" not in line for line in session.ctl.sent[count:])
+E       assert False
+E        +  where False = all(<generator object test_run_to_cursor_continues_only_when_execution_is_available.<locals>.<genexpr> at 0x7ff84533d2f0>)
+
+tests/test_mi_catalog.py:343: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mi_catalog.py::test_no_panel_request_reaches_gdb_when_the_installed_gdb_cannot_debug_arm
+FAILED tests/test_mi_catalog.py::test_a_negotiated_memory_restriction_refuses_only_memory_requests
+FAILED tests/test_mi_catalog.py::test_peripheral_reads_and_writes_are_checked[False]
+FAILED tests/test_mi_catalog.py::test_peripheral_reads_and_writes_are_checked[True]
+FAILED tests/test_mi_catalog.py::test_hover_and_rtos_name_lookups_are_checked
+FAILED tests/test_mi_catalog.py::test_refusals_are_deferred_and_name_the_capability
+FAILED tests/test_mi_catalog.py::test_releasing_a_variable_object_needs_gdb_but_not_a_halted_target
+FAILED tests/test_mi_catalog.py::test_a_refusal_for_a_deleted_session_is_never_delivered
+FAILED tests/test_mi_catalog.py::test_every_checked_operation_belongs_to_one_catalog_contract_and_matches_the_controller
+FAILED tests/test_mi_catalog.py::test_ui_modules_reach_gdb_only_through_the_checked_debugger
+FAILED tests/test_mi_catalog.py::test_a_refused_breakpoint_is_not_sent_and_reports_why
+FAILED tests/test_mi_catalog.py::test_startup_breakpoints_check_health_without_waiting_for_the_paused_state[health1-False]
+FAILED tests/test_mi_catalog.py::test_run_to_cursor_continues_only_when_execution_is_available
+13 failed, 2 passed in 2.32s

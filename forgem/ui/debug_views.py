@@ -6,8 +6,11 @@ Every view has the same small interface used by the main window:
   starts or ends;
 * ``refresh()`` - the target halted, fetch fresh values.
 
-Views send their GDB requests through ``session.ctl`` and fill themselves
-from the callbacks, so a slow answer never blocks the UI.
+Views send their GDB requests through ``session.mi`` (a
+:class:`~forgem.engines.debugger.CheckedDebugger`) and fill themselves from the
+callbacks, so a slow answer never blocks the UI.  Each request is checked against
+the session's debugger catalog when it is made; a refused one is never sent and
+its callback receives an MI error naming the reason, shown like any GDB error.
 """
 
 from __future__ import annotations
@@ -123,7 +126,7 @@ class _DebugView(QWidget):
         def delivered(record):
             if self.session is session and self.halted and generation == self._request_generation:
                 callback(record)
-        getattr(session.ctl, method)(*arguments, delivered)
+        getattr(session.mi, method)(*arguments, delivered)
 
 
 # ------------------------------------------------------------- registers
@@ -184,10 +187,24 @@ class RegistersView(_DebugView):
             self._request("register_values", self._got_values)
 
     def _got_names(self, rec: MiRecord) -> None:
+        if rec.is_error:
+            self._show_unavailable(rec.error_message)
+            return
         self.names = register_names_from(rec)
         self._request("register_values", self._got_values)
 
+    def _show_unavailable(self, reason: str) -> None:
+        """Keep the register names visible and say why no values were read."""
+        self._build_placeholder()
+        core = self.tree.topLevelItem(0)
+        core.setText(1, "unavailable")
+        core.setToolTip(1, reason)
+        core.setForeground(1, QColor(themes.current().dim_text))
+
     def _got_values(self, rec: MiRecord) -> None:
+        if rec.is_error:
+            self._show_unavailable(rec.error_message)
+            return
         vals = register_values_from(rec)
         new = {self.names[i]: v for i, v in vals.items() if i < len(self.names) and self.names[i]}
         expanded = {self.tree.topLevelItem(i).text(0): self.tree.topLevelItem(i).isExpanded()
@@ -264,6 +281,11 @@ class CallStackView(_DebugView):
 
     def _got(self, rec: MiRecord) -> None:
         self.tree.clear()
+        if rec.is_error:
+            self.frames = []
+            self.empty.set_message("Call stack unavailable", rec.error_message)
+            self.empty.show()
+            return
         raw = [f for f in rec.results.get("stack", []) if isinstance(f, dict)]
         frames = frames_from(rec)
         self.frames = raw
@@ -478,7 +500,7 @@ class WatchView(_DebugView):
                 return
             self.refresh()
 
-        session.ctl.select_frame(int(self.frame_info.get("level", 0)), selected)
+        session.mi.select_frame(int(self.frame_info.get("level", 0)), selected)
 
     def on_session_changed(self) -> None:
         self.frame_info = {}
@@ -873,7 +895,7 @@ class WatchView(_DebugView):
 
         def delivered(rec: MiRecord) -> None:
             if self.session is not session or not self.halted or generation != self._request_generation:
-                session.ctl.var_delete(var)
+                session.mi.var_delete(var)
                 return
             obj = None
             if not rec.is_error:
@@ -883,18 +905,18 @@ class WatchView(_DebugView):
                     from forgem.debug.variables import classify
                     obj.kind = classify(obj.value)
             if rec.is_error or obj is None:
-                session.ctl.var_delete(var)
+                session.mi.var_delete(var)
                 done(rec, None, [])
                 return
 
             def finish(records):
-                session.ctl.var_delete(var)
+                session.mi.var_delete(var)
                 if self.session is session and self.halted and generation == self._request_generation:
                     done(rec, obj, records)
 
             def got_children(crec: MiRecord) -> None:
                 if self.session is not session or not self.halted or generation != self._request_generation:
-                    session.ctl.var_delete(var)
+                    session.mi.var_delete(var)
                     return
                 from forgem.debug.gdb_controller import var_child_records
                 records = var_child_records(crec) if not crec.is_error else []
@@ -911,15 +933,15 @@ class WatchView(_DebugView):
                         finish(records)
 
                 for child in records:
-                    session.ctl.var_path_expression(str(child["name"]),
+                    session.mi.var_path_expression(str(child["name"]),
                                                    lambda answer, row=child: path_ready(row, answer))
 
             if obj.expandable and children:
-                session.ctl.var_list_children(var, got_children, 0, 100)
+                session.mi.var_list_children(var, got_children, 0, 100)
             else:
                 finish([])
 
-        session.ctl.var_create(expression, frame, var, delivered)
+        session.mi.var_create(expression, frame, var, delivered)
         return True
 
     def _probe_children(self, it: QTreeWidgetItem, expression: str) -> None:
@@ -1196,6 +1218,7 @@ class MemoryView(_DebugView):
 
     def _got(self, rec: MiRecord) -> None:
         if rec.is_error:
+            self.view.setLineWrapMode(QPlainTextEdit.WidgetWidth)
             self.view.setPlainText(f"Cannot read memory: {rec.error_message}")
             self.provenance.setText("Read failed · export retains only the last successful snapshot")
             return
@@ -1209,6 +1232,7 @@ class MemoryView(_DebugView):
         if self._current is None:
             return
         start, data = self._current
+        self.view.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.provenance.setText(f"{'Halted' if self.halted else 'Cached'} snapshot · 0x{start:08X} · {len(data):,} B · read-only")
         unit = self.unit.currentData()
         self.view.setPlainText(hex_dump(start, data, unit=unit, endian=self.endian.currentData()))
@@ -1467,7 +1491,7 @@ class PeripheralView(_DebugView):
                 self._pending_reads.discard(key)
                 if self.session is session and self.halted and shiboken6.isValid(item):
                     self._got_peripheral(item, per, record, register)
-            session.ctl.read_memory(per.register_address(register), register.byte_size, got)
+            session.mi.read_memory(per.register_address(register), register.byte_size, got)
 
     def _got_peripheral(self, item: QTreeWidgetItem, per: Peripheral, rec: MiRecord,
                         only_register: Register | None = None) -> None:
@@ -1512,6 +1536,8 @@ class PeripheralView(_DebugView):
         reg = next((r for r in per.registers if r.name == data[2]), None) if per else None
         if not reg or reg.access == "read-only" or any(field.access == "read-only" for field in reg.fields):
             return
+        session = self.session
+        generation = self._request_generation
         text, ok = QInputDialog.getText(self, f"Write {per.name}.{reg.name}", "New value (hex or decimal):",
                                         text=item.text(1))
         if not ok:
@@ -1530,14 +1556,23 @@ class PeripheralView(_DebugView):
                                "Reserved bits and device-specific effects require the target reference manual.",
                                action="Write register", destructive=True):
             return
-        session = self.session
+        import shiboken6
+
+        def current():
+            return (shiboken6.isValid(self) and shiboken6.isValid(item) and self.session is session
+                    and self.halted and self._request_generation == generation)
+
+        if not current():
+            return
+
         def written(record):
-            import shiboken6
+            if not current():
+                return
             if record.is_error:
                 message.error(self, "Register write failed", record.error_message)
-            elif self.session is session and self.halted and shiboken6.isValid(item):
+            else:
                 self._read_peripheral(item.parent())
-        session.ctl.write_memory(per.register_address(reg), value.to_bytes(reg.byte_size, "little"), written)
+        session.mi.write_memory(per.register_address(reg), value.to_bytes(reg.byte_size, "little"), written)
 
 
 # ===================================================================== RTOS
@@ -1724,7 +1759,7 @@ class RtosView(_DebugView):
         def current():
             return self.session is session and self.halted and generation == self._request_generation
 
-        AsyncReader(session.ctl, lambda snapshot: self._got(snapshot) if current() else None,
+        AsyncReader(session.mi, lambda snapshot: self._got(snapshot) if current() else None,
                     is_current=current).start()
 
     def _got(self, snap) -> None:

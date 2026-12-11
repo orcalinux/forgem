@@ -209,3 +209,21 @@ def read_log(log) -> list[list[str]]:
         return []
     with open(log, encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]
+
+
+def available_capability(capability):
+    """Test-only: a status reporting ``capability`` available, for scripted sessions."""
+    from forgem.engines.capabilities import SUPPORTED, CapabilityDescriptor, CapabilityStatus
+
+    return CapabilityStatus(CapabilityDescriptor(capability.value, f"test-only {capability.value}"),
+                            SUPPORTED, SUPPORTED, SUPPORTED)
+
+
+def checked_mi(controller):
+    """Test-only: the panels' :class:`CheckedDebugger` over a scripted controller.
+
+    Every capability reports available, so the scripted panel tests exercise the views; catalog
+    refusals are covered against a real :class:`DebugSession` in ``test_mi_catalog.py``."""
+    from forgem.engines.debugger import CheckedDebugger
+
+    return CheckedDebugger(controller, available_capability, lambda deliver: deliver())

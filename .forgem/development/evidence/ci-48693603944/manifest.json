@@ -1,0 +1,23 @@
+{
+  "revision": "72399ab6ae0c70c11ff1f3fac91d6471bce27710",
+  "tree": "13e8a0029ef19afd56988f10a3d27230c7a6afb6",
+  "identity": "Exact hosted implementation revision. CRLF-normalized SHA-256 over committed source blobs and retained artifacts.",
+  "files": {
+    ".github/workflows/ci.yml": "0e0c3aa43653d0e2aaa215934367f7e47f5baecf685b76d2e23407ab1cb69e77",
+    "forgem/engines/session.py": "d381d3d05757bb6b8df84cfd31903b38e1aa34ced2571ad5ae70a4601b9f4739",
+    "tests/test_external_attach.py": "22524d9385bc9c9a4f49667271a8879ff8e91595c2720344bf58f89afb493ab0",
+    "tests/test_foundation_safety.py": "fabddf5830096e43c64b2a6ecc5ebb8046ef1f16d97906c318e2c56ec1e0b683",
+    "tests/test_task_queue.py": "f13ba9b2441ba1078272c07422dd4f1e6f1bb566968164e1354d17043a22979d"
+  },
+  "artifact_sha256": {
+    "README.md": "0ad984d8ab0909b07509d03182896436aa410db2bb985e7e1fbf63532526a8a5",
+    "docs.txt": "e1dc40bf969c127a18059b56860768677b71212e44aac589ad1cd972bbee0e35",
+    "jobs.json": "149892138421e7284821eaa26faca2c724292290c63e41fda52d0e86f1f353c4",
+    "macos-py3.10.txt": "a4c013ee649f1c89b5841164f659b4834450562580bf66509dea1b476ad7ee56",
+    "macos-py3.12.txt": "935cbcdb28a6e1cd8f1c835fb511877bb442239b88e03b8ef0bb7e8361fe3d86",
+    "ubuntu-py3.10.txt": "20d0cd50b26b3d065cdc5c45e8f374bdf4035e8727b4981cbfe56171f421945d",
+    "ubuntu-py3.12.txt": "bd352e75127af3e5927cb1bfc93549b0a08b4322cd02d11e48eea9cf49dd7301",
+    "windows-py3.10.txt": "0d4b55d944b92e5104543e66115bf70e182eefb5a58f0e744a33904536acef45",
+    "windows-py3.12.txt": "f360a140ec9938a0ec86540151457b0ef41be49dc39c6095bbeb836e7551c9ab"
+  }
+}

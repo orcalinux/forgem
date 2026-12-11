@@ -8,6 +8,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
+from conftest import checked_mi
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
@@ -292,8 +293,8 @@ def test_peripheral_reads_skip_side_effects_and_do_not_sweep_gaps(app):
     parent.setData(0, Qt.UserRole, ("p", "PORT"))
     view.tree.addTopLevelItem(parent)
     reads = []
-    view.session = SimpleNamespace(state="stopped", ctl=SimpleNamespace(
-        read_memory=lambda address, length, callback: reads.append((address, length))))
+    controller = SimpleNamespace(read_memory=lambda address, length, callback: reads.append((address, length)))
+    view.session = SimpleNamespace(state="stopped", ctl=controller, mi=checked_mi(controller))
     view._read_peripheral(parent)
     assert reads == [(0x40000000, 4)]
     view.deleteLater()
@@ -412,7 +413,7 @@ def test_stale_halted_memory_callback_cannot_replace_current_context(app):
     callbacks = []
     controller = SimpleNamespace(read_memory=lambda address, length, callback: callbacks.append(callback))
     view = MemoryView()
-    view.set_session(SimpleNamespace(state="stopped", ctl=controller))
+    view.set_session(SimpleNamespace(state="stopped", ctl=controller, mi=checked_mi(controller)))
     view.refresh()
     view.set_session(None)
     callbacks[0](MiRecord("result", "done", {"memory": [
@@ -425,7 +426,7 @@ def test_resuming_invalidates_pending_snapshots_and_labels_cached_values(window)
     from forgem.debug.mi_parser import MiRecord
     callbacks = []
     controller = SimpleNamespace(read_memory=lambda address, length, callback: callbacks.append(callback))
-    session = SimpleNamespace(state="stopped", ctl=controller)
+    session = SimpleNamespace(state="stopped", ctl=controller, mi=checked_mi(controller))
     view = window.memory
     view.set_session(session)
     view._current = (0x20000000, b"\x01" * 16)

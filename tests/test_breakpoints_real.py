@@ -77,14 +77,22 @@ def test_real_gdb_synchronizes_breakpoint_configuration(tmp_path):
 
         session = Session()
         session.ctl = debugger.ctl
+        from conftest import available_capability
+        session.state = "stopped"                       # halted after -target-select
+        session.capability_status = available_capability
         stops = []
 
         def stopped(results):
             stops.append(results)
+            session.state = "stopped"
             session.stateChanged.emit("stopped")
             session.stopped.emit(results)
 
-        session.ctl.on("running", lambda: session.stateChanged.emit("running"))
+        def running():
+            session.state = "running"
+            session.stateChanged.emit("running")
+
+        session.ctl.on("running", running)
         session.ctl.on("stopped", stopped)
         main = BreakpointSpec(kind="function", expression="main", temporary=True)
         work = BreakpointSpec(kind="function", expression="work", enabled=False, condition="value == 3")

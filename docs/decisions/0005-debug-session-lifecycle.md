@@ -93,6 +93,9 @@ server ran outside any Job Object.
   because the simulator is started and owned by ForgeM.
 * Panels that compare `state` with `stopped` or `running` keep working. Code
   that waited for `stop()` to finish synchronously must now wait for `ended`.
+  Panel MI requests use `DebugSession.mi`. The breakpoint manager checks the
+  catalog before each request and drops deferred replies when its session
+  generation changes. ADR 0006 specifies both paths.
 * The session lifecycle is not yet an asynchronous SDK interface for every
   engine. ADR 0007 covers asynchronous health checks and installed-version
   negotiation. Session artifacts are tracked under CORE-02.

@@ -51,9 +51,28 @@ Catalog `require()` checks are contextual prerequisites, not durable authorizati
 Consumers must obtain a fresh catalog immediately before a request. DebugSession
 does so for run/halt/step/reset and live transport selection; stale GUI snapshots
 cannot enable those requests. Reset and execution refusals are reported through
-the existing message signal. Existing GDB panels still call the MI controller
-directly and rely on their session guards and MI errors. Full panel migration is
-not claimed by this milestone.
+the existing message signal.
+
+Debug panels reach GDB only through `DebugSession.mi`, a `CheckedDebugger`
+(`forgem/engines/debugger.py`). Each request maps to the capability whose
+contract declares its method and is checked against a fresh catalog when it is
+made; frames and GDB variable objects belong to `VariableInspection`. A refused
+request is never sent: its callback receives an MI error naming the capability
+and reason, delivered on a later event-loop turn and dropped if the session
+object is gone. Releasing a variable object (`var_delete`) touches no target, so
+it is checked against every fact except the session state. The session's own
+channel (`DebugSession.ctl`) remains for startup, execution control after its
+own catalog check, and teardown; a source test keeps other UI modules off it.
+The breakpoint manager also holds that channel, for GDB's breakpoint
+notifications, but checks each request it sends: inserts, updates, deletes and
+listings against `breakpoints`, and Run to Cursor's continue against
+`execution`. A refusal reaches the breakpoint as an error and is never sent.
+Installing the saved breakpoints while the session is still starting is the
+session's own step after GDB connects. It checks engine, adapter and installation
+facts before the session publishes a halted target. Peripheral-register writes
+also bind confirmation, submission and completion to the same session generation.
+The check costs about 50 µs per request on the GUI thread
+(`.forgem/development/evidence/mi-catalog/`).
 
 Phase 02B tests cover partial and specialized providers, invalid declarations,
 missing dependencies, target/state changes, explicit refusal, GUI/CLI behavior

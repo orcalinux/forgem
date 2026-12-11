@@ -6,7 +6,9 @@ green when its command passed on the commit being released.
 Phase 02C correction `5441643` passed all seven hosted jobs in run
 `48669715436`. The portable fixture revision `349fb47` passed all seven jobs in
 run `48675407640`, including all 29 lifecycle cases on Linux, macOS and both
-Windows interpreters. USER-08 evidence is current for that tested scope.
+Windows interpreters. External attach, with the guardian test and registry
+corrections, passed all seven jobs on `3f4d406` in run `48695776940` after
+a same-revision docs rerun. The MI catalog changes require a fresh hosted run.
 Probe coverage includes native Windows process-tree cleanup. ENG-01 remains
 IMPLEMENTING.
 No package or physical-hardware release acceptance was performed in this phase.
@@ -45,7 +47,8 @@ No package or physical-hardware release acceptance was performed in this phase.
 
 | Date | Commit | Result |
 |---|---|---|
-| 2026-12-10 | External GDB attach working tree on `74cd69f` | Local Linux: focused 229 passed; a real QEMU started outside ForgeM was attached twice and kept running; real Renode/QEMU/GDB 16 passed. Full suite on the commit tree: 1,329 collected, 1,321 passed, 0 failed, 8 skipped. Seven of the skips need the built offline site; after building it those tests passed 44/44. The eighth is the native-Windows Job Object case. Strict docs, UI contracts, 404 Help checks and the registry check passed. Evidence under `.forgem/development/evidence/external-attach/`. Hosted verification follows the implementation commit. |
+| 2026-12-10 | External GDB attach working tree on `74cd69f` | Local Linux: focused 229 passed; a real external QEMU was attached twice and kept running; real Renode/QEMU/GDB 16 passed. Full suite: 1,329 collected, 1,321 passed, 0 failed, 8 skipped. Seven need the built offline site and passed after building it; one requires native Windows Job Objects. Strict docs, UI contracts, 404 Help checks and the registry check passed. Evidence under `.forgem/development/evidence/external-attach/`. |
+| 2026-12-10 | External GDB attach hosted acceptance `3f4d406` | Run `48695776940`: all six native Python jobs passed on attempt 1. Strict docs built, and one WebEngine navigation assertion failed. The same-revision rerun of that job passed all 12 cases. Ubuntu 1,279/51, macOS 1,272/58, Windows 1,226/104 passed/skipped per Python interpreter. Earlier failure logs are retained under `ci-48691269090/`, `ci-48693603944/` and `ci-48695776940/`. |
 | 2026-12-10 | Evidence-only commit `74cd69f` | Hosted run `48688275196` on `74cd69f`: 7/7 successful. Documentation and records only. The implementation acceptance remains run `48685056768` on `5fb9320`. |
 | 2026-12-10 | Sampler stop `ef77adc` and owner-death supervision `5fb9320` | Hosted run `48685056768` on `5fb9320`: 7/7 successful. Ubuntu 1,251 passed/50 skipped, macOS 1,244/57, Windows 1,199/102 per interpreter, and 12 passing offline docs/WebEngine cases. `test_owner_death.py` and `test_live_stop.py` ran on every native job. Logs and hashes under `.forgem/development/evidence/ci-48685056768/`. Local combined tree: 1,300 passed, 1 native-Windows-only skip. |
 | 2026-12-10 | Debugger lifecycle fixtures `349fb47` | Hosted run `48675407640`: Ubuntu 1,232 passed/50 skipped, macOS 1,226/56, Windows 1,181/101 per interpreter, and 12 passing offline docs/WebEngine cases. All 29 lifecycle cases ran with zero lifecycle skips on each test runner. Logs and hashes under `.forgem/development/evidence/ci-48675407640/`. |

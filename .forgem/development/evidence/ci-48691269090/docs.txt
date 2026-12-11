@@ -1,0 +1,2 @@
+INFO    -  Documentation built in 1.39 seconds
+12 passed in 50.30s

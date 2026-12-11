@@ -9,6 +9,7 @@ import shutil
 import time
 
 import pytest
+from conftest import checked_mi
 from forgem.debug.mi_parser import parse_record
 from forgem.debug.variables import (ERROR, OK, OPTIMIZED, OUT_OF_SCOPE, UNAVAILABLE, catalogue,
                                     classify, display, filter_entries, format_value, frame_line,
@@ -278,6 +279,7 @@ class ScriptedCtl:
 class ScriptedSession:
     def __init__(self, ctl, state="stopped"):
         self.ctl = ctl
+        self.mi = checked_mi(ctl)
         self.state = state
 
 

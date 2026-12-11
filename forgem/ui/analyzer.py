@@ -1121,7 +1121,7 @@ class RtosGraphs(QWidget):
                                 self.rt.names.clear()
                     except ValueError:
                         pass
-            s.ctl.evaluate("(int)&((TCB_t *)0)->pcTaskName", got)
+            s.mi.evaluate("(int)&((TCB_t *)0)->pcTaskName", got)
 
     def retheme(self) -> None:
         self._state()

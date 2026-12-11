@@ -939,12 +939,12 @@ class MainWindow(QMainWindow):
     def _update_evaluator(self) -> None:
         """While the target is halted, hovering a variable shows its value (asked from GDB)."""
         s = self.session
-        if s is not None and s.state == "stopped" and getattr(s, "ctl", None) is not None:
+        if s is not None and s.state == "stopped" and getattr(s, "mi", None) is not None:
             if getattr(self, "_evaluator_session", None) is not s:
                 def evaluate(expr, cb, s=s):
                     if self.session is not s or s.state != "stopped":
                         return                              # the session moved on: no request
-                    s.ctl.evaluate(expr, lambda rec: cb(None if rec.is_error else rec.results.get("value")))
+                    s.mi.evaluate(expr, lambda rec: cb(None if rec.is_error else rec.results.get("value")))
                 self._evaluator_session = s
                 self.editors.set_evaluator(evaluate)
         elif getattr(self, "_evaluator_session", None) is not None:

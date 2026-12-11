@@ -4,6 +4,20 @@ Last updated: 10 December 2026. **Phase 02C is accepted** on `5441643`
 (tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
 The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 
+## Direct MI catalog checkpoint
+
+- Debug panels, editor hover, RTOS inspection and the breakpoint manager check
+  the current session catalog before submitting MI. Refused requests deliver an
+  error on the Qt event loop without reaching GDB. Peripheral writes retain the
+  same session and request generation across confirmation and completion.
+- `tests/test_mi_catalog.py` covers individual capability restrictions, startup
+  breakpoint installation, Run to Cursor, stale replies and peripheral writes
+  during a session change. ADRs 0005 and 0006 describe ownership and policy.
+- Local source hashes, test logs, and inspected dark/light Cobalt panel captures
+  are under `.forgem/development/evidence/mi-catalog/`. Hosted acceptance
+  requires the exact implementation SHA. USER-08 evidence is STALE while that
+  changed scope awaits hosted verification.
+
 ## External GDB attach checkpoint
 
 - Attach mode (`debug.attach`, `debug.gdb_host`, `debug.attach_load`; Project
@@ -30,11 +44,11 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
     8 skipped. Seven skips need the built offline site and passed 44/44 once it
     was built; one is the native-Windows Job Object case.
   - Screenshots of both modes in dark and light.
-- Registry:
-  - ENG-01, ENG-02 and REN-07 are CURRENT on the local `external-attach` run.
-  - FND-07 and USER-08 are STALE: their sources changed after hosted run
-    `48685056768`. They are rebound only after a hosted run on the
-    implementation commit.
+- Hosted run `48695776940` accepted attach plus its corrections on `3f4d406`.
+  Both versions of Python passed on each of Ubuntu, macOS and Windows. The docs
+  build passed and its WebEngine test passed on the same-SHA retry. The initial
+  macOS guardian readiness race and the follow-up stale-registry failure are
+  retained under `ci-48691269090/` and `ci-48693603944/`.
 - Not verified: no OpenOCD, pyOCD or J-Link server and no physical probe.
 
 ## Debugger lifecycle fixture checkpoint
@@ -485,6 +499,6 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-Route the direct MI panel operations (variables, memory, registers, frames) through
-the typed capability catalog (`known-issues.md`), then review ENG-01 against all
-eleven acceptance lines. **ENG-01 remains IMPLEMENTING** and CORE-02 depends on it.
+Complete matching-revision hosted verification for the MI catalog and review
+ENG-01 against all eleven acceptance lines. **ENG-01 remains IMPLEMENTING** at
+this checkpoint. CORE-02 owns session artifacts and depends on ENG-01.

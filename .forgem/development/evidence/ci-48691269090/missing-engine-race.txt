@@ -1,0 +1,14 @@
+# HEAD 968948b70d0e11ed731d0bbeb1986bae2dd10a9d; local Linux; budget 0.02 s (below the ~0.05 s guardian start) reproduces the hosted macOS message
+start=False after 0.051 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+# budget 10 s: the missing engine is reported as a start failure, quickly
+start=False after 0.051 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+start=False after 0.052 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"
+ready_timeout=0.1: start=False after 0.12 s failure='test did not start its GDB server within 0 s: '
+ready_timeout=10.0: start=False after 0.55 s failure="test exited with code 127: forgem: could not start '<tmp>/absent-engine': [Errno 2] No such file or directory: '<tmp>/absent-engine'"

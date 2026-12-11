@@ -1,0 +1,4 @@
+python 3.13.5  gdb configured: True
+raw controller call      median 0.2 us  p99 0.3 us
+checked call (fresh catalog) median 47.9 us  p99 53.3 us
+100 child path requests (one expansion) checked overhead ~ 4.77 ms
