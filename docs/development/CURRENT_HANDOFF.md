@@ -1,10 +1,12 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **ENG-01 is VERIFIED** on `7945fe5`
-(tree `ad2bf86`): hosted run `48764656408` passed all seven jobs and the
-eleven-criterion review in `.forgem/development/evidence/ci-48764656408/eng-01-review.md`
-holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
-(run `48669715436`).
+Last updated: 11 December 2026. **CMD-01 is VERIFIED** on `80557e3`
+(tree `05c29a1`): hosted run `48873547777` passed all seven jobs and the
+six-criterion review in `.forgem/development/evidence/ci-48873547777/README.md`
+holds. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run `48764656408`), and
+its binding is CURRENT on run `48873547777`, so CORE-02's dependency is
+satisfied. CORE-02 is the next Phase 02 task. Phase 02C was accepted on
+`5441643` (run `48669715436`).
 
 ## ENG-01 hosted acceptance
 
@@ -15,13 +17,14 @@ holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
 - Every OS/Python job ran the 11 asynchronous discovery cases, the owner-death
   cases (including the version-probe kill), all 29 debugger lifecycle cases and
   the MI catalog cases.
-- ENG-01, FND-03, FND-07 and USER-08 are CURRENT on this run.
+- ENG-01, FND-03, FND-07 and USER-08 were CURRENT on this run. FND-03 still is;
+  the others are now CURRENT on run `48873547777`.
 - Disclosed limits:
   - Real engines were run on local Linux only.
   - There was no physical OpenOCD, pyOCD or J-Link attach and no flashing.
   - Tool Manager still does its install-method PATH lookups on the GUI thread.
-- Next: CMD-01 hosted acceptance (below), then `python3 scripts/task_queue.py next 02`.
-  CORE-02 is unblocked once ENG-01's binding is CURRENT again.
+- CMD-01 hosted acceptance is complete (below). `python3 scripts/task_queue.py next 02`
+  now lists CORE-02 (P1), then DEV-01.
 
 ## CMD-01 command catalog checkpoint
 
@@ -41,10 +44,9 @@ holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
   - It shares `toolchain`'s checks, required-tool policy and exit codes 0/3/4,
     and starts nothing.
   - `forgem devices --json` exposes the device database.
-- **Bindings.** ENG-01, FND-07 and USER-08 are STALE: CMD-01 changes `forgem/cli.py`
-  and `tests/test_health_integration.py` after run `48764656408`. Rebind them
-  after the CMD-01 hosted run. ENG-01's status stays VERIFIED; its production
-  sources are unchanged.
+- **Bindings.** CMD-01 changed `forgem/cli.py` and `tests/test_health_integration.py`
+  after run `48764656408`, so the ENG-01, FND-07 and USER-08 bindings went STALE.
+  All three are now CURRENT on run `48873547777`, together with CMD-01.
 - **Out of scope.** Running commands by ID from scripts and extension-contributed
   commands belong to EXT-01 and EXT-02.
 - **Evidence.** `.forgem/development/evidence/cmd-01/`.
@@ -56,7 +58,13 @@ holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
   - The fix: the generator now writes Qt's portable text, and the page says
     that on macOS Ctrl is ⌘ and Alt is ⌥. The freshness test is unchanged.
   - The failure is retained in `.forgem/development/evidence/ci-48867476560/`.
-    CMD-01's binding is STALE until a hosted run on the correction.
+- **Hosted acceptance.** Run `48873547777` on `80557e3` passed all seven jobs:
+  Ubuntu 1,333/51, macOS 1,326/58 and Windows 1,280/104 passed/skipped per
+  interpreter, and docs 12 passed.
+  - The skip inventories match run `48764656408`.
+  - All 22 catalog cases and the 4 new doctor cases ran on every OS/Python job.
+  - CMD-01 is VERIFIED. The real `forgem doctor` comparison with installed
+    tools is local Linux only.
 - **Evidence-commit run.** Run `48768691936` on `289a5e8` passed five jobs.
   GitHub never assigned runners to its two macOS jobs ("not acquired by Runner
   of type hosted"), so they were cancelled without running a step. The run is
@@ -603,8 +611,8 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-The eleven-criterion ENG-01 review is recorded under
-`.forgem/development/evidence/ci-48701688000/eng-01-review.md`. ENG-01 remains
-**IMPLEMENTING** per the continuation directive, so CORE-02 remains gated.
-The first open task after ENG-01 in the Phase 02 queue is **CMD-01**, the unified
-command registry.
+ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.md`)
+and CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`).
+`python3 scripts/task_queue.py next 02` lists **CORE-02**, shared project/workspace
+and session-artifact services (P1), then DEV-01. CORE-02 owns session artifacts.
+The earlier ENG-01 review under `ci-48701688000/` is kept as history.

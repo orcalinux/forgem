@@ -105,7 +105,7 @@ person. Nothing here was run against physical hardware.
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |
 | Debian package | Under-verified | `.deb` | `test-deb.sh` on Debian 13 and Ubuntu 26.04 for the previous build | Rebuild and retest for this change |
-| CI (Ubuntu, macOS, Windows) | Verified for `7945fe5` | GitHub Actions | Run `48764656408` passed all seven jobs. Ubuntu: 1,307 passed/51 skipped; macOS: 1,300/58; Windows: 1,254/104 per Python 3.10/3.12; offline docs/WebEngine: 12 passed | Hosted runners lack the real engines/toolchain. The 29 lifecycle cases, owner-death (including version probes) and asynchronous discovery tests run natively on Windows. ENG-01 is VERIFIED. |
+| CI (Ubuntu, macOS, Windows) | Verified for `80557e3` | GitHub Actions | Run `48873547777` passed all seven jobs. Ubuntu: 1,333 passed/51 skipped; macOS: 1,326/58; Windows: 1,280/104 per Python 3.10/3.12; offline docs/WebEngine: 12 passed | Hosted runners lack the real engines/toolchain. The 29 lifecycle cases, owner-death (including version probes), asynchronous discovery and CMD-01 catalog tests run natively on Windows and macOS. ENG-01 and CMD-01 are VERIFIED. |
 
 ## Settings inventory
 

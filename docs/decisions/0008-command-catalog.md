@@ -1,6 +1,6 @@
 # 0008 One command catalog for the GUI, the palette and the command line
 
-**Status:** Accepted (CMD-01)
+**Status:** Accepted (CMD-01; verified in hosted run 48873547777)
 
 ## Context
 
