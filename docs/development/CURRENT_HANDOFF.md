@@ -32,7 +32,16 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 - **Residual.** The Tool Manager's install offer still looks up `apt-get`,
   `dpkg` and `pkexec` on `PATH` from the GUI thread (known issues).
 - **Registry.** FND-03, FND-07 and USER-08 are STALE until a hosted run on the
-  implementation commit. ENG-01 and ENG-02 are CURRENT for the local scope.
+  implementation commit. ENG-02 is CURRENT for the local scope.
+- **Hosted run `48760386346` on `e81ec63` failed 4 of 7 jobs.** Docs, Windows 3.10
+  and Ubuntu 3.12 passed. Ubuntu 3.10, Windows 3.12 and both macOS jobs failed
+  only the main-window responsiveness test, on a wall-clock proxy (0.45 s and
+  0.52 s against 0.4 s) or a tick count (macOS coalesces the 10 ms timer to about
+  55 ms). The correction gates every search and asserts that nothing waited for
+  it, then bounds event-loop gaps over the whole interval. It still fails on
+  parent `29acd21` and passed under full CPU load locally. Production code is
+  unchanged. ENG-01 is STALE until a hosted run on the correction.
+  Evidence: `.forgem/development/evidence/ci-48760386346/`.
 
 ## Direct MI catalog checkpoint
 

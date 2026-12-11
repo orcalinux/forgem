@@ -30,7 +30,10 @@ def app():
 
 
 class Ticks:
-    """Largest gap between 10 ms timer ticks: how long the event loop was blocked."""
+    """Largest gap between 10 ms timer ticks: how long the event loop was blocked.
+
+    Some platforms coalesce timers (macOS runners deliver roughly every 50 ms), so tests
+    bound the gaps over an interval instead of counting ticks."""
 
     def __init__(self) -> None:
         self.stamps: list[float] = []
@@ -39,9 +42,11 @@ class Ticks:
         self.timer.timeout.connect(lambda: self.stamps.append(time.monotonic()))
         self.timer.start()
 
-    def worst(self) -> float:
+    def worst(self, start: float | None = None, end: float | None = None) -> float:
+        """Largest gap; ``start``/``end`` also count the gaps before the first and after the last tick."""
         self.timer.stop()
-        return max((b - a for a, b in zip(self.stamps, self.stamps[1:])), default=0.0)
+        points = ([start] if start is not None else []) + self.stamps + ([end] if end is not None else [])
+        return max((b - a for a, b in zip(points, points[1:])), default=0.0)
 
 
 def spin(app, until, timeout=10.0) -> bool:
@@ -92,10 +97,9 @@ def test_requests_return_at_once_and_only_the_newest_answer_is_published(app):
     discovery = ToolchainDiscovery(detector=detector)
     found = []
     discovery.found.connect(found.append)
-    started = time.monotonic()
     for folder in ("/a", "/b", "/c"):
         discovery.request(settings_for(folder))
-    assert time.monotonic() - started < 0.05
+    assert detector.seen == [], "a request must not wait for the held search"
     assert discovery.pending and not found
     detector.gate.set()
     assert spin(app, lambda: not discovery.pending)
@@ -186,20 +190,22 @@ def pills(window):
 
 def test_the_main_window_opens_while_the_tools_are_still_being_found(app, slow_window):
     make, detector = slow_window
-    ticks = Ticks()
-    started = time.monotonic()
+    detector.gate.clear()      # every search is held: a window that waited for one could not open
     window = make()
-    built = time.monotonic() - started
-    assert built < DELAY / 2, f"building the window waited {built:.2f} s for discovery"
+    assert detector.seen == [], "building the window waited for discovery"
     assert window.tools_known is False
     assert "Finding tools" in window.st_tools.text()
     assert pills(window) == ["pillChecking"] * 4, "no pill may claim a tool is missing before the answer"
     assert all(card.note.isHidden() for card in window.start_page.workflow_cards.values())
     assert "searched" not in window.output.log.toPlainText()
+    ticks = Ticks()
+    released = time.monotonic()
+    detector.gate.set()
     assert spin(app, lambda: window.tools_known)
-    worst = ticks.worst()
+    answered = time.monotonic()
+    assert answered - released >= DELAY, "the answer arrived before the slow search could finish"
+    worst = ticks.worst(start=released, end=answered)
     assert worst < 0.25, f"event loop stalled {worst:.3f} s"
-    assert len(ticks.stamps) > 20
     assert pills(window) == ["pillMissing"] * 4
     assert "Finding tools" not in window.st_tools.text()
     assert window.output.log.toPlainText().count("searched PATH") == 1   # problems are written once
@@ -250,16 +256,18 @@ def test_an_action_is_dropped_when_the_project_changes_while_the_tools_are_found
 
 def test_closing_the_window_while_the_tools_are_found_publishes_nothing_afterwards(app, slow_window):
     make, detector = slow_window
+    detector.gate.clear()
     window = make()
     ran, found = [], []
     window.discovery.found.connect(found.append)
     window._with_tools("the build", lambda: ran.append(1))
     window.editors.close_all = lambda: True
-    started = time.monotonic()
     window.close()
-    assert time.monotonic() - started < DELAY / 2, "closing must not wait for discovery"
+    assert detector.seen == [], "closing must not wait for the held search"
     assert window.discovery.closed and not window.discovery.pending
+    detector.gate.set()
     settle(app, DELAY + 0.4)
+    assert detector.seen, "the abandoned search finished after the window closed"
     assert found == [] and ran == [] and window.tools_known is False
 
 
@@ -272,33 +280,34 @@ def test_starting_a_build_waits_for_the_tools_without_blocking(app, slow_window,
     assert spin(app, lambda: not window.discovery.pending)
     began = []
     monkeypatch.setattr(window, "_start_build_now", lambda rebuild, then: began.append(rebuild))
-    ticks = Ticks()
-    started = time.monotonic()
+    detector.gate.clear()
     window.start_build(True)
-    assert time.monotonic() - started < DELAY / 2
     assert began == [] and window.statusBar().currentMessage() == "Finding tools for the build…"
+    ticks = Ticks()
+    released = time.monotonic()
+    detector.gate.set()
     assert spin(app, lambda: began)
     assert began == [True]
-    assert ticks.worst() < 0.25
+    assert ticks.worst(start=released, end=time.monotonic()) < 0.25
 
 
 # ------------------------------------------------------------------ About dialog
 def test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_background(app, monkeypatch):
     from forgem.core import toolchain
     from forgem.ui.about import AboutDialog
-    detector = Detector(delay=DELAY)
+    detector = Detector(delay=DELAY, gate=True)
     monkeypatch.setattr(toolchain, "detect", lambda settings=None: detector(settings))
-    ticks = Ticks()
-    started = time.monotonic()
     dialog = AboutDialog()
-    opened = time.monotonic() - started
     try:
-        assert opened < DELAY / 2, f"the About dialog waited {opened:.2f} s for discovery"
+        assert detector.seen == [], "the About dialog waited for discovery"
         diagnostics = dialog.diagnostics
         assert set(diagnostics.versions.values()) == {"Checking…"}
         assert diagnostics.pending() >= 1
+        ticks = Ticks()
+        released = time.monotonic()
+        detector.gate.set()
         assert spin(app, lambda: diagnostics.pending() == 0)
-        assert ticks.worst() < 0.25
+        assert ticks.worst(start=released, end=time.monotonic()) < 0.25
         assert set(diagnostics.versions.values()) == {"Unavailable (not detected)"}
     finally:
         dialog.diagnostics.stop()
