@@ -94,10 +94,10 @@ signal escalation and Windows Job Object paths are deliberately distinct.
   process. The Windows server Job Object already has kill-on-close semantics.
   The guarded launcher is also used by the health probe, while each operation
   retains its own ownership boundary.
-- `Sampler.stop()` signals cancellation and then joins for up to two seconds.
-  Live transports are opened and used on the sampler thread. Asynchronous
-  teardown needs to keep that thread ownership and suppress obsolete samples
-  when the selected session changes.
+- `Sampler.request_stop()` ends the run at once and the worker closes the
+  transport in the background; `stop(wait)` keeps the blocking contract only
+  for non-GUI callers. See the `live-sampler-stop` evidence directory for the
+  later implementation, GUI-responsiveness measurements and real Renode run.
 - The independent listener is a bystander, never attached. External GDB
   attach will need test coverage for disconnect over MI while keeping the
   external endpoint and its ports outside the owned `SimulationSession`.

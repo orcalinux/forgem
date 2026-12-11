@@ -29,6 +29,13 @@ one that is still waiting for the GDB server.
 The process runs in its own process group, so stopping it also stops any helper
 it started.  Stop sends SIGTERM to the group, waits, then SIGKILL.
 
+If ForgeM itself dies abruptly, the engine must not outlive it.  On Linux and
+macOS the group's leader is a small guardian (:mod:`forgem.engines.guardian`)
+that starts the engine and holds a pipe whose only writer is ForgeM: when the
+kernel closes it, the guardian ends the group. A separate pipe reports engine
+exit without ending supervision of its helpers. On Windows the kill-on-close
+Job Object does the same (:mod:`forgem.engines.windows_job`).
+
 ForgeM does not reap the group leader until the group has been killed: the
 unreaped leader keeps its process-group ID reserved, so the group can still be
 signalled after the leader exits without hitting a recycled ID.  Linux watches
@@ -51,6 +58,7 @@ from collections import deque
 from typing import Callable
 
 from forgem.engines import ports
+from forgem.engines.guardian import EXIT_CODE
 
 _HAVE_WAITID = hasattr(os, "waitid") and hasattr(os, "WNOWAIT")
 #: macOS only reports the exit status with NOTE_EXITSTATUS; the BSDs always do.
@@ -222,6 +230,7 @@ class SimulationSession:
         self._group_owned = False
         self._leader_reaped = False
         self._watch: LeaderWatch | None = None
+        self._status_fd: int | None = None
         self._exit_event = threading.Event()
         self._cancel = threading.Event()
         self._job = None
@@ -289,26 +298,24 @@ class SimulationSession:
         try:
             if os.name == "posix" and not LeaderWatch.supported():
                 raise OSError("safe process-group ownership requires waitid/WNOWAIT or kqueue on this platform")
-            argv = plan.argv
-            options = {}
             if os.name == "nt":
                 from forgem.engines.windows_job import Job, guarded_command
                 self._job = Job()
-                argv = guarded_command(plan.argv)
-                options["stdin"] = subprocess.PIPE
+                self._proc = self._launch(guarded_command(plan.argv))
             else:
-                options["stdin"] = subprocess.DEVNULL
-            self._proc = subprocess.Popen(
-                argv, cwd=plan.workdir or self.cwd or None,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
-                start_new_session=(os.name == "posix"), **options)
-            self._group_owned = os.name == "posix"
-            if self._group_owned:
+                from forgem.engines.guardian import guarded_command
+                self._status_fd, status_write = os.pipe()
+                try:
+                    os.set_blocking(self._status_fd, False)
+                    self._proc = self._launch(guarded_command(plan.argv, status_write),
+                                              pass_fds=(status_write,), start_new_session=True)
+                finally:
+                    os.close(status_write)
+                self._group_owned = True
                 try:
                     self._watch = LeaderWatch(self._proc.pid)
                 except OSError:
-                    signal_group(self._proc.pid, signal.SIGKILL)   # leader not reaped yet: the group ID is still ours
-                    self._group_owned = False
+                    self._kill_group(grace=0)
                     raise
             if self._job is not None:
                 self._job.assign(self._proc)
@@ -365,6 +372,11 @@ class SimulationSession:
             return False
         return self.machine.advance_if(S.PAUSED, "waiting for the debugger")
 
+    def _launch(self, argv: list[str], **options) -> subprocess.Popen:
+        return subprocess.Popen(argv, cwd=self.plan.workdir or self.cwd or None, stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+                                **options)
+
     def _drain_output(self) -> None:
         proc = self._proc
         assert proc is not None and proc.stdout is not None
@@ -403,15 +415,37 @@ class SimulationSession:
     def alive(self) -> bool:
         with self._cleanup_lock:
             proc = self._proc
-            if proc is None:
+            if proc is None or self._leader_reaped:
                 return False
-            if self._watch is None or self._leader_reaped:
+            if self._group_owned:
+                self._read_status()
+                if self.exit_code is not None:
+                    return False
+            if self._watch is None:
+                if self._group_owned:
+                    return True
                 self.exit_code = proc.poll()
                 return self.exit_code is None
             if not self._watch.peek():
                 return True
             self.exit_code = self._watch.code
             return False
+
+    def _read_status(self) -> None:
+        if self._status_fd is None:
+            return
+        try:
+            data = os.read(self._status_fd, EXIT_CODE.size)
+        except BlockingIOError:
+            return
+        self._close_status()
+        if data:
+            self.exit_code, = EXIT_CODE.unpack(data)
+
+    def _close_status(self) -> None:
+        if self._status_fd is not None:
+            os.close(self._status_fd)
+            self._status_fd = None
 
     @property
     def pid(self) -> int | None:
@@ -454,6 +488,7 @@ class SimulationSession:
         with self._cleanup_lock:
             proc = self._proc
             if proc is None:
+                self._close_status()
                 if self._job is not None:
                     self._job.close()
                     self._job = None
@@ -473,18 +508,27 @@ class SimulationSession:
             elif not self._leader_reaped and proc.poll() is None:
                 proc.terminate()
             try:
-                self.exit_code = proc.wait(timeout=5)
+                launcher_code = proc.wait(timeout=5)
+                self._read_status()
+                if self.exit_code is None:
+                    self.exit_code = launcher_code
             finally:
                 self._leader_reaped = proc.returncode is not None
                 if self._leader_reaped and self._watch is not None:
                     self._watch.close()
+                self._close_status()
+                if proc.stdin is not None and not proc.stdin.closed:
+                    try:
+                        proc.stdin.close()
+                    except OSError:
+                        pass
                 self._exit_event.set()
 
     def stop(self, grace: float = 5.0) -> None:
         """Stop the process.  From FAILED it only makes sure the process is gone."""
         if self.machine.advance_if(S.STOPPING):
             self._kill_group(grace)
-            self.machine.advance(S.STOPPED, f"exit code {self._proc.returncode if self._proc else '-'}")
+            self.machine.advance(S.STOPPED, f"exit code {self.exit_code if self._proc else '-'}")
         else:
             self._kill_group(grace)
 

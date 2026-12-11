@@ -21,12 +21,40 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   in `.forgem/development/evidence/ci-48675407640/`. USER-08 is VERIFIED with
   CURRENT evidence for that scoped matrix. ENG-02 retains its local real-engine
   evidence.
-- Next: non-blocking sampler stop, abrupt-owner-death supervision, external GDB
-  attach, direct MI panel catalog checks and then the ENG-01 acceptance review.
+- Next: external GDB attach, direct MI panel catalog checks and then the ENG-01
+  acceptance review. Non-blocking sampler stop and abrupt owner-death
+  supervision are implemented and locally verified (see the checkpoint below).
   Session artifacts belong to CORE-02.
 - `PRODUCT_VISION.md` remains authoritative while the original master directive
   is unavailable. The user's local `/audit/` navigation exclusion and audit
   directory remain untouched.
+
+## ENG-01 lifecycle reliability checkpoint
+
+- Non-blocking live sampler stop (`fix(analyzer)`): `Sampler.request_stop()` ends
+  the run at once and the worker closes the side channel in the background;
+  `stop(wait)` keeps the blocking contract only for non-GUI callers. The analyzer
+  and RTOS graph expose a `closing` fact while Start stays available, and
+  "Debug session ended" wins over the transitional text. Focused 86 passed; full
+  local suite **1290 passed, 8 skipped, 0 failed**; real live-memory workflows
+  77 passed. Renode 1.17.1 stop click measured 4.1–4.5 ms. Evidence under
+  `.forgem/development/evidence/live-sampler-stop/`.
+- Abrupt owner-death supervision (`fix(engines)`): a POSIX guardian
+  (`forgem/engines/guardian.py`) leads the engine's process group and kills it
+  after a bounded grace when ForgeM's pipe closes; a status pipe preserves the
+  real engine exit code. The new owner-death tests fail against HEAD and pass
+  now (2 passed). Focused suites 210 passed, one native Windows skip; real
+  Renode/QEMU/GDB workflows 16 passed. Evidence under
+  `.forgem/development/evidence/owner-death/`. Windows keeps the Job Object
+  kill-on-close path. The POSIX health probe is not guardian-wrapped.
+- Combined tree (both changes on `a12e538`): full local suite 1301 collected,
+  **1300 passed, 0 failed, 1 skipped** (native Windows Job Object case), with
+  strict docs, UI contracts, Help verification and the registry check passing
+  (`owner-death/final-full-run.txt`).
+- Hosted verification for both changes is pending the implementation commit.
+  FND-01/02/07 and USER-08 verification entries are STALE because the shared
+  `tests/test_foundation_safety.py` input changed; they are re-verified on the
+  next hosted run.
 
 ## Current Phase 02C checkpoint
 
@@ -98,9 +126,6 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
   and attribution are recorded in `.forgem/development/evidence/phase02c/README.md`.
 - Remaining ENG-01 work:
   - external GDB server attach (ForgeM never stops or signals it);
-  - non-blocking live sampler stop;
-  - abrupt owner-death supervision;
-  - portable fixtures for the 29 Windows-skipped lifecycle tests;
   - catalog checks for direct MI panel operations (`known-issues.md`).
 
   Session artifacts belong to CORE-02. The original master directive is still absent;
@@ -415,11 +440,11 @@ commit that touches a verified task's sources or tests makes that verification S
   reconciliation of it, not a verbatim recovery (requirements-traceability limitation).
 - The IDE debug session now runs on the shared lifecycle without GUI-thread waits (Phase 02A:
   real engines on local Linux; lifecycle tests natively on hosted Ubuntu and macOS; not natively
-  on Windows); the live sampler's stop can still join for up to 2 s on the GUI thread
-  (`known-issues.md`). No physical probe and no attach mode yet.
+  on Windows). Live sampler stop is non-blocking and an owner-death guardian supervises POSIX
+  engine groups (local Linux; hosted pending). No physical probe and no attach mode yet.
 
 ## Next task
 
-Finish non-blocking live sampler stop, then supervise abrupt owner death before
-implementing external GDB attach. **ENG-01 remains IMPLEMENTING** and CORE-02
-depends on it.
+Implement external GDB attach (never stopping or signalling the external server,
+ADR 0005), then route the direct MI panel operations through the typed capability
+catalog. **ENG-01 remains IMPLEMENTING** and CORE-02 depends on it.

@@ -1,0 +1,64 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_killing_owner_removes_engine_tree_and_releases_listener[running] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-37/test_killing_owner_removes_eng0')
+engine_exited_first = False
+
+    @pytest.mark.parametrize("engine_exited_first", [False, True], ids=["running", "orphaned-helper"])
+    def test_killing_owner_removes_engine_tree_and_releases_listener(tmp_path, engine_exited_first):
+        engine_script = tmp_path / "engine.py"
+        engine_script.write_text(ENGINE)
+        details, crash, ready, exited = (tmp_path / name for name in ("details", "crash", "ready", "exited"))
+        owner = subprocess.Popen([sys.executable, "-c", OWNER, str(engine_script),
+                                  str(details), str(crash), str(ready), str(exited)])
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(45)"])
+        try:
+            leader_pid = _read_ready(ready, owner)
+            engine_pid, helper_pid, port = _read_ready(details, owner)
+            assert not process_gone(engine_pid, 0) and not process_gone(helper_pid, 0)
+            if engine_exited_first:
+                crash.touch()
+                assert _read_ready(exited, owner) == 7
+                assert process_gone(engine_pid) and not process_gone(helper_pid, 0)
+            owner.kill()
+            owner.wait(5)
+>           assert process_gone(helper_pid, 10), "an owned helper survived the owner's death"
+E           AssertionError: an owned helper survived the owner's death
+E           assert False
+E            +  where False = process_gone(1024131, 10)
+
+tests/test_owner_death.py:94: AssertionError
+_ test_killing_owner_removes_engine_tree_and_releases_listener[orphaned-helper] _
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-37/test_killing_owner_removes_eng1')
+engine_exited_first = True
+
+    @pytest.mark.parametrize("engine_exited_first", [False, True], ids=["running", "orphaned-helper"])
+    def test_killing_owner_removes_engine_tree_and_releases_listener(tmp_path, engine_exited_first):
+        engine_script = tmp_path / "engine.py"
+        engine_script.write_text(ENGINE)
+        details, crash, ready, exited = (tmp_path / name for name in ("details", "crash", "ready", "exited"))
+        owner = subprocess.Popen([sys.executable, "-c", OWNER, str(engine_script),
+                                  str(details), str(crash), str(ready), str(exited)])
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(45)"])
+        try:
+            leader_pid = _read_ready(ready, owner)
+            engine_pid, helper_pid, port = _read_ready(details, owner)
+            assert not process_gone(engine_pid, 0) and not process_gone(helper_pid, 0)
+            if engine_exited_first:
+                crash.touch()
+                assert _read_ready(exited, owner) == 7
+                assert process_gone(engine_pid) and not process_gone(helper_pid, 0)
+            owner.kill()
+            owner.wait(5)
+>           assert process_gone(helper_pid, 10), "an owned helper survived the owner's death"
+E           AssertionError: an owned helper survived the owner's death
+E           assert False
+E            +  where False = process_gone(1024588, 10)
+
+tests/test_owner_death.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_owner_death.py::test_killing_owner_removes_engine_tree_and_releases_listener[running]
+FAILED tests/test_owner_death.py::test_killing_owner_removes_engine_tree_and_releases_listener[orphaned-helper]
+2 failed in 20.30s

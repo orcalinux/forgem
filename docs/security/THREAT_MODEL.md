@@ -5,7 +5,7 @@ as you: GCC, GDB, OpenOCD, pyOCD, Renode and QEMU. This page lists where content
 did not write can make those programs do something, what ForgeM does about it, and what it
 does not do yet. Every statement is checked in code or measured; open items have a queue task.
 
-Last reviewed: 2026-12-09 (ForgeM 0.4.0, Renode 1.17.1, QEMU 9.2.4, Python 3.13, expat 2.9.0).
+Last reviewed: 2026-12-10 (ForgeM 0.4.0, Renode 1.17.1, QEMU 9.2.4, Python 3.13, expat 2.9.0).
 
 ## Assets and attackers
 
@@ -72,11 +72,15 @@ Decision record: [0004 Workspace trust](../decisions/0004-workspace-trust.md).
   but refuses to enter a namespace, so it never pretends to isolate (FND-02).
 * **SEC-03:** another program running as you that swaps folders while a pack installs or a
   Clean runs. ForgeM checks before each step but has no atomic, descriptor-based deletion yet.
-* **ForgeM killed abruptly (ENG-01):** on Linux and macOS the engine's process group is cleaned
-  up only by a running ForgeM. If ForgeM is killed with SIGKILL or crashes, the engine keeps
-  running (found on 2026-12-03: a QEMU left by an interrupted test run). Windows is covered by
-  the Job Object's kill-on-close. Linux `PR_SET_PDEATHSIG` is not a drop-in fix: it fires when
-  the thread that started the process exits, and the IDE starts servers on a worker thread.
+* **ForgeM killed abruptly (ENG-01):** on Linux and macOS the engine's process-group leader is
+  a small guardian (`forgem/engines/guardian.py`) that starts the engine and holds a pipe whose
+  only writer is ForgeM. When the kernel closes that writer, the guardian sends SIGTERM to the
+  group, waits a bounded three seconds, then sends SIGKILL. A separate status pipe reports the
+  engine's exit code without ending supervision of its helpers. Windows is covered by the Job
+  Object's kill-on-close. Linux `PR_SET_PDEATHSIG` is not used because it fires when the thread
+  that started the process exits, and the IDE starts servers on a worker thread. Helpers that
+  outlive the engine but precede ForgeM's disposal are supervised by the guardian until disposal
+  or death. The health probe is not guardian-wrapped on POSIX (documented limitation).
 * Dependency and vulnerability scanning (`pip-audit`, OSV-Scanner) and an SBOM: REL-01 and LIC-01.
 * Physical safety: flashing and erasing a board need explicit confirmation. Erasing the
   whole chip is a red, non-default button. Option bytes and read protection are not written

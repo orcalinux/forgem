@@ -20,3 +20,9 @@ The 29 cases now exercise native Qt processes and real subprocess fixtures on
 all three platforms. POSIX signalling and Windows Job Object cleanup use their
 respective native paths. Real simulation and physical hardware require separate
 evidence. See the retained `-rs` logs for uninstalled tools and other skips.
+
+The acceptance evidence commit
+`a12e538836e69537c11e38fb6e56d6a24be1dbf0` passed all seven jobs in run
+`48679052554` on the same tree, so the native lifecycle fixture milestone is
+accepted at hosted scope for that revision. Its implementation commit
+`349fb47` remains the tested revision recorded above.

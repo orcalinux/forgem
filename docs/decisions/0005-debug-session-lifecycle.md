@@ -77,6 +77,10 @@ server ran outside any Job Object.
 * There is one implementation of process ownership, port reservation and
   work-folder deletion for the CLI and the IDE. The IDE inherits the FND-03
   unreaped-leader guarantee and the Windows Job Object.
+* On Linux and macOS the engine group's leader is a guardian that survives
+  ForgeM's death: when its owner pipe closes it ends the group after a bounded
+  grace, and a status pipe preserves the real engine exit code for the session
+  state machine. Windows keeps the kill-on-close Job Object.
 * ForgeM only stops servers it started. There is no "attach to an external GDB
   server" mode; such a server would never be signalled, because nothing ForgeM
   owns contains it.
@@ -113,3 +117,6 @@ server ran outside any Job Object.
   transport, late workers cannot touch a newer session, and session end wins
   over the transitional closing status. `scripts/capture_ui.py analyzer-states`
   records the real Renode stop-click latency and the rapid-restart flow.
+* `tests/test_owner_death.py` kills a real ForgeM owner process and checks that
+  the engine, its SIGTERM-ignoring helper and the guardian die, the loopback
+  port is released and an unrelated bystander survives.

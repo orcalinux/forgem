@@ -1,0 +1,29 @@
+{
+ "revision": "a12e538836e69537c11e38fb6e56d6a24be1dbf0",
+ "identity": "Local working tree on revision. CRLF-normalized fingerprints bind the recorded test inputs and outputs.",
+ "files": {
+  "forgem/engines/session.py": "476bf9221f3b85574296b631ccb039750437b8c39c512cb0131927557f631ad3",
+  "forgem/engines/guardian.py": "e49d52238a29666450304667be729700cb74d2034cbe74ac91a0d124e5c47437",
+  "forgem/engines/windows_job.py": "50a0141f47e0d18db96047612c7c27120604ad53237bf8b832954e176b14e074",
+  "tests/test_foundation_safety.py": "771c2d98af22566dd8ed72bd7eb7bfab4f0a4c176c95b986214d8c58712eb8c7",
+  "tests/test_engines.py": "e1582c8be7005426722b5bf38738a11e9c252673c26158a304ec08cf717e4b99",
+  "tests/test_owner_death.py": "0735448aa767bbda58a50a7be5f6c96a3d886f28a1481fcf2b6803129d301d12",
+  "forgem/debug/live.py": "468faba7208cd97d3b9f431a04bbd128670dae0ca63f9d7fded468b56619b752",
+  "forgem/ui/analyzer.py": "778b1c3a3dec68228bee276fcac1c68fa84af738c078159adfeaefb4e5d7f092",
+  "forgem/ui/analyzer_state.py": "081d4f314188480dc402b00fd00661e085c97ec45eebeaff495b9348c4f649c8",
+  "forgem/ui/rtos_graph_state.py": "fa6592704b50d756ae2a0fd28a597e8e4b1e33653e01debb7177f56698b59beb",
+  "forgem/ui/debug_session.py": "fda08026c31a5d3c57aef72922dc68ebe0c2e06110a8e8ead0b91786ab1c2885",
+  "tests/test_live_stop.py": "c7e80b64a84455387a07f4952a19bc4861295e950ce3a821b2b5f7dbe4dda738",
+  "tests/test_debug_lifecycle.py": "f07a61c08e3cd3781d503ca271bc97514b0b1fdb883831eda3040a8f2b292286",
+  "forgem/engines/renode.py": "2079d04968b72b87a07ad02183e157882c83bb2fe42723259dfab0948da39c8f",
+  "forgem/engines/qemu.py": "64dc28079d90909d8977a320d46f3d9d65b2ba96083fcaeab17bbb4fa2a8a27b",
+  "tests/test_real_simulation.py": "1c44ecae920c49b29dcb0f6cf5a5a0d96ceed52292e833e5b43c9ff550907a1e",
+  "tests/fixtures/lifecycle_process.py": "1318e1d902fa65863a706bfc275b70a33f1c7fcd19e970ee9b2df60a3e0f50bc",
+  "tests/fixtures/fake_gdb.py": "88e415f6132e56d2d250dff0f330bedea24621fb139a81ecc3e7e2b7f70bcf38",
+  ".forgem/development/evidence/owner-death/before-head.txt": "624a9c3947bef7049119afc2f6729ecb9a6c5a40fd59167134e3e97c74d6cb05",
+  ".forgem/development/evidence/owner-death/owner-death.txt": "7a20eee6295224dc03c515c61effeca0082f5cf97cc770f7af5dcd2d4e9fd718",
+  ".forgem/development/evidence/owner-death/focused-run.txt": "b82d1743376242b3b19f236649255e0a44a8499276e58ddea3630bebc0f70c61",
+  ".forgem/development/evidence/owner-death/real-engine.txt": "3a6197175ed3d17f922fd1b2a7ff7385646cf32fd8efc2ac2b133b1d8218719f",
+  ".forgem/development/evidence/owner-death/final-full-run.txt": "da136fa23ecdd1f9424e9808d0c61d6814ca3cc40b620d03dd17c6b8c803696b"
+ }
+}

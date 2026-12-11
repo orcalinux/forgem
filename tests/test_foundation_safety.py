@@ -502,11 +502,20 @@ def test_disposal_survives_macos_eperm_for_a_group_of_zombies(tmp_path, monkeypa
             while session.alive() and time.monotonic() < deadline:
                 time.sleep(0.01)
             assert not session.alive()
+            assert session.exit_code == 0
         session.dispose()
         if helper:
-            assert outcomes[0] == "sent"
+            assert outcomes == ["sent", "sent"]
         else:
-            assert outcomes == ["EPERM", "EPERM"]
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                try:
+                    os.killpg(session.pid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.02)
+            else:
+                raise AssertionError("the guarded group outlived disposal")
         assert not pid_exists(session.pid)
         if child:
             deadline = time.monotonic() + 3
@@ -517,6 +526,32 @@ def test_disposal_survives_macos_eperm_for_a_group_of_zombies(tmp_path, monkeypa
         monkeypatch.undo()
         if child and posix_running(child):
             os.kill(child, signal.SIGKILL)
+        session.dispose()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="emulates macOS killpg from /proc")
+def test_disposal_survives_macos_eperm_for_a_real_all_zombie_group(tmp_path, monkeypatch):
+    """The guardian never leaves an all-zombie group; keep the macOS EPERM path covered
+    with a raw group whose only member has exited."""
+    killpg, outcomes = xnu_killpg(os.killpg)
+    monkeypatch.setattr(os, "killpg", killpg)
+    child = subprocess.Popen([sys.executable, "-c", "print('READY')"], start_new_session=True)
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and process_state(child.pid) != "Z":
+        time.sleep(0.01)
+    assert process_state(child.pid) == "Z"
+    session = SimulationSession("test")
+    session._proc = child
+    session._group_owned = True
+    session._watch = None
+    session._status_fd = None
+    session._leader_reaped = False
+    session._job = None
+    try:
+        session._kill_group(grace=0)
+        assert outcomes == ["EPERM", "EPERM"]
+        assert session._leader_reaped and session._proc.returncode == 0
+    finally:
         session.dispose()
 
 
