@@ -188,6 +188,7 @@ nav:
           - 0005 Debug session lifecycle: decisions/0005-debug-session-lifecycle.md
           - 0006 Granular capabilities: decisions/0006-granular-capabilities.md
           - 0007 Engine health: decisions/0007-engine-health.md
+          - 0008 Command catalog: decisions/0008-command-catalog.md
       - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md

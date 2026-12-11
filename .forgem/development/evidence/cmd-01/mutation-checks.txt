@@ -1,0 +1,7 @@
+FAILED tests/test_commands.py::test_the_generated_command_reference_is_current
+1 failed, 21 deselected in 0.51s
+E       AssertionError: the catalog names GUI commands that do not exist: ['tools.check_on_board']
+1 failed, 21 deselected in 0.51s
+E           AssertionError: showing a command line must not shift the list
+E           assert 352 == 336
+E            +  where 352 = <built-in method height of PySide6.QtWidgets.QListWidget object at 0x7f64e2172f40>()

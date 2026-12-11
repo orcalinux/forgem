@@ -1,0 +1,5 @@
+Real tools, local Linux: forgem doctor --json vs forgem toolchain --json (separate processes).
+tools identical apart from measured probe seconds: True
+required_missing equal: True required_unusable equal: True
+exit codes (--check): 0 0
+engines: [('renode', 'available'), ('qemu', 'available')] devices: 110 packs: 3

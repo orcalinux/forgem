@@ -1,0 +1,43 @@
+$ forgem --help
+usage: forgem [-h] [--version] [--screenshot PNG]
+              {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain,doctor} ...
+
+ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+
+positional arguments:
+  {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,toolchain,doctor}
+    gui                 open the IDE
+    build               build a project
+    flash               download the built image to the board
+    import              convert a .uvprojx project
+    packs               list or install CMSIS packs
+    check               build and verify projects (.forgem/.uvprojx files or
+                        folders of them)
+    new                 create a project from templates
+    simulate            build a project and run it in the simulator
+    engines             list simulation engines, their health, capabilities
+                        and boards
+    tools               list or install helper programs (simulators)
+    devices             list known devices
+    toolchain           show detected tools, their versions and compatibility
+    doctor              check this installation: tools, engines and devices in
+                        one report
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+  --screenshot PNG      open the IDE, save a picture of the window and exit
+exit=0
+$ forgem devices --json (first 12 lines)
+{
+  "devices": [
+    {
+      "name": "ARMCM0",
+      "vendor": "ARM",
+      "core": "Cortex-M0",
+      "flash": {
+        "start": 0,
+        "size": 262144
+      },
+      "ram": {
+        "start": 536870912,

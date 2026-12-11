@@ -1,0 +1,22 @@
+$ forgem doctor --redact --check --refresh
+ForgeM 0.4.0, Python 3.13.5 on linux
+
+tools (a version answer is not proof that a board, probe or firmware works):
+  arm-gcc       Available 14.2.1; tested version; features not negotiated
+  arm-binutils  Available 2.44; tested version; features not negotiated
+  arm-gxx       Available 14.2.1; untested version; features not negotiated
+  gdb           Available 16.3; tested version; features negotiated
+  openocd       Available 0.12.0; untested version; features not negotiated
+  pyocd         Available 0.13.1; untested version; features not negotiated
+  renode        Available 1.17.1; tested version; features not negotiated
+  qemu          Available 9.2.4; tested version; features negotiated
+  make          Available 4.4.1; untested version; features not negotiated
+
+simulation engines:
+  Renode [renode]: ~/.config/forgem/tools/renode/1.17.1/renode; Available
+  QEMU [qemu]: ~/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm; Available
+
+devices: 110 known; CMSIS packs: 3 installed
+
+result: required tools usable
+exit=0

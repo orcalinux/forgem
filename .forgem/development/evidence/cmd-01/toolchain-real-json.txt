@@ -1,0 +1,228 @@
+$ forgem toolchain --json --redact --check
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-gcc",
+      "source": "path",
+      "version": "14.2.1",
+      "vendor": "15:14.2.rel1-1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.02
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-objcopy",
+      "source": "path",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (2.44-3+23+b1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.021
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "available",
+      "path": "/usr/bin/arm-none-eabi-g++",
+      "source": "path",
+      "version": "14.2.1",
+      "vendor": "15:14.2.rel1-1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-g++ (15:14.2.rel1-1) 14.2.1 20241119",
+      "compat": "unknown",
+      "reason": "14.2.1 has not been tested with ForgeM; nothing is blocked.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.022
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "available",
+      "path": "/usr/bin/gdb-multiarch",
+      "source": "path",
+      "version": "16.3",
+      "vendor": "Debian 16.3-1",
+      "build": "",
+      "banner": "GNU gdb (Debian 16.3-1) 16.3",
+      "compat": "tested",
+      "reason": "16.3 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [
+        "frozen-varobjs",
+        "pending-breakpoints",
+        "thread-info",
+        "data-read-memory-bytes",
+        "breakpoint-notifications",
+        "ada-task-info",
+        "language-option",
+        "info-gdb-mi-command",
+        "undefined-command-error-code",
+        "exec-run-start-option",
+        "data-disassemble-a-option",
+        "simple-values-ref-types",
+        "python"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.085
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "available",
+      "path": "/usr/bin/openocd",
+      "source": "path",
+      "version": "0.12.0",
+      "vendor": "",
+      "build": "",
+      "banner": "Open On-Chip Debugger 0.12.0",
+      "compat": "unknown",
+      "reason": "0.12.0 has not been tested with ForgeM; nothing is blocked.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.024
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "available",
+      "path": "/usr/bin/pyocd",
+      "source": "path",
+      "version": "0.13.1",
+      "vendor": "",
+      "build": "",
+      "banner": "0.13.1",
+      "compat": "unknown",
+      "reason": "0.13.1 has not been tested with ForgeM; nothing is blocked.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.29
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "available",
+      "path": "~/.config/forgem/tools/renode/1.17.1/renode",
+      "source": "managed",
+      "version": "1.17.1",
+      "vendor": "",
+      "build": "",
+      "banner": "Renode v1.17.1",
+      "compat": "tested",
+      "reason": "1.17.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.058
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "available",
+      "path": "~/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm",
+      "source": "managed",
+      "version": "9.2.4",
+      "vendor": "xPack",
+      "build": "",
+      "banner": "xPack QEMU emulator version 9.2.4",
+      "compat": "tested",
+      "reason": "9.2.4 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [
+        "board:netduino2",
+        "board:netduinoplus2",
+        "board:mps2-an385",
+        "board:mps2-an386",
+        "board:mps2-an500"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.026
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "available",
+      "path": "/usr/bin/make",
+      "source": "path",
+      "version": "4.4.1",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU Make 4.4.1",
+      "compat": "unknown",
+      "reason": "4.4.1 has not been tested with ForgeM; nothing is blocked.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.018
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "required_missing": [],
+  "required_unusable": [],
+  "exit_code": 0
+}
+exit=0

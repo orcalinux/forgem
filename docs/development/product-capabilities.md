@@ -1,6 +1,6 @@
 # Product capability matrix
 
-Last reviewed: December 3, 2026, Phase 02B implementation `5e0e7be`.
+Last reviewed: December 11, 2026, CMD-01 command catalog (previously Phase 02B implementation `5e0e7be`).
 Historical acceptance retains its original revision and platform scope.
 This is the single place that says what ForgeM really does today. Update it in the same change that
 adds, removes or re-verifies a feature. A feature is not "Implemented and verified" because a menu
@@ -99,6 +99,8 @@ person. Nothing here was run against physical hardware.
 | Preferences Center: categories, search, Apply/OK/Cancel, reset, validation, restart notice | Verified | Tools › Preferences (Ctrl+,) | unit `test_settings.py`, visual `prefs-*` | — |
 | Keymap editor: search by name or key, conflicts, reset, import/export | Verified | Preferences › Keyboard Shortcuts | unit `test_settings.py::test_keymap_*` | — |
 | Tool registry, discovery, run-to-verify, ownership | Verified | Tools › Tool Manager | unit `test_tool_manager.py`, visual | — |
+| Command catalog: each palette command shows and matches its command line | Verified | Ctrl+Shift+P | unit `test_commands.py` (production registry and palette, no list shift), visual (dark and light palette) | Commands cannot yet be run by ID from scripts (EXT-01) |
+| Installation report (`forgem doctor`) | Verified | `forgem doctor [--json] [--check] [--redact]` | unit `test_health_integration.py` (same policy and exit codes 0/3/4 as `toolchain`), real tools on local Linux (`.forgem/development/evidence/cmd-01/`) | Reports what is installed; it starts no engine, probe or build |
 | Install missing tools through APT (`pkexec`) | Under-verified | Tool Manager | unit (plan, command validation, error paths) | Never run end-to-end against a real `pkexec` prompt |
 | Managed simulator downloads | Under-verified | Simulator Manager | unit (safe extraction, checksum refusal) | QEMU archives are checked against the published SHA-256; Renode archives against a pinned SHA-256 |
 | Documentation Center (offline MkDocs site, search, context Help) | Verified | Help menu, F1 | unit `test_docs_site.py`, `test_docs_controls.py`; `verify_help.py` | — |

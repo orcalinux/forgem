@@ -20,8 +20,34 @@ holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
   - Real engines were run on local Linux only.
   - There was no physical OpenOCD, pyOCD or J-Link attach and no flashing.
   - Tool Manager still does its install-method PATH lookups on the GUI thread.
-- Next: CMD-01 (implemented in the working tree; see its checkpoint once
-  recorded), then `python3 scripts/task_queue.py next 02` (CORE-02 is unblocked).
+- Next: CMD-01 hosted acceptance (below), then `python3 scripts/task_queue.py next 02`.
+  CORE-02 is unblocked once ENG-01's binding is CURRENT again.
+
+## CMD-01 command catalog checkpoint
+
+- **Scope.** Directive §29 is unavailable. The acceptance in `tasks.json` was
+  derived from the task title, the `PRODUCT_VISION.md` packages/automation row and
+  the existing code. ADR 0008 records the design.
+- **Catalog.** `forgem/core/commands.py` (Qt-free) names all 13 subcommands
+  (`cli.<name>`, summary, Help topic) and maps 13 GUI command IDs to the command
+  line that does the same work.
+  - `forgem --help` summaries come from the catalog.
+  - The palette matches and shows the command line. The detail label reserves
+    two lines, so the list does not move.
+  - `docs/reference/commands.md` lists both directions, and a test fails when
+    it is stale.
+- **`forgem doctor`** reports tools, engines, devices and CMSIS packs.
+  - Options: `--json`, `--check`, `--refresh` and `--redact`.
+  - It shares `toolchain`'s checks, required-tool policy and exit codes 0/3/4,
+    and starts nothing.
+  - `forgem devices --json` exposes the device database.
+- **Bindings.** ENG-01, FND-07 and USER-08 are STALE: CMD-01 changes `forgem/cli.py`
+  and `tests/test_health_integration.py` after run `48764656408`. Rebind them
+  after the CMD-01 hosted run. ENG-01's status stays VERIFIED; its production
+  sources are unchanged.
+- **Out of scope.** Running commands by ID from scripts and extension-contributed
+  commands belong to EXT-01 and EXT-02.
+- **Evidence.** `.forgem/development/evidence/cmd-01/`.
 
 ## ENG-01 discovery ownership checkpoint
 

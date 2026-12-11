@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QHeaderView, Q
                                QLineEdit, QListWidget, QListWidgetItem, QPushButton, QStyle, QStyledItemDelegate,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
+from forgem.core.commands import cli_equivalent
 from forgem.ui import message
 from forgem.ui.icons import icon
 from forgem.ui.widgets import ensure_menu_check, flat_tree, set_state
@@ -62,6 +63,8 @@ class Command:
     description: str
     documentation: str
     semantic_role: str = "neutral"
+    #: The command line that does the same work (shared catalog, ``forgem.core.commands``), or "".
+    cli: str = ""
 
 
 class ActionRegistry:
@@ -91,7 +94,7 @@ class ActionRegistry:
         description = action.statusTip() or action.toolTip() or action.text().replace("&", "")
         action.setStatusTip(description)
         self.commands[identifier] = Command(identifier, action, category, icon_name, description,
-                                             documentation, semantic_role)
+                                             documentation, semantic_role, cli_equivalent(identifier))
         self.defaults[identifier] = action.shortcuts()
         if not editor_scoped:
             self.owner.addAction(action)
@@ -142,7 +145,7 @@ class ActionRegistry:
         self.refresh_tooltip(identifier)
 
     def search(self, query: str) -> list[Command]:
-        """Commands whose name, category, description or shortcut contains every word."""
+        """Commands whose name, category, description, shortcut or command line contains every word."""
         words = query.casefold().split()
         return [command for command in self.commands.values()
                 if all(word in self._haystack(command) for word in words)]
@@ -152,7 +155,7 @@ class ActionRegistry:
         keys = " ".join(seq.toString(fmt) for seq in command.action.shortcuts()
                         for fmt in (QKeySequence.NativeText, QKeySequence.PortableText))
         return (command.identifier + " " + command.category + " " + command.action.text()
-                + " " + command.description + " " + keys).replace("&", "").casefold()
+                + " " + command.description + " " + keys + " " + command.cli).replace("&", "").casefold()
 
     # ------------------------------------------------------------ keymaps
     def default_text(self, identifier: str) -> str:
@@ -240,6 +243,9 @@ class CommandPalette(QDialog):
         self.detail = QLabel()
         self.detail.setWordWrap(True)
         self.detail.setProperty("role", "secondary")
+        # Room for the description and the command line, so moving the selection between
+        # commands with and without a command line does not shift the list.
+        self.detail.setMinimumHeight(2 * self.detail.fontMetrics().lineSpacing())
         self.search.textChanged.connect(self.refresh)
         self.search.returnPressed.connect(self.execute)
         self.list.itemActivated.connect(self.execute)
@@ -286,8 +292,9 @@ class CommandPalette(QDialog):
             return
         command = self.registry.commands[item.data(Qt.UserRole)]
         reason = command.action.property("unavailableReason") or "The current context does not allow this action."
-        self.detail.setText(f"{command.category} · {command.description}" if command.action.isEnabled()
-                            else f"{command.category} · Unavailable: {reason}")
+        text = (f"{command.category} · {command.description}" if command.action.isEnabled()
+                else f"{command.category} · Unavailable: {reason}")
+        self.detail.setText(text + (f"\nCommand line: {command.cli}" if command.cli else ""))
 
     def execute(self, *_args) -> None:
         item = self.list.currentItem()

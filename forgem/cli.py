@@ -14,8 +14,12 @@ Usage::
     forgem simulate <project> [--run-ms N] [--engine renode|qemu]   build and run it in the simulator
     forgem engines                 list simulation engines, their capabilities and boards
     forgem tools  list | install [renode] [qemu]
-    forgem devices                 list known devices
-    forgem toolchain               show which tools were found
+    forgem devices [--json]        list known devices
+    forgem toolchain [--json] [--check] [--refresh] [--redact]   detected tools and their health
+    forgem doctor    [--json] [--check] [--refresh] [--redact]   tools, engines and devices in one report
+
+The subcommands, their summaries and the GUI commands that match them are catalogued in
+:mod:`forgem.core.commands`, which the GUI's command palette shares.
 
 Exit status is 0 on success, 1 on build/flash failure, 2 on usage errors.
 Everything except ``gui`` works without Qt installed.
@@ -357,9 +361,16 @@ def cmd_tools(args: argparse.Namespace) -> int:
     return code
 
 
-def cmd_devices(_args: argparse.Namespace) -> int:
+def cmd_devices(args: argparse.Namespace) -> int:
+    import json
     from forgem.core.devices import all_devices
 
+    if getattr(args, "json", False):
+        print(json.dumps({"devices": [
+            {"name": d.name, "vendor": d.vendor, "core": d.core,
+             "flash": {"start": d.flash.start, "size": d.flash.size},
+             "ram": {"start": d.ram.start, "size": d.ram.size}} for d in all_devices().values()]}, indent=2))
+        return 0
     for d in all_devices().values():
         print(f"{d.name:<16} {d.core:<11} flash {d.flash.size // 1024:>5} KiB @0x{d.flash.start:08X}  "
               f"RAM {d.ram.size // 1024:>4} KiB @0x{d.ram.start:08X}  {d.vendor}")
@@ -380,20 +391,29 @@ def _redactor(enabled: bool):
     return redact
 
 
-def cmd_toolchain(args: argparse.Namespace) -> int:
-    """Detected tools with their checked version and compatibility (one shared health policy)."""
-    import json
+def _check_tools(refresh: bool):
+    """Detect and check every tool once: ``(toolchain, health by tool, missing, unusable, exit code)``.
+
+    ``toolchain`` and ``doctor`` share this, so both apply the same required-tool policy."""
     from forgem.core import health, tools
     from forgem.core.toolchain import detect
 
     tc = detect()
-    checked = health.check_toolchain(tc, force=getattr(args, "refresh", False))
+    checked = health.check_toolchain(tc, force=refresh)
     required = {spec.id for spec in tools.TOOLS if spec.requirement is tools.Requirement.REQUIRED}
     missing = sorted(tid for tid in required if checked[tid].state is health.HealthState.MISSING)
     unusable = sorted(tid for tid in required if checked[tid].state in (
         health.HealthState.INCOMPATIBLE, health.HealthState.UNRESPONSIVE, health.HealthState.PROBE_FAILED,
         health.HealthState.UNKNOWN))
     code = (EXIT_REQUIRED_MISSING if missing else EXIT_REQUIRED_UNUSABLE if unusable else EXIT_HEALTHY)
+    return tc, checked, missing, unusable, code
+
+
+def cmd_toolchain(args: argparse.Namespace) -> int:
+    """Detected tools with their checked version and compatibility (one shared health policy)."""
+    import json
+
+    tc, checked, missing, unusable, code = _check_tools(getattr(args, "refresh", False))
     redact = _redactor(getattr(args, "redact", False))
     if getattr(args, "json", False):
         print(json.dumps({"tools": [found.to_dict(redact) for found in checked.values()],
@@ -415,10 +435,82 @@ def cmd_toolchain(args: argparse.Namespace) -> int:
     return code if getattr(args, "check", False) else EXIT_HEALTHY
 
 
+def _engine_rows(tc, checked) -> list[dict]:
+    """One row per registered simulation engine: installation and checked health."""
+    from forgem.core.health import STATE_TEXT
+    from forgem.engines.contracts import EngineDiscovery
+    from forgem.engines.registry import default_registry
+
+    rows = []
+    for engine in default_registry().engines():
+        discoverable = isinstance(engine, EngineDiscovery)
+        found = checked.get(engine.id)
+        rows.append({"id": engine.id, "name": engine.display_name,
+                     "executable": engine.executable(tc) if discoverable else "",
+                     "discovery": discoverable,
+                     "state": found.state.value if found is not None else "",
+                     "state_text": STATE_TEXT[found.state] if found is not None else "",
+                     "version": found.version_text if found is not None else ""})
+    return rows
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """One installation report: tool health, simulation engines and the device database.
+
+    It uses the same checks as ``toolchain`` (and its ``--check`` exit codes) and the engine
+    registry behind ``engines``; it does not start an engine, a probe or a build."""
+    import json
+    import platform
+    from forgem.core.devices import all_devices
+    from forgem.packs import cmsis_pack
+
+    tc, checked, missing, unusable, code = _check_tools(getattr(args, "refresh", False))
+    redact = _redactor(getattr(args, "redact", False))
+    engines = _engine_rows(tc, checked)
+    devices = len(all_devices())
+    try:
+        packs = len(cmsis_pack.installed_packs())
+    except OSError:
+        packs = None
+    verdict = ("required tools missing: " + ", ".join(missing) if missing else
+               "required tools not usable: " + ", ".join(unusable) if unusable else "required tools usable")
+    if getattr(args, "json", False):
+        print(json.dumps({"forgem": __version__, "python": platform.python_version(), "platform": sys.platform,
+                          "tools": [found.to_dict(redact) for found in checked.values()],
+                          "notes": [redact(text) for text in tc.problems],
+                          "engines": [dict(row, executable=redact(row["executable"])) for row in engines],
+                          "devices": devices, "packs": packs,
+                          "required_missing": missing, "required_unusable": unusable, "verdict": verdict,
+                          "exit_code": code if getattr(args, "check", False) else EXIT_HEALTHY}, indent=2))
+        return code if getattr(args, "check", False) else EXIT_HEALTHY
+    print(f"ForgeM {__version__}, Python {platform.python_version()} on {sys.platform}")
+    print("\ntools (a version answer is not proof that a board, probe or firmware works):")
+    for tool_id, found in checked.items():
+        print(f"  {tool_id:<13} {_health_line(found)}")
+        for text in found.diagnostics:
+            print(f"  {'':<13} {redact(text)}")
+    for text in tc.problems:
+        print("  note: " + redact(text))
+    print("\nsimulation engines:")
+    for row in engines:
+        where = redact(row["executable"]) or ("not installed" if row["discovery"] else "no installation discovery")
+        print(f"  {row['name']} [{row['id']}]: {where}" + (f"; {row['state_text']}" if row["state_text"] else ""))
+    print(f"\ndevices: {devices} known; CMSIS packs: " + ("unreadable" if packs is None else f"{packs} installed"))
+    print(f"\nresult: {verdict}")
+    return code if getattr(args, "check", False) else EXIT_HEALTHY
+
+
 def cmd_gui(args: argparse.Namespace) -> int:
     from forgem.ui.app import run_gui
 
     return run_gui(project=getattr(args, "project", None), screenshot=getattr(args, "screenshot", None))
+
+
+def _add(sub, name: str) -> argparse.ArgumentParser:
+    """A subcommand whose summary comes from the shared command catalog."""
+    from forgem.core.commands import cli_command
+
+    return sub.add_parser(name, help=cli_command(name).summary)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -428,11 +520,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--screenshot", metavar="PNG", help="open the IDE, save a picture of the window and exit")
     sub = ap.add_subparsers(dest="command")
 
-    p = sub.add_parser("gui", help="open the IDE")
+    p = _add(sub, "gui")
     p.add_argument("project", nargs="?")
     p.set_defaults(func=cmd_gui)
 
-    p = sub.add_parser("build", help="build a project")
+    p = _add(sub, "build")
     p.add_argument("project")
     p.add_argument("-t", "--target")
     p.add_argument("--rebuild", action="store_true", help="clean, then build everything")
@@ -442,7 +534,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--makefile", metavar="FILE", help="write an equivalent Makefile instead of building")
     p.set_defaults(func=cmd_build)
 
-    p = sub.add_parser("flash", help="download the built image to the board")
+    p = _add(sub, "flash")
     p.add_argument("project")
     p.add_argument("-t", "--target")
     p.add_argument("--image", help="file to program (default: the target's .elf)")
@@ -452,19 +544,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-reset", action="store_true")
     p.set_defaults(func=cmd_flash)
 
-    p = sub.add_parser("import", help="convert a .uvprojx project")
+    p = _add(sub, "import")
     p.add_argument("file")
     p.add_argument("-o", "--output")
     p.add_argument("--fetch-packs", action="store_true",
                    help="download and install the CMSIS packs the project's components come from")
     p.set_defaults(func=cmd_import)
 
-    p = sub.add_parser("packs", help="list or install CMSIS packs")
+    p = _add(sub, "packs")
     p.add_argument("action", choices=["list", "install"])
     p.add_argument("specs", nargs="*", help="Vendor.Name[.version], a pack URL, or a .pack file")
     p.set_defaults(func=cmd_packs)
 
-    p = sub.add_parser("check", help="build and verify projects (.forgem/.uvprojx files or folders of them)")
+    p = _add(sub, "check")
     p.add_argument("paths", nargs="+", help="project files, or folders searched for them")
     p.add_argument("-t", "--target", action="append", help="only this target (repeatable)")
     p.add_argument("--strict", action="store_true", help="treat compiler warnings as failures")
@@ -482,7 +574,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-v", "--verbose", action="store_true", help="also print compiler output")
     p.set_defaults(func=cmd_check)
 
-    p = sub.add_parser("new", help="create a project from templates")
+    p = _add(sub, "new")
     p.add_argument("folder")
     p.add_argument("--device", required=True)
     p.add_argument("--name")
@@ -492,7 +584,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--fetch-packs", action="store_true", help="download the FreeRTOS pack if needed")
     p.set_defaults(func=cmd_new)
 
-    p = sub.add_parser("simulate", help="build a project and run it in the simulator")
+    p = _add(sub, "simulate")
     p.add_argument("project")
     p.add_argument("-t", "--target", action="append")
     p.add_argument("--run-ms", type=int, default=2000)
@@ -501,23 +593,33 @@ def build_parser() -> argparse.ArgumentParser:
                    help="use this simulator instead of choosing one (Renode when it models the chip)")
     p.set_defaults(func=cmd_simulate)
 
-    p = sub.add_parser("engines", help="list simulation engines, their health, capabilities and boards")
+    p = _add(sub, "engines")
     p.add_argument("--refresh", action="store_true", help="check the installed tools again, ignoring cached answers")
     p.set_defaults(func=cmd_engines)
 
-    p = sub.add_parser("tools", help="list or install helper programs (simulators)")
+    p = _add(sub, "tools")
     p.add_argument("action", choices=["list", "install"])
     p.add_argument("tools", nargs="*", help="renode and/or qemu (default: both)")
     p.set_defaults(func=cmd_tools)
 
-    sub.add_parser("devices", help="list known devices").set_defaults(func=cmd_devices)
-    p = sub.add_parser("toolchain", help="show detected tools, their versions and compatibility")
+    p = _add(sub, "devices")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.set_defaults(func=cmd_devices)
+    p = _add(sub, "toolchain")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--check", action="store_true",
                    help="exit 3 when a required tool is missing, 4 when one does not answer or is incompatible")
     p.add_argument("--refresh", action="store_true", help="check again, ignoring cached answers")
     p.add_argument("--redact", action="store_true", help="replace the home folder with ~ in paths")
     p.set_defaults(func=cmd_toolchain)
+
+    p = _add(sub, "doctor")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--check", action="store_true",
+                   help="exit 3 when a required tool is missing, 4 when one does not answer or is incompatible")
+    p.add_argument("--refresh", action="store_true", help="check again, ignoring cached answers")
+    p.add_argument("--redact", action="store_true", help="replace the home folder with ~ in paths")
+    p.set_defaults(func=cmd_doctor)
     return ap
 
 

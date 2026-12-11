@@ -25,8 +25,14 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice |
 | `engines [--refresh]` | List simulation engines: path, checked version and compatibility, capabilities and boards |
 | `tools list` / `tools install` | Managed Renode/QEMU helpers |
-| `devices` | Known device metadata |
+| `devices` | Known device metadata; `--json` |
 | `toolchain` | Detected tools with checked version, compatibility and restrictions; `--json`, `--check`, `--refresh`, `--redact` |
+| `doctor` | One installation report: tool health, simulation engines and the device database; `--json`, `--check`, `--refresh`, `--redact` |
+
+The subcommands and their summaries come from the same catalog as the GUI's command
+palette, so **Ctrl+Shift+P** finds a GUI command by its command line (for example
+`forgem flash`). The [command reference](commands.md) lists every GUI command's
+command-line equivalent.
 
 ## Tool health
 
@@ -45,6 +51,15 @@ a firmware workflow works.
 | `--redact` | Replace your home folder with `~` in paths (for sharing a report) |
 
 Without `--check` the command always exits 0.
+
+## Installation report
+
+`forgem doctor` runs the same tool checks as `forgem toolchain` and adds the simulation
+engines (`forgem engines`, without their capability lists) and the number of known
+devices and installed CMSIS packs. It never starts an engine, a probe or a build. With
+`--check` it uses the same exit codes as `toolchain --check`: 3 when a required tool is
+missing, 4 when one is unusable, otherwise 0. `--redact` replaces your home folder with
+`~`, so the report can be shared.
 
 ## Batch verification
 

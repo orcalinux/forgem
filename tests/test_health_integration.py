@@ -488,6 +488,51 @@ def test_toolchain_text_output_discloses_health_and_redacts_the_home_folder(
     assert str(tmp_path) not in text and "~" in text
 
 
+@pytest.mark.parametrize("case,code", [("healthy", 0), ("missing", 3), ("incompatible", 4)])
+def test_doctor_shares_the_toolchain_policy_and_exit_codes(case, code, service, tmp_path, monkeypatch, capsys):
+    """``forgem doctor`` reports the same tool answers and ``--check`` codes as ``toolchain``
+    (one policy, CMD-01) and adds the engines and the device database without starting anything."""
+    from forgem import cli
+    from forgem.core import toolchain
+    from forgem.core.devices import all_devices
+    from forgem.engines.registry import default_registry
+    runner = Runner(features=GDB_X86 if case == "incompatible" else GDB_FEATURES)
+    service(runner)
+    tc = cli_toolchain(tmp_path, gdb=case != "missing")
+    monkeypatch.setattr(toolchain, "detect", lambda: tc)
+    args = SimpleNamespace(json=True, check=True, refresh=False, redact=False)
+    assert cli.cmd_toolchain(args) == code
+    plain = json.loads(capsys.readouterr().out)
+    assert cli.cmd_doctor(args) == code
+    report = json.loads(capsys.readouterr().out)
+    assert report["exit_code"] == code
+    assert report["tools"] == plain["tools"]
+    assert (report["required_missing"], report["required_unusable"]) == (
+        plain["required_missing"], plain["required_unusable"])
+    assert [row["id"] for row in report["engines"]] == [engine.id for engine in default_registry().engines()]
+    assert all(row["executable"] == "" and row["state"] == "missing" for row in report["engines"])
+    assert report["devices"] == len(all_devices())
+    assert all(argv[0] in tc.__dict__.values() for argv in runner.calls), "only detected tools are asked"
+    args.check = False
+    assert cli.cmd_doctor(args) == 0
+
+
+def test_doctor_text_report_redacts_the_home_folder(service, tmp_path, monkeypatch, capsys):
+    from forgem import cli
+    from forgem.core import toolchain
+    service(Runner())
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    tc = cli_toolchain(tmp_path)
+    monkeypatch.setattr(toolchain, "detect", lambda: tc)
+    assert cli.main(["doctor", "--redact", "--check"]) == 0
+    text = capsys.readouterr().out
+    assert "a version answer is not proof" in text
+    assert "simulation engines:" in text and "QEMU [qemu]: not installed" in text
+    assert "devices: " in text and "result: required tools usable" in text
+    assert str(tmp_path) not in text
+
+
 def test_engines_prints_the_installed_build_answer(service, tmp_path, monkeypatch, capsys):
     from forgem import cli
     from forgem.core import toolchain

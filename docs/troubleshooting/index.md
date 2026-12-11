@@ -3,6 +3,9 @@
 Start with the first actionable error in Build, Output or Debug Console.
 **Help → About ForgeM → System → Copy Diagnostic Information** reports detected
 versions without environment variables, project data or tool paths.
+From a terminal, `forgem doctor --redact` prints one report of tool health,
+simulation engines and the device database; add `--json` for a machine-readable
+copy. See [Command line](../reference/cli.md#installation-report).
 
 | Problem | Check |
 |---|---|

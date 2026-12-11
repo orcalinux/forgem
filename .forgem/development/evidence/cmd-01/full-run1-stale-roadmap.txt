@@ -1,0 +1,43 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+s....................................................................... [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+.......................................................F................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+        assert task_queue.problems(data) == []
+>       assert task_queue.ROADMAP.read_text(encoding="utf-8") == task_queue.render(data)
+E       AssertionError: assert '# Master roa...3, AUD-04 |\n' == '# Master roa...3, AUD-04 |\n'
+E         
+E         Skipping 7624 identical leading characters in diff, use -v to show
+E         - ) | §29 | docs/decisions/0008-command-catalog.md; forgem/core/commands.py; forgem/cli.py; forgem/ui/actions.py; scripts/gen_commands_doc.py; tests/test_commands.py; tests/test_health_integration.py (doctor agrees with toolchain on exit codes 0/3/4; redaction); .forgem/development/evidence/cmd-01/README.md |
+E         + ) | §29 | — |
+E           | DOC-01 | P2 | IMPLEMENTING | Documentation Center expansion (engine guides, tutorials, API) | §36 | — |
+E           | EDIT-01 | P2 | IMPLEMENTING | Language support: LSP (clangd), outline, ren...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_task_queue.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_task_queue.py::test_registry_is_valid_and_roadmap_is_current
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+1 failed, 1382 passed, 1 skipped in 661.96s (0:11:01)
+EXIT=1

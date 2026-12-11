@@ -1,0 +1,33 @@
+{
+ "revision": "289a5e880b0670f11dec8293c36159b2d2588541",
+ "identity": "Working tree on parent 289a5e8 tested on a clean export (user's /audit/ mkdocs line and docs/audit/ excluded). CRLF-normalized SHA-256 of bound sources and tests; artifact SHA-256 of this folder except manifest.json. POST_RECORD.md is written after this manifest.",
+ "files": {
+  "forgem/cli.py": "86406b03082998e97e63860125b53c4678f3b01eb5e836dceb762a5465ca98f6",
+  "forgem/core/commands.py": "f673714c323b6ecf16d52a0634fac0c1025fc8b645e5c51135cc616bccfa2a22",
+  "forgem/docs_site.py": "c64efee32ec98335cded4b2002290dece0b92ca245eaca9c12bb99393ac2b9f1",
+  "forgem/ui/actions.py": "f3e7b305e1c64f85657576149d3ae340463b13664fe1875aea5c6c330a64759f",
+  "scripts/gen_commands_doc.py": "5f463ae4d4eaa39e769b0ce37dc4fbfe45cf5cd6280d4f85c2776bdacd8a723a",
+  "tests/test_cli.py": "5b8651067a2535f8eb689bc69c4f9fec9c6e49f3b63a952b34f2ffb54db32220",
+  "tests/test_commands.py": "dd08971d0e7947c31ce916c0b8b6a654458a6d2916b69a0c748c66d9db97878d",
+  "tests/test_health_integration.py": "bb3f9c93179ed6c894afe628727a8e23d0fbdbe1a15e199d0806c6da0aea67fd",
+  "tests/test_task_queue.py": "f13ba9b2441ba1078272c07422dd4f1e6f1bb566968164e1354d17043a22979d"
+ },
+ "artifact_sha256": {
+  "README.md": "912d1b39e9e45ca188906680feeb4cc3b3569267997045194273fbf224c0df05",
+  "cli-help-devices.txt": "d46a54ced8e8d1133dce2cf11866e9fa6989da28bdb88b386e1030dd105d4c03",
+  "doctor-real-json.txt": "de3c75c7a7af9d53be6853fd03d0bcb3d63e641bbe2e8e125821cd2918395d27",
+  "doctor-real.txt": "ef0e461531cd3b56bc515ba72c9d64bad5f4b840a5be48b3cb41e58c81b6e539",
+  "doctor-vs-toolchain.txt": "b0aadd775ccb2b7088e8b3f979dd0c730b83aad7f1f948f91d70d286d50c6b10",
+  "focused.txt": "b93fce93b2b71c5ad57ac4510b0332380a4e6e1667c72c1668b5b228890bf636",
+  "full-before-adr-wiring.txt": "b4b84e913bbe3d76455ed9b90ee2191e0f8b9f7fbca68ca3b8bbb32b4db3cc85",
+  "full-run0-interrupted.txt": "0e8b390399d17be249da73d8a1b2b629dbf27bf13f6d7443f632bf67a0210ceb",
+  "full-run1-stale-roadmap.txt": "dfa1954c8a4b2426d4406a51705b8970f39ab1cd3ac79da109d5b4a4def3c996",
+  "full-suite.txt": "20adf2d4c553ea8379868e7d7650a48103b7af6e3ebb96d9dfffa632867c6252",
+  "mutation-checks.txt": "2d92a46ae1e7e2f5227762d4ec44e0975120dab7172cc346cdb76e3fa8a8320a",
+  "palette-dark.png": "00713b83926c816b6c90c8c97f027b632e25db1ea615ca10bfa6c127a6872f92",
+  "palette-light.png": "883e519a1202230f2e4b1c657e1fd28c1482613129f9390896894c54cbe2fa78",
+  "strict-docs.txt": "05814864b287205b31d1f9cd5e4855e35e242c1280fc30de8684085461408cff",
+  "toolchain-real-json.txt": "a7481463339a2d3cda5a288364c1390145ea3c625d3b1a04ecd7276421d7fddd",
+  "verify-help.txt": "e12c2e01af0a7a19422762a1512da388656693b134015d25772bcb9ecd52c11b"
+ }
+}
