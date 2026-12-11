@@ -17,14 +17,13 @@ Tab groups show their tab strip on top; a panel on its own shows a
 The window owns the open :class:`~forgem.core.project.Project`, runs builds
 in a worker thread (:class:`BuildWorker`), runs the flashing tool with a
 ``QProcess`` and owns the :class:`~forgem.ui.debug_session.DebugSession`.
-Per-project UI state (open files, breakpoints, watches, dock layout) is kept
-in ``<project folder>/.forgem/session.json`` so it never clutters the
-project file itself.
+Per-project working state (open files, breakpoints, watches, the Logic Analyzer
+profile) is kept in ``<project folder>/.forgem/session.json`` through
+:mod:`forgem.core.workspace`, so it never clutters the project file itself.
 """
 
 from __future__ import annotations
 
-import json
 import os
 from collections import defaultdict
 
@@ -34,7 +33,7 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QFrame, Q
                                QMainWindow, QMenu, QStackedWidget, QTabWidget, QToolBar, QWidget)
 
 from forgem import APP_NAME
-from forgem.core import builder, flasher
+from forgem.core import builder, flasher, workspace
 from forgem.core.project import Project, ProjectError
 from forgem.core.settings import Settings
 from forgem.core.templates import create_project
@@ -1411,6 +1410,7 @@ class MainWindow(QMainWindow):
         self.editors.clear_breakpoints()
         self.editors.set_diagnostics({})
         self.project = None
+        self._session_load = None
         for signal in list(self.analyzer.signals):
             self.analyzer.remove_signal(signal.label)
         self._pending_visualization = None
@@ -1518,52 +1518,59 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------- session file
     def _session_path(self) -> str:
-        return os.path.join(self.project.directory, ".forgem", "session.json") if self.project else ""
+        return str(workspace.session_path(self.project)) if self.project else ""
 
     def _save_session(self) -> None:
         if not self.project:
             return
-        data = {
-            "open_files": [self.project.relpath(e.path) for e in self.editors.editors()],
-            "current": self.project.relpath(self.editors.current_editor().path) if self.editors.current_editor() else "",
-            "breakpoints": [[self.project.relpath(p), ln] for p, ln in self.editors.all_breakpoints()],
-            "breakpoint_config": self.breakpoint_manager.save(self.project.directory),
-            "watches": self.watch.watches,
-            "memory_address": self.memory.addr_edit.text(),
-            "visualization": getattr(self, "_pending_visualization", None) or self.analyzer.profile(),
-        }
+        loaded = getattr(self, "_session_load", None)
+        if loaded is not None and not loaded.writable:
+            return                                  # reported once when the project opened
+        state = workspace.WorkspaceState(
+            open_files=[self.project.relpath(e.path) for e in self.editors.editors()],
+            current=self.project.relpath(self.editors.current_editor().path) if self.editors.current_editor() else "",
+            breakpoints=[[self.project.relpath(p), ln] for p, ln in self.editors.all_breakpoints()],
+            breakpoint_config=self.breakpoint_manager.save(self.project.directory),
+            watches=list(self.watch.watches),
+            memory_address=self.memory.addr_edit.text(),
+            visualization=getattr(self, "_pending_visualization", None) or self.analyzer.profile(),
+            extra=dict(loaded.state.extra) if loaded is not None else {})
         try:
-            os.makedirs(os.path.dirname(self._session_path()), exist_ok=True)
-            with open(self._session_path(), "w", encoding="utf-8") as fh:
-                json.dump(data, fh, indent=1)
-        except OSError:
-            pass
+            workspace.save_session(self.project, state)
+            self._session_save_error = ""
+        except workspace.WorkspaceError as exc:
+            if str(exc) != getattr(self, "_session_save_error", ""):
+                self._session_save_error = str(exc)
+                self.output.write(str(exc), "warning")
+                self.statusBar().showMessage("Workspace state not saved; see Output", 8000)
 
     def _restore_session(self) -> None:
-        try:
-            with open(self._session_path(), "r", encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (OSError, ValueError):
-            data = {}
         p = self.project
-        self.breakpoint_manager.restore(data.get("breakpoint_config"), p.directory, data.get("breakpoints", []))
-        self.watch.set_watches(data.get("watches", []))
+        loaded = workspace.load_session(p)
+        self._session_load = loaded
+        self._session_save_error = ""
+        state = loaded.state
+        for note in [*loaded.diagnostics, *workspace.missing_files(p, state)]:
+            self.output.write(note.message if note.subject == "session" else f"{note.subject}: {note.message}",
+                              "info" if note.level == "info" else "warning")
+        self.breakpoint_manager.restore(state.breakpoint_config, p.directory, state.breakpoints)
+        self.watch.set_watches(state.watches)
         self._pending_visualization = None
-        if data.get("visualization"):
+        if state.visualization:
             try:
-                self.analyzer.load_profile(data["visualization"])
+                self.analyzer.load_profile(state.visualization)
             except (ValueError, TypeError) as exc:
-                self._pending_visualization = data["visualization"]
+                self._pending_visualization = state.visualization
                 self.output.write("Saved visualization is waiting for compatible symbols. "
                                   "Build the active target, then open Logic Analyzer. " + str(exc), "warning")
-        if data.get("memory_address"):
-            self.memory.addr_edit.setText(data["memory_address"])
-        files = data.get("open_files") or [f for f in p.all_files() if f.endswith(("main.c", "main.cpp"))][:1]
+        if state.memory_address:
+            self.memory.addr_edit.setText(state.memory_address)
+        files = state.open_files or [f for f in p.all_files() if f.endswith(("main.c", "main.cpp"))][:1]
         for rel in files:
             if os.path.isfile(p.abspath(rel)):
                 self.editors.open_file(p.abspath(rel))
-        if data.get("current") and os.path.isfile(p.abspath(data["current"])):
-            self.editors.open_file(p.abspath(data["current"]))
+        if state.current and os.path.isfile(p.abspath(state.current)):
+            self.editors.open_file(p.abspath(state.current))
 
     # ================================================================ build
     @staticmethod

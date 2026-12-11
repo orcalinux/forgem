@@ -41,6 +41,25 @@ groups, active dock tabs and toolbar arrangement, then persists the result.
 It keeps open files, unsaved changes, project configuration, breakpoints, watches
 and appearance settings. This is not an application factory reset.
 
+## Saved workspace state
+
+When you close a project, ForgeM saves its open files, breakpoints, watches, the
+Memory address and the Logic Analyzer setup in `.forgem/session.json` next to the project
+file, and restores them when the project opens again. The window layout and recent
+projects are part of your settings instead, because they belong to this computer.
+
+- A state file from an earlier ForgeM opens normally and is saved in the current format.
+- If the file cannot be read, ForgeM keeps it as `session.json.corrupt-<time>`, says so in
+  **Output** and starts with an empty state. A state file from a newer ForgeM is left
+  unchanged, and that session is not saved.
+- Files that were open, or that have saved breakpoints, but no longer exist are listed in
+  **Output**.
+- If the state cannot be saved, **Output** and the status bar say why.
+- ForgeM writes the file only inside the project folder and never through a symbolic link.
+
+`forgem session PROJECT` shows the same state from the command line, together with the
+target's firmware files and SVD file and anything that is missing.
+
 ## Files and project groups
 
 With a project open, **File → New File** asks for a name, group and directory,

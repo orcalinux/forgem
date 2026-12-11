@@ -1,0 +1,115 @@
+$ forgem session demo   # new STM32F407VG project, never opened, not built
+demo [Debug]
+
+workspace state: <tmp>/demo/.forgem/session.json (absent)
+
+artifacts:
+  firmware  <tmp>/demo/build/Debug/demo.elf (missing)
+  map       <tmp>/demo/build/Debug/demo.map (missing)
+  hex       <tmp>/demo/build/Debug/demo.hex (missing)
+  bin       <tmp>/demo/build/Debug/demo.bin (missing)
+  info: firmware: Debug is not built yet: demo.elf does not exist
+
+result: no saved file is missing; the target is not built yet
+exit=0
+
+$ forgem build demo ; forgem session demo   # built with Arm GCC
+build exit=0
+demo [Debug]
+
+workspace state: <tmp>/demo/.forgem/session.json (absent)
+
+artifacts:
+  firmware  <tmp>/demo/build/Debug/demo.elf (present, built by ForgeM)
+  map       <tmp>/demo/build/Debug/demo.map (present, built by ForgeM)
+  hex       <tmp>/demo/build/Debug/demo.hex (present, built by ForgeM)
+  bin       <tmp>/demo/build/Debug/demo.bin (present, built by ForgeM)
+
+result: nothing is missing
+exit=0
+
+$ forgem session demo --json   # schema-0 session.json naming a file that no longer exists
+{
+  "project": "<tmp>/demo/demo.forgem",
+  "target": "Debug",
+  "session": {
+    "path": "<tmp>/demo/.forgem/session.json",
+    "status": "migrated",
+    "schema": 1,
+    "open_files": [
+      "src/main.c",
+      "src/removed.c"
+    ],
+    "current": "src/main.c",
+    "watches": [
+      "g_ticks"
+    ],
+    "breakpoints": 0,
+    "visualization": false
+  },
+  "artifacts": [
+    {
+      "kind": "firmware",
+      "path": "<tmp>/demo/build/Debug/demo.elf",
+      "exists": true,
+      "owned": true,
+      "note": ""
+    },
+    {
+      "kind": "map",
+      "path": "<tmp>/demo/build/Debug/demo.map",
+      "exists": true,
+      "owned": true,
+      "note": ""
+    },
+    {
+      "kind": "hex",
+      "path": "<tmp>/demo/build/Debug/demo.hex",
+      "exists": true,
+      "owned": true,
+      "note": ""
+    },
+    {
+      "kind": "bin",
+      "path": "<tmp>/demo/build/Debug/demo.bin",
+      "exists": true,
+      "owned": true,
+      "note": ""
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "info",
+      "subject": "session",
+      "message": "workspace state from an earlier ForgeM; it is saved as schema 1 next time"
+    },
+    {
+      "level": "warning",
+      "subject": "src/removed.c",
+      "message": "was open; the file no longer exists"
+    }
+  ],
+  "exit_code": 1
+}
+exit=1
+
+$ forgem session demo   # corrupt session.json: reported, left in place
+demo [Debug]
+
+workspace state: <tmp>/demo/.forgem/session.json (corrupt)
+
+artifacts:
+  firmware  <tmp>/demo/build/Debug/demo.elf (present, built by ForgeM)
+  map       <tmp>/demo/build/Debug/demo.map (present, built by ForgeM)
+  hex       <tmp>/demo/build/Debug/demo.hex (present, built by ForgeM)
+  bin       <tmp>/demo/build/Debug/demo.bin (present, built by ForgeM)
+  warning: workspace state cannot be read: not valid JSON (Expecting property name enclosed in double quotes: line 1 column 2 (char 1))
+
+result: something is missing or unreadable
+exit=1
+$ ls demo/.forgem
+session.json
+
+$ forgem session nope
+error: project file not found: <tmp>/nope
+exit=2

@@ -172,3 +172,4 @@ where it does the same work. Upper-case words are placeholders. See
 | `cli.devices` | `forgem devices` | list known devices | — | [targets](../reference/targets.md) |
 | `cli.toolchain` | `forgem toolchain` | show detected tools, their versions and compatibility | `tools.tools` | [toolchains](../getting-started/toolchains.md) |
 | `cli.doctor` | `forgem doctor` | check this installation: tools, engines and devices in one report | — | [troubleshooting](../troubleshooting/index.md) |
+| `cli.session` | `forgem session` | show a project's saved workspace state and missing artifacts | — | [workspace](../user-guide/workspace.md) |

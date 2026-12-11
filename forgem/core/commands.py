@@ -49,6 +49,7 @@ CLI_COMMANDS: tuple[CliCommand, ...] = (
     CliCommand("devices", "list known devices", "targets"),
     CliCommand("toolchain", "show detected tools, their versions and compatibility", "toolchains"),
     CliCommand("doctor", "check this installation: tools, engines and devices in one report", "troubleshooting"),
+    CliCommand("session", "show a project's saved workspace state and missing artifacts", "workspace"),
 )
 
 #: GUI command ID -> the command line that does the same work.  Upper-case words are

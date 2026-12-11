@@ -42,6 +42,7 @@ person. Nothing here was run against physical hardware.
 | Multi-cursor editing | Verified | Edit ▸ Multiple Cursors, Alt+click | widget `test_editor_multicursor.py`, visual | Some desktops reserve Alt+click or Ctrl+Alt+Up/Down; alternates provided. No column (box) selection |
 | File and folder icon theme | Verified | Explorer, tabs | unit `test_filetypes.py`, visual | — |
 | Workspace persistence, Reset Layout to Default | Verified | View menu | unit `test_ui_production.py` | — |
+| Per-project workspace state: versioned `session.json`, atomic confined writes, corrupt-file preservation, missing-file and artifact diagnostics | Verified | Automatic on project open/close; `forgem session PROJECT [--json]` | unit `test_workspace.py` (real files, schema 0 migration, newer schema left alone, symlink refusal, interrupted write), widget `test_workspace_ui.py`, visual (dark and light Output, `.forgem/development/evidence/core-02/`); ADR 0009 | Reading `session.json` and checking saved files happens on the GUI thread when a project opens (known issue). Hosted verification pending |
 | Start page, recent projects with remove (×) | Verified | Start page | unit `test_examples_ui.py` (real click) | — |
 | Start page workflow launcher with tool readiness | Verified | Start page | unit + widget `test_workflows.py`, visual | Checks executables are present, not versions; recent sessions/captures/traces wait for those studios |
 
@@ -98,7 +99,7 @@ person. Nothing here was run against physical hardware.
 |---|---|---|---|---|
 | Preferences Center: categories, search, Apply/OK/Cancel, reset, validation, restart notice | Verified | Tools › Preferences (Ctrl+,) | unit `test_settings.py`, visual `prefs-*` | — |
 | Keymap editor: search by name or key, conflicts, reset, import/export | Verified | Preferences › Keyboard Shortcuts | unit `test_settings.py::test_keymap_*` | — |
-| Tool registry, discovery, run-to-verify, ownership | Verified | Tools › Tool Manager | unit `test_tool_manager.py`, visual | — |
+| Tool registry, discovery, run-to-verify, ownership | Verified | Tools › Tool Manager | unit `test_tool_manager.py`, visual | Install-method PATH lookups now run on the detection worker (CORE-02); hosted verification pending |
 | Command catalog: each palette command shows and matches its command line | Verified | Ctrl+Shift+P | unit `test_commands.py` (production registry and palette, no list shift), visual (dark and light palette) | Commands cannot yet be run by ID from scripts (EXT-01) |
 | Installation report (`forgem doctor`) | Verified | `forgem doctor [--json] [--check] [--redact]` | unit `test_health_integration.py` (same policy and exit codes 0/3/4 as `toolchain`), real tools on local Linux (`.forgem/development/evidence/cmd-01/`) | Reports what is installed; it starts no engine, probe or build |
 | Install missing tools through APT (`pkexec`) | Under-verified | Tool Manager | unit (plan, command validation, error paths) | Never run end-to-end against a real `pkexec` prompt |

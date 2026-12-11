@@ -1,0 +1,33 @@
+# Mutation check 1: HEAD (031e0c9) forgem/ui/tool_manager.py with the CORE-02 forgem/core/tools.py and tests
+$ pytest -q tests/test_tool_manager.py::test_opening_tool_manager_looks_up_the_package_manager_off_the_gui_thread
+        fake = _discover_from({})
+        monkeypatch.setattr(tools, "discover", lambda settings, runner=None, ids=None, force=False: fake(ids))
+        dlg = ToolManagerDialog(Settings(), info=LINUX, save=lambda: None)
+        try:
+            assert not any(on_gui for _, on_gui in lookups)
+            gdb = dlg.rows["gdb"]
+>           assert not gdb.installable                         # apt not known yet: nothing offered
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert not True
+E            +  where True = <forgem.ui.tool_manager.ToolRow(0x2a186c50, name="toolRow") at 0x7feaace2fbc0>.installable
+
+tests/test_tool_manager.py:429: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tool_manager.py::test_opening_tool_manager_looks_up_the_package_manager_off_the_gui_thread
+1 failed in 0.34s
+exit=1
+# Note: the HEAD dialog bound shutil.which as a default argument at definition time, so the patched
+# lookup does not record its calls; it ran the real PATH lookups on the GUI thread, and the test fails
+# because an apt install is offered before the detection worker answers.
+
+# Mutation check 2: HEAD (031e0c9) forgem/cli.py (its own _find_project) with the CORE-02 sources and tests
+$ pytest -q tests/test_workspace.py::test_cli_build_finds_a_project_folder_that_has_state
+            if len(found) != 1:
+>               raise SystemExit(f"error: {path} contains {len(found)} .forgem files; name one explicitly")
+E               SystemExit: error: <pytest-tmp>/pytest-181/test_cli_build_finds_a_project0/demo project ü contains 2 .forgem files; name one explicitly
+
+forgem/cli.py:49: SystemExit
+=========================== short test summary info ============================
+FAILED tests/test_workspace.py::test_cli_build_finds_a_project_folder_that_has_state
+1 failed in 0.14s
+exit=1

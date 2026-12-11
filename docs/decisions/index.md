@@ -14,6 +14,7 @@ the decision is made but the code does not exist yet.
 | [0006 Independent capability contracts and contextual availability](0006-granular-capabilities.md) | Accepted | `tests/test_capability_contracts.py`, `tests/test_capability_ui_cli.py`, `tests/test_real_simulation.py` |
 | [0007 Asynchronous installed-tool health and version negotiation](0007-engine-health.md) | Accepted | `tests/test_health.py`, `tests/test_health_integration.py`, `tests/test_probe.py`, `tests/test_versions.py`, `tests/test_discovery_precedence.py` |
 | [0008 One command catalog for the GUI, the palette and the CLI](0008-command-catalog.md) | Accepted | `tests/test_commands.py`, `tests/test_health_integration.py` |
+| [0009 One shared owner for workspace state and session artifacts](0009-workspace-state.md) | Accepted | `tests/test_workspace.py`, `tests/test_workspace_ui.py` |
 
 To add a record, copy the shape of an existing one: Context, Decision,
 Consequences, and how the decision is checked. Number records in order and never

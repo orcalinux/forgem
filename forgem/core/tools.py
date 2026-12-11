@@ -449,6 +449,22 @@ def apt_available(which=shutil.which) -> bool:
     return bool(which("apt-get") and which("dpkg"))
 
 
+#: The programs install-method choices look up on PATH (see :func:`package_commands`).
+PACKAGE_COMMANDS = ("apt-get", "dpkg", "pkexec")
+
+
+def package_commands(which=shutil.which) -> dict[str, str]:
+    """Look up :data:`PACKAGE_COMMANDS` once.  PATH lookups can hang on an unreachable
+    folder, so the GUI calls this on a worker thread and answers later questions from
+    :func:`which_snapshot`."""
+    return {name: path for name in PACKAGE_COMMANDS if (path := which(name))}
+
+
+def which_snapshot(found: dict[str, str]):
+    """A ``which`` that answers from a :func:`package_commands` result without touching PATH."""
+    return lambda name: found.get(name)
+
+
 def apt_command(packages: list[str], which=shutil.which, reinstall: bool = False) -> list[str]:
     """``pkexec apt-get install`` for registry package names only (never free text).
 

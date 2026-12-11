@@ -1,12 +1,47 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **CMD-01 is VERIFIED** on `80557e3`
-(tree `05c29a1`): hosted run `48873547777` passed all seven jobs and the
-six-criterion review in `.forgem/development/evidence/ci-48873547777/README.md`
-holds. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run `48764656408`), and
-its binding is CURRENT on run `48873547777`, so CORE-02's dependency is
-satisfied. CORE-02 is the next Phase 02 task. Phase 02C was accepted on
-`5441643` (run `48669715436`).
+Last updated: 11 December 2026. **CORE-02 is IMPLEMENTED locally** (shared,
+versioned workspace state and session artifacts; see the CORE-02 checkpoint
+below). It waits for its hosted run before it can be VERIFIED, and its changes
+make the FND-07, USER-08, ENG-01 and CMD-01 bindings STALE until that run.
+**CMD-01 is VERIFIED** on `80557e3` (tree `05c29a1`): hosted run `48873547777`
+passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
+in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
+`48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
+DEV-01 follows CORE-02.
+
+## CORE-02 workspace state and session artifacts checkpoint
+
+- **Scope.** This consolidates shared services. It is not a project-format
+  rewrite: the `.forgem` project format (version 1) is unchanged. ADR 0009
+  records the design.
+- **Service.** `forgem/core/workspace.py` (Qt-free) owns
+  `<project>/.forgem/session.json`:
+  - Files are schema 1. Schema-0 files (written before CORE-02) are read without
+    loss, and a newer schema is never overwritten.
+  - Writes are confined below the project folder, refuse symbolic links and are
+    atomic (temporary file, fsync, `os.replace`).
+  - Unreadable content is kept as `session.json.corrupt-<time>` and reported.
+  - Missing saved files and breakpoint files are reported.
+  - `session_artifacts()` lists the target's firmware/map/hex/bin with ownership
+    taken from the FND-07 builder record, plus the SVD. It never deletes a file.
+- **Interfaces.**
+  - The GUI's save and restore now delegate to the workspace service and write
+    diagnostics to Output.
+  - New read-only command: `forgem session PROJECT [-t] [--json] [--validate-svd]`,
+    exit codes 0/1/2. Both the GUI and the CLI use the shared `find_project`.
+  - Fixed: a project folder that contained its own `.forgem/` state folder made
+    `forgem build <folder>` fail with "contains 2 .forgem files".
+  - Builder ownership-record rewrites, including Clean's partial rewrite, are
+    now atomic.
+- **Tool Manager known issue resolved.** Install-method PATH lookups
+  (`package_commands()`) now run on the detection worker, and each row's offer
+  updates when the worker answers.
+- **Residual known issue.** Reading `session.json`, checking saved files and the
+  optional SVD parse still run on the GUI thread when a project opens.
+- **Not persisted.** Debug logs, Logic Analyzer captures and RTOS observations
+  are not stored on disk today, and CORE-02 does not invent that storage.
+- **Evidence.** `.forgem/development/evidence/core-02/`.
 
 ## ENG-01 hosted acceptance
 
@@ -22,7 +57,8 @@ satisfied. CORE-02 is the next Phase 02 task. Phase 02C was accepted on
 - Disclosed limits:
   - Real engines were run on local Linux only.
   - There was no physical OpenOCD, pyOCD or J-Link attach and no flashing.
-  - Tool Manager still does its install-method PATH lookups on the GUI thread.
+  - Tool Manager did its install-method PATH lookups on the GUI thread; CORE-02
+    moved them to the detection worker.
 - CMD-01 hosted acceptance is complete (below). `python3 scripts/task_queue.py next 02`
   now lists CORE-02 (P1), then DEV-01.
 

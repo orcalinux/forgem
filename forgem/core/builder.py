@@ -113,17 +113,25 @@ def _record_artifacts(plan: BuildPlan) -> None:
                 files.add(str(Path(relative).with_suffix(".map")).replace("\\", "/"))
     record = {"schema": 1, "project": str(Path(plan.project.path).resolve()),
               "target": plan.target.name, "files": sorted(files)}
-    import tempfile
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output, delete=False) as stream:
-            temporary = Path(stream.name)
-            json.dump(record, stream)
-        confined_path(output, record_path)
-        temporary.replace(record_path)
-    finally:
-        if temporary and temporary.exists():
-            temporary.unlink()
+    _write_record(output, record)
+
+
+def _write_record(output: Path, record: dict) -> None:
+    from forgem.core.workspace import write_json_atomic
+    record_path = confined_path(output, output / ARTIFACT_FILE)
+    write_json_atomic(record_path, record, indent=None)
+
+
+def owned_artifacts(project: Project, target_name: str | None = None) -> set[str]:
+    """Output-relative files the target's ownership record says ForgeM generated.
+
+    Empty when nothing was built yet; :class:`CleanupError` when the output folder or its
+    record is unsafe or belongs to another project or target."""
+    target = project.target(target_name)
+    output = _managed_output(project, target)
+    if not (output / ARTIFACT_FILE).exists():
+        return set()
+    return set(_artifact_record(project, target, output)["files"])
 
 
 # --------------------------------------------------------------------- flags
@@ -397,7 +405,7 @@ def clean(project: Project, target_name: str | None = None) -> list[str]:
         output.rmdir()
     else:
         record["files"] = []
-        (output / ARTIFACT_FILE).write_text(json.dumps(record), encoding="utf-8")
+        _write_record(output, record)
     return [str(output)]
 
 

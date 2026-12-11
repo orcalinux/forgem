@@ -17,6 +17,7 @@ Usage::
     forgem devices [--json]        list known devices
     forgem toolchain [--json] [--check] [--refresh] [--redact]   detected tools and their health
     forgem doctor    [--json] [--check] [--refresh] [--redact]   tools, engines and devices in one report
+    forgem session <project> [-t TARGET] [--json] [--validate-svd]   saved workspace state and artifacts
 
 The subcommands, their summaries and the GUI commands that match them are catalogued in
 :mod:`forgem.core.commands`, which the GUI's command palette shares.
@@ -43,12 +44,13 @@ def _print(kind: str, text: str) -> None:
 
 def _find_project(path: str) -> str:
     """Accept a .forgem file or a folder containing exactly one."""
-    if os.path.isdir(path):
-        found = [f for f in os.listdir(path) if f.endswith(".forgem")]
-        if len(found) != 1:
-            raise SystemExit(f"error: {path} contains {len(found)} .forgem files; name one explicitly")
-        return os.path.join(path, found[0])
-    return path
+    from forgem.core.project import ProjectError
+    from forgem.core.workspace import find_project
+
+    try:
+        return find_project(path)
+    except ProjectError as exc:
+        raise SystemExit(f"error: {exc}") from None
 
 
 def _warn_untrusted(project, settings) -> None:
@@ -500,6 +502,63 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return code if getattr(args, "check", False) else EXIT_HEALTHY
 
 
+def cmd_session(args: argparse.Namespace) -> int:
+    """A project's saved workspace state and the artifacts a session uses (read-only).
+
+    Exit 0 when everything is readable and present, 1 when something is missing or cannot
+    be read, 2 when the project cannot be opened.  An unreadable session file is reported
+    and left in place; the IDE sets it aside when it next opens the project."""
+    import json
+    from forgem.core import workspace
+    from forgem.core.project import Project, ProjectError
+    from forgem.debug.breakpoints import deserialize
+
+    try:
+        project = Project.load(_find_project(args.project))
+        project.target(args.target)
+    except ProjectError as exc:
+        _print("error", str(exc))
+        return 2
+    loaded = workspace.load_session(project, recover=False)
+    missing = workspace.missing_files(project, loaded.state)
+    artifacts, artifact_notes = workspace.session_artifacts(project, args.target, validate_svd=args.validate_svd)
+    notes = [*loaded.diagnostics, *missing, *artifact_notes]
+    code = 1 if any(note.level != "info" for note in notes) else 0
+    state = loaded.state
+    if args.json:
+        print(json.dumps({"project": project.path, "target": project.target(args.target).name,
+                          "session": {"path": loaded.path, "status": loaded.status, "schema": workspace.SESSION_SCHEMA,
+                                      "open_files": state.open_files, "current": state.current,
+                                      "watches": state.watches,
+                                      "breakpoints": len(deserialize(state.breakpoint_config, project.directory))
+                                      if isinstance(state.breakpoint_config, dict) else len(state.breakpoints),
+                                      "visualization": state.visualization is not None},
+                          "artifacts": [artifact.to_dict() for artifact in artifacts],
+                          "diagnostics": [note.to_dict() for note in notes], "exit_code": code}, indent=2))
+        return code
+    print(f"{project.name} [{project.target(args.target).name}]")
+    print(f"\nworkspace state: {loaded.path} ({loaded.status})")
+    if state.open_files:
+        print("  open files: " + ", ".join(state.open_files))
+    if state.watches:
+        print("  watches: " + ", ".join(state.watches))
+    print("\nartifacts:")
+    for artifact in artifacts:
+        flags = ("present" if artifact.exists else "missing") + (", built by ForgeM" if artifact.owned else "")
+        print(f"  {artifact.kind:<9} {artifact.path} ({flags})" + (f"; {artifact.note}" if artifact.note else ""))
+    for note in notes:
+        subject = "" if note.subject == "session" else note.subject + ": "
+        print(f"  {note.level}: {subject}{note.message}")
+    if code:
+        summary = "something is missing or unreadable"
+    elif not artifacts[0].exists:
+        summary = "no saved file is missing; the target is not built yet"
+    else:
+        summary = "nothing is missing"
+    print("\nresult: " + summary)
+    return code
+
+
 def cmd_gui(args: argparse.Namespace) -> int:
     from forgem.ui.app import run_gui
 
@@ -620,6 +679,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--refresh", action="store_true", help="check again, ignoring cached answers")
     p.add_argument("--redact", action="store_true", help="replace the home folder with ~ in paths")
     p.set_defaults(func=cmd_doctor)
+
+    p = _add(sub, "session")
+    p.add_argument("project")
+    p.add_argument("-t", "--target")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--validate-svd", action="store_true", help="also parse the target's SVD file")
+    p.set_defaults(func=cmd_session)
     return ap
 
 

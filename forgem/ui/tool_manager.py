@@ -163,11 +163,12 @@ class DetectWorker(QThread):
     to 20 s in ``done()`` waiting for it."""
 
     found = Signal(object)                      # list[ToolStatus]
+    commands = Signal(object)                   # dict: package command -> path (when asked to resolve)
     _alive: set = set()
 
-    def __init__(self, discover, ids: list[str] | None, parent=None) -> None:
+    def __init__(self, discover, ids: list[str] | None, parent=None, resolve=None) -> None:
         super().__init__(parent)
-        self._discover, self.ids = discover, ids
+        self._discover, self.ids, self._resolve = discover, ids, resolve
 
     def start_detached(self) -> "DetectWorker":
         """Start without an owner window.  Results reach only receivers still alive, so
@@ -198,6 +199,11 @@ class DetectWorker(QThread):
                 cls._alive.discard(thread)
 
     def run(self) -> None:
+        if self._resolve is not None:
+            try:
+                self.commands.emit(self._resolve())
+            except Exception:  # noqa: BLE001 - install offers stay unknown, rows stay honest
+                pass
         try:
             self.found.emit(self._discover(self.ids))
         except Exception:  # noqa: BLE001 - a failed probe leaves the rows as they were
@@ -372,14 +378,19 @@ class ToolManagerDialog(QDialog):
 
     def __init__(self, settings: Settings, parent=None, categories: list[str] | None = None,
                  title: str = "Tool Manager", save=None, runner=None, discover=None, run=None,
-                 info: tuple[str, str] | None = None, which=shutil.which) -> None:
+                 info: tuple[str, str] | None = None, which=None) -> None:
         super().__init__(parent)
         self.setObjectName("toolManager")
         self.setWindowTitle(title)
         self.settings = settings
         self.categories = [c for c in tools.CATEGORIES if categories is None or c in categories]
         self._save = save or settings.save
-        self._runner, self._run_command, self._info, self._which = runner, run, info, which
+        self._runner, self._run_command, self._info = runner, run, info
+        # ``which=None``: look up the package manager on the detection worker, never on the
+        # GUI thread; until it answers no install method is offered.  A given ``which`` is
+        # used as it is (tests pass pure functions).
+        self._resolve_commands = which is None
+        self._which = tools.which_snapshot({}) if which is None else which
         self._discover = discover or (lambda ids=None: tools.discover(self.settings, self._runner, ids, force=True))
         self.worker: InstallWorker | None = None
         self.detector: DetectWorker | None = None
@@ -538,9 +549,20 @@ class ToolManagerDialog(QDialog):
     def _start_detection(self, targets: list[str], ids: list[str] | None, note: str) -> None:
         self._update_header()
         self._detect_request = (targets, note)
-        self.detector = DetectWorker(self._discover, ids)
+        resolve = (lambda: tools.package_commands(shutil.which)) if self._resolve_commands else None
+        self.detector = DetectWorker(self._discover, ids, resolve=resolve)
+        self.detector.commands.connect(self._commands_resolved)
         self.detector.found.connect(self._detected)
         self.detector.start_detached()
+
+    def _commands_resolved(self, found: dict) -> None:
+        """The worker's package-manager answer: install offers can be decided now."""
+        self._which = tools.which_snapshot(found)
+        for row in self.rows.values():
+            row.installable = tools.can_install(row.status.spec, self._info, self._which)
+            row.offer = offer_text(row.status.spec, self._info, self._which)
+            row.refresh()
+        self._update_header()
 
     def _detected(self, found: list[ToolStatus]) -> None:
         targets, note = self._detect_request

@@ -1,0 +1,9 @@
+$ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -rfs -p no:cacheprovider tests/test_workspace.py tests/test_workspace_ui.py tests/test_tool_manager.py tests/test_commands.py tests/test_build.py tests/test_architecture.py tests/test_cli.py tests/test_foundation_safety.py tests/test_clean_ui.py tests/test_ui_production.py tests/test_breakpoints.py tests/test_task_queue.py
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+.............................................s.......................... [ 77%]
+.............................................................            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+276 passed, 1 skipped in 28.78s
+exit=0

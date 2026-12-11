@@ -1,0 +1,8 @@
+$ verify_help.py --root <export>/documentation-site
+This plugin does not support createPlatformVulkanInstance
+QVulkanInstance: Failed to initialize Vulkan
+GLX: No XCB Connection.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+{"checks": 404, "failures": [], "lost_replies": 0, "renderer_terminations": []}
+exit=0

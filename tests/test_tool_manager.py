@@ -400,3 +400,40 @@ def test_closing_the_window_during_detection_neither_waits_nor_aborts(app):
     release.set()
     assert worker.wait(5000)
     app.processEvents()
+
+
+def test_opening_tool_manager_looks_up_the_package_manager_off_the_gui_thread(app, monkeypatch):
+    """Install offers depend on apt-get/dpkg/pkexec being on PATH.  A PATH lookup can hang on
+    an unreachable folder, so the production dialog (no ``which`` given) asks the detection
+    worker and offers no apt install until the worker answers."""
+    import shutil
+    import threading
+    from forgem.ui.tool_manager import ToolManagerDialog
+
+    gui_thread = threading.current_thread()
+    lookups = []
+    release = threading.Event()
+
+    def slow_which(name, *_args, **_kwargs):
+        lookups.append((name, threading.current_thread() is gui_thread))
+        release.wait(10)
+        return f"/usr/bin/{name}"
+
+    monkeypatch.setattr(shutil, "which", slow_which)
+    fake = _discover_from({})
+    monkeypatch.setattr(tools, "discover", lambda settings, runner=None, ids=None, force=False: fake(ids))
+    dlg = ToolManagerDialog(Settings(), info=LINUX, save=lambda: None)
+    try:
+        assert not any(on_gui for _, on_gui in lookups)
+        gdb = dlg.rows["gdb"]
+        assert not gdb.installable                         # apt not known yet: nothing offered
+        release.set()
+        dlg.wait_for_detection(10000)
+        assert {name for name, _ in lookups} == set(tools.PACKAGE_COMMANDS)
+        assert not any(on_gui for _, on_gui in lookups)
+        assert gdb.installable and "gdb-multiarch" in gdb.meta.text()
+        assert dlg._which("pkexec") == "/usr/bin/pkexec"
+    finally:
+        release.set()
+        dlg.wait_for_detection(10000)
+        dlg.deleteLater()

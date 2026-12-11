@@ -151,10 +151,12 @@ No upstream page documents a minimum version for ForgeM's use, so none is enforc
   synchronously, as a command should. `providers.installed_version()` is a synchronous
   adapter API with no GUI callers. The GUI reads cached health and receives probe results
   asynchronously.
-* One residual remains. When Tool Manager builds its rows, `offer_text` and `can_install`
-  look up the package manager (`apt-get`, `dpkg`, `pkexec`) on `PATH` on the GUI thread.
-  These are not tool-discovery lookups, but a hung `PATH` folder would delay that dialog
-  (`known-issues.md`).
+* One residual remained at acceptance. When Tool Manager built its rows, `offer_text` and
+  `can_install` looked up the package manager (`apt-get`, `dpkg`, `pkexec`) on `PATH` on
+  the GUI thread. These were not tool-discovery lookups, but a hung `PATH` folder would
+  delay that dialog. Resolved during CORE-02: the detection worker looks them up once
+  (`tools.package_commands`), the dialog answers from that snapshot, and no apt install is
+  offered until it answers (`test_opening_tool_manager_looks_up_the_package_manager_off_the_gui_thread`).
 * External GDB attach, live-sampler shutdown, abrupt-owner-death supervision and the
   Windows-native lifecycle fixtures are separate ENG-01 decisions (ADR 0005 and the ENG-01
   evidence).
