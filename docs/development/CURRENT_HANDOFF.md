@@ -1,14 +1,28 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **CORE-02 is IMPLEMENTED locally** (shared,
-versioned workspace state and session artifacts; see the CORE-02 checkpoint
-below). It waits for its hosted run before it can be VERIFIED, and its changes
-make the FND-07, USER-08, ENG-01 and CMD-01 bindings STALE until that run.
+Last updated: 11 December 2026. **CORE-02 is VERIFIED** on `b89b7b2` (tree
+`729a6cf`): hosted run `48896889658` passed all seven jobs (shared, versioned
+workspace state and session artifacts; see the CORE-02 checkpoints below).
+CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
 **CMD-01 is VERIFIED** on `80557e3` (tree `05c29a1`): hosted run `48873547777`
 passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
 in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
-DEV-01 follows CORE-02.
+DEV-01 is next.
+
+## CORE-02 hosted acceptance
+
+- Run `48896889658` tested `b89b7b27589b07434f9f33a0657c44ad842e73b7` (tree
+  `729a6cff7d314a5e660baf28a1431d11482813f3`), the CORE-02 implementation
+  commit. Ubuntu 1,367 passed/51 skipped, macOS 1,360/58 and Windows 1,314/104
+  per Python 3.10/3.12; docs 12 passed.
+- Skip inventories match run `48873547777` when line numbers are ignored. Each
+  job passed 34 more tests: the 33 workspace cases and the Tool Manager
+  off-thread case. No workspace case skipped on any job.
+- The two-criterion review holds: `.forgem/development/evidence/ci-48896889658/README.md`.
+- Disclosed limits: session state reads on project open remain on the GUI
+  thread; real engines and the documentation-site-built full suite are local
+  Linux evidence; no physical hardware.
 
 ## CORE-02 workspace state and session artifacts checkpoint
 
@@ -53,7 +67,7 @@ DEV-01 follows CORE-02.
   cases (including the version-probe kill), all 29 debugger lifecycle cases and
   the MI catalog cases.
 - ENG-01, FND-03, FND-07 and USER-08 were CURRENT on this run. FND-03 still is;
-  the others are now CURRENT on run `48873547777`.
+  the others are now CURRENT on run `48896889658` (CORE-02).
 - Disclosed limits:
   - Real engines were run on local Linux only.
   - There was no physical OpenOCD, pyOCD or J-Link attach and no flashing.
@@ -647,8 +661,9 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.md`)
-and CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`).
-`python3 scripts/task_queue.py next 02` lists **CORE-02**, shared project/workspace
-and session-artifact services (P1), then DEV-01. CORE-02 owns session artifacts.
+ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.md`),
+CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`) and
+CORE-02 is VERIFIED (`.forgem/development/evidence/ci-48896889658/README.md`).
+`python3 scripts/task_queue.py next 02` lists **DEV-01**, the device database and
+board packages with capability levels. CORE-02 owns session artifacts.
 The earlier ENG-01 review under `ci-48701688000/` is kept as history.

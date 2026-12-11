@@ -13,6 +13,7 @@ portable fixture milestone ran all 29 lifecycle cases natively on both Windows
 interpreters, macOS and Linux in run `48675407640`. ENG-01 is VERIFIED on `7945fe5`
 in run `48764656408`.
 CMD-01 is VERIFIED on `80557e3` in run `48873547777`.
+CORE-02 is VERIFIED on `b89b7b2` in run `48896889658`.
 Hosted records identify the SHA tested by each workflow; evidence-only commits
 are separate.
 

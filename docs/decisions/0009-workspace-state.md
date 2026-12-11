@@ -1,6 +1,6 @@
 # 0009 One shared owner for workspace state and session artifacts
 
-**Status:** Accepted (CORE-02; implemented locally, hosted verification pending)
+**Status:** Accepted (CORE-02; verified on hosted run `48896889658` at `b89b7b2`)
 
 ## Context
 
