@@ -1,0 +1,15 @@
+mi-catalog: verified 37 source hashes and 15 artifact hashes
+ci-48691269090: verified 5 source hashes and 10 artifact hashes
+ci-48693603944: verified 5 source hashes and 9 artifact hashes
+ci-48695776940: verified 46 source hashes and 12 artifact hashes
+82 tasks valid; roadmap current
+P1 DISCOVERED   CORE-02  Shared project/workspace and session-artifact services [waiting: ENG-01]
+P1 IMPLEMENTING ENG-01   Engine adapter framework (contracts, capabilities, registry, session state machine) [waiting: FND-07]
+P2 IMPLEMENTING CMD-01   Unified command registry shared by GUI, palette and CLI (doctor, tools, devices)
+P2 DISCOVERED   DEV-01   Device database and board packages with capability levels
+UI contracts: no unreviewed patterns; module inventory is complete.
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <staged-export>/documentation-site
+INFO    -  Documentation built in 1.26 seconds
+............................................                             [100%]
+44 passed in 94.68s (0:01:34)

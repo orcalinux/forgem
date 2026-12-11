@@ -13,10 +13,17 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 - `tests/test_mi_catalog.py` covers individual capability restrictions, startup
   breakpoint installation, Run to Cursor, stale replies and peripheral writes
   during a session change. ADRs 0005 and 0006 describe ownership and policy.
-- Local source hashes, test logs, and inspected dark/light Cobalt panel captures
-  are under `.forgem/development/evidence/mi-catalog/`. Hosted acceptance
-  requires the exact implementation SHA. USER-08 evidence is STALE while that
-  changed scope awaits hosted verification.
+- Implementation `9241c54` passed all seven jobs in hosted run `48701688000`.
+  Each of Ubuntu, macOS and Windows ran all 15 MI cases and all 29 portable
+  debugger lifecycle cases under both Python 3.10 and 3.12. USER-08 and FND-07
+  have CURRENT evidence for this scope. No new hosted skips were introduced.
+- The local reviewed source tree collected 1,345 tests, with 1,344 passed, zero
+  failed and one native-Windows-only skip. The debugger group passed 130 tests,
+  including real Renode/QEMU/GDB workflows. Strict docs, UI contracts, 404 Help
+  checks and the separate 44-test post-record validation passed.
+- `.forgem/development/evidence/mi-catalog/` retains local test evidence and
+  dark/light captures. `.forgem/development/evidence/ci-48701688000/` holds
+  matching-revision hosted logs, source hashes and the eleven-criterion review.
 
 ## External GDB attach checkpoint
 
@@ -499,6 +506,8 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-Complete matching-revision hosted verification for the MI catalog and review
-ENG-01 against all eleven acceptance lines. **ENG-01 remains IMPLEMENTING** at
-this checkpoint. CORE-02 owns session artifacts and depends on ENG-01.
+The eleven-criterion ENG-01 review is recorded under
+`.forgem/development/evidence/ci-48701688000/eng-01-review.md`. ENG-01 remains
+**IMPLEMENTING** per the continuation directive, so CORE-02 remains gated.
+The first open task after ENG-01 in the Phase 02 queue is **CMD-01**, the unified
+command registry.
