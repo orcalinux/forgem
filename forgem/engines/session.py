@@ -363,7 +363,7 @@ class SimulationSession:
             tail = self.tail(5).strip()[:300]
             if self.state is S.STARTING:
                 if self.alive():
-                    self._fail(f"{plan.backend} did not start its GDB server within {ready_timeout:.0f} s: {tail}")
+                    self._fail(f"{plan.backend} did not start its GDB server within {ready_timeout:g} s: {tail}")
                 else:
                     self._fail(f"{plan.backend} exited: {tail}")
             elif tail and tail not in self.failure:

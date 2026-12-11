@@ -352,11 +352,33 @@ def test_session_start_failure_releases_resources_on_disposal(tmp_path):
     session.use_plan(SimPlan([str(tmp_path / "absent-engine")], "test", "test", "test", {}, "READY", "",
                             gdb_port=port))
     try:
-        assert not session.start(ready_timeout=0.1)
+        # The engine starts under a guardian (or the Windows job helper) that reports the missing
+        # executable once it has itself started; give it a realistic budget, as production does.
+        assert not session.start(ready_timeout=10)
         assert "could not start" in session.failure or "exited" in session.failure
     finally:
         session.dispose()
     assert not ports.is_reserved(port)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="delays the POSIX guardian with /bin/sh")
+def test_a_slow_guardian_is_reported_as_a_timeout_and_then_as_the_real_start_failure(tmp_path, monkeypatch):
+    """Hosted macOS run 48691269090: the guardian outlived a 0.1 s budget before reporting the missing engine."""
+    from forgem.engines import guardian
+    real = guardian.guarded_command
+    monkeypatch.setattr(guardian, "guarded_command",
+                        lambda argv, fd: ["/bin/sh", "-c", 'sleep 0.5; exec "$@"', "sh", *real(argv, fd)])
+    for budget, expected in ((0.1, "did not start its GDB server within 0.1 s"), (10, "could not start")):
+        session = SimulationSession("test")
+        port = free_port()
+        session.use_plan(SimPlan([str(tmp_path / "absent-engine")], "test", "test", "test", {}, "READY", "",
+                                 gdb_port=port))
+        try:
+            assert not session.start(ready_timeout=budget)
+            assert expected in session.failure
+        finally:
+            session.dispose()
+        assert not ports.is_reserved(port)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="unreaped-leader ownership is POSIX")
