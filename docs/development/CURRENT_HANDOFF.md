@@ -48,6 +48,19 @@ holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
 - **Out of scope.** Running commands by ID from scripts and extension-contributed
   commands belong to EXT-01 and EXT-02.
 - **Evidence.** `.forgem/development/evidence/cmd-01/`.
+- **First hosted run.** Run `48867476560` on `2c1792f` failed both macOS jobs
+  (1,325 passed, 1 failed, 58 skipped each). The other five jobs passed.
+  - The failure: `scripts/gen_commands_doc.py` wrote platform-native shortcut
+    text (`⇧⌘N` on macOS), so the committed Linux-generated reference did not
+    match on macOS.
+  - The fix: the generator now writes Qt's portable text, and the page says
+    that on macOS Ctrl is ⌘ and Alt is ⌥. The freshness test is unchanged.
+  - The failure is retained in `.forgem/development/evidence/ci-48867476560/`.
+    CMD-01's binding is STALE until a hosted run on the correction.
+- **Evidence-commit run.** Run `48768691936` on `289a5e8` passed five jobs.
+  GitHub never assigned runners to its two macOS jobs ("not acquired by Runner
+  of type hosted"), so they were cancelled without running a step. The run is
+  not counted as macOS evidence.
 
 ## ENG-01 discovery ownership checkpoint
 

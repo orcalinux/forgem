@@ -3,6 +3,7 @@
 Generated from the production registry on December 11, 2026 by `scripts/gen_commands_doc.py`.
 These are default shortcuts; Ctrl+Alt+K opens searchable, conflict-checked customization.
 Ctrl+Shift+P searches commands, including by their command line (for example `forgem build`).
+Shortcuts are written in Qt's portable form; on macOS, Ctrl is ⌘ Command and Alt is ⌥ Option.
 Actions enable according to project, editor and debugger context. See the packaged guides
 for prerequisites.
 

@@ -24,7 +24,7 @@ def render(commands, today: str) -> str:
     rows = []
     for identifier, command in commands.items():
         action = command.action
-        keys = ", ".join(s.toString(QKeySequence.NativeText) for s in action.shortcuts()) or "—"
+        keys = ", ".join(s.toString(QKeySequence.PortableText) for s in action.shortcuts()) or "—"
         name = action.text().replace("&", "")
         if action.property("editorScoped"):
             name += " ¹"
@@ -45,6 +45,7 @@ def render(commands, today: str) -> str:
         f"Generated from the production registry on {today} by `scripts/gen_commands_doc.py`.",
         "These are default shortcuts; Ctrl+Alt+K opens searchable, conflict-checked customization.",
         "Ctrl+Shift+P searches commands, including by their command line (for example `forgem build`).",
+        "Shortcuts are written in Qt's portable form; on macOS, Ctrl is ⌘ Command and Alt is ⌥ Option.",
         "Actions enable according to project, editor and debugger context. See the packaged guides",
         "for prerequisites.",
         "",

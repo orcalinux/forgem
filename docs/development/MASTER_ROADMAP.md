@@ -94,7 +94,7 @@ Quality, security, documentation and licensing apply in every phase.
 | LIC-01 | P2 | IMPLEMENTING | Dependency license inventory and SPDX SBOM | §33 | — |
 | REL-01 | P2 | IMPLEMENTING | CI/CD: lint, types, security scan, AppImage/Flatpak evaluation | §35 | — |
 | UX-03 | P2 | IMPLEMENTING | Settings Center: workspace/project scopes, import/export, more categories | §28.8 | — |
-| CMD-01 | P2 | IMPLEMENTED | Unified command registry shared by GUI, palette and CLI (doctor, tools, devices) | §29 | Verification CURRENT (cmd-01); docs/decisions/0008-command-catalog.md; forgem/core/commands.py; forgem/cli.py; forgem/ui/actions.py; scripts/gen_commands_doc.py; tests/test_commands.py; tests/test_health_integration.py (doctor agrees with toolchain on exit codes 0/3/4; redaction); .forgem/development/evidence/cmd-01/README.md |
+| CMD-01 | P2 | IMPLEMENTED | Unified command registry shared by GUI, palette and CLI (doctor, tools, devices) | §29 | Verification STALE (cmd-01); docs/decisions/0008-command-catalog.md; forgem/core/commands.py; forgem/cli.py; forgem/ui/actions.py; scripts/gen_commands_doc.py; tests/test_commands.py; tests/test_health_integration.py (doctor agrees with toolchain on exit codes 0/3/4; redaction); .forgem/development/evidence/cmd-01/README.md |
 | EL-01 | P3 | DISCOVERED | Electronics Lab with ngspice | §23 | — |
 | EL-02 | P3 | DISCOVERED | Xyce, KiCad/Qucs-S interoperability and multi-domain research | Phase 01 vision/electronics | Installed ngspice is not an integrated Electronics Lab. |
 | EXT-01 | P3 | DISCOVERED | Extension and plugin SDK | §30 | Can build on the stable command IDs and the command catalog from CMD-01 (ADR 0008) for executing commands by ID and for extension-contributed commands. |

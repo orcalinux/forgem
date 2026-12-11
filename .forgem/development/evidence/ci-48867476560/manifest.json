@@ -1,0 +1,22 @@
+{
+  "revision": "2c1792f9b25e2d0562a442d3597361fe548e2b80",
+  "tree": "74b66cd570bd3e3311f882e0aa68a3e661d8976d",
+  "identity": "Exact hosted revision (failed run). CRLF-normalized SHA-256 over committed source blobs and retained artifacts.",
+  "files": {
+    ".github/workflows/ci.yml": "0e0c3aa43653d0e2aaa215934367f7e47f5baecf685b76d2e23407ab1cb69e77",
+    "scripts/gen_commands_doc.py": "5f463ae4d4eaa39e769b0ce37dc4fbfe45cf5cd6280d4f85c2776bdacd8a723a",
+    "docs/reference/commands.md": "07d80c8d764f9350b9fe0404eda0875916da2692fa5b297f455a2b86409399fd",
+    "tests/test_commands.py": "dd08971d0e7947c31ce916c0b8b6a654458a6d2916b69a0c748c66d9db97878d"
+  },
+  "artifact_sha256": {
+    "README.md": "5aa2f2b50f5ceb8a333b35f6a2ddb378f1ddb89fd07ae6d1e7df5b1c86dbd028",
+    "docs.txt": "923f0fc45b15465de14e21ac132108a8e8d6bfad6a636868b11219edee80a55a",
+    "jobs.json": "c0840f1ec60ca76a3e5b6c5c483375085573b8680f5b5ac3e2dd0380821a1d02",
+    "macos-py3.10.txt": "429b97ef2091fd0a6ce428b99db989bc43b5d149eafd4c3ab8ab588d48118d2a",
+    "macos-py3.12.txt": "d4dc974f2c09947390fd67e985b1633bd757d6f7c3db054287c538020d729540",
+    "ubuntu-py3.10.txt": "a6c4ec788866d62848e2239ab8272c8f04e06a58877558feab5ac42216aa666e",
+    "ubuntu-py3.12.txt": "027c81fbb09f03b61d86ca9c9f04c3700e66bc987583d727014c2822923e90e0",
+    "windows-py3.10.txt": "0ef430c31cbf196dd5d14a28d8536e05ed2e70866cc581d2fbbe70607190220e",
+    "windows-py3.12.txt": "239d320ab10e9a195600a10af434a4b289c33fe22f3e69934fa4fb9b7dded41a"
+  }
+}
