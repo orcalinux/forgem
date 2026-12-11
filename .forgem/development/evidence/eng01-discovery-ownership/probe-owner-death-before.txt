@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree ____
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-100/test_killing_owner_during_a_ve0')
+
+    def test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree(tmp_path):
+        tool = tmp_path / "hanging-tool.py"
+        tool.write_text(PROBED_TOOL)
+        details = tmp_path / "details"
+        owner = subprocess.Popen([sys.executable, "-c", PROBE_OWNER, str(tool), str(details)])
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(45)"])
+        try:
+            tool_pid, helper_pid = _read_ready(details, owner)
+            assert not process_gone(tool_pid, 0) and not process_gone(helper_pid, 0)
+            owner.kill()
+            owner.wait(5)
+>           assert process_gone(tool_pid, 10), "a probed tool survived the owner's death"
+E           AssertionError: a probed tool survived the owner's death
+E           assert False
+E            +  where False = process_gone(2718865, 10)
+
+tests/test_owner_death.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_owner_death.py::test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree
+1 failed, 2 deselected in 10.16s

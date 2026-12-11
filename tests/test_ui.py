@@ -85,6 +85,8 @@ def test_check_project_menu_action(app, window, tmp_path, fake_bin, tool_log):
     assert window.open_project(p.path)
     assert window.a_check.isEnabled()
     window.check_project(False)
+    assert "Finding tools for the project check" in window.statusBar().currentMessage()
+    assert spin(app, lambda: window.check_worker is not None)     # tools are found off the GUI thread first
     assert not window.a_check.isEnabled()  # no second check while one runs
     assert spin(app, lambda: window.check_worker is None, 30)
     text = window.output.log.toPlainText()

@@ -42,7 +42,7 @@ from forgem.core.health import COMPAT_TEXT, STATE_TEXT, HealthState
 from forgem.core.toolchain import Toolchain, detect
 from forgem.ui import message, themes, transient
 from forgem.ui.debug_session import DebugSession
-from forgem.ui.health_model import HealthModel
+from forgem.ui.health_model import HealthModel, ToolchainDiscovery
 from forgem.ui.debug_views import CallStackView, MemoryView, PeripheralView, RegistersView, RtosView, WatchView
 from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog
 from forgem.ui.editor import EditorTabs
@@ -121,6 +121,12 @@ class MainWindow(QMainWindow):
         self.health = HealthModel(self)
         self.health.changed.connect(self._health_changed)
         self.tc: Toolchain = Toolchain()
+        #: False until the first discovery answer arrives: nothing may claim a tool is missing yet.
+        self.tools_known = False
+        self._tools_then = None
+        self._tools_message = ""
+        self.discovery = ToolchainDiscovery(self, lambda settings: detect(settings))
+        self.discovery.found.connect(self._tools_found)
         self._detect_tools()
         self.project: Project | None = None
         self.build_worker: BuildWorker | None = None
@@ -228,8 +234,6 @@ class MainWindow(QMainWindow):
             from PySide6.QtCore import QByteArray
             self.restoreGeometry(QByteArray.fromBase64(self.settings.window_geometry.encode()))
         self._show_workspace(False)
-        for p in self.tc.problems:
-            self.output.write(p, "warning")
 
     # ================================================================ layout
     def _dock(self, key: str, title: str, widget: QWidget, area) -> QDockWidget:
@@ -895,9 +899,47 @@ class MainWindow(QMainWindow):
         self._update_tool_status()
 
     def _detect_tools(self) -> None:
-        """Find the tools (filesystem only) and ask the health service about them without waiting."""
-        self.tc = detect(self.settings)
-        self.health.refresh_toolchain(self.tc)
+        """Look for the tools again on a worker thread; :meth:`_tools_found` takes the answer.
+
+        Discovery reads only the filesystem, but a slow or unreachable folder on ``PATH`` must
+        not freeze the window, so nothing here waits for it."""
+        self.discovery.request(self.settings)
+
+    def _with_tools(self, label: str, action) -> None:
+        """Run ``action`` once the tools have been found again with the current settings.
+
+        Only the newest request runs: asking for another action while the tools are being found
+        replaces the earlier one. The action is dropped if the project changes or the window
+        closes meanwhile."""
+        project = self.project
+
+        def run() -> None:
+            if self.project is project and not self.discovery.closed:
+                action()
+        self._tools_then = run
+        self._tools_message = f"Finding tools for {label}…"
+        self.statusBar().showMessage(self._tools_message)
+        self._detect_tools()
+
+    def _tools_found(self, tc: Toolchain) -> None:
+        first = not self.tools_known
+        gcc_changed = tc.gcc != self.tc.gcc
+        self.tc, self.tools_known = tc, True
+        self.health.refresh_toolchain(tc)
+        if first:
+            for p in tc.problems:
+                self.output.write(p, "warning")
+        self._update_tool_status()
+        if getattr(self, "start_page", None) is not None:
+            self.start_page.set_tools(self._tool_pills())
+        if gcc_changed and self.project:
+            self._reindex()
+        then, self._tools_then = self._tools_then, None
+        if self._tools_message and self.statusBar().currentMessage() == self._tools_message:
+            self.statusBar().clearMessage()
+        self._tools_message = ""
+        if then is not None:
+            then()
 
     def _health_changed(self, _tool_id: str) -> None:
         if getattr(self, "st_tools", None) is not None:
@@ -909,7 +951,15 @@ class MainWindow(QMainWindow):
                                                      HealthState.UNRESPONSIVE)
 
     def _update_tool_status(self) -> None:
+        if getattr(self, "st_tools", None) is None:
+            return
         t = themes.current()
+
+        if not self.tools_known:
+            self.st_tools.setText(f"<span style='color:{t.muted_text}'>○ Finding tools…</span>")
+            self.st_tools.setToolTip("Looking for GCC, GDB, the probe tools and the simulators "
+                                     "(files only; no program is run)")
+            return
 
         def item(name: str, ok: bool, problem: bool = False) -> str:
             colour = t.warning if problem else (t.success if ok else t.muted_text)
@@ -1229,6 +1279,9 @@ class MainWindow(QMainWindow):
             dialog.deleteLater()
 
     def show_capabilities(self) -> None:
+        if not self.tools_known:
+            self._with_tools("Target Capabilities", self.show_capabilities)
+            return
         from forgem.ui.capabilities import CapabilityDialog
         dialog = CapabilityDialog(self.project, self.tc, self.live_hub, self)
         dialog.exec()
@@ -1453,6 +1506,9 @@ class MainWindow(QMainWindow):
     def generate_makefile(self) -> None:
         if not self.project:
             return
+        if not self.tools_known:
+            self._with_tools("the Makefile", self.generate_makefile)
+            return
         default = os.path.join(self.project.directory, "Makefile")
         path, _ = QFileDialog.getSaveFileName(self, "Save Makefile", default)
         if path:
@@ -1588,8 +1644,11 @@ class MainWindow(QMainWindow):
             if self.editors.unsaved():          # a file could not be saved: don't build stale sources
                 self.statusBar().showMessage("Build cancelled - a file could not be saved", 6000)
                 return
-        self._detect_tools()
-        self._update_tool_status()
+        self._with_tools("the build", lambda: self._start_build_now(rebuild, then))
+
+    def _start_build_now(self, rebuild: bool, then) -> None:
+        if not self.project or self.build_worker:
+            return
         self.docks["build"].show()
         self.docks["build"].raise_()
         self.build_panel.start("Building…", self.project.directory)
@@ -1668,7 +1727,12 @@ class MainWindow(QMainWindow):
             return
         if not self.ensure_trusted({"flash": "Downloading", "erase": "Erasing the chip"}.get(what, "Resetting")):
             return
-        self._detect_tools()
+        label = {"flash": "the download", "erase": "the chip erase"}.get(what, "the board reset")
+        self._with_tools(label, lambda: self._run_probe_tool_now(what))
+
+    def _run_probe_tool_now(self, what: str) -> None:
+        if not self.project or self.flash_proc:
+            return
         t = self.project.target()
         try:
             if what == "flash":
@@ -1727,7 +1791,11 @@ class MainWindow(QMainWindow):
             return
         if not self.ensure_trusted("Debugging"):
             return
-        self._detect_tools()
+        self._with_tools("debugging", self._start_debug_now)
+
+    def _start_debug_now(self) -> None:
+        if not self.project or self.session:
+            return
         target = self.project.target()
         if getattr(self, "_force_simulator", False):
             import copy
@@ -1938,7 +2006,6 @@ class MainWindow(QMainWindow):
         self.settings.validated()
         self.settings.save()
         self._detect_tools()
-        self._update_tool_status()
         s = self.settings
         self.editors.apply_settings(s.editor_font_family, s.editor_font_size, s.tab_width, s.editor_zoom)
         self.editors.set_options(EditorOptions.from_settings(s))
@@ -2036,8 +2103,11 @@ class MainWindow(QMainWindow):
         self.editors.set_options(EditorOptions.from_settings(self.settings))
         self.settings.save()
 
-    def _tool_pills(self) -> list[tuple[str, bool]]:
+    def _tool_pills(self) -> list[tuple[str, bool | None]]:
+        """(name, found) for the start page; ``None`` while the tools are still being found."""
         tc = self.tc
+        if not self.tools_known:
+            return [(name, None) for name in ("GCC", "GDB", "Probe", "Simulator")]
         return [("GCC", bool(tc.gcc)), ("GDB", bool(tc.gdb)), ("Probe", bool(tc.openocd or tc.pyocd)),
                 ("Simulator", bool(tc.renode or tc.qemu))]
 
@@ -2072,7 +2142,6 @@ class MainWindow(QMainWindow):
 
     def _simulators_installed(self) -> None:
         self._detect_tools()
-        self._update_tool_status()
         self.start_page.refresh(self.settings.recent_projects, self._tool_pills())
 
     # ------------------------------------------------------- start page actions
@@ -2089,6 +2158,11 @@ class MainWindow(QMainWindow):
         if not folder or self.check_worker:
             return
         if not self._ensure_folder_trusted(folder):
+            return
+        self._with_tools("the folder check", lambda: self._check_folder_now(folder))
+
+    def _check_folder_now(self, folder: str) -> None:
+        if self.check_worker:
             return
         self.docks["output"].raise_()
         self.output.write(f"Checking every project in {folder} (build + firmware checks)…", "info")
@@ -2107,7 +2181,11 @@ class MainWindow(QMainWindow):
         if self.settings.save_before_build:
             self.editors.save_all()
         self.save_project()
-        self._detect_tools()
+        self._with_tools("the project check", lambda: self._check_project_now(on_board))
+
+    def _check_project_now(self, on_board: bool) -> None:
+        if not self.project or self.check_worker or self.session:
+            return
         self.docks["output"].raise_()
         self.output.write(f"Checking {self.project.name}" + (" on the board" if on_board else "") + "…", "info")
         w = CheckWorker(self.project.path, self.tc, self.settings, on_board, self)
@@ -2167,6 +2245,8 @@ class MainWindow(QMainWindow):
             return
         self.intel.shutdown()
         self.live_hub.stop_all()
+        self.discovery.close()
+        self._tools_then = None
         self.health.close()
         if self.build_worker:
             self.build_worker.token.cancel()

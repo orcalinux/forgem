@@ -73,6 +73,47 @@ def _read_ready(path, owner):
     pytest.fail(f"Owner did not publish {path.name}, return code: {owner.poll()}")
 
 
+PROBED_TOOL = textwrap.dedent("""
+    import json, os, subprocess, sys, time
+    from pathlib import Path
+
+    helper = subprocess.Popen([sys.executable, "-I", "-c", "import time; time.sleep(60)"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    Path(sys.argv[1]).write_text(json.dumps([os.getpid(), helper.pid]))
+    time.sleep(60)
+""")
+
+PROBE_OWNER = textwrap.dedent("""
+    import sys
+    from forgem.core.probe import run_probe
+
+    tool, details = sys.argv[1:]
+    run_probe([sys.executable, "-I", tool, details], timeout=60)
+""")
+
+
+def test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree(tmp_path):
+    tool = tmp_path / "hanging-tool.py"
+    tool.write_text(PROBED_TOOL)
+    details = tmp_path / "details"
+    owner = subprocess.Popen([sys.executable, "-c", PROBE_OWNER, str(tool), str(details)])
+    bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(45)"])
+    try:
+        tool_pid, helper_pid = _read_ready(details, owner)
+        assert not process_gone(tool_pid, 0) and not process_gone(helper_pid, 0)
+        owner.kill()
+        owner.wait(5)
+        assert process_gone(tool_pid, 10), "a probed tool survived the owner's death"
+        assert process_gone(helper_pid, 10), "a probed tool's helper survived the owner's death"
+        assert bystander.poll() is None
+    finally:
+        if owner.poll() is None:
+            owner.kill()
+        owner.wait(5)
+        bystander.terminate()
+        bystander.wait(5)
+
+
 @pytest.mark.parametrize("engine_exited_first", [False, True], ids=["running", "orphaned-helper"])
 def test_killing_owner_removes_engine_tree_and_releases_listener(tmp_path, engine_exited_first):
     engine_script = tmp_path / "engine.py"

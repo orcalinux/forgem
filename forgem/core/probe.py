@@ -7,8 +7,10 @@ whole process tree is killed, and output beyond a fixed size is discarded while 
 drained so the child cannot block on a full pipe.
 
 :func:`run_probe` never raises; every failure is an outcome in the returned
-:class:`ProbeResult`. On POSIX the probe leads its own process group. On Windows a launcher
-joins a kill-on-close Job Object before it can start the probe.
+:class:`ProbeResult`. On POSIX the engine guardian (:mod:`forgem.engines.guardian`) leads the
+probe's process group, so the tool and its helpers also end if ForgeM itself is killed while
+the probe is running. On Windows a launcher joins a kill-on-close Job Object before it can
+start the probe.
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ from __future__ import annotations
 import enum
 import os
 import re
+import select
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -29,6 +33,7 @@ MAX_OUTPUT_BYTES = 64 * 1024
 _POLL_SECONDS = 0.02
 _DRAIN_SECONDS = 0.25
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+_GUARDIAN_START_ERROR = "forgem: could not start "
 
 
 class ProbeOutcome(str, enum.Enum):
@@ -72,6 +77,18 @@ def probe_environment(base: dict | None = None) -> dict:
     env["LC_ALL"] = "C"
     env["NO_COLOR"] = "1"
     return env
+
+
+def _unrunnable(program: str, env: dict) -> str:
+    """Why ``program`` cannot be executed, or ``""``; the guardian would otherwise report it late."""
+    path = program if os.path.dirname(program) else shutil.which(program, path=env.get("PATH", ""))
+    if not path:
+        return f"{program!r} was not found"
+    if not os.path.isfile(path):
+        return f"{path!r} is not a file"
+    if not os.access(path, os.X_OK):
+        return f"{path!r} is not executable"
+    return ""
 
 
 def _kill_group(process: subprocess.Popen, job) -> None:
@@ -143,66 +160,50 @@ def _run_probe(command, timeout, max_bytes, cancel, cwd, env, startup_error=None
         return finish(ProbeOutcome.CANCELLED)
     options: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
                      "cwd": cwd or tempfile.gettempdir(), "env": probe_environment(env), "shell": False}
-    argv = command
-    job = None
-    watch = None
     if startup_error is not None:
-        from forgem.engines.windows_job import Job, guarded_command
-        try:
-            job = Job()
-        except OSError as exc:
-            return finish(ProbeOutcome.NOT_STARTED, error=f"Could not create a probe Job Object: {exc}")
-        argv = guarded_command(list(command), startup_error=startup_error)
-        options["stdin"] = subprocess.PIPE
-        options["creationflags"] = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) |
-                                    getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    else:
-        from forgem.engines.session import LeaderWatch
-        if not LeaderWatch.supported():
-            return finish(ProbeOutcome.NOT_STARTED, error="safe probe ownership requires waitid or kqueue")
-        options["start_new_session"] = True
+        return _run_windows(command, timeout, max_bytes, cancel, options, startup_error, started, finish)
+    return _run_posix(command, timeout, max_bytes, cancel, options, started, finish)
+
+
+def _run_windows(command, timeout, max_bytes, cancel, options, startup_error, started, finish) -> ProbeResult:
+    from forgem.engines.windows_job import Job, guarded_command
+    try:
+        job = Job()
+    except OSError as exc:
+        return finish(ProbeOutcome.NOT_STARTED, error=f"Could not create a probe Job Object: {exc}")
+    argv = guarded_command(list(command), startup_error=startup_error)
+    options["stdin"] = subprocess.PIPE
+    options["creationflags"] = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) |
+                                getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         process = subprocess.Popen(argv, **options)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        if job is not None:
-            try:
-                job.close()
-            except OSError:
-                pass
+        try:
+            job.close()
+        except OSError:
+            pass
         return finish(ProbeOutcome.NOT_STARTED, error=str(exc))
-    if job is not None:
+    try:
+        job.assign(process)
+        with process.stdin:
+            if cancel is None or not cancel.is_set():
+                process.stdin.write(b"start\n")
+    except OSError as exc:
+        _kill_group(process, job)
+        if not process.stdin.closed:
+            process.stdin.close()
+        process.stdout.close()
         try:
-            job.assign(process)
-            with process.stdin:
-                if cancel is None or not cancel.is_set():
-                    process.stdin.write(b"start\n")
-        except OSError as exc:
-            _kill_group(process, job)
-            if not process.stdin.closed:
-                process.stdin.close()
-            process.stdout.close()
-            try:
-                process.wait(5)
-            except subprocess.TimeoutExpired:
-                return finish(ProbeOutcome.TIMEOUT, error="the launcher did not exit after being killed")
-            return finish(ProbeOutcome.NOT_STARTED, error=f"Could not start an owned probe: {exc}")
-    else:
-        try:
-            watch = LeaderWatch(process.pid)
-        except OSError as exc:
-            _kill_group(process, None)
-            process.stdout.close()
-            try:
-                process.wait(5)
-            except subprocess.TimeoutExpired:
-                pass
-            return finish(ProbeOutcome.NOT_STARTED, error=str(exc))
+            process.wait(5)
+        except subprocess.TimeoutExpired:
+            return finish(ProbeOutcome.TIMEOUT, error="the launcher did not exit after being killed")
+        return finish(ProbeOutcome.NOT_STARTED, error=f"Could not start an owned probe: {exc}")
     reader = _Reader(process.stdout, max_bytes)
     reader.start()
     deadline = started + max(timeout, 0.01)
     outcome = None
     try:
-        while not (watch.peek() if watch is not None else process.poll() is not None):
+        while process.poll() is None:
             if cancel is not None and cancel.is_set():
                 outcome = ProbeOutcome.CANCELLED
                 break
@@ -211,28 +212,110 @@ def _run_probe(command, timeout, max_bytes, cancel, cwd, env, startup_error=None
                 outcome = ProbeOutcome.TIMEOUT
                 break
             time.sleep(min(remaining, _POLL_SECONDS))
-        if watch is not None or outcome is not None:
+        if outcome is not None:
             _kill_group(process, job)
         process.wait(5)
     except subprocess.TimeoutExpired:
         return finish(ProbeOutcome.TIMEOUT, error="the program did not exit after being killed")
     finally:
-        if watch is not None:
-            watch.close()
-        if job is not None:
-            try:
-                job.close()
-            except OSError:
-                pass
+        try:
+            job.close()
+        except OSError:
+            pass
     reader.join(_DRAIN_SECONDS)
     data, truncated = bytes(reader.data), reader.truncated or reader.is_alive()
     if outcome is not None:
         return finish(outcome, None, data, truncated)
     if cancel is not None and cancel.is_set():
         return finish(ProbeOutcome.CANCELLED, None, data, truncated)
-    if startup_error is not None and startup_error.is_file():
+    if startup_error.is_file():
         return finish(ProbeOutcome.NOT_STARTED, error=startup_error.read_text(encoding="utf-8"))
     code = process.returncode
+    return finish(ProbeOutcome.OK if code == 0 else ProbeOutcome.EXIT_ERROR, code, data, truncated)
+
+
+def _run_posix(command, timeout, max_bytes, cancel, options, started, finish) -> ProbeResult:
+    """Run the tool under the engine guardian, which leads the process group.
+
+    The guardian's standard input is a pipe only this process writes to: if ForgeM dies, the
+    kernel closes it and the guardian ends the group. The tool's exit status arrives on a
+    private status pipe; the group is then killed before the unreaped guardian is collected,
+    so helpers that outlive the tool never escape and the group ID cannot be recycled."""
+    from forgem.engines.guardian import EXIT_CODE, EXIT_NOT_STARTED, guarded_command
+    from forgem.engines.session import LeaderWatch
+    if not LeaderWatch.supported():
+        return finish(ProbeOutcome.NOT_STARTED, error="safe probe ownership requires waitid or kqueue")
+    problem = _unrunnable(command[0], options["env"])
+    if problem:
+        return finish(ProbeOutcome.NOT_STARTED, error=problem)
+    status_read, status_write = os.pipe()
+    try:
+        os.set_blocking(status_read, False)
+        options.update(stdin=subprocess.PIPE, start_new_session=True, pass_fds=(status_write,))
+        process = subprocess.Popen(guarded_command(list(command), status_write), **options)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        os.close(status_read)
+        return finish(ProbeOutcome.NOT_STARTED, error=str(exc))
+    finally:
+        os.close(status_write)
+    try:
+        watch = LeaderWatch(process.pid)
+    except OSError as exc:
+        _kill_group(process, None)
+        os.close(status_read)
+        process.stdin.close()
+        process.stdout.close()
+        try:
+            process.wait(5)
+        except subprocess.TimeoutExpired:
+            pass
+        return finish(ProbeOutcome.NOT_STARTED, error=str(exc))
+    reader = _Reader(process.stdout, max_bytes)
+    reader.start()
+    deadline = started + max(timeout, 0.01)
+    outcome = None
+    code = None
+    reported = False
+    try:
+        while True:
+            try:
+                data = os.read(status_read, EXIT_CODE.size)
+            except BlockingIOError:
+                data = None
+            if data is not None:
+                if len(data) == EXIT_CODE.size:
+                    code, = EXIT_CODE.unpack(data)
+                    reported = True
+                break
+            if watch.peek():
+                break
+            if cancel is not None and cancel.is_set():
+                outcome = ProbeOutcome.CANCELLED
+                break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                outcome = ProbeOutcome.TIMEOUT
+                break
+            select.select([status_read], [], [], min(remaining, _POLL_SECONDS))
+        _kill_group(process, None)
+        process.stdin.close()
+        process.wait(5)
+    except subprocess.TimeoutExpired:
+        return finish(ProbeOutcome.TIMEOUT, error="the program did not exit after being killed")
+    finally:
+        watch.close()
+        os.close(status_read)
+    reader.join(_DRAIN_SECONDS)
+    data, truncated = bytes(reader.data), reader.truncated or reader.is_alive()
+    if outcome is not None:
+        return finish(outcome, None, data, truncated)
+    if cancel is not None and cancel.is_set():
+        return finish(ProbeOutcome.CANCELLED, None, data, truncated)
+    if not reported:
+        return finish(ProbeOutcome.NOT_STARTED, error="the probe supervisor exited without reporting the "
+                      f"tool's exit status (code {process.returncode})")
+    if code == EXIT_NOT_STARTED and sanitize(data).startswith(_GUARDIAN_START_ERROR):
+        return finish(ProbeOutcome.NOT_STARTED, error=sanitize(data).strip()[:240])
     return finish(ProbeOutcome.OK if code == 0 else ProbeOutcome.EXIT_ERROR, code, data, truncated)
 
 

@@ -29,12 +29,16 @@ One Qt-free pipeline in `forgem.core`, consumed by the GUI, the CLI and the engi
    The workspace is never searched.
 2. **Probe** (`core/probe.py`). Argument arrays only, no shell, `stdin` closed, a neutral temporary
    working directory, fixed `C` locale, 64 KiB output cap (still drained), control characters
-   stripped, a deadline and a cancel event. On POSIX the probe is a session leader. ForgeM
-   kills the group before reaping that leader, even after a normal exit and even if a helper
-   closed its output streams. On Windows the guarded launcher joins a kill-on-close Job Object
-   before starting the tool. ForgeM refuses to probe if it cannot establish ownership.
-   The output reader owns the pipe, so cleanup never blocks
-   closing it from another thread.
+   stripped, a deadline and a cancel event (the tool's `stdin` is the null device).
+   On POSIX the engine guardian (`engines/guardian.py`, the same one that supervises engine
+   sessions) leads the probe's process group. Its standard input is a pipe only ForgeM writes
+   to, so if ForgeM is killed mid-probe the guardian ends the tool and its helpers; the tool's
+   exit code arrives on a private status pipe. ForgeM kills the group before reaping the
+   guardian, even after a normal exit and even if a helper closed its output streams. A
+   missing, non-file or non-executable path is refused before anything starts. On Windows the
+   guarded launcher joins a kill-on-close Job Object before starting the tool. ForgeM refuses
+   to probe if it cannot establish ownership. The output reader owns the pipe, so cleanup
+   never blocks closing it from another thread.
 3. **Version parsing** (`core/versions.py`). Tool-specific extraction keeps the raw banner,
    parsed release, vendor/distribution and build text. Pre-releases and development builds are
    flagged; comparison is numeric, never by string; ambiguous text yields no version.
@@ -87,9 +91,40 @@ tools about 0.3 s, so persistence would add invalidation risk without benefit.
 ### Layering exception
 
 `core/probe.py` lazily imports the existing Qt-free process primitives. It uses
-`engines/windows_job.Job` on Windows and `engines/session.LeaderWatch` on POSIX.
-`tests/test_architecture.py` allows those two dependencies. A future shared ownership
+`engines/windows_job.Job` on Windows, and `engines/guardian` with `engines/session.LeaderWatch`
+on POSIX. `tests/test_architecture.py` allows those dependencies. A future shared ownership
 module can give both the session and probe layers the same lower-level imports.
+
+### Probe ownership after abrupt owner death (amended 11 December 2026)
+
+Before this amendment a POSIX probe led its own session but had no owner pipe: a tool that
+hung during `--version` outlived a `SIGKILL`ed ForgeM until its own timeout, which never
+comes for a tool that blocks forever.
+`tests/test_owner_death.py::test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree`
+failed on the previous implementation and passes now. Routing probes through the guardian
+adds one short-lived Python process per probe. Measured on Debian 13 (median of seven runs,
+`.forgem/development/evidence/eng01-discovery-ownership/probe-overhead.json`), the cost is
+1.6–28.9 ms per probe, all on worker threads. Probes are cached, so that cost is paid once
+per installation and refresh. Version probes must not leave orphaned processes behind, so
+probes use the same ownership mechanism as engines rather than a second, weaker one.
+
+### Asynchronous discovery in the window and About (amended 11 December 2026)
+
+`ui/health_model.ToolchainDiscovery` runs `toolchain.detect()` on one daemon worker per owner.
+Requests made during a search coalesce to the newest one. Each request copies the settings
+when it is made, and superseded answers are dropped by generation. After `close()`, nothing
+is published.
+
+* **Main window.** Construction no longer waits for discovery. Until the first answer,
+  the status bar shows "Finding tools…", the start-page pills show a neutral checking state,
+  and no workflow card claims that a tool is missing.
+* **Actions that need resolved paths** (Build, Download/Erase/Reset, Debug, Check Project,
+  Check Folder, Target Capabilities, Generate Makefile) find the tools again off the GUI
+  thread and then continue. They still pick up a tool installed since the last search. Only
+  the newest waiting action runs, and it is dropped if the project changes or the window
+  closes.
+* **About.** The dialog reuses the window's answer once it is known. Standalone, it finds
+  the tools in the background.
 
 ## Official sources (accessed 9 December 2026)
 
@@ -111,11 +146,15 @@ No upstream page documents a minimum version for ForgeM's use, so none is enforc
   about 72 ms instead of about 0.5 s locally (`.forgem/development/evidence/phase02c/performance.json`).
 * Health is installation evidence only: it never proves that a board, a probe or a firmware
   workflow works, and it is kept apart from target, session and verification facts.
-* `core/toolchain.detect()` resolves paths synchronously in the main-window setup and
-  action handlers that need paths immediately, and as a fallback when About has no
-  main-window toolchain. Discovery opens no subprocess, but slow or remote filesystems
-  can still delay those callers. Tool Manager's initial discovery and refresh run in a
-  worker. `providers.installed_version()` is a synchronous adapter API with no GUI
-  callers. The GUI reads cached health and receives probe results asynchronously.
-* Not in this decision: external GDB attach, live-sampler shutdown, abrupt-owner-death
-  supervision and Windows-native lifecycle fixtures (all still open under ENG-01).
+* No GUI code calls `core/toolchain.detect()` on the GUI thread. The main window, the
+  About dialog, Tool Manager and Preferences search on workers. The CLI keeps calling it
+  synchronously, as a command should. `providers.installed_version()` is a synchronous
+  adapter API with no GUI callers. The GUI reads cached health and receives probe results
+  asynchronously.
+* One residual remains. When Tool Manager builds its rows, `offer_text` and `can_install`
+  look up the package manager (`apt-get`, `dpkg`, `pkexec`) on `PATH` on the GUI thread.
+  These are not tool-discovery lookups, but a hung `PATH` folder would delay that dialog
+  (`known-issues.md`).
+* External GDB attach, live-sampler shutdown, abrupt-owner-death supervision and the
+  Windows-native lifecycle fixtures are separate ENG-01 decisions (ADR 0005 and the ENG-01
+  evidence).

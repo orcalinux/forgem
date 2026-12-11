@@ -2,6 +2,7 @@
 
 import dataclasses
 import os
+import time
 
 import pytest
 
@@ -90,6 +91,11 @@ def window(monkeypatch):
     settings = Settings()
     monkeypatch.setattr(settings, "save", lambda: None)
     win = MainWindow(settings)
+    deadline = time.monotonic() + 15
+    while not win.tools_known and time.monotonic() < deadline:     # tools are found off the GUI thread
+        app.processEvents()
+        time.sleep(0.005)
+    assert win.tools_known
     yield win
     win.close()
     win.deleteLater()

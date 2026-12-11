@@ -533,15 +533,16 @@ class Sampler:
                     extra = list(self.extra_reads)
                     generation = self._generation
                 stamp = t0 - self.started
-                for tr in traces:
-                    raw = mem.read(tr.signal.address, tr.signal.size)
-                    value = tr.signal.decode(raw)
-                    with self._lock:
-                        if stop.is_set():
-                            return
-                        if generation == self._generation and tr in self.traces:
-                            tr.times.append(stamp)
-                            tr.values.append(value)
+                readings = [(tr, tr.signal.decode(mem.read(tr.signal.address, tr.signal.size)))
+                            for tr in traces if not stop.is_set()]
+                with self._lock:
+                    if stop.is_set():
+                        return
+                    if generation == self._generation:
+                        for tr, value in readings:
+                            if tr in self.traces:
+                                tr.times.append(stamp)
+                                tr.values.append(value)
                 for fn in extra:
                     if stop.is_set():
                         return

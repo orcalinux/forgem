@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: <head-worktree>
+configfile: pyproject.toml
+collected 11 items / 9 deselected / 2 selected
+
+tests/test_tool_discovery_async.py FF                                    [100%]
+
+=================================== FAILURES ===================================
+_______ test_the_main_window_opens_while_the_tools_are_still_being_found _______
+
+app = <PySide6.QtWidgets.QApplication(0x588ac60) at 0x7f68da5eb4c0>
+slow_window = (<function slow_window.<locals>.make at 0x7f68d7a7d260>, <test_tool_discovery_async.Detector object at 0x7f68d7910d70>)
+
+    def test_the_main_window_opens_while_the_tools_are_still_being_found(app, slow_window):
+        make, detector = slow_window
+        ticks = Ticks()
+        started = time.monotonic()
+        window = make()
+        built = time.monotonic() - started
+>       assert built < DELAY / 2, f"building the window waited {built:.2f} s for discovery"
+E       AssertionError: building the window waited 1.13 s for discovery
+E       assert 1.1283291840009042 < (0.8 / 2)
+
+tests/test_tool_discovery_async.py:193: AssertionError
+_ test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_background _
+
+app = <PySide6.QtWidgets.QApplication(0x588ac60) at 0x7f68da5eb4c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f68da80b950>
+
+    def test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_background(app, monkeypatch):
+        from forgem.core import toolchain
+        from forgem.ui.about import AboutDialog
+        detector = Detector(delay=DELAY)
+        monkeypatch.setattr(toolchain, "detect", lambda settings=None: detector(settings))
+        ticks = Ticks()
+        started = time.monotonic()
+        dialog = AboutDialog()
+        opened = time.monotonic() - started
+        try:
+>           assert opened < DELAY / 2, f"the About dialog waited {opened:.2f} s for discovery"
+E           AssertionError: the About dialog waited 0.82 s for discovery
+E           assert 0.819152304000454 < (0.8 / 2)
+
+tests/test_tool_discovery_async.py:296: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tool_discovery_async.py::test_the_main_window_opens_while_the_tools_are_still_being_found
+FAILED tests/test_tool_discovery_async.py::test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_background
+======================= 2 failed, 9 deselected in 2.48s ========================

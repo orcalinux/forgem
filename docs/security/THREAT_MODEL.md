@@ -81,7 +81,9 @@ Decision record: [0004 Workspace trust](../decisions/0004-workspace-trust.md).
   Object's kill-on-close. Linux `PR_SET_PDEATHSIG` is not used because it fires when the thread
   that started the process exits, and the IDE starts servers on a worker thread. Helpers that
   outlive the engine but precede ForgeM's disposal are supervised by the guardian until disposal
-  or death. The health probe is not guardian-wrapped on POSIX (documented limitation).
+  or death. Tool version and feature probes run under the same guardian on POSIX, so a tool
+  that hangs during a probe also ends when ForgeM is killed
+  (`test_owner_death.py::test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree`).
 * Dependency and vulnerability scanning (`pip-audit`, OSV-Scanner) and an SBOM: REL-01 and LIC-01.
 * Physical safety: flashing and erasing a board need explicit confirmation. Erasing the
   whole chip is a red, non-default button. Option bytes and read protection are not written

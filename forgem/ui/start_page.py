@@ -117,24 +117,27 @@ class Banner(QWidget):
         lay.addLayout(text, 1)
         lay.addLayout(self.status)
 
-    def set_tools(self, tools: list[tuple[str, bool]], details: dict[str, str] | None = None) -> None:
+    def set_tools(self, tools: list[tuple[str, bool | None]], details: dict[str, str] | None = None) -> None:
+        """One pill per tool: found, not installed, or (``None``) still being looked for."""
         self.logo.setPixmap(icon("logo_mark").pixmap(72, 72))
         while self.status.count():
             w = self.status.takeAt(0).widget()
             if w:
                 w.deleteLater()
         for name, ok in tools:
-            pill = ClickCard("pillOk" if ok else "pillMissing")
+            checking = ok is None
+            pill = ClickCard("pillChecking" if checking else ("pillOk" if ok else "pillMissing"))
             pl = QHBoxLayout(pill)
             pl.setContentsMargins(SPACE["lg"], SPACE["xs"], SPACE["lg"], SPACE["xs"])
-            txt = QLabel(("✓ " if ok else "✗ ") + name)
+            txt = QLabel(("○ " if checking else "✓ " if ok else "✗ ") + name)
             txt.setObjectName("pillText")
             pl.addWidget(txt)
             tip = TOOL_TIPS.get(name, name)
             if details and details.get(name):
                 tip = f"{tip}<br>{details[name]}"
-            pill.setToolTip(f"<b>{name}</b> - {'found' if ok else 'not installed'}<br>{tip}<br><i>Click: "
-                            f"{'install it' if name == 'Simulator' and not ok else 'show tool details'}</i>")
+            state = "looking for it…" if checking else ("found" if ok else "not installed")
+            action = "install it" if name == "Simulator" and ok is False else "show tool details"
+            pill.setToolTip(f"<b>{name}</b> - {state}<br>{tip}<br><i>Click: {action}</i>")
             pill.clicked.connect(lambda name=name: self.pillClicked.emit(name))
             self.status.addWidget(pill, 0, Qt.AlignTop)
 
@@ -431,7 +434,15 @@ class StartPage(QWidget):
 
     # ------------------------------------------------------------ workflows
     def _toolchain(self):
+        """The tools found so far, or ``None`` until the first answer (no card may claim a tool is missing)."""
+        if not getattr(self.window_, "tools_known", True):
+            return None
         return getattr(self.window_, "tc", None)
+
+    def set_tools(self, tools: list[tuple[str, bool | None]]) -> None:
+        """New discovery answer: update the pills and the workflow cards, keep everything else."""
+        self.banner.set_tools(tools, self._tool_details())
+        self.apply_readiness()
 
     def _tool_details(self) -> dict[str, str]:
         tc = self._toolchain()

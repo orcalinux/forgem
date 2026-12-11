@@ -618,6 +618,7 @@ def window(app, rig, monkeypatch):
 
 def test_window_stop_button_is_disabled_while_stopping(app, rig, window):
     window._start_debug()
+    assert spin(app, lambda: window.session is not None)      # the tools are found first, off the GUI thread
     s = window.session
     assert s is not None and spin(app, lambda: s.state == "stopped"), window.output.log.toPlainText()
     assert window.live_hub.session is s
@@ -644,6 +645,7 @@ def test_window_close_waits_for_the_session_without_blocking(app, rig, window, m
     if phase == "starting":
         rig.mode = "silent"
     window._start_debug()
+    assert spin(app, lambda: window.session is not None)
     s = window.session
     if phase == "starting":
         assert spin(app, lambda: s.lifecycle is S.STARTING)
@@ -668,6 +670,7 @@ def test_window_close_gives_up_waiting_but_still_cleans_up(app, rig, window, mon
     monkeypatch.setenv("FAKE_GDB_ON_EXIT", "ignore")
     monkeypatch.setattr("forgem.ui.debug_session.GDB_EXIT_TIMEOUT_MS", 60000)   # GDB is never killed by the timer
     window._start_debug()
+    assert spin(app, lambda: window.session is not None)
     s = window.session
     assert spin(app, lambda: s.state == "stopped")
     leader, helper = rig.pids(app)

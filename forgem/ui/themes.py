@@ -908,11 +908,12 @@ def style_sheet(t: Theme) -> str:
     QLabel#bannerSub {{ color: {p.text_secondary}; font-size: {TYPE['body'] + 1}pt; }}
     QLabel#bannerChip, QLabel#chip {{ background: {accent_soft}; color: {p.accent}; border-radius: {r_sm}px;
                                        padding: 1px {SPACE['sm']}px; font-size: {TYPE['small']}pt; font-weight: 600; }}
-    QFrame#pillOk, QFrame#pillMissing {{ background: {p.panel}; border: 1px solid {p.divider};
-                                         border-radius: {r_md}px; }}
+    QFrame#pillOk, QFrame#pillMissing, QFrame#pillChecking {{ background: {p.panel};
+                                         border: 1px solid {p.divider}; border-radius: {r_md}px; }}
     QFrame#pillOk QLabel {{ color: {p.text}; font-weight: 500; }}
-    QFrame#pillMissing QLabel {{ color: {p.text_secondary}; font-weight: 500; }}
-    QFrame#pillOk:hover, QFrame#pillMissing:hover {{ border-color: {p.border}; background: {p.hover}; }}
+    QFrame#pillMissing QLabel, QFrame#pillChecking QLabel {{ color: {p.text_secondary}; font-weight: 500; }}
+    QFrame#pillOk:hover, QFrame#pillMissing:hover, QFrame#pillChecking:hover {{ border-color: {p.border};
+                                                                                background: {p.hover}; }}
     QLabel#sectionTitle {{ font-size: {TYPE['small']}pt; font-weight: 600; color: {p.text_secondary};
                            padding: {SPACE['xxs']}px 0 {SPACE['sm']}px 0; }}
     QFrame#actionCard, QFrame#recentCard {{ background: {p.panel}; border: 1px solid {p.divider};

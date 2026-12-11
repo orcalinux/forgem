@@ -94,6 +94,7 @@ def test_core_reaches_engines_only_for_ports_and_the_registry():
     uses = sorted({(m, imp) for m, path in _modules() if _layer(m) == "core"
                    for imp, _ in _imports(path) if _layer(imp) == "engines"})
     assert uses == [("forgem.core.checker", "forgem.engines.registry"),
+                    ("forgem.core.probe", "forgem.engines.guardian"),
                     ("forgem.core.probe", "forgem.engines.session"),
                     ("forgem.core.probe", "forgem.engines.windows_job"),
                     ("forgem.core.simulator", "forgem.engines"),

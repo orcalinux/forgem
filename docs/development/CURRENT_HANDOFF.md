@@ -1,8 +1,38 @@
 # Current engineering handoff
 
-Last updated: 10 December 2026. **Phase 02C is accepted** on `5441643`
+Last updated: 11 December 2026. **Phase 02C is accepted** on `5441643`
 (tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
 The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
+
+## ENG-01 discovery ownership checkpoint
+
+- **POSIX version probes are now owned by the guardian.** `forgem/core/probe.py`
+  runs them through `engines/guardian.guarded_command`, so a tool that hangs
+  during `--version` no longer outlives an abruptly killed ForgeM.
+  - The new owner-death case failed on the parent and passes now.
+  - Overhead is 1.6–19 ms per uncached probe, plus 29 ms for pyOCD, all on
+    worker threads.
+- **Tool discovery is asynchronous.** `ui/health_model.ToolchainDiscovery` serves
+  the main window, start page, Diagnostics and the standalone About window.
+  - Until the first answer, the window shows a neutral "Finding tools…" state.
+  - Actions that need resolved paths find the tools again off the GUI thread
+    and are dropped if the project changes or the window closes.
+  - On the parent, construction stalled for 1.13 s and About for 0.82 s with
+    slow discovery. Both now keep the event loop ticking.
+- **Torn live samples are fixed.** Full run 3 found that, since `ef77adc`, a
+  live-sampler stop arriving mid-tick recorded the tick for only some traces.
+  `forgem/debug/live.py` now commits each tick as a whole. A deterministic
+  regression test reproduces the defect on the old code.
+- **Local results.** On the reviewed export, the full suite collected 1,358
+  tests: 1,357 passed and 1 skipped (native Windows Job Objects).
+  - Real-tool and debugger group: 130 passed.
+  - Focused group: 182 passed.
+  - Strict docs, 404 Help checks, UI contracts and `git diff --check` passed.
+  - Evidence: `.forgem/development/evidence/eng01-discovery-ownership/`.
+- **Residual.** The Tool Manager's install offer still looks up `apt-get`,
+  `dpkg` and `pkexec` on `PATH` from the GUI thread (known issues).
+- **Registry.** FND-03, FND-07 and USER-08 are STALE until a hosted run on the
+  implementation commit. ENG-01 and ENG-02 are CURRENT for the local scope.
 
 ## Direct MI catalog checkpoint
 

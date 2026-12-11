@@ -408,12 +408,12 @@ def test_debug_in_simulator_never_attaches(app, rig, monkeypatch):
         assert win.open_project(rig.path)
         win._force_simulator = True
         win._start_debug()
-        assert len(started) == 1
+        assert spin(app, lambda: len(started) == 1)     # the tools are found first, off the GUI thread
         assert (started[0].debug.probe, started[0].debug.attach) == ("simulator", False)
         assert win.project.target().debug.attach is True
         assert win.session is None
         win._start_debug()
-        assert len(started) == 2
+        assert spin(app, lambda: len(started) == 2)
         assert (started[1].debug.probe, started[1].debug.attach) == ("openocd", True)
     finally:
         win.editors.close_all = lambda: True

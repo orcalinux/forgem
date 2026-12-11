@@ -1,0 +1,13 @@
+........................................................................ [ 55%]
+..........................................................               [100%]
+============================= slowest 8 durations ==============================
+7.33s call     tests/test_real_simulation.py::test_gui_debug_session_restarts_and_stops_cleanly[renode]
+7.11s call     tests/test_real_simulation.py::test_gui_debug_session_in_simulator_with_rtos_view
+5.92s call     tests/test_real_simulation.py::test_gpio_blink_on_simulated_stm32f103
+5.55s call     tests/test_real_simulation.py::test_engine_choice_runs_through_sessions_and_leaves_nothing_behind
+5.15s call     tests/test_real_simulation.py::test_freertos_example_on_renode[STM32F103C8]
+5.15s call     tests/test_real_simulation.py::test_freertos_example_on_renode[nRF52832]
+5.12s call     tests/test_real_simulation.py::test_freertos_example_on_renode[STM32F407VG]
+4.20s call     tests/test_real_simulation.py::test_uart_hello_on_simulated_stm32f103
+130 passed in 75.19s (0:01:15)
+EXIT=0

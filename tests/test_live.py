@@ -241,6 +241,29 @@ def _name_words(base, name):
     return {base + i: struct.unpack("<I", raw[i:i + 4])[0] for i in range(0, 16, 4)}
 
 
+def test_a_stop_between_traces_never_records_half_a_sample():
+    """Every trace keeps the same sample count when a stop lands mid-tick."""
+    class StopsMidTick(_Mem):
+        reads = 0
+
+        def _read_words(self, addr, count):
+            if addr == 0x20000004:
+                StopsMidTick.reads += 1
+                if StopsMidTick.reads == 5:
+                    smp.request_stop()
+            return super()._read_words(addr, count)
+
+    mem = StopsMidTick({0x20000000: 7, 0x20000004: 9})
+    smp = live.Sampler(lambda: mem, rate_hz=1000)
+    smp.add(live.Signal("first", 0x20000000))
+    smp.add(live.Signal("second", 0x20000004))
+    smp.start()
+    assert smp.wait_closed(3)
+    first, second = smp.snapshot("first")[1], smp.snapshot("second")[1]
+    assert len(first) == len(second) == smp.samples == 4
+    assert smp.export_csv(os.devnull) == 8
+
+
 def test_rtos_sampler_timeline_share_and_tick_rate():
     words = {0x100: 0, 0x104: 0}
     words.update(_name_words(0x2000 + 52, "IDLE"))

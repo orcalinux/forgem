@@ -141,8 +141,8 @@ class AboutDialog(QDialog):
                     asset.read_text(encoding="utf-8")) + "</pre>")
         self.tabs.addTab(self.notices, "Components and Licenses")
         from forgem.ui.diagnostics import ToolDiagnostics
-        from forgem.core.toolchain import detect
-        self.diagnostics = ToolDiagnostics(getattr(parent, "tc", None) or detect(), self)
+        known = getattr(parent, "tools_known", True)
+        self.diagnostics = ToolDiagnostics(getattr(parent, "tc", None) if known else None, self)
         self.diagnostics.changed.connect(self.refresh_diagnostics)
         self.finished.connect(lambda *_args: self.diagnostics.stop())
         self.refresh_diagnostics()

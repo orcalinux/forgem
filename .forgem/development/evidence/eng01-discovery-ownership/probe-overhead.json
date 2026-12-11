@@ -1,0 +1,66 @@
+{
+ "python": "3.13.5",
+ "runs_per_tool": 7,
+ "tools": {
+  "arm-none-eabi-gcc": {
+   "before": {
+    "median_ms": 21.1,
+    "max_ms": 23.8
+   },
+   "after": {
+    "median_ms": 22.7,
+    "max_ms": 27.3
+   }
+  },
+  "gdb-multiarch": {
+   "before": {
+    "median_ms": 81.5,
+    "max_ms": 101.4
+   },
+   "after": {
+    "median_ms": 100.5,
+    "max_ms": 114.8
+   }
+  },
+  "qemu-system-arm": {
+   "before": {
+    "median_ms": 21.1,
+    "max_ms": 21.4
+   },
+   "after": {
+    "median_ms": 26.2,
+    "max_ms": 32.2
+   }
+  },
+  "renode": {
+   "before": {
+    "median_ms": 61.4,
+    "max_ms": 81.4
+   },
+   "after": {
+    "median_ms": 71.1,
+    "max_ms": 84.5
+   }
+  },
+  "openocd": {
+   "before": {
+    "median_ms": 21.0,
+    "max_ms": 21.4
+   },
+   "after": {
+    "median_ms": 24.3,
+    "max_ms": 26.3
+   }
+  },
+  "pyocd": {
+   "before": {
+    "median_ms": 322.8,
+    "max_ms": 363.1
+   },
+   "after": {
+    "median_ms": 351.7,
+    "max_ms": 354.5
+   }
+  }
+ }
+}

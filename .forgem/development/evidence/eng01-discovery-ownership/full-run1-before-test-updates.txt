@@ -1,0 +1,91 @@
+        win = main_window.MainWindow(Settings())
+        try:
+            assert win.open_project(rig.path)
+            win._force_simulator = True
+            win._start_debug()
+>           assert len(started) == 1
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_external_attach.py:411: AssertionError
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+>       assert task_queue.problems(data) == []
+E       AssertionError: assert ['FND-07: inv...in_window.py'] == []
+E         
+E         Left contains 4 more items, first extra item: 'FND-07: invalid verification metadata stale verification for forgem/ui/main_window.py'
+E         Use -v to get more diff
+
+tests/test_task_queue.py:18: AssertionError
+________________________ test_check_project_menu_action ________________________
+
+app = <PySide6.QtWidgets.QApplication(0x399b5000) at 0x7f1a3d385d00>
+window = <forgem.ui.main_window.MainWindow(0x3e481b30) at 0x7f1a3ae7a480>
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-104/test_check_project_menu_action0')
+fake_bin = PosixPath('/tmp/pytest-of-<user>/pytest-104/test_check_project_menu_action0/fakebin')
+tool_log = PosixPath('/tmp/pytest-of-<user>/pytest-104/test_check_project_menu_action0/tool-log.jsonl')
+
+    def test_check_project_menu_action(app, window, tmp_path, fake_bin, tool_log):
+        window.settings = Settings(toolchain_dir=str(fake_bin), openocd_path=str(fake_bin / "openocd"))
+        p = create_project(str(tmp_path / "chk"), "chk", "STM32F103C8", with_release=False)
+        assert window.open_project(p.path)
+        assert window.a_check.isEnabled()
+        window.check_project(False)
+>       assert not window.a_check.isEnabled()  # no second check while one runs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert not True
+E        +  where True = <built-in method isEnabled of PySide6.QtGui.QAction object at 0x7f1a3a0cba00>()
+E        +    where <built-in method isEnabled of PySide6.QtGui.QAction object at 0x7f1a3a0cba00> = <PySide6.QtGui.QAction(0x3def69a0 text="&Check Project" toolTip="<b>Check Project</b><br>Build every target from scrat...ory use, .hex/.bin. Results appear in Output." menuRole=TextHeuristicRole enabled=true visible=true) at 0x7f1a3a0cba00>.isEnabled
+E        +      where <PySide6.QtGui.QAction(0x3def69a0 text="&Check Project" toolTip="<b>Check Project</b><br>Build every target from scrat...ory use, .hex/.bin. Results appear in Output." menuRole=TextHeuristicRole enabled=true visible=true) at 0x7f1a3a0cba00> = <forgem.ui.main_window.MainWindow(0x3e481b30) at 0x7f1a3ae7a480>.a_check
+
+tests/test_ui.py:88: AssertionError
+_________ test_blocked_card_shows_its_note_and_opens_the_tool_manager __________
+
+window = <forgem.ui.main_window.MainWindow(0x3b095630) at 0x7f1a39e0ba40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1a3a99c1a0>
+
+    def test_blocked_card_shows_its_note_and_opens_the_tool_manager(window, monkeypatch):
+        page = window.start_page
+        calls = []
+        monkeypatch.setitem(page._slots, "tools", lambda: calls.append("tools"))
+        monkeypatch.setitem(page._slots, "check", lambda: calls.append("check"))
+        monkeypatch.setitem(page._slots, "new", lambda: calls.append("new"))
+        window.tc = dataclasses.replace(window.tc, gcc="")
+        page.apply_readiness()
+        check = page.workflow_cards["check"]
+>       assert check.property("blocked") is True
+E       assert None is True
+E        +  where None = <built-in method property of ClickCard object at 0x7f1a3b07e0c0>('blocked')
+E        +    where <built-in method property of ClickCard object at 0x7f1a3b07e0c0> = <forgem.ui.start_page.ClickCard(0x3c9b39a0, name="actionCard") at 0x7f1a3b07e0c0>.property
+
+tests/test_workflows.py:120: AssertionError
+________________________ test_ready_card_hides_its_note ________________________
+
+window = <forgem.ui.main_window.MainWindow(0x3bbf4c20) at 0x7f1a3ae93400>
+
+    def test_ready_card_hides_its_note(window):
+        page = window.start_page
+        window.tc = dataclasses.replace(window.tc, gcc="/usr/bin/arm-none-eabi-gcc")
+        page.apply_readiness()
+        check = page.workflow_cards["check"]
+>       assert check.property("blocked") is False
+E       assert None is False
+E        +  where None = <built-in method property of ClickCard object at 0x7f1a3aef1f00>('blocked')
+E        +    where <built-in method property of ClickCard object at 0x7f1a3aef1f00> = <forgem.ui.start_page.ClickCard(0x3e002310, name="actionCard") at 0x7f1a3aef1f00>.property
+
+tests/test_workflows.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_debug_lifecycle.py::test_window_stop_button_is_disabled_while_stopping
+FAILED tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[halted]
+FAILED tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[starting]
+FAILED tests/test_debug_lifecycle.py::test_window_close_waits_for_the_session_without_blocking[stopping]
+FAILED tests/test_debug_lifecycle.py::test_window_close_gives_up_waiting_but_still_cleans_up
+FAILED tests/test_external_attach.py::test_debug_in_simulator_never_attaches
+FAILED tests/test_task_queue.py::test_registry_is_valid_and_roadmap_is_current
+FAILED tests/test_ui.py::test_check_project_menu_action - assert not True
+FAILED tests/test_workflows.py::test_blocked_card_shows_its_note_and_opens_the_tool_manager
+FAILED tests/test_workflows.py::test_ready_card_hides_its_note - assert None ...
+10 failed, 1335 passed, 1 skipped in 622.13s (0:10:22)
+EXIT 0
