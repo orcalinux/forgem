@@ -1,6 +1,6 @@
 # 0007 Asynchronous installed-tool health and version negotiation
 
-**Status:** Accepted (Phase 02C milestone; ENG-01 remains IMPLEMENTING)
+**Status:** Accepted (Phase 02C milestone; ENG-01 verified in hosted run 48764656408)
 
 ## Context
 

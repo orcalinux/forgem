@@ -10,7 +10,8 @@ Current ENG-01 and USER-08 acceptance is tracked in `.forgem/development/tasks.j
 the generated roadmap and `CURRENT_HANDOFF.md`. The dated rows below are historical
 acceptance records. Phase 02B passed on `5e0e7be` in run `47234565722`. The later
 portable fixture milestone ran all 29 lifecycle cases natively on both Windows
-interpreters, macOS and Linux in run `48675407640`. ENG-01 remains IMPLEMENTING.
+interpreters, macOS and Linux in run `48675407640`. ENG-01 is VERIFIED on `7945fe5`
+in run `48764656408`.
 Hosted records identify the SHA tested by each workflow; evidence-only commits
 are separate.
 

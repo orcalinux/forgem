@@ -1,6 +1,6 @@
 # 0006 Independent capability contracts and contextual availability
 
-**Status:** Accepted (Phase 02B milestone; ENG-01 remains IMPLEMENTING)
+**Status:** Accepted (Phase 02B milestone; ENG-01 verified in hosted run 48764656408)
 
 ## Context
 

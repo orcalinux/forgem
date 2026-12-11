@@ -10,8 +10,10 @@ Windows interpreters. External attach, with the guardian test and registry
 corrections, passed all seven jobs on `3f4d406` in run `48695776940` after
 a same-revision docs rerun. Direct MI checks passed all seven jobs on `9241c54`
 in run `48701688000`. USER-08 is CURRENT for that implementation scope.
-Probe coverage includes native Windows process-tree cleanup. ENG-01 remains
-IMPLEMENTING.
+Probe coverage includes native Windows process-tree cleanup. Guardian-owned
+POSIX probes and asynchronous tool discovery passed all seven jobs on `7945fe5`
+in run `48764656408` (the first run of `e81ec63`, `48760386346`, failed on test
+timing proxies and is retained). ENG-01 is VERIFIED on that run.
 No package or physical-hardware release acceptance was performed in this phase.
 
 ## Automated
@@ -48,6 +50,7 @@ No package or physical-hardware release acceptance was performed in this phase.
 
 | Date | Commit | Result |
 |---|---|---|
+| 2026-12-11 | Discovery ownership on `7945fe5` (production change `e81ec63`) | Run `48764656408` passed all seven jobs. Ubuntu 1,307/51, macOS 1,300/58 and Windows 1,254/104 passed/skipped per interpreter; offline docs/WebEngine passed 12. Skip inventories match run `48701688000`. Run `48760386346` on `e81ec63` failed 4 of 7 jobs on one test's timing proxies; retained. ENG-01 VERIFIED: `.forgem/development/evidence/ci-48764656408/eng-01-review.md`. |
 | 2026-12-10 | Direct MI capability checks on `9241c54` | Run `48701688000` passed all seven jobs. Ubuntu 1,294/51, macOS 1,287/58 and Windows 1,241/104 passed/skipped per interpreter. Offline docs/WebEngine passed 12. All 15 new cases and all 29 portable lifecycle cases ran on each OS/Python combination. Local Linux: 1,344 passed and one native-Windows-only skip. Exact logs and ENG-01 review under `.forgem/development/evidence/ci-48701688000/`. |
 | 2026-12-10 | External GDB attach working tree on `74cd69f` | Local Linux: focused 229 passed; a real external QEMU was attached twice and kept running; real Renode/QEMU/GDB 16 passed. Full suite: 1,329 collected, 1,321 passed, 0 failed, 8 skipped. Seven need the built offline site and passed after building it; one requires native Windows Job Objects. Strict docs, UI contracts, 404 Help checks and the registry check passed. Evidence under `.forgem/development/evidence/external-attach/`. |
 | 2026-12-10 | External GDB attach hosted acceptance `3f4d406` | Run `48695776940`: all six native Python jobs passed on attempt 1. Strict docs built, and one WebEngine navigation assertion failed. The same-revision rerun of that job passed all 12 cases. Ubuntu 1,279/51, macOS 1,272/58, Windows 1,226/104 passed/skipped per Python interpreter. Earlier failure logs are retained under `ci-48691269090/`, `ci-48693603944/` and `ci-48695776940/`. |

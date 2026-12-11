@@ -1,8 +1,27 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **Phase 02C is accepted** on `5441643`
-(tree `0bd8b9f`), with all seven jobs successful in hosted run `48669715436`.
-The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
+Last updated: 11 December 2026. **ENG-01 is VERIFIED** on `7945fe5`
+(tree `ad2bf86`): hosted run `48764656408` passed all seven jobs and the
+eleven-criterion review in `.forgem/development/evidence/ci-48764656408/eng-01-review.md`
+holds. CORE-02's dependency is satisfied. Phase 02C was accepted on `5441643`
+(run `48669715436`).
+
+## ENG-01 hosted acceptance
+
+- Run `48764656408` tested `7945fe53d833ba21b9c177a8304096864a1eb87d`. Its parent
+  `e81ec63` holds the production change. Ubuntu 1,307 passed/51 skipped, macOS
+  1,300/58 and Windows 1,254/104 per Python 3.10/3.12; docs 12 passed. The skip
+  inventories match run `48701688000`.
+- Every OS/Python job ran the 11 asynchronous discovery cases, the owner-death
+  cases (including the version-probe kill), all 29 debugger lifecycle cases and
+  the MI catalog cases.
+- ENG-01, FND-03, FND-07 and USER-08 are CURRENT on this run.
+- Disclosed limits:
+  - Real engines were run on local Linux only.
+  - There was no physical OpenOCD, pyOCD or J-Link attach and no flashing.
+  - Tool Manager still does its install-method PATH lookups on the GUI thread.
+- Next: CMD-01 (implemented in the working tree; see its checkpoint once
+  recorded), then `python3 scripts/task_queue.py next 02` (CORE-02 is unblocked).
 
 ## ENG-01 discovery ownership checkpoint
 
