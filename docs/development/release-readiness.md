@@ -4,11 +4,11 @@ Run every row before tagging a release, from `app/`, and record the date and res
 green when its command passed on the commit being released.
 
 Phase 02C correction `5441643` passed all seven hosted jobs in run
-`48669715436`. USER-08 evidence is current on the exact tested commit and stale
-for the local debugger lifecycle fixture changes. Probe coverage includes native
-Windows process-tree cleanup. ENG-01 remains IMPLEMENTING. All 29 ported
-lifecycle cases pass on Linux and require native verification on the fixture
-revision.
+`48669715436`. The portable fixture revision `349fb47` passed all seven jobs in
+run `48675407640`, including all 29 lifecycle cases on Linux, macOS and both
+Windows interpreters. USER-08 evidence is current for that tested scope.
+Probe coverage includes native Windows process-tree cleanup. ENG-01 remains
+IMPLEMENTING.
 No package or physical-hardware release acceptance was performed in this phase.
 
 ## Automated
@@ -45,6 +45,7 @@ No package or physical-hardware release acceptance was performed in this phase.
 
 | Date | Commit | Result |
 |---|---|---|
+| 2026-12-10 | Debugger lifecycle fixtures `349fb47` | Hosted run `48675407640`: Ubuntu 1,232 passed/50 skipped, macOS 1,226/56, Windows 1,181/101 per interpreter, and 12 passing offline docs/WebEngine cases. All 29 lifecycle cases ran with zero lifecycle skips on each test runner. Logs and hashes under `.forgem/development/evidence/ci-48675407640/`. |
 | 2026-12-10 | Debugger lifecycle fixture working tree on `0c9ea3b` | All 29 formerly Windows-skipped cases pass on Linux using Python subprocess fixtures, real Qt processes and actual server/helper cleanup. Final focused run: 233 collected, 232 passed, zero failed, one native-Windows-only skip. Real Renode, QEMU and GDB cases ran. Pending native Windows/macOS verification for the fixture changes. Logs, per-case audit and hashes under `.forgem/development/evidence/debug-lifecycle-portability/`. |
 | 2026-12-10 | Phase 02C evidence `0c9ea3b` | Hosted run `48672499403` independently passed all seven jobs, with the same pass/skip counts as the correction. Both Windows jobs used the original lifecycle fixtures with 29 skips. |
 | 2026-12-10 | Phase 02C `5441643` | Hosted run `48669715436`: 7/7 successful. Ubuntu 1,232 passed/50 skipped, macOS 1,226/56, Windows 1,152/130 per Python 3.10 and 3.12, plus 12 passing offline docs tests. Full local run of the staged tree: 1,281 passed/1 native-Windows-only skip. Earlier run `48666912231` exposed two platform-specific assumptions in test fixtures, both corrected. Exact-revision logs under `.forgem/development/evidence/ci-48669715436/`. |

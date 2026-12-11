@@ -6,25 +6,24 @@ The implementation originated on `ef0f002`. **ENG-01 remains IMPLEMENTING**.
 
 ## Debugger lifecycle fixture checkpoint
 
-- Working tree on `0c9ea3b`. All 29 formerly Windows-skipped lifecycle cases
+- Fixture implementation `349fb47`. All 29 formerly Windows-skipped lifecycle cases
   use Python subprocess fixtures and native Qt events. The tests retain
   server/helper cleanup, real MI pipes, port identity and Qt responsiveness
   assertions. Only test code and records changed.
 - Final focused Linux run: **233 collected, 232 passed, zero failed, one
   skipped** (native Windows Job Objects), including all 29 lifecycle cases and
-  real Renode/QEMU/GDB workflows. No native Windows or macOS results are
-  available for the fixture revision. The per-case audit, logs and hashes are
+  real Renode/QEMU/GDB workflows. The per-case audit, logs and hashes are
   under `.forgem/development/evidence/debug-lifecycle-portability/`. The
   separate post-record receipt includes 24 queue tests, the strict docs build,
   404 Help checks and both manifest verification results.
-- ENG-02 local evidence is current for its scoped regression. USER-08 remains
-  implemented and verified on the Phase 02C correction, with stale hosted
-  evidence for this working tree because the lifecycle test file changed.
-- Next: verify all 29 cases natively on Windows Python 3.10 and 3.12 and retain
-  the Linux/macOS matrix results. Then implement non-blocking sampler stop,
-  abrupt-owner-death supervision, external GDB attach and direct MI panel catalog
-  checks in that order before the ENG-01 acceptance review. Session artifacts
-  belong to CORE-02.
+- Hosted run `48675407640` passed all seven jobs on `349fb47`. All 29 cases ran
+  on both Windows interpreters, macOS and Linux. Counts and platform skips are
+  in `.forgem/development/evidence/ci-48675407640/`. USER-08 is VERIFIED with
+  CURRENT evidence for that scoped matrix. ENG-02 retains its local real-engine
+  evidence.
+- Next: non-blocking sampler stop, abrupt-owner-death supervision, external GDB
+  attach, direct MI panel catalog checks and then the ENG-01 acceptance review.
+  Session artifacts belong to CORE-02.
 - `PRODUCT_VISION.md` remains authoritative while the original master directive
   is unavailable. The user's local `/audit/` navigation exclusion and audit
   directory remain untouched.
@@ -421,7 +420,6 @@ commit that touches a verified task's sources or tests makes that verification S
 
 ## Next task
 
-Make the 29 Windows-skipped debugger lifecycle tests portable and verify them
-on native runners. **ENG-01 remains
-IMPLEMENTING** and CORE-02 depends on it. External GDB attach follows the lifecycle
-fixture milestone.
+Finish non-blocking live sampler stop, then supervise abrupt owner death before
+implementing external GDB attach. **ENG-01 remains IMPLEMENTING** and CORE-02
+depends on it.
