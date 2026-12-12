@@ -623,16 +623,20 @@ def _copy_new(src: str, dst: str) -> None:
 
 def create_project(directory: str, name: str, device_name: str, probe: str = "openocd",
                    interface_cfg: str = "interface/stlink.cfg", with_release: bool = True,
-                   example: str = "blinky") -> Project:
+                   example: str = "blinky", board=None) -> Project:
     """Create a new project folder with startup, linker script, main.c and the
     ``.forgem`` file.  Existing files are never overwritten.
 
     ``example`` is ``"blinky"`` or ``"freertos"`` (see :data:`EXAMPLES`).
+    ``board`` is an optional :class:`forgem.core.boards.Board` for ``device_name``; its debug
+    settings (probe, OpenOCD scripts, pyOCD target, clock, simulated board) are applied.
     Returns the saved :class:`Project`.
     """
     device = get_device(device_name)
     if device is None:
         raise ValueError(f"unknown device {device_name!r}")
+    if board is not None and board.device.lower() != device.name.lower():
+        raise ValueError(f"board {board.name!r} is for {board.device}, not {device.name}")
     if example not in EXAMPLES:
         raise ValueError(f"unknown example {example!r} (choose from {', '.join(EXAMPLES)})")
     freertos_pack = ""
@@ -661,6 +665,9 @@ def create_project(directory: str, name: str, device_name: str, probe: str = "op
     os.makedirs(os.path.join(directory, "inc"), exist_ok=True)
 
     debug_t = default_target(device, probe, interface_cfg)
+    if board is not None:
+        from forgem.core.boards import apply_board
+        apply_board(debug_t, board)
     targets = [debug_t]
     if with_release:
         import copy

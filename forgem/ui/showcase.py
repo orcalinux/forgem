@@ -378,6 +378,12 @@ class Showcase(QWidget):
         link.setProperty("link", True)
         put("LINK", link)
 
+        from forgem.ui.widgets import WrapLabel
+        short = WrapLabel("Simulation core-only")
+        wrapped = WrapLabel("No mapped simulator matches the selected device and its memory layout.")
+        wrapped.setMaximumWidth(240)
+        put("WRAPPING LABELS", short, wrapped)
+
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 20, 24, 20)
         title = QLabel("ForgeM components")

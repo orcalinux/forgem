@@ -1300,7 +1300,8 @@ class MainWindow(QMainWindow):
         try:
             proj = create_project(dlg.project_dir, dlg.name.text().strip(), dlg.device.currentData(),
                                   probe=dlg.probe.currentData(), interface_cfg=dlg.interface.currentText(),
-                                  with_release=dlg.release.isChecked(), example=dlg.example.currentData())
+                                  with_release=dlg.release.isChecked(), example=dlg.example.currentData(),
+                                  board=dlg.selected_board)
         except (OSError, ValueError) as exc:
             message.error(self, "Could not create the project", str(exc), window_title="New project")
             return

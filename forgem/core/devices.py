@@ -8,6 +8,8 @@ The database has two layers:
 2. **User devices** - JSON files in ``<config>/devices/`` written by the pack
    manager when a CMSIS-Pack is installed (see :mod:`forgem.packs.cmsis_pack`).
    A user device with the same name overrides the built-in one.
+3. **Board-package devices** - custom microcontrollers from installed board packages
+   (:mod:`forgem.core.boards`).  They never replace a device from the first two layers.
 
 Everything else (templates, build flags, wizard) asks this module via
 :func:`get_device` / :func:`all_devices`.
@@ -20,6 +22,10 @@ import os
 from dataclasses import asdict, dataclass, field, fields
 
 from forgem.core.settings import config_dir
+
+#: GCC ``-mcpu`` values of the Cortex-M cores ForgeM generates startup code and linker scripts for.
+GCC_CPUS = ("cortex-m0", "cortex-m0plus", "cortex-m1", "cortex-m3", "cortex-m4", "cortex-m7", "cortex-m23",
+            "cortex-m33", "cortex-m55")
 
 
 @dataclass
@@ -192,9 +198,13 @@ def save_user_devices(file_stem: str, devices: list[Device]) -> str:
 
 
 def all_devices() -> dict[str, Device]:
-    """Built-in devices merged with user devices (user wins), sorted by name."""
+    """Built-in devices merged with user devices (user wins) and board-package devices, sorted by name."""
+    from forgem.core.boards import package_devices
+
     merged = dict(BUILTIN_DEVICES)
     merged.update(load_user_devices())
+    for name, device in package_devices().items():
+        merged.setdefault(name, device)
     return dict(sorted(merged.items(), key=lambda kv: kv[0].lower()))
 
 

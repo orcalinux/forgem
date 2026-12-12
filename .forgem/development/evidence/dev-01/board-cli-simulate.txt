@@ -1,0 +1,59 @@
+[1/1] <tmp>
+== firmware / Debug ==
+Building target 'Debug' of project 'firmware' for STM32F407VG
+External build output is user-managed; Clean/Rebuild will refuse to delete it.
+Compiling startup/startup_stm32f407vg.c
+Compiling src/main.c
+Linking firmware.elf
+Creating firmware.hex
+Creating firmware.bin
+Program size
+Flash: 820 bytes (0.1% of 1024 KiB)   RAM: 3120 bytes (2.4% of 128 KiB)   [text=812 data=8 bss=3112]
+Build finished: 0 error(s), 0 warning(s), 0.0 s
+<home>/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm -global armv7m_nvic.num-prio-bits=4 -machine netduinoplus2 -display none -monitor none -qmp tcp:127.0.0.1:45871,server,nowait -serial stdio -semihosting-config enable=on,target=native -S -gdb tcp:127.0.0.1:60929 -kernel <tmp>
+== firmware / Release ==
+Building target 'Release' of project 'firmware' for STM32F407VG
+External build output is user-managed; Clean/Rebuild will refuse to delete it.
+Compiling startup/startup_stm32f407vg.c
+Compiling src/main.c
+Linking firmware.elf
+Creating firmware.hex
+Creating firmware.bin
+Program size
+Flash: 796 bytes (0.1% of 1024 KiB)   RAM: 3112 bytes (2.4% of 128 KiB)   [text=788 data=8 bss=3104]
+Build finished: 0 error(s), 0 warning(s), 0.0 s
+<home>/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm -global armv7m_nvic.num-prio-bits=4 -machine netduinoplus2 -display none -monitor none -qmp tcp:127.0.0.1:36458,server,nowait -serial stdio -semihosting-config enable=on,target=native -S -gdb tcp:127.0.0.1:36457 -kernel <tmp>
+
+PASS  <tmp>  [forgem]
+    PASS  target 'Debug'
+        PASS  Project setup          2 file(s) to build
+        PASS  Build                  5 step(s), 0.0 s
+        PASS  Compiler warnings      none
+        PASS  ELF file               Arm ELF, entry 0x0800027D, 140 symbols
+        PASS  Float ABI              hard-float
+        PASS  Fits in flash          820 of 1048576 bytes (0.1%)
+        PASS  Fits in RAM            3112 of 196608 bytes (1.6%)
+        PASS  Vector table           at 0x08000000: SP=0x20020000, reset=0x0800027D
+        PASS  main()                 at 0x080002E8
+        PASS  .hex file              820 bytes, all checksums valid, matches the ELF
+        PASS  .bin file              820 bytes from 0x08000000, matches the ELF
+        PASS  Reaches main()         on netduinoplus2: STM32F405 board (Cortex-M4F) - CPU core, NVIC and SysTick only
+        PASS  Runs without faults    after 200 ms: in delay_ms (<tmp>:28) - a look 300 ms later found it on the same line, a wait loop (while ((g_ticks - start) < ms) {); normal for delays, but check it if the program waits for input or a peripheral
+    PASS  target 'Release'
+        PASS  Project setup          2 file(s) to build
+        PASS  Build                  5 step(s), 0.0 s
+        PASS  Compiler warnings      none
+        PASS  ELF file               Arm ELF, entry 0x0800027D, 138 symbols
+        PASS  Float ABI              hard-float
+        PASS  Fits in flash          796 of 1048576 bytes (0.1%)
+        PASS  Fits in RAM            3104 of 196608 bytes (1.6%)
+        PASS  Vector table           at 0x08000000: SP=0x20020000, reset=0x0800027D
+        PASS  main()                 at 0x080002D4
+        PASS  .hex file              796 bytes, all checksums valid, matches the ELF
+        PASS  .bin file              796 bytes from 0x08000000, matches the ELF
+        PASS  Reaches main()         on netduinoplus2: STM32F405 board (Cortex-M4F) - CPU core, NVIC and SysTick only
+        PASS  Runs without faults    after 200 ms: in delay_ms (<tmp>:28) - a look 300 ms later found it on the same line, a wait loop (while ((g_ticks - start) < ms) {); normal for delays, but check it if the program waits for input or a peripheral
+
+1 project(s): 1 passed, 0 with warnings, 0 failed
+
+Work folder (build output): <tmp>

@@ -190,6 +190,7 @@ nav:
           - 0007 Engine health: decisions/0007-engine-health.md
           - 0008 Command catalog: decisions/0008-command-catalog.md
           - 0009 Workspace state: decisions/0009-workspace-state.md
+          - 0010 Device support and boards: decisions/0010-device-support-and-boards.md
       - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md

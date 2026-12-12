@@ -9,12 +9,13 @@ Usage::
     forgem import <file.uvprojx> [-o out.forgem]
     forgem check  <paths...> [--strict] [--on-board] [--report FILE.md|.json] [-t TARGET]
     forgem packs  list | install <Vendor.Name[.version] | URL | file.pack>...
-    forgem new    <folder> --device NAME [--name NAME] [--probe openocd|pyocd|simulator]
+    forgem new    <folder> (--device NAME | --board NAME) [--name NAME] [--probe openocd|pyocd|simulator]
                   [--example blinky|freertos] [--fetch-packs]
     forgem simulate <project> [--run-ms N] [--engine renode|qemu]   build and run it in the simulator
     forgem engines                 list simulation engines, their capabilities and boards
     forgem tools  list | install [renode] [qemu]
-    forgem devices [--json]        list known devices
+    forgem devices [--json]        list known devices and what ForgeM supports for each
+    forgem boards  [--json] [--install FILE]   board packages: boards, custom devices, problems
     forgem toolchain [--json] [--check] [--refresh] [--redact]   detected tools and their health
     forgem doctor    [--json] [--check] [--refresh] [--redact]   tools, engines and devices in one report
     forgem session <project> [-t TARGET] [--json] [--validate-svd]   saved workspace state and artifacts
@@ -259,8 +260,23 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 
 def cmd_new(args: argparse.Namespace) -> int:
+    import dataclasses
+
     from forgem.core.templates import FREERTOS_PACK, create_project, find_freertos_pack
 
+    board = None
+    if args.board:
+        from forgem.core.boards import get_board
+        board = get_board(args.board)
+        if board is None:
+            _print("error", f"unknown board {args.board!r} (see 'forgem boards')")
+            return 2
+        if args.probe:
+            board = dataclasses.replace(board, probe=args.probe)
+    elif not args.device:
+        _print("error", "give --device NAME or --board NAME")
+        return 2
+    device = args.device or board.device
     name = args.name or os.path.basename(os.path.abspath(args.folder))
     if args.example == "freertos" and args.fetch_packs and not find_freertos_pack():
         from forgem.packs.components import PackRef, fetch_and_install
@@ -271,7 +287,8 @@ def cmd_new(args: argparse.Namespace) -> int:
             _print("error", f"could not install the FreeRTOS pack: {exc}")
             return 1
     try:
-        proj = create_project(args.folder, name, args.device, probe=args.probe, example=args.example)
+        proj = create_project(args.folder, name, device, probe=args.probe or "openocd", example=args.example,
+                              board=board)
     except ValueError as exc:
         _print("error", str(exc))
         return 2
@@ -366,17 +383,84 @@ def cmd_tools(args: argparse.Namespace) -> int:
 def cmd_devices(args: argparse.Namespace) -> int:
     import json
     from forgem.core.devices import all_devices
+    from forgem.engines.device_support import device_support
 
+    devices = all_devices()
     if getattr(args, "json", False):
-        print(json.dumps({"devices": [
-            {"name": d.name, "vendor": d.vendor, "core": d.core,
-             "flash": {"start": d.flash.start, "size": d.flash.size},
-             "ram": {"start": d.ram.start, "size": d.ram.size}} for d in all_devices().values()]}, indent=2))
+        rows = []
+        for d in devices.values():
+            support = device_support(d)
+            rows.append({"name": d.name, "vendor": d.vendor, "core": d.core,
+                         "flash": {"start": d.flash.start, "size": d.flash.size},
+                         "ram": {"start": d.ram.start, "size": d.ram.size},
+                         "source": support.aspect("known").level,
+                         "support": {k: v for k, v in support.to_dict().items() if k != "device"}})
+        print(json.dumps({"devices": rows}, indent=2))
         return 0
-    for d in all_devices().values():
+    for d in devices.values():
         print(f"{d.name:<16} {d.core:<11} flash {d.flash.size // 1024:>5} KiB @0x{d.flash.start:08X}  "
               f"RAM {d.ram.size // 1024:>4} KiB @0x{d.ram.start:08X}  {d.vendor}")
+        print(f"  {device_support(d).summary()}")
+    print("\nSupport levels are what ForgeM is set up to do for each part, not verification; "
+          "'forgem doctor' shows whether the tools are installed.")
     return 0
+
+
+#: ``forgem boards`` exit codes.
+EXIT_BOARDS_OK, EXIT_BOARDS_PROBLEM, EXIT_BOARDS_REFUSED = 0, 1, 2
+
+
+def cmd_boards(args: argparse.Namespace) -> int:
+    """List installed board packages (boards, custom devices, problems) or install one."""
+    import json
+    from forgem.core import boards
+    from forgem.core.devices import get_device
+    from forgem.engines.device_support import device_support
+
+    if args.install:
+        try:
+            destination, package = boards.install_package(args.install)
+        except boards.BoardError as exc:
+            _print("error", f"board package refused: {exc}")
+            return EXIT_BOARDS_REFUSED
+        if not args.json:
+            _print("ok", f"Installed board package {package.name}: {len(package.boards)} board(s), "
+                   f"{len(package.devices)} device(s) -> {destination}")
+        for note in package.diagnostics:
+            _print("warning", f"{note.subject}: {note.message}")
+    found = boards.catalog()
+    code = EXIT_BOARDS_PROBLEM if any(note.level == "error" for note in found.diagnostics) else EXIT_BOARDS_OK
+    rows = []
+    for board in found.boards.values():
+        device = get_device(board.device)
+        support = device_support(device) if device is not None else None
+        rows.append((board, support))
+    if getattr(args, "json", False):
+        print(json.dumps({
+            "folder": boards.boards_dir(),
+            "packages": [{"name": p.name, "file": os.path.basename(p.path), "valid": p.valid,
+                          "boards": len(p.boards), "devices": len(p.devices)} for p in found.packages],
+            "boards": [{**board.to_dict(),
+                        "support": ({k: v for k, v in support.to_dict().items() if k != "device"}
+                                    if support else None)} for board, support in rows],
+            "devices": sorted(found.devices),
+            "diagnostics": [{"level": n.level, "subject": n.subject, "message": n.message}
+                            for n in found.diagnostics]}, indent=2))
+        return code
+    if not found.packages:
+        print(f"No board packages installed (folder: {boards.boards_dir()}).")
+        print("Install one with: forgem boards --install FILE.json")
+        return code
+    for board, support in rows:
+        print(f"{board.name}  [{board.package}]  device {board.device}"
+              + (f", probe {board.probe}" if board.probe else ""))
+        if support is not None:
+            print(f"  {support.summary()}")
+    if found.devices:
+        print("custom devices: " + ", ".join(sorted(found.devices)))
+    for note in found.diagnostics:
+        _print("error" if note.level == "error" else "warning", f"{note.subject}: {note.message}")
+    return code
 
 
 #: ``forgem toolchain --check`` exit codes.
@@ -635,9 +719,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _add(sub, "new")
     p.add_argument("folder")
-    p.add_argument("--device", required=True)
+    p.add_argument("--device", help="microcontroller (may be left out when --board is given)")
+    p.add_argument("--board", help="board from an installed board package (sets the device and debug wiring)")
     p.add_argument("--name")
-    p.add_argument("--probe", choices=["openocd", "pyocd", "simulator"], default="openocd")
+    p.add_argument("--probe", choices=["openocd", "pyocd", "simulator"],
+                   help="debug probe tool (default: the board's, else openocd)")
     p.add_argument("--example", choices=["blinky", "freertos"], default="blinky",
                    help="starting program (freertos copies the kernel from the ARM.CMSIS-FreeRTOS pack)")
     p.add_argument("--fetch-packs", action="store_true", help="download the FreeRTOS pack if needed")
@@ -664,6 +750,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = _add(sub, "devices")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.set_defaults(func=cmd_devices)
+
+    p = _add(sub, "boards")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--install", metavar="FILE", help="check a board package and copy it into the boards folder")
+    p.set_defaults(func=cmd_boards)
+
     p = _add(sub, "toolchain")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--check", action="store_true",

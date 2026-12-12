@@ -1,0 +1,13 @@
+dotdot: 1 failed, 55 passed in 0.64s
+FAILED tests/test_boards.py::test_unsafe_or_wrong_board_fields_are_refused[interface_cfg-interface/../../evil.cfg]
+no-override: 1 failed, 55 passed in 0.60s
+FAILED tests/test_boards.py::test_the_device_database_keeps_a_known_part_even_if_a_package_lists_it
+known-filter: 1 failed, 55 passed in 0.61s
+FAILED tests/test_boards.py::test_custom_devices_join_the_database_but_never_replace_a_known_device
+double-read: 1 failed, 55 passed in 0.61s
+FAILED tests/test_boards.py::test_install_writes_the_content_it_checked_even_if_the_file_changes
+board-device-check: 2 failed, 54 passed in 0.61s
+FAILED tests/test_boards.py::test_apply_board_and_new_project_from_a_board - ...
+FAILED tests/test_boards.py::test_cli_new_with_a_board - AssertionError: asse...
+sim-fpu: 1 failed, 55 passed in 0.61s
+FAILED tests/test_device_support.py::test_a_part_with_an_fpu_is_only_offered_qemu_boards_that_have_one

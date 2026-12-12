@@ -8,7 +8,43 @@ CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
 passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
 in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
-DEV-01 is next.
+**DEV-01 is IMPLEMENTED locally** (per-device support levels and board packages;
+see the DEV-01 checkpoint below). Its changes make the CORE-02, CMD-01, ENG-01,
+FND-07 and USER-08 bindings STALE until the DEV-01 hosted run. DEV-01 is the last
+Phase 02 task; Phase 03 is not started.
+
+## DEV-01 device support and board packages checkpoint
+
+- **Scope.** Directive §11 is unavailable. The two acceptance criteria are kept
+  as written and interpreted in ADR 0010 from the existing code.
+- **Support levels.** `forgem/engines/device_support.py` computes four aspects
+  for any device, each a level and a capability `Fact`: known (`built-in`,
+  `cmsis-pack`, `board-package`), build (`generated`, `unsupported`), debug
+  (`configured`, `unknown`) and simulation (`peripherals`, `core-only`, `none`).
+  It reads no file and starts no tool. Debug `configured` means a target script
+  is recorded, never that a probe works.
+- **Board packages.** `forgem/core/boards.py` (Qt-free, engine-free) reads
+  schema-1 JSON packages from `<config>/boards/`.
+  - Data only: OpenOCD scripts from OpenOCD's search path; absolute paths, `..`
+    and extra tool arguments are refused.
+  - Custom devices never replace a built-in or CMSIS-pack device; duplicates
+    keep the first file; every dropped entry is a diagnostic.
+  - `install_package` reads the file once (at most 1 MiB) and atomically writes
+    the content it checked, confined to the configuration folder.
+  - ForgeM ships no board package.
+- **Interfaces.** `forgem devices` prints a support summary and `--json` adds
+  `source` and `support`. `forgem boards [--json] [--install FILE]` exits
+  0/1/2. `forgem new --board NAME` makes `--device` optional. New Project shows a
+  Board row when packages are installed and a Support row for the selected part,
+  on the shared `WrapLabel`.
+- **Known issue.** New Project reads device and board files on the GUI thread
+  when it opens, as it read device files before.
+- **Discovery timing regression.** The CORE-02 evidence commit `e750437` failed
+  one Windows 3.12 test on the first attempt of run `48900019756`. The test
+  measured a 0.800-second fixture wait as 0.797 seconds. DEV-01 uses
+  `perf_counter()` for interval measurements with the same assertions and
+  thresholds. The first attempt's log excerpt and job metadata are preserved.
+- **Evidence.** `.forgem/development/evidence/dev-01/`.
 
 ## CORE-02 hosted acceptance
 
@@ -665,5 +701,6 @@ ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.m
 CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`) and
 CORE-02 is VERIFIED (`.forgem/development/evidence/ci-48896889658/README.md`).
 `python3 scripts/task_queue.py next 02` lists **DEV-01**, the device database and
-board packages with capability levels. CORE-02 owns session artifacts.
+board packages with capability levels, pending hosted acceptance. CORE-02 owns
+session artifacts.
 The earlier ENG-01 review under `ci-48701688000/` is kept as history.

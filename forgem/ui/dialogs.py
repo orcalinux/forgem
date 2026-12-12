@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from forgem.ui import message
-from forgem.core.devices import all_devices, core_to_gcc_cpu, fpu_for_core, get_device
+from forgem.core.devices import GCC_CPUS, all_devices, core_to_gcc_cpu, fpu_for_core, get_device
 from forgem.core.project import Project, Target
 from forgem.core.settings import Settings
 from forgem.packs import cmsis_pack
@@ -20,8 +20,7 @@ from forgem.packs import cmsis_pack
 INTERFACES = ["interface/stlink.cfg", "interface/cmsis-dap.cfg", "interface/jlink.cfg",
               "interface/picoprobe.cfg", "interface/ftdi/olimex-arm-usb-ocd-h.cfg", "interface/raspberrypi-swd.cfg"]
 OPT_LEVELS = ["-O0", "-Og", "-O1", "-O2", "-O3", "-Os", "-Oz", "-Ofast"]
-CPUS = ["cortex-m0", "cortex-m0plus", "cortex-m1", "cortex-m3", "cortex-m4", "cortex-m7", "cortex-m23",
-        "cortex-m33", "cortex-m55"]
+CPUS = list(GCC_CPUS)
 FPUS = ["", "fpv4-sp-d16", "fpv5-sp-d16", "fpv5-d16"]
 
 
@@ -87,9 +86,22 @@ class NewProjectDialog(QDialog):
         for n, d in self.devices.items():
             self.device.addItem(f"{n}   —   {d.vendor}", n)
         self.device.setCurrentIndex(max(0, self.device.findData("STM32F103C8")))
-        self.info = QLabel()
-        self.info.setWordWrap(True)
+        from forgem.core.boards import catalog
+        device_names = {name.lower(): name for name in reversed(self.devices)}
+        self.boards = catalog().boards
+        self._board_devices = {name: device_names[board.device.lower()] for name, board in self.boards.items()
+                               if board.device.lower() in device_names}
+        self.board = QComboBox()
+        self.board.addItem("None (choose the device below)", "")
+        for name, device_name in self._board_devices.items():
+            self.board.addItem(f"{name}   —   {device_name}", name)
+        self.board.setToolTip("Boards come from installed board packages ('forgem boards'). A board sets the "
+                              "device and its debug wiring.")
+        from forgem.ui.widgets import WrapLabel
+        self.info = WrapLabel()
         self.info.setTextFormat(Qt.RichText)
+        self.support = WrapLabel()
+        self.support.setTextFormat(Qt.RichText)
         self.probe = QComboBox()
         self.probe.addItem("OpenOCD", "openocd")
         self.probe.addItem("pyOCD", "pyocd")
@@ -104,12 +116,19 @@ class NewProjectDialog(QDialog):
         self.release = QCheckBox("Also create a 'Release' target (-Os)")
         self.release.setChecked(True)
         self.device.currentIndexChanged.connect(self._update_info)
+        self.board.currentIndexChanged.connect(self._board_changed)
         self.probe.currentIndexChanged.connect(lambda: self.interface.setEnabled(self.probe.currentData() == "openocd"))
         form = QFormLayout()
         form.addRow("Project name:", self.name)
         form.addRow("Create in folder:", _path_row(self.location, "Parent folder", directory=True))
+        if self._board_devices:
+            form.addRow("Board:", self.board)
         form.addRow("Device:", self.device)
         form.addRow("", self.info)
+        support_label = QLabel("Support:")
+        support_label.setToolTip("What ForgeM is set up to do for this device. It is not a verification; "
+                                 "'forgem doctor' shows whether the tools are installed.")
+        form.addRow(support_label, self.support)
         form.addRow("Debug probe tool:", self.probe)
         form.addRow("Probe interface:", self.interface)
         form.addRow("Start from:", self.example)
@@ -131,15 +150,66 @@ class NewProjectDialog(QDialog):
         self._update_info()
         _attach_help(self)
 
+    def _board_changed(self) -> None:
+        board = self.boards.get(self.board.currentData())
+        self.device.setEnabled(board is None)
+        if board is None:
+            return
+        self.device.setCurrentIndex(self.device.findData(self._board_devices[board.name]))
+        if board.probe:
+            self.probe.setCurrentIndex(max(0, self.probe.findData(board.probe)))
+        if board.interface_cfg:
+            self.interface.setCurrentText(board.interface_cfg)
+        self._update_info()
+
+    @property
+    def selected_board(self):
+        """The chosen board with the probe and interface as shown in the dialog, or None."""
+        import dataclasses
+        board = self.boards.get(self.board.currentData())
+        if board is None:
+            return None
+        return dataclasses.replace(board, probe=self.probe.currentData(), interface_cfg=self.interface.currentText())
+
     def _update_info(self) -> None:
+        from html import escape
+        from forgem.engines.device_support import device_support
         d = self.devices.get(self.device.currentData())
         if not d:
             return
         fpu = {"none": "no FPU", "sp": "single-precision FPU", "dp": "double-precision FPU"}.get(d.fpu, d.fpu)
+        support = device_support(d)
+        aspects = [item for item in support.aspects if item.name != "known"]
+        levels = " &nbsp;·&nbsp; ".join(f"{escape(item.name.capitalize())} <b>{escape(item.level)}</b>"
+                                         for item in aspects)
+        gaps = "".join(f"<br>{escape(item.name.capitalize())}: {escape(item.fact.reason)}"
+                       for item in aspects if not item.fact.available)
+        self.support.setText(levels + gaps)
+        self.support.setToolTip("\n".join(f"{item.name.capitalize()} ({item.level}): {item.fact.reason}"
+                                          for item in support.aspects))
+        board = self.boards.get(self.board.currentData())
+        board_line = (f"<br><b>Board:</b> {escape(board.name)} ({escape(board.package)})"
+                      + (f" — {escape(board.description)}" if board.description else "") if board else "")
         self.info.setText(
             f"<b>{d.core}</b>, {fpu}, up to {d.clock_hz // 1_000_000 or '?'} MHz<br>"
             f"Flash {d.flash.size // 1024} KiB @ 0x{d.flash.start:08X} &nbsp; RAM {d.ram.size // 1024} KiB @ "
-            f"0x{d.ram.start:08X}<br><i>{d.notes}</i>")
+            f"0x{d.ram.start:08X}<br><i>{escape(d.notes)}</i>{board_line}")
+        self._fit_height()
+
+    def _fit_height(self) -> None:
+        """Grow (never shrink) to the height the wrapped device and support text need at this width."""
+        layout = self.layout()
+        if layout is None:
+            return
+        layout.activate()
+        needed = layout.totalHeightForWidth(self.width()) if layout.hasHeightForWidth() else -1
+        needed = max(needed, layout.totalSizeHint().height())
+        if needed > self.height():
+            self.resize(self.width(), needed)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._fit_height()
 
     @property
     def project_dir(self) -> str:

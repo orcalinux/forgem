@@ -20,12 +20,13 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `import file` | Convert `.uvprojx`; `-o`, `--fetch-packs` |
 | `packs list` | List installed CMSIS packs |
 | `packs install SPEC...` | Vendor/name/version, pack URL or local `.pack` |
-| `new folder` | `--device`, `--name`, `--probe`, `--example blinky\|freertos`, `--fetch-packs` |
+| `new folder` | `--device` or `--board`, `--name`, `--probe`, `--example blinky\|freertos`, `--fetch-packs` |
 | `check paths...` | Build/verify project files or recursively discovered folders |
 | `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice |
 | `engines [--refresh]` | List simulation engines: path, checked version and compatibility, capabilities and boards |
 | `tools list` / `tools install` | Managed Renode/QEMU helpers |
-| `devices` | Known device metadata; `--json` |
+| `devices` | Known device metadata with build, debug and simulation support levels; `--json` |
+| `boards` | Installed board packages: boards, custom devices and problems; `--json`, `--install FILE` |
 | `toolchain` | Detected tools with checked version, compatibility and restrictions; `--json`, `--check`, `--refresh`, `--redact` |
 | `doctor` | One installation report: tool health, simulation engines and the device database; `--json`, `--check`, `--refresh`, `--redact` |
 | `session project` | A project's saved workspace state, its target's artifacts and what is missing; `-t`, `--json`, `--validate-svd` |

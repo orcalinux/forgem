@@ -33,13 +33,16 @@ class Ticks:
     """Largest gap between 10 ms timer ticks: how long the event loop was blocked.
 
     Some platforms coalesce timers (macOS runners deliver roughly every 50 ms), so tests
-    bound the gaps over an interval instead of counting ticks."""
+    bound the gaps over an interval instead of counting ticks.  Intervals are measured with
+    ``time.perf_counter``: before Python 3.13, ``time.monotonic`` on Windows advances in
+    15.6 ms steps while ``time.sleep`` uses a high-resolution timer, so a full 0.8 s sleep
+    could measure as 0.797 s (hosted run 48900019756)."""
 
     def __init__(self) -> None:
         self.stamps: list[float] = []
         self.timer = QTimer()
         self.timer.setInterval(10)
-        self.timer.timeout.connect(lambda: self.stamps.append(time.monotonic()))
+        self.timer.timeout.connect(lambda: self.stamps.append(time.perf_counter()))
         self.timer.start()
 
     def worst(self, start: float | None = None, end: float | None = None) -> float:
@@ -199,10 +202,10 @@ def test_the_main_window_opens_while_the_tools_are_still_being_found(app, slow_w
     assert all(card.note.isHidden() for card in window.start_page.workflow_cards.values())
     assert "searched" not in window.output.log.toPlainText()
     ticks = Ticks()
-    released = time.monotonic()
+    released = time.perf_counter()
     detector.gate.set()
     assert spin(app, lambda: window.tools_known)
-    answered = time.monotonic()
+    answered = time.perf_counter()
     assert answered - released >= DELAY, "the answer arrived before the slow search could finish"
     worst = ticks.worst(start=released, end=answered)
     assert worst < 0.25, f"event loop stalled {worst:.3f} s"
@@ -284,11 +287,11 @@ def test_starting_a_build_waits_for_the_tools_without_blocking(app, slow_window,
     window.start_build(True)
     assert began == [] and window.statusBar().currentMessage() == "Finding tools for the build…"
     ticks = Ticks()
-    released = time.monotonic()
+    released = time.perf_counter()
     detector.gate.set()
     assert spin(app, lambda: began)
     assert began == [True]
-    assert ticks.worst(start=released, end=time.monotonic()) < 0.25
+    assert ticks.worst(start=released, end=time.perf_counter()) < 0.25
 
 
 # ------------------------------------------------------------------ About dialog
@@ -304,10 +307,10 @@ def test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_ba
         assert set(diagnostics.versions.values()) == {"Checking…"}
         assert diagnostics.pending() >= 1
         ticks = Ticks()
-        released = time.monotonic()
+        released = time.perf_counter()
         detector.gate.set()
         assert spin(app, lambda: diagnostics.pending() == 0)
-        assert ticks.worst(start=released, end=time.monotonic()) < 0.25
+        assert ticks.worst(start=released, end=time.perf_counter()) < 0.25
         assert set(diagnostics.versions.values()) == {"Unavailable (not detected)"}
     finally:
         dialog.diagnostics.stop()

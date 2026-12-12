@@ -1,0 +1,95 @@
+{
+  "folder": "<tmp>",
+  "packages": [
+    {
+      "name": "test-boards",
+      "file": "test-boards.json",
+      "valid": true,
+      "boards": 1,
+      "devices": 0
+    }
+  ],
+  "boards": [
+    {
+      "name": "F4 Test Board",
+      "device": "STM32F407VG",
+      "vendor": "",
+      "description": "",
+      "probe": "simulator",
+      "interface_cfg": "",
+      "target_cfg": "",
+      "pyocd_target": "",
+      "adapter_speed_khz": 0,
+      "sim_machine": "netduinoplus2",
+      "notes": "",
+      "package": "test-boards",
+      "support": {
+        "known": {
+          "level": "built-in",
+          "state": "supported",
+          "reason": "Built in, with memory map and core from the manufacturer's datasheet."
+        },
+        "build": {
+          "level": "generated",
+          "state": "supported",
+          "reason": "ForgeM writes the startup file and linker script (-mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16); needs Arm GCC installed."
+        },
+        "debug": {
+          "level": "configured",
+          "state": "supported",
+          "reason": "OpenOCD target/stm32f4x.cfg and pyOCD stm32f407vgtx recorded; needs a debug probe and the board. ForgeM has not verified it on hardware."
+        },
+        "simulation": {
+          "level": "peripherals",
+          "state": "supported",
+          "reason": "Renode renode:stm32f4: STM32F4 with RCC, GPIO, USART, timers; needs Renode installed. Peripherals outside that model are not simulated."
+        },
+        "simulation_boards": [
+          "renode:stm32f4",
+          "netduinoplus2"
+        ]
+      }
+    }
+  ],
+  "devices": [],
+  "diagnostics": []
+}
+Created <tmp>
+Building target 'Debug' of project 'firmware' for STM32F407VG
+  Compiling startup/startup_stm32f407vg.c
+  Compiling src/main.c
+  Linking firmware.elf
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): in function `_close_r':
+    /build/reproducible-path/newlib-4.5.0.20241231/build_nano/arm-none-eabi/thumb/v7e-m+fp/hard/newlib/../../../../../../newlib/libc/reent/closer.c:47:(.text+0xc): warning: _close is not implemented and will always fail
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+    /build/reproducible-path/newlib-4.5.0.20241231/build_nano/arm-none-eabi/thumb/v7e-m+fp/hard/newlib/../../../../../../newlib/libc/reent/lseekr.c:49:(.text+0x14): warning: _lseek is not implemented and will always fail
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): in function `_read_r':
+    /build/reproducible-path/newlib-4.5.0.20241231/build_nano/arm-none-eabi/thumb/v7e-m+fp/hard/newlib/../../../../../../newlib/libc/reent/readr.c:49:(.text+0x14): warning: _read is not implemented and will always fail
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): in function `_write_r':
+    /build/reproducible-path/newlib-4.5.0.20241231/build_nano/arm-none-eabi/thumb/v7e-m+fp/hard/newlib/../../../../../../newlib/libc/reent/writer.c:49:(.text+0x14): warning: _write is not implemented and will always fail
+    /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/bin/ld: /usr/lib/gcc/arm-none-eabi/14.2.1/../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+    Memory region         Used Size  Region Size  %age Used
+               FLASH:         820 B         1 MB      0.08%
+                 RAM:        3112 B       128 KB      2.37%
+              CCMRAM:           0 B        64 KB      0.00%
+  Creating firmware.hex
+  Creating firmware.bin
+  Program size
+       text	   data	    bss	    dec	    hex	filename
+        812	      8	   3112	   3932	    f5c	<tmp>
+Flash: 820 bytes (0.1% of 1024 KiB)   RAM: 3120 bytes (2.4% of 128 KiB)   [text=812 data=8 bss=3112]
+Build finished: 0 error(s), 0 warning(s), 0.0 s
+firmware [Debug]
+
+workspace state: <tmp> (absent)
+
+artifacts:
+  firmware  <tmp> (present, built by ForgeM)
+  map       <tmp> (present, built by ForgeM)
+  hex       <tmp> (present, built by ForgeM)
+  bin       <tmp> (present, built by ForgeM)
+
+result: nothing is missing

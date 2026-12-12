@@ -8,6 +8,7 @@
   selection, no alternating stripes, uniform row height.
 * :func:`set_state` - set a dynamic style property (``state``, ``error``...) and
   re-polish so the style sheet's ``[state="..."]`` rules apply at once.
+* :class:`WrapLabel` - a word-wrapped label whose row is exactly as tall as its text.
 """
 
 from __future__ import annotations
@@ -111,6 +112,29 @@ def option_button(text: str, tooltip: str, parent: QWidget | None = None):
     button.setMinimumHeight(control_metrics()["control_h"])
     button.setMinimumWidth(button.fontMetrics().horizontalAdvance(text) + 2 * SPACE["md"])
     return button
+
+
+class WrapLabel(QLabel):
+    """A word-wrapped label whose size hint is the height its text needs at its current width.
+
+    QLabel computes a wrapped label's size hint at a narrow guessed width, and QFormLayout gives
+    the row that height, so wrapped text sits in empty space once the label is wider.  This
+    label reports its height for the width it actually has."""
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        self.setWordWrap(True)
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        if self.width() > hint.width():
+            return QSize(hint.width(), self.heightForWidth(self.width()))
+        return hint
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
 
 
 class ElidedLabel(QLabel):

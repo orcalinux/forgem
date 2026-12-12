@@ -169,7 +169,8 @@ where it does the same work. Upper-case words are placeholders. See
 | `cli.simulate` | `forgem simulate` | build a project and run it in the simulator | — | [build](../user-guide/build-and-flash.md) |
 | `cli.engines` | `forgem engines` | list simulation engines, their health, capabilities and boards | `project.capabilities` | [capabilities](../reference/capabilities.md) |
 | `cli.tools` | `forgem tools` | list or install helper programs (simulators) | `tools.install_sim` | [tools](../user-guide/tools.md) |
-| `cli.devices` | `forgem devices` | list known devices | — | [targets](../reference/targets.md) |
+| `cli.devices` | `forgem devices` | list known devices and their build, debug and simulation support | — | [targets](../reference/targets.md) |
+| `cli.boards` | `forgem boards` | list or install board packages (named boards and custom devices) | — | [targets](../reference/targets.md) |
 | `cli.toolchain` | `forgem toolchain` | show detected tools, their versions and compatibility | `tools.tools` | [toolchains](../getting-started/toolchains.md) |
 | `cli.doctor` | `forgem doctor` | check this installation: tools, engines and devices in one report | — | [troubleshooting](../troubleshooting/index.md) |
 | `cli.session` | `forgem session` | show a project's saved workspace state and missing artifacts | — | [workspace](../user-guide/workspace.md) |

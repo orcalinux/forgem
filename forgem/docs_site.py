@@ -84,6 +84,7 @@ PAGE_ICONS = {
     "decisions/0004-workspace-trust": "scale", "decisions/0005-debug-session-lifecycle": "scale",
     "decisions/0006-granular-capabilities": "scale", "decisions/0007-engine-health": "scale",
     "decisions/0008-command-catalog": "scale", "decisions/0009-workspace-state": "scale",
+    "decisions/0010-device-support-and-boards": "scale",
     "security/THREAT_MODEL": "triangle-alert",
     "releases/index": "history", "legal/index": "scale",
 }
