@@ -32,12 +32,16 @@ The DEV-01 evidence commit `60babf7` failed the macOS Python 3.10 job of run
 probe was pending, one fewer than required. The revised fixture controls the
 probe's release and retains the responsiveness limits. The failed log is
 preserved under `.forgem/development/evidence/ci-48907182112/`.
+The correction `2ccdf34` passed all seven jobs in run `48909220472`, with
+totals and skip inventories equal to run `48904745194`. DEV-01, CORE-02,
+ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
 No package or physical-hardware release acceptance was performed in this phase.
 
 ## Automated
 
 | Check | Command | Last result |
 |---|---|---|
+| 2026-12-12 | Health responsiveness fixture correction on `2ccdf34` | Run `48909220472` passed all seven jobs. Ubuntu 1,430/51, macOS 1,423/58 and Windows 1,377/104 passed/skipped per interpreter. Offline docs/WebEngine passed 12. Evidence: `.forgem/development/evidence/ci-48909220472/README.md`. |
 | 2026-12-11 | DEV-01 MCU support levels and board packages on `60b3d1f` | Run `48904745194` passed all seven jobs. Ubuntu 1,430/51, macOS 1,423/58 and Windows 1,377/104 passed/skipped per interpreter. Offline docs/WebEngine passed 12. All 63 DEV-01 cases ran on all six OS/Python jobs. Review: `.forgem/development/evidence/ci-48904745194/README.md`. |
 | Test suite, Python 3.13 | `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` | See the latest entry below |
 | Test suite, Python 3.10 | same with a 3.10 virtual environment | See the latest entry below |

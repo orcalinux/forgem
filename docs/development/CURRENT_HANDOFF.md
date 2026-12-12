@@ -1,8 +1,9 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **DEV-01 is VERIFIED** on `60b3d1f`
-(tree `9dac3b4`) in hosted run `48904745194`. DEV-01, CORE-02, ENG-01,
-CMD-01, FND-07 and USER-08 are CURRENT on that run.
+Last updated: 12 December 2026 (UTC). **DEV-01 is VERIFIED** on `60b3d1f`
+(tree `9dac3b4`) in hosted run `48904745194`. The test-only correction
+`2ccdf34` (tree `1ecec32`) passed all seven jobs in run `48909220472`.
+DEV-01, CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
 **CORE-02 is VERIFIED** on `b89b7b2` (tree `729a6cf`) in run `48896889658`.
 **CMD-01 is VERIFIED** on `80557e3` (tree `05c29a1`): hosted run `48873547777`
 passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
@@ -20,9 +21,15 @@ DEV-01 is the last Phase 02 implementation task. Phase 03 awaits authorization.
 - The fixture now releases the version probe after the GUI has processed more
   than 20 ticks over at least 0.8 seconds. It still checks the same request
   time and event-loop gap limits and verifies the published health result.
-- ENG-01, CMD-01 and USER-08 retain their verified implementation status.
-  Their bindings include the changed test and are STALE pending a matching
-  successful hosted run. CORE-02 and DEV-01 retain their existing evidence.
+- Correction `2ccdf34` passed all seven jobs in run `48909220472`. That
+  includes macOS Python 3.10. Totals match run `48904745194`, and so do skip
+  inventories with line numbers ignored. ENG-01, CMD-01 and USER-08 were STALE
+  between the two runs and are CURRENT again on run `48909220472`. So are
+  DEV-01, CORE-02 and FND-07. Evidence:
+  `.forgem/development/evidence/ci-48909220472/`.
+- Local verification of the same bound files gave 1,480 passed and one native
+  Windows Job Object skip. A 45 ms Qt timer reproduced the old failure (18 ticks),
+  and the corrected fixture passed under the same conditions.
 
 ## DEV-01 device support and board packages checkpoint
 
@@ -724,6 +731,8 @@ ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.m
 CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`) and
 CORE-02 is VERIFIED (`.forgem/development/evidence/ci-48896889658/README.md`).
 **DEV-01** is VERIFIED (`.forgem/development/evidence/ci-48904745194/README.md`).
+The latest hosted checkpoint is `2ccdf34` in run `48909220472`
+(`.forgem/development/evidence/ci-48909220472/README.md`).
 `python3 scripts/task_queue.py next 02` has no open task. ARCH-01 retains its
 historical STALE evidence binding and the event-model ADR remains proposed.
 CORE-02 owns session artifacts.
