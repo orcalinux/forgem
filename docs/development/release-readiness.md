@@ -27,6 +27,11 @@ The regression now measures the same intervals with `perf_counter()` and
 retains its thresholds. DEV-01 passed all seven jobs on `60b3d1f` in run
 `48904745194`. DEV-01, CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT
 on that run.
+The DEV-01 evidence commit `60babf7` failed the macOS Python 3.10 job of run
+`48907182112`. A health-model test observed 20 timer ticks while the delayed
+probe was pending, one fewer than required. The revised fixture controls the
+probe's release and retains the responsiveness limits. The failed log is
+preserved under `.forgem/development/evidence/ci-48907182112/`.
 No package or physical-hardware release acceptance was performed in this phase.
 
 ## Automated

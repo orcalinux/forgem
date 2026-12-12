@@ -10,6 +10,20 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 awaits authorization.
 
+## DEV-01 evidence checkpoint regression
+
+- Evidence commit `60babf7` failed the macOS Python 3.10 job of run `48907182112`.
+  The health-model test observed 20 GUI timer ticks during the delayed version
+  probe, one fewer than required. The existing request-time and event-loop
+  gap checks passed. The original excerpt is at
+  `.forgem/development/evidence/ci-48907182112/`.
+- The fixture now releases the version probe after the GUI has processed more
+  than 20 ticks over at least 0.8 seconds. It still checks the same request
+  time and event-loop gap limits and verifies the published health result.
+- ENG-01, CMD-01 and USER-08 retain their verified implementation status.
+  Their bindings include the changed test and are STALE pending a matching
+  successful hosted run. CORE-02 and DEV-01 retain their existing evidence.
+
 ## DEV-01 device support and board packages checkpoint
 
 - **Scope.** Directive §11 is unavailable. The two acceptance criteria are kept

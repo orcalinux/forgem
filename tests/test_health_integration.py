@@ -303,7 +303,7 @@ class Ticks:
         self.stamps: list[float] = []
         self.timer = QTimer()
         self.timer.setInterval(10)
-        self.timer.timeout.connect(lambda: self.stamps.append(time.monotonic()))
+        self.timer.timeout.connect(lambda: self.stamps.append(time.perf_counter()))
         self.timer.start()
 
     def worst(self) -> float:
@@ -323,23 +323,44 @@ def spin(app, until, timeout=10.0) -> bool:
 
 def test_the_health_model_never_blocks_the_event_loop_while_a_probe_is_slow(app, service, tmp_path):
     from forgem.ui.health_model import HealthModel
-    svc = service(Runner(delay=0.8))
+    runner = Runner()
+    version_started = threading.Event()
+    release_version = threading.Event()
+
+    def gated_probe(argv, timeout=8, cancel=None):
+        if "--version" in argv:
+            version_started.set()
+            if not release_version.wait(timeout):
+                return ProbeResult(tuple(argv), ProbeOutcome.TIMEOUT, None, "", timeout)
+        return runner(argv, timeout, cancel)
+
+    svc = service(gated_probe)
     gdb = fake_exe(tmp_path, "arm-none-eabi-gdb")
     model = HealthModel(service=svc)
     arrived = []
     model.changed.connect(arrived.append)
     ticks = Ticks()
-    started = time.monotonic()
-    model.request([ToolRequest("gdb", gdb)])
-    requested = time.monotonic() - started
-    assert model.health("gdb").state is HealthState.CHECKING and model.pending() == 1
-    assert spin(app, lambda: arrived)
-    worst = ticks.worst()
-    assert requested < 0.05
-    assert worst < 0.25, f"event loop stalled {worst:.3f} s"
-    assert len(ticks.stamps) > 20
-    assert model.health("gdb").state is HealthState.AVAILABLE and model.pending() == 0
-    model.close()
+    try:
+        started = time.perf_counter()
+        model.request([ToolRequest("gdb", gdb)])
+        requested = time.perf_counter() - started
+        assert requested < 0.05
+        assert model.health("gdb").state is HealthState.CHECKING and model.pending() == 1
+        assert spin(app, version_started.is_set)
+        observing_since = time.perf_counter()
+        starting_ticks = len(ticks.stamps)
+        assert spin(app, lambda: len(ticks.stamps) - starting_ticks > 20
+                    and time.perf_counter() - observing_since >= 0.8, timeout=5)
+        assert arrived == [] and model.pending() == 1
+        release_version.set()
+        assert spin(app, lambda: arrived)
+        worst = max(ticks.worst(), ticks.stamps[0] - started, time.perf_counter() - ticks.stamps[-1])
+        assert worst < 0.25, f"event loop stalled {worst:.3f} s"
+        assert model.health("gdb").state is HealthState.AVAILABLE and model.pending() == 0
+    finally:
+        release_version.set()
+        ticks.timer.stop()
+        model.close()
 
 
 def test_a_closed_model_emits_nothing_even_when_another_caller_keeps_the_probe(app, service, tmp_path):

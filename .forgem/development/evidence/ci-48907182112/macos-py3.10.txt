@@ -1,0 +1,79 @@
+2026-12-12T00:45:30.8780250Z =================================== FAILURES ===================================
+2026-12-12T00:45:30.8780630Z ___ test_the_health_model_never_blocks_the_event_loop_while_a_probe_is_slow ____
+2026-12-12T00:45:30.8780860Z 
+2026-12-12T00:45:30.8781040Z app = <PySide6.QtWidgets.QApplication(0x60000156fc50) at 0x1083dfc40>
+2026-12-12T00:45:30.8781500Z service = <function service.<locals>.make at 0x16968d2d0>
+2026-12-12T00:45:30.8782070Z tmp_path = PosixPath('<runner-temp>')
+2026-12-12T00:45:30.8788470Z 
+2026-12-12T00:45:30.8788830Z     def test_the_health_model_never_blocks_the_event_loop_while_a_probe_is_slow(app, service, tmp_path):
+2026-12-12T00:45:30.8789460Z         from forgem.ui.health_model import HealthModel
+2026-12-12T00:45:30.8797520Z         svc = service(Runner(delay=0.8))
+2026-12-12T00:45:30.8797780Z         gdb = fake_exe(tmp_path, "arm-none-eabi-gdb")
+2026-12-12T00:45:30.8798170Z         model = HealthModel(service=svc)
+2026-12-12T00:45:30.8798450Z         arrived = []
+2026-12-12T00:45:30.8798620Z         model.changed.connect(arrived.append)
+2026-12-12T00:45:30.8798840Z         ticks = Ticks()
+2026-12-12T00:45:30.8799040Z         started = time.monotonic()
+2026-12-12T00:45:30.8799260Z         model.request([ToolRequest("gdb", gdb)])
+2026-12-12T00:45:30.8800050Z         requested = time.monotonic() - started
+2026-12-12T00:45:30.8800390Z         assert model.health("gdb").state is HealthState.CHECKING and model.pending() == 1
+2026-12-12T00:45:30.8800710Z         assert spin(app, lambda: arrived)
+2026-12-12T00:45:30.8800960Z         worst = ticks.worst()
+2026-12-12T00:45:30.8801180Z         assert requested < 0.05
+2026-12-12T00:45:30.8801460Z         assert worst < 0.25, f"event loop stalled {worst:.3f} s"
+2026-12-12T00:45:30.8801720Z >       assert len(ticks.stamps) > 20
+2026-12-12T00:45:30.8801960Z E       assert 20 > 20
+2026-12-12T00:45:30.8802330Z E        +  where 20 = len([311.22751275, 311.274180041, 311.301200666, 311.322315791, 311.348875166, 311.408351458, ...])
+2026-12-12T00:45:30.8803010Z E        +    where [311.22751275, 311.274180041, 311.301200666, 311.322315791, 311.348875166, 311.408351458, ...] = <test_health_integration.Ticks object at 0x111738b80>.stamps
+2026-12-12T00:45:30.8803510Z 
+2026-12-12T00:45:30.8803610Z tests/test_health_integration.py:340: AssertionError
+2026-12-12T00:45:30.8803920Z =========================== short test summary info ============================
+2026-12-12T00:45:30.8804390Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-12T00:45:30.8804770Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+2026-12-12T00:45:30.8805180Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-12T00:45:30.8805680Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-12T00:45:30.8806170Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-12T00:45:30.8806670Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-12T00:45:30.8807070Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-12T00:45:30.8807480Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-12T00:45:30.8808090Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-12T00:45:30.8808500Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8808890Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+2026-12-12T00:45:30.8809380Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+2026-12-12T00:45:30.8809850Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+2026-12-12T00:45:30.8810270Z SKIPPED [1] tests/test_health_integration.py:559: arm-gcc is not installed here
+2026-12-12T00:45:30.8810620Z SKIPPED [1] tests/test_health_integration.py:559: gdb is not installed here
+2026-12-12T00:45:30.8810970Z SKIPPED [1] tests/test_health_integration.py:559: qemu is not installed here
+2026-12-12T00:45:30.8811320Z SKIPPED [1] tests/test_health_integration.py:559: renode is not installed here
+2026-12-12T00:45:30.8811690Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+2026-12-12T00:45:30.8812290Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+2026-12-12T00:45:30.8812640Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+2026-12-12T00:45:30.8812990Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+2026-12-12T00:45:30.8813440Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+2026-12-12T00:45:30.8813800Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-12T00:45:30.8814200Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-12T00:45:30.8814590Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8814970Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8815330Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8815690Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+2026-12-12T00:45:30.8816050Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8816450Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+2026-12-12T00:45:30.8816780Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+2026-12-12T00:45:30.8817140Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8817510Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8817870Z SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+2026-12-12T00:45:30.8818220Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8818560Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8818910Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8819260Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8819770Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8820110Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8820460Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8820810Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8821260Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-12T00:45:30.8821820Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+2026-12-12T00:45:30.8822380Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-12T00:45:30.8822880Z SKIPPED [1] tests/test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+2026-12-12T00:45:30.8823430Z SKIPPED [1] tests/test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+2026-12-12T00:45:30.8823860Z SKIPPED [1] tests/test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+2026-12-12T00:45:30.8824190Z 1 failed, 1422 passed, 58 skipped in 418.28s (0:06:58)
