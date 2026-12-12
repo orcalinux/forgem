@@ -1,17 +1,14 @@
 # Current engineering handoff
 
-Last updated: 11 December 2026. **CORE-02 is VERIFIED** on `b89b7b2` (tree
-`729a6cf`): hosted run `48896889658` passed all seven jobs (shared, versioned
-workspace state and session artifacts; see the CORE-02 checkpoints below).
-CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
+Last updated: 11 December 2026. **DEV-01 is VERIFIED** on `60b3d1f`
+(tree `9dac3b4`) in hosted run `48904745194`. DEV-01, CORE-02, ENG-01,
+CMD-01, FND-07 and USER-08 are CURRENT on that run.
+**CORE-02 is VERIFIED** on `b89b7b2` (tree `729a6cf`) in run `48896889658`.
 **CMD-01 is VERIFIED** on `80557e3` (tree `05c29a1`): hosted run `48873547777`
 passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
 in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
-**DEV-01 is IMPLEMENTED locally** (per-device support levels and board packages;
-see the DEV-01 checkpoint below). Its changes make the CORE-02, CMD-01, ENG-01,
-FND-07 and USER-08 bindings STALE until the DEV-01 hosted run. DEV-01 is the last
-Phase 02 task; Phase 03 is not started.
+DEV-01 is the last Phase 02 implementation task. Phase 03 awaits authorization.
 
 ## DEV-01 device support and board packages checkpoint
 
@@ -44,7 +41,16 @@ Phase 02 task; Phase 03 is not started.
   measured a 0.800-second fixture wait as 0.797 seconds. DEV-01 uses
   `perf_counter()` for interval measurements with the same assertions and
   thresholds. The first attempt's log excerpt and job metadata are preserved.
+- **Hosted acceptance.** Run `48904745194` passed all seven jobs. Ubuntu
+  passed 1,430 with 51 skipped, macOS 1,423 with 58 skipped, and Windows
+  1,377 with 104 skipped, per interpreter. Docs passed 12 tests. All 63
+  DEV-01 cases ran on each OS and interpreter. Skip inventories match the
+  CORE-02 implementation run.
+- **Local verification.** 1,480 passed and one native Windows Job Object test
+  skipped. The 58-test real-tool suite passed on Linux. A project created
+  from a custom board package built with Arm GCC and ran under QEMU.
 - **Evidence.** `.forgem/development/evidence/dev-01/`.
+  Hosted evidence is under `.forgem/development/evidence/ci-48904745194/`.
 
 ## CORE-02 hosted acceptance
 
@@ -56,6 +62,9 @@ Phase 02 task; Phase 03 is not started.
   job passed 34 more tests: the 33 workspace cases and the Tool Manager
   off-thread case. No workspace case skipped on any job.
 - The two-criterion review holds: `.forgem/development/evidence/ci-48896889658/README.md`.
+- Evidence commit `e750437` passed all seven jobs on attempt 2 of run
+  `48900019756`. Attempt 1's Windows timing failure is retained under
+  `.forgem/development/evidence/dev-01/`.
 - Disclosed limits: session state reads on project open remain on the GUI
   thread; real engines and the documentation-site-built full suite are local
   Linux evidence; no physical hardware.
@@ -700,7 +709,8 @@ commit that touches a verified task's sources or tests makes that verification S
 ENG-01 is VERIFIED (`.forgem/development/evidence/ci-48764656408/eng-01-review.md`),
 CMD-01 is VERIFIED (`.forgem/development/evidence/ci-48873547777/README.md`) and
 CORE-02 is VERIFIED (`.forgem/development/evidence/ci-48896889658/README.md`).
-`python3 scripts/task_queue.py next 02` lists **DEV-01**, the device database and
-board packages with capability levels, pending hosted acceptance. CORE-02 owns
-session artifacts.
+**DEV-01** is VERIFIED (`.forgem/development/evidence/ci-48904745194/README.md`).
+`python3 scripts/task_queue.py next 02` has no open task. ARCH-01 retains its
+historical STALE evidence binding and the event-model ADR remains proposed.
+CORE-02 owns session artifacts.
 The earlier ENG-01 review under `ci-48701688000/` is kept as history.

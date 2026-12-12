@@ -1,0 +1,22 @@
+{
+ "dark": {
+  "theme": "dark",
+  "platform": "xcb",
+  "qt_scale": "1",
+  "sample_count": 1219,
+  "prepaint_samples": 4,
+  "failures": [],
+  "capture_limit": "Native X11 samples at requested 16 ms; pre-expose surfaces and intervals between samples are not compositor verification.",
+  "new_project_samples": 18
+ },
+ "light": {
+  "theme": "light",
+  "platform": "xcb",
+  "qt_scale": "1",
+  "sample_count": 1237,
+  "prepaint_samples": 3,
+  "failures": [],
+  "capture_limit": "Native X11 samples at requested 16 ms; pre-expose surfaces and intervals between samples are not compositor verification.",
+  "new_project_samples": 18
+ }
+}

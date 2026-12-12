@@ -1,6 +1,6 @@
 # 0010 Per-device support levels and data-only board packages
 
-**Status:** Accepted (DEV-01; implemented locally, hosted verification pending)
+**Status:** Accepted (DEV-01; verified on hosted run `48904745194` at `60b3d1f`)
 
 ## Context
 

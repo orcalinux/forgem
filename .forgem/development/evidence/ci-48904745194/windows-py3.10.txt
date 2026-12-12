@@ -1,0 +1,94 @@
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+SKIPPED [1] tests\test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests\test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests\test_discovery_precedence.py:63: Windows has no executable permission bit; every file passes os.access(X_OK)
+SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests\test_engines.py:221: process groups
+SKIPPED [1] tests\test_engines.py:250: process groups
+SKIPPED [1] tests\test_engines.py:261: process groups
+SKIPPED [1] tests\test_engines.py:274: process groups
+SKIPPED [1] tests\test_engines.py:284: process groups
+SKIPPED [1] tests\test_engines.py:296: process groups
+SKIPPED [1] tests\test_engines.py:334: process groups
+SKIPPED [1] tests\test_engines.py:350: process groups
+SKIPPED [1] tests\test_engines.py:359: process groups
+SKIPPED [1] tests\test_engines.py:370: process groups
+SKIPPED [1] tests\test_engines.py:378: process groups
+SKIPPED [1] tests\test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_foundation_safety.py:364: delays the POSIX guardian with /bin/sh
+SKIPPED [1] tests\test_foundation_safety.py:384: unreaped-leader ownership is POSIX
+SKIPPED [1] tests\test_foundation_safety.py:432: wait statuses are POSIX
+SKIPPED [1] tests\test_foundation_safety.py:459: process groups are POSIX
+SKIPPED [2] tests\test_foundation_safety.py:504: emulates macOS killpg from /proc
+SKIPPED [1] tests\test_foundation_safety.py:554: emulates macOS killpg from /proc
+SKIPPED [1] tests\test_foundation_safety.py:612: checks real POSIX process groups
+SKIPPED [1] tests\test_health_integration.py:559: arm-gcc is not installed here
+SKIPPED [1] tests\test_health_integration.py:559: gdb is not installed here
+SKIPPED [1] tests\test_health_integration.py:559: qemu is not installed here
+SKIPPED [1] tests\test_health_integration.py:559: renode is not installed here
+SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:336: no simulator, Arm GCC or GDB
+SKIPPED [1] tests\test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:358: no simulator, Arm GCC or GDB
+SKIPPED [1] tests\test_real_simulation.py:368: no simulator, Arm GCC or GDB
+SKIPPED [1] tests\test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+SKIPPED [1] tests\test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+SKIPPED [1] tests\test_simulator.py:202: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests\test_simulator.py:225: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests\test_simulator.py:260: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+SKIPPED [1] tests\test_ui.py:102: the fake tools are POSIX shell wrappers
+1377 passed, 104 skipped in 857.06s (0:14:17)
+UI contracts: no unreviewed patterns; module inventory is complete.

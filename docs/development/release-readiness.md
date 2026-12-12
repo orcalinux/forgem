@@ -21,12 +21,19 @@ and ENG-01, FND-07 and USER-08 are CURRENT on that run.
 CORE-02 workspace state and session artifacts passed all seven jobs on
 `b89b7b2` in run `48896889658`. CORE-02 is VERIFIED, and ENG-01, CMD-01, FND-07
 and USER-08 are CURRENT on that run.
+The CORE-02 evidence commit `e750437` passed all seven jobs on attempt 2 of
+run `48900019756`. Its first attempt failed a Windows 3.12 timing assertion.
+The regression now measures the same intervals with `perf_counter()` and
+retains its thresholds. DEV-01 passed all seven jobs on `60b3d1f` in run
+`48904745194`. DEV-01, CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT
+on that run.
 No package or physical-hardware release acceptance was performed in this phase.
 
 ## Automated
 
 | Check | Command | Last result |
 |---|---|---|
+| 2026-12-11 | DEV-01 MCU support levels and board packages on `60b3d1f` | Run `48904745194` passed all seven jobs. Ubuntu 1,430/51, macOS 1,423/58 and Windows 1,377/104 passed/skipped per interpreter. Offline docs/WebEngine passed 12. All 63 DEV-01 cases ran on all six OS/Python jobs. Review: `.forgem/development/evidence/ci-48904745194/README.md`. |
 | Test suite, Python 3.13 | `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` | See the latest entry below |
 | Test suite, Python 3.10 | same with a 3.10 virtual environment | See the latest entry below |
 | UI contract check | `.venv/bin/python scripts/check_ui_contracts.py` | See the latest entry below |
