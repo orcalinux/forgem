@@ -1,0 +1,21 @@
+______ test_every_published_help_page_has_a_semantic_locally_bundled_icon ______
+
+    def test_every_published_help_page_has_a_semantic_locally_bundled_icon():
+        from forgem.docs_site import PAGE_ICONS, ROUTES, documentation_icon
+        root = Path(__file__).resolve().parents[1]
+        import re
+        pages = re.findall(r"^\s+- [^:\n]+:\s+([\w/-]+\.md)\s*$",
+                           (root / "mkdocs.yml").read_text(), re.MULTILINE)
+        assert len(pages) >= 30
+        for page in pages:
+>           assert page.removesuffix(".md") in PAGE_ICONS, page
+E           AssertionError: development/phase-03-specification.md
+E           assert 'development/phase-03-specification' in {'index': 'house', 'getting-started/index': 'rocket', 'getting-started/install': 'download', 'getting-started/toolchains': 'settings', ...}
+E            +  where 'development/phase-03-specification' = <built-in method removesuffix of str object at 0x7aa3794f0e10>('.md')
+E            +    where <built-in method removesuffix of str object at 0x7aa3794f0e10> = 'development/phase-03-specification.md'.removesuffix
+job 151236889681: 1 failed, 1429 passed, 51 skipped in 505.31s
+job 151236889709: 1 failed, 1422 passed, 58 skipped in 547.70s
+job 151236889731: 1 failed, 1429 passed, 51 skipped in 498.82s
+job 151236889746: 1 failed, 1376 passed, 104 skipped in 1023.54s
+job 151236889849: 1 failed, 1422 passed, 58 skipped in 597.47s
+job 151236889991: 1 failed, 1376 passed, 104 skipped in 660.69s

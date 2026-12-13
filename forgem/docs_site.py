@@ -76,6 +76,7 @@ PAGE_ICONS = {
     "development/product-capabilities": "chart-no-axes-column", "development/known-issues": "triangle-alert",
     "development/release-readiness": "circle-check", "development/MASTER_ROADMAP": "history",
     "development/PRODUCT_VISION": "lightbulb", "development/CURRENT_HANDOFF": "clipboard",
+    "development/phase-03-specification": "clipboard",
     "architecture/REPOSITORY_AUDIT": "search",
     "capabilities/RENODE_CAPABILITY_MATRIX": "monitor-play",
     "capabilities/QEMU_CAPABILITY_MATRIX": "cpu",
@@ -85,6 +86,7 @@ PAGE_ICONS = {
     "decisions/0006-granular-capabilities": "scale", "decisions/0007-engine-health": "scale",
     "decisions/0008-command-catalog": "scale", "decisions/0009-workspace-state": "scale",
     "decisions/0010-device-support-and-boards": "scale",
+    "decisions/0011-session-records": "scale",
     "security/THREAT_MODEL": "triangle-alert",
     "releases/index": "history", "legal/index": "scale",
 }

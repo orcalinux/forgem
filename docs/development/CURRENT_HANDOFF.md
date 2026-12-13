@@ -16,6 +16,13 @@ implementation is authorized milestone by milestone.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 
+- **Hosted result of the M3.0 commit.** Run `49163270940` on `37676d3` **failed**: documentation
+  passed, and all six test jobs failed one test,
+  `test_every_published_help_page_has_a_semantic_locally_bundled_icon`, because the two new
+  navigation pages had no `PAGE_ICONS` entry. The M3.0 local gate had run only the documentation
+  tests. The failure is kept in `.forgem/development/evidence/m3-0/`. The fix adds the two icon
+  entries in `forgem/docs_site.py` (no test change); DEV-01, CMD-01 and USER-08 are STALE until the
+  hosted run on the fix is recorded.
 - **Scope.** Documentation and registry only. No application source, test, workflow or script
   changed. The base is `a92ed61`. M3.0 proves no Phase 03 functionality; it records the design.
 - **Specification.** [Phase 03 specification](phase-03-specification.md) holds the owner

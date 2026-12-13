@@ -37,3 +37,18 @@ code changed. Temporary paths in the logs are replaced by `$TMP`.
   byte-exactness through a guest, and the Renode and QEMU source line references (read from local
   checkouts, links not opened).
 - No hardware, and no native Windows or macOS real-engine result, is claimed.
+
+## Hosted result for the committed checkpoint (added after the run finished)
+
+The M3.0 commit `37676d38506c0aa1f15d5c204021b62901227459` was pushed and hosted run
+`49163270940` ran on that exact SHA. Conclusion: **failure**. Offline documentation and rendering
+passed; all six test jobs (ubuntu, macOS and Windows on Python 3.10 and 3.12) failed on one test,
+`tests/test_gutter_graphs.py::test_every_published_help_page_has_a_semantic_locally_bundled_icon`,
+because the two new navigation pages (`development/phase-03-specification`,
+`decisions/0011-session-records`) had no `PAGE_ICONS` entry in `forgem/docs_site.py`. The local
+M3.0 gate above ran only the documentation tests and did not include that test. The original
+assertion and per-job totals are kept in `hosted-49163270940-failure.txt`.
+
+The correction (two icon entries, no test change) is a separate commit; its hosted run is
+recorded in `docs/development/CURRENT_HANDOFF.md`. Run `49163270940` stays a failed run and is
+not counted as verification.
