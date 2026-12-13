@@ -129,6 +129,62 @@ class DebugSettings:
     reset_after_flash: bool = True
 
 
+#: capture categories a target may request; the shared file never grants them (ADR 0011)
+RECORD_CATEGORIES = ("gdb-values", "trace", "peripheral-logs", "semihosting")
+
+
+@dataclass
+class RecordRequest:
+    """What a session record of a target should capture or evaluate (the project file's ``record``).
+
+    Shared with everyone who has the project, so it only *asks*: a category is captured only
+    when it is also granted on this computer (``forgem.core.workspace``).  UART is always
+    requested."""
+
+    trace: bool = False
+    peripheral_logs: list[str] = field(default_factory=list)
+    semihosting: bool = False
+    gdb_expressions: list[str] = field(default_factory=list)
+    #: how long a recorded run lasts, in seconds (0: the command's own run time)
+    run_limit_s: float = 0
+    #: Checker assertions (M3.5); kept as written until then
+    assertions: list[dict] = field(default_factory=list)
+
+    def requested(self) -> dict[str, bool]:
+        return {"gdb-values": bool(self.gdb_expressions), "trace": self.trace,
+                "peripheral-logs": bool(self.peripheral_logs), "semihosting": self.semihosting}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "RecordRequest":
+        if data is None:
+            return cls()
+        if not isinstance(data, dict):
+            raise ProjectError("target option 'record' must be an object")
+        request = cls()
+        for key in ("trace", "semihosting"):
+            if key in data:
+                if not isinstance(data[key], bool):
+                    raise ProjectError(f"record option '{key}' must be true or false")
+                setattr(request, key, data[key])
+        for key in ("peripheral_logs", "gdb_expressions"):
+            if key in data:
+                value = data[key]
+                if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+                    raise ProjectError(f"record option '{key}' must be a list of names")
+                setattr(request, key, list(value))
+        if "run_limit_s" in data:
+            value = data["run_limit_s"]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 3600:
+                raise ProjectError("record option 'run_limit_s' must be a number of seconds from 0 to 3600")
+            request.run_limit_s = value
+        if "assertions" in data:
+            value = data["assertions"]
+            if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+                raise ProjectError("record option 'assertions' must be a list of objects")
+            request.assertions = copy.deepcopy(value)
+        return request
+
+
 @dataclass
 class Target:
     """One build configuration (e.g. Debug / Release) of a project."""
@@ -168,9 +224,14 @@ class Target:
     #: Project-relative paths of files that are excluded from this target's build.
     excluded_files: list[str] = field(default_factory=list)
     debug: DebugSettings = field(default_factory=DebugSettings)
+    #: what a session record of this target should capture or evaluate (ADR 0011); grants nothing
+    record: RecordRequest = field(default_factory=RecordRequest)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        if self.record == RecordRequest():
+            data.pop("record")             # an unchanged file stays unchanged
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Target":
@@ -184,8 +245,10 @@ class Target:
             elif key in data and not isinstance(data[key], list):
                 raise ProjectError(f"target option '{key}' must be a list")
         dbg = DebugSettings(**_filter_known(DebugSettings, data.pop("debug", {}) or {}))
+        request = RecordRequest.from_dict(data.pop("record", None))
         tgt = cls(**_filter_known(cls, data))
         tgt.debug = dbg
+        tgt.record = request
         return tgt
 
 

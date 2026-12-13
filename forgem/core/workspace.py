@@ -350,3 +350,256 @@ def session_artifacts(project: Project, target_name: str | None = None,
                 notes.append(Diagnostic("warning", "svd", f"the target's SVD file cannot be read: {exc}"))
         artifacts.append(Artifact("svd", path, exists, False, note))
     return artifacts, notes
+
+
+# ------------------------------------------------------ recording permissions
+#
+# Session records (ADR 0011) are opt-in.  What a target *asks* to capture is shared in the
+# project file (``Target.record``); what this computer *allows* lives here, in
+# ``.forgem/sessions/local.json``, inside the folder ForgeM's own ``.gitignore`` ignores.
+
+LOCAL_SCHEMA = 1
+LOCAL_FILE = "local.json"
+LOCAL_LIMIT = 64 * 1024
+USER_ID_FILE = "recording-id"
+DISCLOSURES = ("uart-local", "gdb-values", "trace", "peripheral-logs", "semihosting")
+
+
+@dataclass
+class RecordingPermissions:
+    """This computer's recording switch, grants, limits and acknowledged notices for one project."""
+
+    recording: bool = False
+    grants: list[str] = field(default_factory=list)
+    caps: dict[str, int] = field(default_factory=dict)
+    acknowledged: list[str] = field(default_factory=list)
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self, binding: str) -> dict[str, Any]:
+        data = dict(self.extra)
+        data.update({"schema": LOCAL_SCHEMA, "binding": binding, "recording": self.recording,
+                     "grants": sorted(set(self.grants)), "caps": dict(self.caps),
+                     "acknowledged": sorted(set(self.acknowledged))})
+        return data
+
+
+@dataclass
+class PermissionsLoad:
+    """The result of reading ``local.json``.
+
+    ``status``: ``absent``, ``loaded``, ``unbound`` (made for another checkout or user: ignored),
+    ``invalid`` (kept, ignored), ``newer`` (kept, ignored) or ``unavailable`` (recording cannot be
+    done safely here).  Anything but ``loaded`` means recording is off unless ``--record``."""
+
+    permissions: RecordingPermissions
+    status: str
+    reason: str = ""
+    notes: list[str] = field(default_factory=list)
+
+
+def user_recording_id(create: bool = True) -> str:
+    """A random id for this user, kept in ForgeM's configuration folder ("" when unavailable)."""
+    import re
+    import secrets
+
+    from forgem.core.settings import config_dir
+    path = os.path.join(config_dir(), USER_ID_FILE)
+    try:
+        with open(path, encoding="ascii") as stream:
+            value = stream.read(65).strip()
+        if re.fullmatch(r"[0-9a-f]{32}", value):
+            return value
+    except (OSError, UnicodeDecodeError):
+        pass
+    if not create:
+        return ""
+    value = secrets.token_hex(16)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        with os.fdopen(fd, "w", encoding="ascii") as stream:
+            stream.write(value + "\n")
+    except OSError:
+        return ""
+    return value
+
+
+def project_binding(project: Project, user_id: str | None = None) -> str:
+    """SHA-256 of the canonical project folder and this user's id: a copied, moved or force-added
+    ``local.json``, or one written by another user, does not match."""
+    import hashlib
+    user = user_recording_id() if user_id is None else user_id
+    if not user:
+        return ""
+    folder = os.path.normcase(os.path.realpath(project.directory))
+    return hashlib.sha256(f"forgem-recording-binding\n{folder}\n{user}".encode("utf-8")).hexdigest()
+
+
+def load_recording_permissions(project: Project) -> PermissionsLoad:
+    """Read this computer's recording permissions.  Never raises; never writes."""
+    import json
+
+    from forgem.core import fsafe, records
+    off = RecordingPermissions()
+    try:
+        store = records.RecordStore(project.directory)
+    except records.RecordingUnavailable as exc:
+        return PermissionsLoad(off, "unavailable", str(exc))
+    except OSError as exc:
+        return PermissionsLoad(off, "unavailable", f"the project folder cannot be opened: {exc}")
+    with store:
+        if store.sessions is None:
+            return PermissionsLoad(off, "absent", "recording was never turned on for this project here")
+        try:
+            raw = store.sessions.read(LOCAL_FILE, LOCAL_LIMIT)
+        except FileNotFoundError:
+            return PermissionsLoad(off, "absent", "recording was never turned on for this project here")
+        except (OSError, fsafe.UnsafeStorage) as exc:
+            return PermissionsLoad(off, "invalid", f"{LOCAL_FILE} cannot be read ({exc}); it is kept and ignored")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return PermissionsLoad(off, "invalid", f"{LOCAL_FILE} is not valid JSON ({exc}); it is kept and ignored")
+    if not isinstance(data, dict):
+        return PermissionsLoad(off, "invalid", f"{LOCAL_FILE} is not a JSON object; it is kept and ignored")
+    schema = data.get("schema")
+    if isinstance(schema, int) and not isinstance(schema, bool) and schema > LOCAL_SCHEMA:
+        return PermissionsLoad(off, "newer", f"{LOCAL_FILE} schema {schema} is newer than this ForgeM reads "
+                               f"({LOCAL_SCHEMA}); it is kept and ignored")
+    if schema != LOCAL_SCHEMA:
+        return PermissionsLoad(off, "invalid", f"{LOCAL_FILE} has schema {schema!r}; it is kept and ignored")
+    expected = project_binding(project, user_recording_id(create=False))
+    if not expected or not isinstance(data.get("binding"), str) or data["binding"] != expected:
+        return PermissionsLoad(off, "unbound", f"{LOCAL_FILE} was made for another copy of this project, another "
+                               "folder or another user, so recording stays off here until you turn it on")
+    notes = []
+    recording = data.get("recording")
+    if not isinstance(recording, bool):
+        notes.append("'recording' is not true or false; recording stays off")
+        recording = False
+    grants = data.get("grants", [])
+    if not isinstance(grants, list):
+        notes.append("'grants' is not a list; nothing is granted")
+        grants = []
+    unknown = [g for g in grants if g not in records.CATEGORIES]
+    if unknown:
+        notes.append(f"unknown grants ignored: {', '.join(map(str, unknown))}")
+    acknowledged = data.get("acknowledged", [])
+    if not isinstance(acknowledged, list):
+        acknowledged = []
+    caps = data.get("caps", {})
+    if not isinstance(caps, dict):
+        notes.append("'caps' is not an object; the defaults are used")
+        caps = {}
+    known = {"schema", "binding", "recording", "grants", "caps", "acknowledged"}
+    permissions = RecordingPermissions(recording, [g for g in grants if g in records.CATEGORIES], dict(caps),
+                                       [a for a in acknowledged if a in DISCLOSURES],
+                                       {k: v for k, v in data.items() if k not in known})
+    return PermissionsLoad(permissions, "loaded", "", notes)
+
+
+def save_recording_permissions(project: Project, permissions: RecordingPermissions, rebind: bool = False) -> str:
+    """Write ``local.json`` atomically, bound to this checkout and user, and return its path.
+
+    Creates ``.forgem/sessions/`` and its ``.gitignore`` first; if that ``.gitignore`` conflicts
+    nothing is written.  A file made for another copy or user is replaced only with ``rebind``;
+    an invalid or newer file is never replaced."""
+    import json
+
+    from forgem.core import records
+    current = load_recording_permissions(project)
+    if current.status == "unavailable":
+        raise WorkspaceError(current.reason)
+    if current.status in ("invalid", "newer"):
+        raise WorkspaceError(f"recording settings not saved: {current.reason}. Move it away first.")
+    if current.status == "unbound" and not rebind:
+        raise WorkspaceError(f"recording settings not saved: {current.reason}")
+    binding = project_binding(project)
+    if not binding:
+        raise WorkspaceError("recording settings not saved: ForgeM could not keep a user id in its configuration "
+                             "folder")
+    unknown = [g for g in permissions.grants if g not in records.CATEGORIES]
+    if unknown:
+        raise WorkspaceError(f"unknown capture categories: {', '.join(unknown)}")
+    caps, problems = records.Caps.from_dict(permissions.caps)
+    if problems:
+        raise WorkspaceError("recording limits not saved: " + "; ".join(problems))
+    try:
+        with records.RecordStore(project.directory, create=True) as store:
+            assert store.sessions is not None
+            text = json.dumps(permissions.to_dict(binding), indent=1) + "\n"
+            store.sessions.write_atomic(LOCAL_FILE, text.encode("utf-8"))
+            return os.path.join(store.label, LOCAL_FILE)
+    except records.RecordingUnavailable as exc:
+        raise WorkspaceError(f"recording settings not saved: {exc}") from exc
+    except OSError as exc:
+        raise WorkspaceError(f"recording settings not saved: {exc}") from exc
+
+
+@dataclass(frozen=True)
+class RecordOverrides:
+    """``--record`` (True), ``--no-record`` (False) or neither (None), and ``--capture`` grants.
+    They act for one invocation and are never saved."""
+
+    record: bool | None = None
+    capture: frozenset[str] = frozenset()
+
+
+@dataclass
+class EffectiveCapture:
+    """What one run records: recording on or off (and why), and each category requested vs captured."""
+
+    recording: bool
+    why_off: str
+    requested: dict[str, bool]
+    effective: dict[str, bool]
+    #: category -> ``not-granted``, ``unsupported`` or ``platform-disabled`` where requested != effective
+    reasons: dict[str, str]
+    caps: Any
+    notes: list[str] = field(default_factory=list)
+    #: the recording switch came from ``--record`` rather than this computer's setting
+    by_flag: bool = False
+
+    def disclosures(self) -> list[str]:
+        return ["uart-local", *[c for c, on in self.effective.items() if on]] if self.recording else []
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"requested": {"uart": True, **self.requested},
+                "effective": {"uart": self.recording, **self.effective}, "capture_reasons": dict(self.reasons)}
+
+
+def resolve_capture(request, load: PermissionsLoad, overrides: RecordOverrides = RecordOverrides(),
+                    supported: frozenset[str] | set[str] = frozenset(), platform_disabled: str = "") -> EffectiveCapture:
+    """requested ∧ granted (here or ``--capture``) ∧ recording on ∧ supported, per category.
+
+    ``request`` is the target's :class:`~forgem.core.project.RecordRequest`.  The shared request
+    never grants anything; ``--record`` alone grants no sensitive category."""
+    from forgem.core import records
+    requested = request.requested()
+    loaded = load.status == "loaded"
+    caps, cap_notes = records.Caps.from_dict(load.permissions.caps if loaded else None)
+    if overrides.record is False:
+        recording, why = False, "--no-record was given"
+    elif platform_disabled:
+        recording, why = False, platform_disabled
+    elif overrides.record is True:
+        recording, why = True, ""
+    elif loaded and load.permissions.recording:
+        recording, why = True, ""
+    else:
+        recording, why = False, load.reason or "recording is off for this project on this computer"
+    granted = set(load.permissions.grants if loaded else ()) | set(overrides.capture)
+    effective, reasons = {}, {}
+    for category, wanted in requested.items():
+        on = False
+        if wanted and recording:
+            if category not in granted:
+                reasons[category] = "not-granted"
+            elif category not in supported:
+                reasons[category] = "unsupported"
+            else:
+                on = True
+        elif wanted and platform_disabled:
+            reasons[category] = "platform-disabled"
+        effective[category] = on
+    return EffectiveCapture(recording, why, requested, effective, reasons, caps, [*load.notes, *cap_notes],
+                            by_flag=overrides.record is True and not (loaded and load.permissions.recording))

@@ -215,6 +215,8 @@ class SimulationSession:
         self.failure = ""
         self.exit_code: int | None = None
         self.watchdog_fired = False
+        #: why ForgeM stopped the process early (:meth:`kill`), "" otherwise
+        self.kill_reason = ""
         #: the ready pattern was seen (False when ``start(require_ready=False)`` went on without it)
         self.ready_seen = False
         self._on_line = on_line
@@ -401,6 +403,8 @@ class SimulationSession:
         if self.state in ACTIVE:
             if self.watchdog_fired:
                 why = "stopped by the wall-clock limit"
+            elif self.kill_reason:
+                why = f"stopped: {self.kill_reason}"
             elif self.exit_code is None:
                 why = "exited"
             else:
@@ -410,6 +414,12 @@ class SimulationSession:
     def _watchdog_kill(self) -> None:
         if self.state in ACTIVE:
             self.watchdog_fired = True
+            self.kill("the wall-clock limit was reached")
+
+    def kill(self, reason: str) -> None:
+        """Stop the process at once, from any thread, because a limit was reached (:attr:`kill_reason`)."""
+        if self.state in ACTIVE:
+            self.kill_reason = reason
             self._kill_group(grace=0)
 
     def alive(self) -> bool:

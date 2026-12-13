@@ -30,12 +30,8 @@ def installed_health(tool_id: str, executable: str, context: CapabilityContext |
 
 def installed_version(tool_id: str, path: str, timeout: float = 30.0) -> str:
     """The parsed version through the shared health service (cached; blocks the calling thread)."""
-    if not path:
-        return ""
-    from forgem.core.health import FEATURE_TIMEOUT, ToolRequest, default_service
-    ticket = default_service().request(ToolRequest(tool_id, path, timeout=timeout))
-    found = ticket.wait(timeout + FEATURE_TIMEOUT + 5)
-    return found.version_text if found is not None else ""
+    from forgem.core.health import installed_version as shared
+    return shared(tool_id, path, timeout)
 
 
 class ServerCapabilities:

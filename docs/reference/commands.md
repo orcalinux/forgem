@@ -1,6 +1,6 @@
 # Registered command reference
 
-Generated from the production registry on December 11, 2026 by `scripts/gen_commands_doc.py`.
+Generated from the production registry on December 13, 2026 by `scripts/gen_commands_doc.py`.
 These are default shortcuts; Ctrl+Alt+K opens searchable, conflict-checked customization.
 Ctrl+Shift+P searches commands, including by their command line (for example `forgem build`).
 Shortcuts are written in Qt's portable form; on macOS, Ctrl is ⌘ Command and Alt is ⌥ Option.
@@ -174,3 +174,4 @@ where it does the same work. Upper-case words are placeholders. See
 | `cli.toolchain` | `forgem toolchain` | show detected tools, their versions and compatibility | `tools.tools` | [toolchains](../getting-started/toolchains.md) |
 | `cli.doctor` | `forgem doctor` | check this installation: tools, engines and devices in one report | — | [troubleshooting](../troubleshooting/index.md) |
 | `cli.session` | `forgem session` | show a project's saved workspace state and missing artifacts | — | [workspace](../user-guide/workspace.md) |
+| `cli.records` | `forgem records` | list, show, pin, delete, finalize or check a project's session records | — | [session-records](../user-guide/session-records.md) |

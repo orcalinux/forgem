@@ -16,4 +16,5 @@ Choose the tool you are working with. For a guided first run, start with
 | Analyze ELF sections and symbols | [Firmware memory analysis](firmware-analysis.md) |
 | Inspect FreeRTOS tasks | [FreeRTOS](freertos.md) |
 | Import uVision projects | [Keil projects and examples](examples.md) |
+| Keep evidence of simulated runs | [Session records](session-records.md) |
 | Work from the keyboard | [Shortcuts](keyboard-shortcuts.md) |

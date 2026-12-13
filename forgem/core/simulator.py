@@ -48,6 +48,13 @@ KiB, MiB = 1024, 1024 * 1024
 XPACK_QEMU_VERSION = "9.2.4-1"
 XPACK_QEMU_URL = ("https://github.com/xpack-dev-tools/qemu-arm-xpack/releases/download/"
                   "v{v}/xpack-qemu-arm-{v}-linux-x64.tar.gz")
+# SHA-256 of each xPack QEMU archive ForgeM installs, stored here and never fetched from the
+# release page being verified (Phase 03 owner decision Q1). Confirmed by hashing the archive.
+XPACK_QEMU_SHA256 = {
+    "9.2.4-1": "203dc2c71e25fcf97b95181328e9b888cc8092ff404bffd4d267b9defabcb698",
+}
+#: name prefixes of ForgeM-owned simulator work folders in the system temp folder
+WORKDIR_PREFIXES = ("forgem-renode-", "forgem-qemu-")
 
 
 class SimulatorError(Exception):
@@ -274,6 +281,8 @@ class SimPlan:
     isolation_problem: str = ""
     #: control ports relayed to 127.0.0.1 from the simulator's private network namespace
     private_ports: tuple[int, ...] = ()
+    #: file receiving the program's semihosting output (recorded QEMU runs that capture it)
+    semihosting_log: str = ""
 
     def network_note(self) -> str:
         if not self.private_ports:
@@ -327,8 +336,8 @@ def isolated_argv(argv: list[str], ports) -> list[str]:
 
 
 def discard_workdir(plan: SimPlan) -> bool:
-    """Delete a work folder the plan created.  Only a ``forgem-renode-*`` folder
-    directly inside the system temp folder is ever removed."""
+    """Delete a work folder the plan created.  Only a ``forgem-renode-*`` or ``forgem-qemu-*``
+    folder directly inside the system temp folder is ever removed."""
     import shutil
     import tempfile
     folder = plan.workdir
@@ -336,7 +345,7 @@ def discard_workdir(plan: SimPlan) -> bool:
         return False
     real = os.path.realpath(folder)
     if os.path.dirname(real) != os.path.realpath(tempfile.gettempdir()) or \
-            not os.path.basename(real).startswith("forgem-renode-") or not os.path.isdir(real):
+            not os.path.basename(real).startswith(WORKDIR_PREFIXES) or not os.path.isdir(real):
         return False
     shutil.rmtree(real, ignore_errors=True)
     return not os.path.exists(real)
@@ -437,6 +446,39 @@ def _qemu_plan_for_target(project, target, tc, port: int) -> SimPlan:
     argv, m = project_qemu_command(project, target, tc, port, qmp)
     return SimPlan(argv, "qemu", m.name, m.description + " - CPU core, NVIC and SysTick only", {}, "",
                    live=("qemu", qmp), gdb_port=port)
+
+
+def _qemu_option(value: str) -> str:
+    """A value inside a QEMU ``-chardev`` option list (a comma is written twice)."""
+    return value.replace(",", ",,")
+
+
+def qemu_recorded_plan(plan: SimPlan, semihosting: bool = False) -> SimPlan:
+    """Send a QEMU plan's serial port (and, with ``semihosting``, its semihosting output) to files.
+
+    For recorded runs (ADR 0011): ``-serial stdio`` becomes a ``-chardev file`` in a new
+    ``forgem-qemu-*`` work folder, which QEMU writes byte for byte.  Standard output then
+    holds only QEMU's own messages and, unless ``semihosting``, the program's semihosting
+    output.  The work folder belongs to the plan and is deleted with its session."""
+    import tempfile
+    argv = list(plan.argv)
+    try:
+        at = next(i for i in range(len(argv) - 1) if argv[i] == "-serial" and argv[i + 1] == "stdio")
+    except StopIteration:
+        raise SimulatorError("this QEMU command line has no '-serial stdio' to record") from None
+    work = tempfile.mkdtemp(prefix=WORKDIR_PREFIXES[1])
+    uart = os.path.join(work, "serial0.bin")
+    argv[at:at + 2] = ["-chardev", f"file,id=forgem-uart0,path={_qemu_option(uart)}",
+                       "-serial", "chardev:forgem-uart0"]
+    logs = {"serial0": uart}
+    if semihosting:
+        option = argv.index("-semihosting-config")
+        semi = os.path.join(work, "semihosting.bin")
+        argv[option + 1] += ",chardev=forgem-semi"
+        argv[option:option] = ["-chardev", f"file,id=forgem-semi,path={_qemu_option(semi)}"]
+        plan.semihosting_log = semi
+    plan.argv, plan.serial_logs, plan.workdir, plan.owns_workdir = argv, logs, work, True
+    return plan
 
 
 def renode_complete(folder: str) -> bool:
@@ -561,7 +603,8 @@ def managed_qemu_dirs() -> list[str]:
 
 
 def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) -> str:
-    """Download the xPack QEMU for Arm (Linux x64), verify it and unpack it.
+    """Download the xPack QEMU for Arm (Linux x64), verify it against the SHA-256 pinned in
+    :data:`XPACK_QEMU_SHA256` and unpack it.  A version without a pinned checksum is refused.
 
     Returns the path of ``qemu-system-arm``.  ``progress``/``status`` as for
     :func:`install_renode`.
@@ -576,20 +619,21 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
     if os.path.isfile(exe):
         status("already installed")
         return exe
+    expected = XPACK_QEMU_SHA256.get(version, "")
+    if not expected:
+        raise SimulatorError(f"ForgeM has no pinned SHA-256 for xPack QEMU {version}, so it will not download it. "
+                             f"Install QEMU {XPACK_QEMU_VERSION}, or install QEMU yourself and set its path.")
     archive = os.path.join(tools_dir(), f"xpack-qemu-arm-{version}.tar.gz")
     try:
         status("Downloading")
         download(url, archive, progress, timeout=600)
-        download(url + ".sha", archive + ".sha", timeout=60)
         status("Checking SHA-256")
-        with open(archive + ".sha", encoding="utf-8") as fh:
-            expected = fh.read().split()[0].lower()
         if _sha256_of(archive) != expected:
-            raise SimulatorError("downloaded QEMU does not match its published SHA-256 - not installed")
+            raise SimulatorError("downloaded QEMU does not match its pinned SHA-256 - not installed")
         status("Unpacking")
         _unpack(archive, dest_root, "data")
     finally:
-        _discard(archive, archive + ".part", archive + ".sha", archive + ".sha.part")
+        _discard(archive, archive + ".part")
     if not os.path.isfile(exe):
         raise SimulatorError("the QEMU archive did not contain bin/qemu-system-arm")
     return exe

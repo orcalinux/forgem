@@ -1,7 +1,9 @@
 # Current engineering handoff
 
-Last updated: 13 December 2026 (UTC). **Phase 03 milestone M3.0 (design) is accepted by the owner
-and committed as a design checkpoint; Phase 03 implementation (M3.1 to M3.6) is authorized.**
+Last updated: 13 December 2026 (UTC). **Phase 03 milestone M3.1 (session record and artifact
+persistence) is implemented and committed; its hosted run and evidence commit follow.** M3.0
+(design) was accepted by the owner and committed as a design checkpoint; Phase 03
+implementation (M3.1 to M3.6) is authorized.
 **DEV-01 is VERIFIED** on `60b3d1f`
 (tree `9dac3b4`) in hosted run `48904745194`. The test-only correction
 `2ccdf34` (tree `1ecec32`) passed all seven jobs in run `48909220472`.
@@ -13,6 +15,45 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Phase 03 M3.1: session record and artifact persistence
+
+- **Hosted result of the M3.0 fix.** Run `49165545745` on `653e3cd` passed all seven jobs. It is
+  recorded together with the M3.1 hosted run in the M3.1 evidence commit, since M3.1 changes
+  some of the same bound files again.
+- **Scope (VS-01, milestone M3.1).** New core modules `forgem/core/fsafe.py` (descriptor-relative,
+  `O_NOFOLLOW` filesystem operations), `forgem/core/records.py` (record store, manifests,
+  budget lock and reservations, retention, pin, delete, finalize, integrity),
+  `forgem/core/uartstore.py` (lossless bytes plus a binary index), `forgem/core/redact.py`
+  (launch-metadata allowlist and path masks) and `forgem/core/recorder.py` (turns a simulation
+  plan into a recorded run). Changed: `forgem/core/workspace.py` (local recording permissions in
+  `.forgem/sessions/local.json`), `forgem/core/project.py` (the target's shared `record`
+  requests), `forgem/core/checker.py` and `forgem/engines/registry.py` (a `prepare` hook used only
+  for recorded runs), `forgem/engines/session.py` (`kill(reason)`), `forgem/core/simulator.py`
+  (QEMU UART and semihosting to files; the xPack QEMU SHA-256 pinned in the repository),
+  `forgem/cli.py` (`--record`, `--no-record`, `--capture`, `forgem records ...`),
+  `forgem/core/health.py` (`installed_version` moved here so core does not import engine
+  adapters; `forgem/engines/providers.py` delegates to it).
+- **Verified locally on Linux.** 42 store tests (including a concurrent link-swap adversary
+  process), 30 configuration tests and 7 real-engine tests: Renode 1.17.1 and QEMU 9.2.4-1 keep
+  0x00 to 0xFF, invalid UTF-8, NUL bytes and repeated patterns byte-exact; output beyond the cap
+  is truncated and the dropped bytes counted; no Renode work folder is left; QEMU semihosting is
+  a separate artifact and never enters UART or diagnostics.
+- **Bugs found and fixed during M3.1.** `platform_problem` looked for `os.replace` in
+  `os.supports_dir_fd` (never listed), so Linux refused to record; the fixed 1 MiB manifest
+  allowance left negative room under small record caps (an empty truncated UART artifact); ids
+  from the same second did not sort by age, so retention could remove a newer record first; a
+  `SafeDir` descriptor leaked on delete; `finalize` reopened the record by path after releasing
+  it; `core/recorder.py` imported an engine adapter module, which the architecture contract
+  (`tests/test_architecture.py`) rejected in the first full-suite run. Original failing logs are
+  kept in `.forgem/development/evidence/m3-1/`.
+- **Not in M3.1.** The GUI does not record (`CheckWorker` passes `record=False`) until the M3.5
+  Sessions view asks for consent. Windows recording is disabled and fails closed. GDB values,
+  trace and peripheral logs are reported `unsupported`. No VS-01 criterion is claimed complete.
+- **Registry.** VS-01 is IMPLEMENTING. FND-02, FND-03, FND-07, ENG-01, ENG-02, REN-07 and CORE-02
+  are STALE until the M3.1 evidence is recorded; DEV-01, CMD-01 and USER-08 were already STALE
+  from M3.0.
+- **Next.** Hosted run on the M3.1 commit, evidence commit, then M3.2.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 

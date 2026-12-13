@@ -612,6 +612,15 @@ def default_service() -> HealthService:
         return _default
 
 
+def installed_version(tool_id: str, path: str, timeout: float = 30.0) -> str:
+    """The parsed version through the shared service (cached; blocks the calling thread)."""
+    if not path:
+        return ""
+    ticket = default_service().request(ToolRequest(tool_id, path, timeout=timeout))
+    found = ticket.wait(timeout + FEATURE_TIMEOUT + 5)
+    return found.version_text if found is not None else ""
+
+
 def reset_default_service(shutdown: bool = True) -> None:
     global _default
     with _default_lock:

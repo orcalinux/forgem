@@ -22,7 +22,7 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `packs install SPEC...` | Vendor/name/version, pack URL or local `.pack` |
 | `new folder` | `--device` or `--board`, `--name`, `--probe`, `--example blinky\|freertos`, `--fetch-packs` |
 | `check paths...` | Build/verify project files or recursively discovered folders |
-| `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice |
+| `simulate project [--engine renode\|qemu]` | Build and run in a compatible simulator; `--engine` overrides the automatic choice; `--record`, `--no-record`, `--capture LIST` |
 | `engines [--refresh]` | List simulation engines: path, checked version and compatibility, capabilities and boards |
 | `tools list` / `tools install` | Managed Renode/QEMU helpers |
 | `devices` | Known device metadata with build, debug and simulation support levels; `--json` |
@@ -30,6 +30,7 @@ forgem simulate ./blinky/blinky.forgem --run-ms 2000
 | `toolchain` | Detected tools with checked version, compatibility and restrictions; `--json`, `--check`, `--refresh`, `--redact` |
 | `doctor` | One installation report: tool health, simulation engines and the device database; `--json`, `--check`, `--refresh`, `--redact` |
 | `session project` | A project's saved workspace state, its target's artifacts and what is missing; `-t`, `--json`, `--validate-svd` |
+| `records ACTION project [ID]` | Session records: `list`, `show`, `pin`, `unpin`, `delete`, `finalize`, `check`; `--json`, `--yes` |
 
 The subcommands and their summaries come from the same catalog as the GUI's command
 palette, so **Ctrl+Shift+P** finds a GUI command by its command line (for example
@@ -74,6 +75,24 @@ saved files that no longer exist and a configured SVD file that is missing;
 reported and left in place. It exits 0 when nothing is missing, 1 when something is
 missing or unreadable, and 2 when the project cannot be opened. A target that has not
 been built yet is reported as information, not as a failure.
+
+## Session records
+
+`forgem simulate PROJECT --record` (and `forgem check --simulate --record`) keeps a session
+record of the run in the project's `.forgem/sessions/` folder: the exact UART bytes with an
+index of when ForgeM saw each chunk, and a manifest naming the engine, the firmware and how the
+run ended. Recording is off unless you ask for it; `--no-record` turns it off for one run, and
+`--capture LIST` allows a sensitive category the target asks for (`gdb-values`, `trace`,
+`peripheral-logs`, `semihosting`) for that run only. Nothing is saved as a setting. When
+recording is asked for but cannot be done (for example the pinned records already fill the
+project's budget, or the computer is not supported), nothing runs and the command exits 2.
+
+`forgem records list PROJECT` lists the records. `show` and `check` print one record and verify
+its files against the manifest (`check` exits 1 when they do not match). `pin` protects a record
+from automatic clean-up and `unpin` removes that protection. `delete` removes an unpinned record
+after you type its id, or with `--yes`; without a terminal and without `--yes` it exits 2. `finalize`
+closes an interrupted record from the files that are present and deletes nothing. See
+[Session records](../user-guide/session-records.md).
 
 ## Batch verification
 

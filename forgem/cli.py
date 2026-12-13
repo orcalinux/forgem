@@ -8,10 +8,12 @@ Usage::
     forgem flash  <project> [-t TARGET] [--erase] [--no-verify] [--no-reset] [--probe openocd|pyocd]
     forgem import <file.uvprojx> [-o out.forgem]
     forgem check  <paths...> [--strict] [--on-board] [--report FILE.md|.json] [-t TARGET]
+                  [--simulate [--record | --no-record] [--capture LIST]]
     forgem packs  list | install <Vendor.Name[.version] | URL | file.pack>...
     forgem new    <folder> (--device NAME | --board NAME) [--name NAME] [--probe openocd|pyocd|simulator]
                   [--example blinky|freertos] [--fetch-packs]
-    forgem simulate <project> [--run-ms N] [--engine renode|qemu]   build and run it in the simulator
+    forgem simulate <project> [--run-ms N] [--engine renode|qemu] [--record | --no-record] [--capture LIST]
+                                   build and run it in the simulator, optionally keeping a session record
     forgem engines                 list simulation engines, their capabilities and boards
     forgem tools  list | install [renode] [qemu]
     forgem devices [--json]        list known devices and what ForgeM supports for each
@@ -19,11 +21,14 @@ Usage::
     forgem toolchain [--json] [--check] [--refresh] [--redact]   detected tools and their health
     forgem doctor    [--json] [--check] [--refresh] [--redact]   tools, engines and devices in one report
     forgem session <project> [-t TARGET] [--json] [--validate-svd]   saved workspace state and artifacts
+    forgem records list|show|pin|unpin|delete|finalize|check <project> [ID] [--json] [--yes]
+                                   the project's session records (ADR 0011)
 
 The subcommands, their summaries and the GUI commands that match them are catalogued in
 :mod:`forgem.core.commands`, which the GUI's command palette shares.
 
-Exit status is 0 on success, 1 on build/flash failure, 2 on usage errors.
+Exit status is 0 on success, 1 on build/flash failure, 2 on usage errors (and when recording was
+asked for but refused, so nothing ran).
 Everything except ``gui`` works without Qt installed.
 """
 
@@ -222,6 +227,21 @@ def cmd_packs(args: argparse.Namespace) -> int:
     return code
 
 
+def _record_overrides(args: argparse.Namespace):
+    """``--record``/``--no-record``/``--capture`` as overrides for this invocation (never saved)."""
+    from forgem.core.records import CATEGORIES
+    from forgem.core.workspace import RecordOverrides
+
+    record = getattr(args, "record", None)
+    names = [name.strip() for name in (getattr(args, "capture", "") or "").split(",") if name.strip()]
+    unknown = [name for name in names if name not in CATEGORIES]
+    if unknown:
+        raise ValueError(f"unknown capture categories: {', '.join(unknown)} (choose from {', '.join(CATEGORIES)})")
+    if names and record is False:
+        raise ValueError("--capture grants categories for a recorded run; it cannot be used with --no-record")
+    return RecordOverrides(record, frozenset(names))
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     """Build and verify every project found under the given paths (see core/checker.py)."""
     import tempfile
@@ -231,6 +251,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     from forgem.core.toolchain import detect
 
     settings = Settings.load()
+    try:
+        overrides = _record_overrides(args)
+    except ValueError as exc:
+        _print("error", str(exc))
+        return 2
+    if not args.simulate and (overrides.record is not None or overrides.capture):
+        _print("error", "--record, --no-record and --capture apply to simulated runs; add --simulate")
+        return 2
     tc = detect(settings)
     if args.fetch_packs:
         fetch_missing_packs(args.paths)
@@ -238,14 +266,16 @@ def cmd_check(args: argparse.Namespace) -> int:
     quiet = args.quiet
 
     def emit(kind: str, text: str) -> None:
-        if (kind in ("error", "warning", "info") or (not quiet and kind in ("cmd", "ok"))
+        if kind == "notice":
+            print(text, file=sys.stderr, flush=True)
+        elif (kind in ("error", "warning", "info") or (not quiet and kind in ("cmd", "ok"))
                 or (args.verbose and kind == "out")):
             _print(kind if kind in ("error", "warning") else "info", text)
 
     reports = checker.check_many(args.paths, tc, work, emit, targets=args.target or None, strict=args.strict,
                                  on_board=args.on_board, settings=settings, jobs=args.jobs,
                                  simulate=args.simulate, run_ms=args.run_ms,
-                                 engine=getattr(args, "engine", "") or "")
+                                 engine=getattr(args, "engine", "") or "", record=overrides)
     print()
     print(checker.render_text(reports))
     print(f"\nWork folder (build output): {work}")
@@ -255,6 +285,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             fh.write(text)
         print(f"Report written to {args.report}")
     if not reports:
+        return 2
+    if any(target.record_refused for report in reports for target in report.targets):
         return 2
     return 1 if any(r.status == checker.FAIL for r in reports) else 0
 
@@ -649,11 +681,154 @@ def cmd_gui(args: argparse.Namespace) -> int:
     return run_gui(project=getattr(args, "project", None), screenshot=getattr(args, "screenshot", None))
 
 
+def _print_record(info, integrity) -> None:
+    from forgem.core import records
+    manifest = info.manifest or {}
+    print(f"record {info.record_id}: {records.describe(info)}")
+    for problem in info.problems:
+        print(f"  problem: {problem}")
+    if manifest:
+        engine = manifest.get("engine") or {}
+        print(f"  target: {manifest.get('target', '?')}   created: {manifest.get('created_utc', '?')}")
+        print(f"  engine: {engine.get('kind', '?')} {engine.get('version') or ''}".rstrip())
+        finalization = manifest.get("finalization") or {}
+        if finalization:
+            print(f"  finalized by: {finalization.get('by')} at {finalization.get('utc')}")
+        print("  complete means the record was finalized, not that the run passed")
+        effective = manifest.get("effective") or {}
+        print("  captured: " + (", ".join(name for name, on in effective.items() if on) or "nothing"))
+        for category, reason in sorted((manifest.get("capture_reasons") or {}).items()):
+            print(f"  not captured: {category} ({reason})")
+        for artifact in manifest.get("artifacts", []):
+            dropped = artifact.get("dropped_bytes")
+            state = "complete" if artifact.get("complete") else (
+                f"truncated, {dropped} byte(s) dropped" if dropped else "incomplete")
+            print(f"  artifact {artifact.get('id')} [{artifact.get('kind')}, clock {artifact.get('clock')}]: "
+                  f"{artifact.get('stored_bytes', 0)} byte(s) stored, {state}")
+    if integrity is not None:
+        print("  integrity: " + ("ok" if integrity.ok else "FAILED"))
+        for problem in integrity.problems:
+            print(f"    problem: {problem}")
+        for note in integrity.notes:
+            print(f"    note: {note}")
+
+
+def _confirm_delete(args: argparse.Namespace) -> bool:
+    if args.yes:
+        return True
+    if not sys.stdin.isatty():
+        _print("error", "deleting a record needs --yes, or a terminal to type the record id")
+        return False
+    try:
+        typed = input(f"Delete record {args.record_id} and its files? Type the record id to confirm: ")
+    except EOFError:
+        typed = ""
+    if typed.strip() != args.record_id:
+        _print("error", "the id did not match; nothing was deleted")
+        return False
+    return True
+
+
+def cmd_records(args: argparse.Namespace) -> int:
+    """List, inspect, pin, delete, finalize or check a project's session records (ADR 0011)."""
+    import json
+
+    from forgem.core import records
+    from forgem.core.project import Project, ProjectError
+
+    try:
+        project = Project.load(_find_project(args.project))
+    except ProjectError as exc:
+        _print("error", str(exc))
+        return 2
+    if args.action == "list" and args.record_id:
+        _print("error", "'records list' takes no record id")
+        return 2
+    if args.action != "list" and not args.record_id:
+        _print("error", f"'records {args.action}' needs a record id (see 'forgem records list')")
+        return 2
+    if args.action == "delete" and not _confirm_delete(args):
+        return 2
+    try:
+        store = records.RecordStore(project.directory)
+    except records.RecordingUnavailable as exc:
+        _print("error", str(exc))
+        return 2
+    except OSError as exc:
+        _print("error", f"the project's records cannot be opened: {exc}")
+        return 2
+    try:
+        with store:
+            if args.action == "list":
+                found = store.list()
+                code = 1 if any(info.state in ("invalid", "newer") for info in found) else 0
+                if args.json:
+                    print(json.dumps({"project": project.path, "records": [info.summary() for info in found],
+                                      "exit_code": code}, indent=2))
+                    return code
+                if not found:
+                    print(f"{project.name}: no session records")
+                for info in found:
+                    print(f"{info.record_id}  {records.describe(info)}")
+                    for problem in info.problems:
+                        print(f"    problem: {problem}")
+                return code
+            if args.action in ("show", "check"):
+                info = store.info(args.record_id)
+                integrity = store.check(args.record_id)
+                code = 0 if integrity.ok else 1
+                if args.json:
+                    body = {"record": info.summary(), "integrity": integrity.to_dict(), "exit_code": code}
+                    if args.action == "show":
+                        body["manifest"] = info.manifest
+                    else:
+                        body["assertions"] = {"evaluated": 0, "note": "this version evaluates no assertions"}
+                    print(json.dumps(body, indent=2))
+                    return code
+                _print_record(info, integrity)
+                if args.action == "check":
+                    print("  assertions: none evaluated (this version checks integrity only)")
+                return code
+            if args.action in ("pin", "unpin"):
+                info = store.set_pinned(args.record_id, args.action == "pin")
+                print(f"record {info.record_id}: {'pinned' if info.pinned else 'unpinned'}")
+                return 0
+            if args.action == "finalize":
+                info = store.recover(args.record_id)
+                print(f"record {info.record_id} finalized by recovery: {records.describe(info)}")
+                print("  nothing was deleted; its artifacts are marked incomplete and its verdict is not-evaluated")
+                return 0
+            left = store.delete(args.record_id)
+            if left:
+                print(f"record {args.record_id}: ForgeM's files were deleted; these were not ForgeM's and were "
+                      "left in place: " + ", ".join(left))
+                return 1
+            print(f"record {args.record_id} deleted")
+            return 0
+    except records.RecordNotFound as exc:
+        _print("error", str(exc))
+        return 2
+    except (records.RecordError, OSError) as exc:
+        _print("error", str(exc))
+        return 1
+
+
 def _add(sub, name: str) -> argparse.ArgumentParser:
     """A subcommand whose summary comes from the shared command catalog."""
     from forgem.core.commands import cli_command
 
     return sub.add_parser(name, help=cli_command(name).summary)
+
+
+def _add_record_options(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--record", dest="record", action="store_const", const=True, default=None,
+                       help="keep a session record of this run in the project's .forgem/sessions (this run only)")
+    group.add_argument("--no-record", dest="record", action="store_const", const=False,
+                       help="do not record this run, whatever this computer's setting for the project says")
+    parser.add_argument("--capture", metavar="LIST",
+                        help="for this run only, also allow these sensitive captures the target asks for: "
+                             "gdb-values, trace, peripheral-logs, semihosting (comma-separated)")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -715,6 +890,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-j", "--jobs", type=int, default=0)
     p.add_argument("-q", "--quiet", action="store_true", help="only print the summary")
     p.add_argument("-v", "--verbose", action="store_true", help="also print compiler output")
+    _add_record_options(p)
     p.set_defaults(func=cmd_check)
 
     p = _add(sub, "new")
@@ -736,6 +912,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--work", metavar="DIR")
     p.add_argument("--engine", choices=["renode", "qemu"],
                    help="use this simulator instead of choosing one (Renode when it models the chip)")
+    _add_record_options(p)
     p.set_defaults(func=cmd_simulate)
 
     p = _add(sub, "engines")
@@ -778,6 +955,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--validate-svd", action="store_true", help="also parse the target's SVD file")
     p.set_defaults(func=cmd_session)
+
+    p = _add(sub, "records")
+    p.add_argument("action", choices=["list", "show", "pin", "unpin", "delete", "finalize", "check"])
+    p.add_argument("project")
+    p.add_argument("record_id", nargs="?", metavar="ID")
+    p.add_argument("--json", action="store_true", help="machine-readable output (list, show, check)")
+    p.add_argument("--yes", action="store_true", help="delete without asking for the record id")
+    p.set_defaults(func=cmd_records)
     return ap
 
 

@@ -293,9 +293,13 @@ Earlier revisions described both a staging-folder rename and an in-place manifes
 
 ### Budget reservation across processes
 
-Each recording run reserves its worst case before it starts: the staging ceiling per enabled
-artifact plus a manifest allowance. The check and the reservation are made under an exclusive
-lock on `.forgem/sessions/budget.lock`.
+Each recording run reserves its worst case in the project before it starts:
+`min(record cap, n × artifact cap + manifest allowance)` for `n` enabled artifacts (the manifest
+allowance is 1 MiB, or a quarter of the record cap when that is smaller, so a small record cap
+never leaves negative room for artifacts). The staging files live in the system temp folder, not in the project, so the
+staging ceiling is checked there instead: the temp folder must have at least
+`n × min(artifact cap + 16 MiB, 2 × artifact cap)` free. The check and the reservation are made
+under an exclusive lock on `.forgem/sessions/budget.lock`.
 
 * **Budget check:** finalized and interrupted bytes, plus the `reserved_bytes` of every active
   record (lock held), plus the new reservation, must be ≤ the project budget. The new reservation
@@ -376,6 +380,8 @@ exact count from incomplete data.
 * No directory rename is used (see *Finalization*), so no same-filesystem assumption is needed.
   An existing record id is never reused or overwritten. An interrupted record is never removed
   automatically.
+* Record ids are allocated under the budget lock. An id from the same second as an existing
+  record gets a suffix that sorts after it, so retention always removes the oldest record first.
 
 ## Renode design
 
@@ -431,8 +437,13 @@ logic and respects the private-network isolation (SEC-02).
   `-serial stdio` for recorded runs. Stdout then holds only diagnostics and, unless the
   opt-in artifact is on, semihosting output. `-chardev file` opens `O_WRONLY|O_CREAT|O_BINARY` and
   writes raw bytes (QEMU 9.2.4 `chardev/char-file.c`, `chardev/char-fd.c`). End-to-end
-  byte-exactness through a guest UART is **not yet tested**; M3.1 tests it.
-* Semihosting stays a separate channel and artifact (`semihosting-bytes`), opt-in.
+  byte-exactness through a guest UART was verified in M3.1 with real firmware sending
+  0x00–0xFF, invalid UTF-8, NUL bytes and repeated patterns (`tests/test_real_records.py`).
+* Semihosting stays a separate channel and artifact (`semihosting-bytes`), opt-in. M3.1
+  verified the separation on QEMU 9.2.4-1: `-semihosting-config enable=on,chardev=<id>` with a
+  dedicated `-chardev file` keeps semihosting bytes out of stdout diagnostics and out of UART.
+  Without the grant no semihosting artifact is written and UART stays byte-exact
+  (`tests/test_real_records.py`).
 * Pinned install: the archive SHA-256 below, compared before extraction.
 * Machines: the five mapped today. QMP, snapshots and tracing remain QEMU-01 (Phase 05).
 

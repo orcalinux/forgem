@@ -95,15 +95,17 @@ class CheckWorker(QThread):
         import tempfile
 
         from forgem.core import checker
+        from forgem.core.workspace import RecordOverrides
         work = tempfile.mkdtemp(prefix="forgem-check-")
         emit = lambda k, t: self.line.emit(k, t)  # noqa: E731
+        unrecorded = RecordOverrides(record=False)
         if self.many:
             reps = checker.check_many([self.project_path], self.tc, work, emit, settings=self.settings,
-                                      simulate=self.simulate)
+                                      simulate=self.simulate, record=unrecorded)
             self.finishedCheck.emit(reps)
             return
         rep = checker.check_project(self.project_path, self.tc, work, emit, on_board=self.on_board,
-                                    settings=self.settings, simulate=self.simulate)
+                                    settings=self.settings, simulate=self.simulate, record=unrecorded)
         self.finishedCheck.emit(rep)
 
 

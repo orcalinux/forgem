@@ -101,14 +101,18 @@ class EngineRegistry:
         return engine.plan(project, target, tc, gdb_port or free_port(target.debug.gdb_port))
 
     def session(self, project, target, tc, gdb_port: int | None = None, engine_id: str = "",
-                on_line=None) -> SimulationSession:
-        """A READY session for this target (ports reserved).  Raises ``SimulatorError`` when no plan is possible."""
+                on_line=None, prepare=None) -> SimulationSession:
+        """A READY session for this target (ports reserved).  Raises ``SimulatorError`` when no plan is possible.
+
+        ``prepare(plan)`` may adjust the plan before it is used (a recorded run sends serial output
+        to files, :mod:`forgem.core.recorder`)."""
         engine = self.select(project, target, tc, engine_id)
         session = SimulationSession(engine.id, project.directory, on_line=on_line)
         from forgem.core.simulator import free_port
         port = gdb_port or free_port(target.debug.gdb_port)
+        adjust = prepare or (lambda plan: plan)
         try:
-            session.configure(lambda: engine.plan(project, target, tc, port))
+            session.configure(lambda: adjust(engine.plan(project, target, tc, port)))
         except Exception:
             session.dispose()
             raise

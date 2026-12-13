@@ -69,6 +69,10 @@ class TargetReport:
     flash_used: int = 0
     ram_used: int = 0
     elapsed: float = 0.0
+    #: the session record this run made ("" when it was not recorded)
+    record_id: str = ""
+    #: recording was asked for but refused before anything ran (the CLI exits 2)
+    record_refused: bool = False
 
     @property
     def status(self) -> str:
@@ -503,13 +507,18 @@ def _free_port() -> int:
 
 
 def simulate_target(project: Project, target, tc: Toolchain, report: TargetReport, emit: Emit,
-                    run_ms: int = 1500, timeout: float = 30.0, engine: str = "") -> None:
+                    run_ms: int = 1500, timeout: float = 30.0, engine: str = "", recording=None) -> None:
     """Run the built firmware in the simulator (Renode or QEMU; ``engine`` forces one).
 
     Checks that it reaches ``main``, that after ``run_ms`` it is neither in a
     fault handler nor stopped at a failed assert nor spinning on one line,
     shows its serial output, and reads the FreeRTOS state when present.
+
+    With ``recording`` (a :class:`forgem.core.recorder.RunRecording` that is wanted) the run is
+    kept as a session record in the project (ADR 0011): created before the engine starts,
+    finalized with the run outcome after it stops.
     """
+    from forgem.core.recorder import RecordRefused, run_outcome
     from forgem.core.simulator import SimulatorError
     from forgem.debug.freertos import sync_with_gdb_process
     from forgem.debug.gdb_controller import GdbProcess, frame_from
@@ -528,10 +537,17 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
         if hit:
             unmapped_seen.add(hit.group(1))
 
+    recorded = recording is not None and recording.wanted
+    if recorded and target.record.run_limit_s:
+        run_ms = int(target.record.run_limit_s * 1000)
     try:
-        session = default_registry().session(project, target, tc, _free_port(), engine_id=engine, on_line=watch)
+        extra = {"prepare": recording.prepare_plan} if recorded else {}
+        session = default_registry().session(project, target, tc, _free_port(), engine_id=engine, on_line=watch,
+                                             **extra)
     except SimulatorError as exc:
         report.add("Simulator", SKIP, str(exc))
+        if recorded:
+            report.add("Session record", SKIP, "not recorded: the simulator did not start")
         return
     plan = session.plan
     port = plan.gdb_port
@@ -541,9 +557,23 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     if plan.exposure_note():
         emit("warning", plan.exposure_note())
     budget = 60.0 + 4 * timeout + run_ms / 1000.0 + 30.0
+    if recorded:
+        try:
+            report.record_id = recording.begin(tc, on_limit=session.kill)
+        except RecordRefused as exc:
+            report.record_refused = True
+            report.add("Session record", FAIL, f"not recorded and not run: {exc}")
+            session.dispose()
+            return
+        captured = ", ".join(["UART output", *[c for c, on in recording.capture.effective.items() if on]])
+        emit("notice", f"privacy: recording {captured} of this run as {report.record_id} in "
+                       f"{project.directory}/.forgem/sessions; it stays on this computer, may hold anything the "
+                       "firmware prints, and Git ignores it unless you add it")
+    started = user_stopped = False
 
     try:
-        if not session.start(ready_timeout=60, wall_clock_limit=budget):
+        started = session.start(ready_timeout=60, wall_clock_limit=budget)
+        if not started:
             report.add("Simulator", FAIL, session.failure)
             return
         with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", project.elf_path(target)],
@@ -627,23 +657,58 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
             shown = data[:120].decode("latin-1").replace("\r", "\\r").replace("\n", "\\n")
             report.add(f"Serial output ({name})", PASS, f"{len(data)} bytes: {shown}")
     except (TimeoutError, EOFError, OSError) as exc:
-        if session.watchdog_fired:
+        if recorded and recording.limit_hit:
+            report.add("Simulator", FAIL, f"stopped: {session.kill_reason or 'the capture limit was reached'}")
+        elif session.watchdog_fired:
             report.add("Simulator", FAIL, f"stopped after the {budget:.0f} s wall-clock limit "
                                           f"({type(exc).__name__}: {exc})")
         else:
             report.add("Simulator", FAIL, f"{type(exc).__name__}: {exc}")
+    except KeyboardInterrupt:
+        user_stopped = True
+        raise
     finally:
+        if recorded:
+            _finish_record(session, recording, report, started, user_stopped, run_outcome)
         session.dispose()
+
+
+def _finish_record(session, recording, report: TargetReport, started: bool, user_stopped: bool, outcome_of) -> None:
+    """Stop the engine, then drain and finalize its record before the work folder is deleted."""
+    from forgem.core import records
+    ended_alone = started and not session.alive() and not session.kill_reason and not session.watchdog_fired
+    session.stop()
+    outcome, facts = outcome_of(session, started, ended_alone, user_stopped)
+    try:
+        info = recording.finish(outcome, facts)
+    except (OSError, records.RecordError) as exc:
+        report.add("Session record", FAIL, f"{report.record_id} could not be finalized ({exc}); it stays "
+                                           "interrupted and 'forgem records finalize' can close it")
+        return
+    if info is None:
+        return
+    artifacts = (info.manifest or {}).get("artifacts", [])
+    stored = sum(a.get("stored_bytes", 0) for a in artifacts)
+    dropped = sum(a.get("dropped_bytes") or 0 for a in artifacts)
+    detail = (f"{info.record_id} finalized: run {info.run_outcome}, {stored} byte(s) of output kept"
+              + (f", {dropped} dropped at the size limit (truncated)" if dropped else "")
+              + f"; verdict {info.verdict} (finalizing a record does not mean the run passed)")
+    for note in recording.notes:
+        detail += f"; {note}"
+    report.add("Session record", WARN if info.truncated or info.run_outcome == "capture-limit" else PASS, detail)
 
 
 # ------------------------------------------------------------------- main
 def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = None,
                   targets: list[str] | None = None, strict: bool = False, on_board: bool = False,
                   settings: Settings | None = None, jobs: int = 0, simulate: bool = False,
-                  run_ms: int = 1500, engine: str = "") -> ProjectReport:
+                  run_ms: int = 1500, engine: str = "", record=None) -> ProjectReport:
     """Prepare, build and verify one project.  Never writes into its folder.
 
     ``simulate`` also runs each target in QEMU (see :func:`simulate_target`).
+    The one exception to "never writes": a simulated run that is recorded (``record``, a
+    :class:`forgem.core.workspace.RecordOverrides`, or this computer's recording switch) keeps
+    its session record in the project's ``.forgem/sessions/`` (ADR 0011).
     """
     emit = emit or (lambda _k, _t: None)
     settings = settings or Settings()
@@ -673,6 +738,24 @@ def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = N
             continue
         started = time.monotonic()
         emit("info", f"== {project.name} / {name} ==")
+        recording = None
+        if simulate:
+            from forgem.core.recorder import RecordRefused, RunRecording
+            from forgem.core.workspace import RecordOverrides
+            recording = RunRecording.for_target(project, target, record or RecordOverrides())
+            if rep.kind != "forgem" and recording.wanted:
+                tr.record_refused = True
+                tr.add("Session record", FAIL, "not run: only ForgeM projects (.forgem) keep session records; "
+                                               "save the imported project first, or use --no-record")
+                continue
+            try:
+                recording.preflight()
+            except RecordRefused as exc:
+                tr.record_refused = True
+                tr.add("Session record", FAIL, f"not run: {exc}")
+                continue
+            if not recording.wanted:
+                recording = None
         if not tc.can_build:
             tr.add("Build", FAIL, "the Arm GCC toolchain was not found")
             continue
@@ -700,7 +783,7 @@ def check_project(path: str, tc: Toolchain, work_dir: str, emit: Emit | None = N
             tr.add("Compiler warnings", PASS, "none")
         verify_firmware(project, target, tr)
         if simulate:
-            simulate_target(project, target, tc, tr, emit, run_ms, engine=engine)
+            simulate_target(project, target, tc, tr, emit, run_ms, engine=engine, recording=recording)
         if on_board:
             board_test(project, target, tc, settings, tr, emit)
         tr.elapsed = time.monotonic() - started

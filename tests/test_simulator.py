@@ -4,6 +4,7 @@ import hashlib
 import io
 import os
 import platform
+import re
 import sys
 import tarfile
 
@@ -201,25 +202,40 @@ def _fake_qemu_tarball() -> bytes:
 
 @linux_x64_only
 def test_install_qemu_checks_sha(monkeypatch):
+    """The archive must match the SHA-256 pinned in the repository (ADR 0011, Q1); a checksum
+    published beside the release is never fetched, and an unpinned version is not downloaded."""
     from forgem.packs import cmsis_pack
     blob = _fake_qemu_tarball()
     good = hashlib.sha256(blob).hexdigest()
-    answers = {".sha": f"{good}  xpack.tar.gz\n".encode(), "": blob}
+    fetched = []
 
     def fake_download(url, dest, progress=None, timeout=60):
+        fetched.append(url)
+        assert not url.endswith(".sha"), "the pinned checksum must not be replaced by a downloaded one"
         with open(dest, "wb") as fh:
-            fh.write(answers[".sha"] if url.endswith(".sha") else answers[""])
+            fh.write(blob)
         return dest
 
     monkeypatch.setattr(cmsis_pack, "download", fake_download)
+    monkeypatch.setattr(simulator, "XPACK_QEMU_SHA256", {"9.9.9-1": good, "9.9.8-1": "0" * 64})
     exe = simulator.install_qemu("9.9.9-1")
     assert os.path.isfile(exe) and os.access(exe, os.X_OK)
     assert simulator.managed_qemu_dirs()[0] == os.path.dirname(exe)
+    assert len(fetched) == 1
     assert simulator.install_qemu("9.9.9-1") == exe          # already there: no download
-    answers[".sha"] = b"0" * 64 + b"  x\n"
+    assert len(fetched) == 1
     with pytest.raises(simulator.SimulatorError, match="SHA-256"):
         simulator.install_qemu("9.9.8-1")
     assert not os.path.exists(os.path.join(simulator.tools_dir(), "qemu-arm", "9.9.8-1"))
+    assert not os.path.exists(os.path.join(simulator.tools_dir(), "xpack-qemu-arm-9.9.8-1.tar.gz"))
+    fetched.clear()
+    with pytest.raises(simulator.SimulatorError, match="no pinned SHA-256"):
+        simulator.install_qemu("9.9.7-1")
+    assert fetched == []
+
+
+def test_the_pinned_qemu_release_is_the_offered_one():
+    assert re.fullmatch(r"[0-9a-f]{64}", simulator.XPACK_QEMU_SHA256[simulator.XPACK_QEMU_VERSION])
 
 
 @linux_x64_only
