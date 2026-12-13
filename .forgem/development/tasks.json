@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "phases": [
   {"id": "01", "title": "Foundation recovery, safety, CI and persistent progress"},
   {"id": "02", "title": "Unified engine lifecycle and capability SDK"},
@@ -1478,10 +1478,18 @@
    "acceptance": [
     "Implemented against official Renode documentation",
     "Real-engine integration test",
-    "User guide page"
+    "User guide page",
+    "Provenance: R1 to R7 are proposed, owner-approved Phase 03 criteria derived from PRODUCT_VISION.md VS-01; they are not original directive text",
+    "R1 Concurrent Renode sessions run without port, work-folder or temporary-folder collisions",
+    "R2 Crash diagnostics (exit status or signal, last log lines) are captured and give run_outcome engine-crashed",
+    "R3 The managed install is repeatable: the pinned archive SHA-256 is checked before extraction, and again for a cached archive",
+    "R4 A dedicated Renode user guide page exists",
+    "R5 Renode temporary files are contained in the ForgeM-owned work folder (verified on Linux; other systems are stated, not claimed)",
+    "R6 One shared Renode Monitor client is the only handler of the Monitor text protocol",
+    "R7 REN-07 (Renode GDB debugging, VERIFIED) is unchanged and still passes"
    ],
    "evidence": [],
-   "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007)."
+   "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007). Criteria R1 to R7 were added by the owner-approved Phase 03 design (M3.0, 2026-12-13, docs/development/phase-03-specification.md); none of them is met yet, so the task stays IMPLEMENTED. Delivered by milestones M3.3b and M3.3c."
   },
   {
    "id": "REN-02",
@@ -2130,17 +2138,40 @@
   },
   {
    "id": "VS-01",
-   "dependencies": ["ENG-01", "CORE-02"],
+   "dependencies": ["ENG-01", "CORE-02", "REN-01"],
    "title": "Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts",
    "section": "§41",
-   "status": "DISCOVERED",
+   "status": "DESIGNED",
    "priority": "P1",
    "subsystem": "simulation",
    "acceptance": [
-    "See directive §41; acceptance refined when designed"
+    "Provenance: every criterion below is proposed, owner-approved, derived from PRODUCT_VISION.md VS-01; none is original directive text (the directive is unavailable)",
+    "AC1 A project for the supported board is created and builds with the pinned Arm GCC; the ELF SHA-256 is recorded",
+    "AC2 Simulation runs under Renode 1.17.1 through the shared Monitor client with start, stop, run limit and clean shutdown",
+    "AC3 ForgeM generates and runs the Renode .repl/.resc configuration; configuration provenance is recorded without values",
+    "AC4 UART capture is lossless (all byte values, invalid UTF-8) with sequence numbers and a labelled host-monotonic clock",
+    "AC5 GDB debugging works against the simulated target; recorded observations follow the GDB privacy rules",
+    "AC6 Opt-in trace capture stores the raw Renode trace with provenance and a clock label; a truncated trace is never presented as complete",
+    "AC7 UART and trace assertions extend the existing Checker, follow the truncation rules, reproduce offline from saved evidence, and give skip (never pass) when evidence is missing",
+    "AC8 A record is finalized atomically, closed, reopened in the GUI and CLI, and integrity-checked",
+    "AC9 Size limits, retention and pinning hold; pinned records are never deleted automatically; pinned records over budget give the Run Without Recording / exit 2 behaviour",
+    "AC10 Interrupted records are detected and never treated as successful",
+    "AC11 The GUI stays responsive while loading session state, SVD files and the New Project catalog",
+    "AC12 A hosted real-engine job verifies the golden path on Linux; no hardware is claimed",
+    "AC13 Recording is Off by default per project; permissions are local (.forgem/sessions/local.json, bound to the checkout and user) and never granted by the shared project file; --record/--no-record/--capture act for one invocation and are not persisted; a copied or cloned project records nothing until its user enables it",
+    "AC14 forgem records list, show, pin, unpin, delete, finalize and check work, with explicit confirmation for delete",
+    "QAC1 A project for a supported QEMU machine is created",
+    "QAC2 It builds with the pinned Arm GCC and records the ELF SHA-256",
+    "QAC3 QEMU launch provenance records the machine and allowlisted flags only; no .repl or .resc is involved",
+    "QAC4 UART capture is lossless through -chardev file; semihosting output is a separate, opt-in semihosting-bytes artifact",
+    "QAC5 GDB debugging works over the existing gdbstub connection",
+    "QAC6 UART and fault assertions use the same Checker extension and truncation rules",
+    "QAC7 Shutdown is clean and no process is orphaned",
+    "QAC8 The record is finalized, reopened and integrity-checked like a Renode record",
+    "QAC9 Trace, peripheral log and QMP-based features are marked unavailable, never simulated"
    ],
    "evidence": [],
-   "notes": ""
+   "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed."
   },
   {
    "id": "VS-02",

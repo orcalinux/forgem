@@ -1,0 +1,7 @@
+/bin/bash: line 1: .venv/bin/mkdocs: No such file or directory
+mkdocs exit=127
+# retry with the pinned docs environment (scripts/build-docs.sh)
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: $TMP/site
+INFO    -  Documentation built in 1.42 seconds
+mkdocs exit=0

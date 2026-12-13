@@ -173,6 +173,7 @@ nav:
       - Product vision: development/PRODUCT_VISION.md
       - Current handoff: development/CURRENT_HANDOFF.md
       - Master roadmap and task queue: development/MASTER_ROADMAP.md
+      - Phase 03 specification: development/phase-03-specification.md
       - Capability matrix: development/product-capabilities.md
       - Known issues: development/known-issues.md
       - Repository audit: architecture/REPOSITORY_AUDIT.md
@@ -191,6 +192,7 @@ nav:
           - 0008 Command catalog: decisions/0008-command-catalog.md
           - 0009 Workspace state: decisions/0009-workspace-state.md
           - 0010 Device support and boards: decisions/0010-device-support-and-boards.md
+          - 0011 Session records (proposed): decisions/0011-session-records.md
       - Release readiness: development/release-readiness.md
       - Architecture: development/architecture.md
       - Design system: development/ui-quality-standard.md

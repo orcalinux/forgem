@@ -1,6 +1,8 @@
 # Current engineering handoff
 
-Last updated: 12 December 2026 (UTC). **DEV-01 is VERIFIED** on `60b3d1f`
+Last updated: 13 December 2026 (UTC). **Phase 03 milestone M3.0 (design) is accepted by the owner
+and committed as a design checkpoint; Phase 03 implementation (M3.1 to M3.6) is authorized.**
+**DEV-01 is VERIFIED** on `60b3d1f`
 (tree `9dac3b4`) in hosted run `48904745194`. The test-only correction
 `2ccdf34` (tree `1ecec32`) passed all seven jobs in run `48909220472`.
 DEV-01, CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
@@ -9,7 +11,55 @@ DEV-01, CORE-02, ENG-01, CMD-01, FND-07 and USER-08 are CURRENT on that run.
 passed all seven jobs, and the evidence commit `031e0c9` passed all seven jobs
 in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
-DEV-01 is the last Phase 02 implementation task. Phase 03 awaits authorization.
+DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
+implementation is authorized milestone by milestone.
+
+## Phase 03 M3.0: design and repository record (design checkpoint)
+
+- **Scope.** Documentation and registry only. No application source, test, workflow or script
+  changed. The base is `a92ed61`. M3.0 proves no Phase 03 functionality; it records the design.
+- **Specification.** [Phase 03 specification](phase-03-specification.md) holds the owner
+  decisions, the VS-01, QEMU and REN-01 criteria, the M3.0 to M3.6 dependency graph and exit
+  criteria, the manifest schema, the lossless UART format, the privacy, filesystem-safety and
+  hosted-CI designs and the test matrix. [ADR 0011](../decisions/0011-session-records.md) is
+  **Proposed**: no code exists. ADR 0003 is not amended; ADR 0009 is extended, not replaced.
+- **Registry.** `VS-01` is DESIGNED (was DISCOVERED), has 24 proposed, owner-approved
+  criteria (AC1 to AC14, QAC1 to QAC9, plus a provenance line) and now also depends on
+  `REN-01`. `REN-01` stays IMPLEMENTED and gained criteria R1 to R7, none met. No task ID was
+  added: M3.0 to M3.6 order the work inside VS-01 and live only in the specification.
+- **Provenance.** The VS-01 criteria are derived from `PRODUCT_VISION.md` (workflow 1). They are
+  not original directive text; the directive is unavailable and was not reconstructed.
+- **Owner decisions applied in M3.0.** Recording is opt-in per project and Off by default, with
+  `--record` and `--no-record` overriding it. `forgem records list|show|pin|unpin|delete|finalize|check`
+  with confirmation for `delete`. Staging stops at `min(artifact_cap + 16 MiB, 2 × artifact_cap)`.
+  QEMU semihosting is a separate, opt-in `semihosting-bytes` artifact. Every recorded Renode run
+  uses a ForgeM-owned configuration with the overridden and dropped keys disclosed.
+- **Owner decision on configuration (hybrid).** Shared capture *requests* (trace, peripheral logs,
+  semihosting, suggested GDB expressions, run limit, assertions) live in the target's `record`
+  object in the project file and grant nothing. Local *permissions* (recording switch,
+  per-category grants, caps, retention, acknowledged disclosures) live in
+  `.forgem/sessions/local.json`, inside the ForgeM-ignored folder and bound to the checkout path
+  and a per-user id. `--record`, `--no-record` and `--capture` act for one invocation only.
+- **Finalization, one definition.** The record folder is created in place and never renamed;
+  engines stage raw output in their ForgeM-owned temp work folder; the recorder copies it into
+  the record under the caps; the commit point is the atomic replacement of `manifest.json`.
+  Concurrent runs reserve their worst case under `budget.lock`.
+- **Terminology.** The owner's wording is "synthetic, deterministic test firmware and evidence".
+- **Correction to Revision 3.** Revision 3 said unrecorded runs stage output without a bound.
+  The code keeps a bounded 4,000-line in-memory buffer (`SimulationSession`, `max_lines`), decoded
+  as text with replacement and merged with stderr. The specification states that.
+- **Known issue recorded.** `known-issues.md` lists that `install_qemu` takes its checksum from the
+  same release page as the archive. M3.1 pins the value in the repository.
+- **Unverified in M3.0.** The Windows handle-relative confinement design (including the claim that
+  a junction cannot be set on a non-empty directory), `TMPDIR` behaviour on macOS and Windows,
+  QEMU UART byte-exactness through a guest, and the Renode and QEMU source line references
+  (read from local checkouts, links not opened).
+- **Working-tree notes.** `mkdocs.yml` contains the user's own `/audit/` exclusion and, separately,
+  the two navigation entries M3.0 added. A commit of M3.0 must stage only the latter (`git add -p`).
+  The untracked `docs/audit/` is untouched.
+- **Next.** M3.1 (session records and persistence), then M3.2, M3.3a to M3.3c, M3.4, M3.5 and
+  M3.6 in dependency order, one commit and one hosted run each.
+- **Evidence.** `.forgem/development/evidence/m3-0/README.md`.
 
 ## DEV-01 evidence checkpoint regression
 
