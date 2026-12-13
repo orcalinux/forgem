@@ -1,0 +1,29 @@
+..F
+=================================== FAILURES ===================================
+_________ test_output_beyond_the_cap_is_truncated_and_counted[renode] __________
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-238/test_output_beyond_the_cap_is_0')
+engine = 'renode'
+
+    @pytest.mark.parametrize("engine", [pytest.param("renode", marks=needs_renode), pytest.param("qemu", marks=needs_qemu)])
+    def test_output_beyond_the_cap_is_truncated_and_counted(tmp_path, engine):
+        """A firmware that never stops writing: the run stops at the staging ceiling, the record
+        keeps a prefix of the exact stream, says it is truncated and counts what it dropped."""
+        registers = RENODE_F103 if engine == "renode" else QEMU_NETDUINO2
+        caps = {"artifact": 64 * 1024, "record": 256 * 1024, "project": 1024 * 1024}
+        project, record_id, checks, report = recorded_run(tmp_path, registers, engine, forever=True, run_ms=4000,
+                                                          caps=caps)
+        info, integrity, data, uart = stored(project, record_id)
+        assert integrity.ok, integrity.to_dict()
+        artifact = next(a for a in info.manifest["artifacts"] if a["kind"] == "uart")
+        assert artifact["complete"] is False and info.truncated
+        assert artifact["dropped_bytes"] and artifact["dropped_bytes"] > 0
+>       assert 0 < len(data) <= caps["artifact"]
+E       AssertionError: assert 0 < 0
+E        +  where 0 = len(b'')
+
+tests/test_real_records.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_real_records.py::test_output_beyond_the_cap_is_truncated_and_counted[renode]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 44.20s

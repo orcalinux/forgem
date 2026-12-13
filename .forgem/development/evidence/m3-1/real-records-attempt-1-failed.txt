@@ -1,0 +1,42 @@
+F
+=================================== FAILURES ===================================
+___________________ test_renode_record_keeps_every_uart_byte ___________________
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-237/test_renode_record_keeps_every0')
+
+    @needs_renode
+    def test_renode_record_keeps_every_uart_byte(tmp_path):
+>       project, record_id, checks, report = recorded_run(tmp_path, RENODE_F103, "renode")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_real_records.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-237/test_renode_record_keeps_every0')
+registers = '\n#define RCC_APB2ENR REG(0x40021018u)\n#define USART_SR    REG(0x40013800u)\n#define USART_DR    REG(0x40013804u)\n#... (1u << 14) | (1u << 2); USART_BRR = 0x341; \\\n                     USART_CR1 = (1u << 13) | (1u << 3); } while (0)\n'
+engine = 'renode', forever = False, run_ms = 1200, caps = None
+
+    def recorded_run(tmp_path, registers, engine, forever=False, run_ms=1200, caps=None):
+        project = create_project(str(tmp_path / "p"), "uart", "STM32F103C8", with_release=False)
+        write_main(project, firmware(registers, forever))
+        if caps:
+            save_recording_permissions(project, RecordingPermissions(recording=True, caps=caps))
+        tc = toolchain(renode=engine == "renode", qemu=engine == "qemu")
+        report = checker.check_project(project.path, tc, str(tmp_path / "work"), simulate=True, run_ms=run_ms,
+                                       engine=engine, record=None if caps else RecordOverrides(record=True))
+        target = report.targets[0]
+        checks = {c.name: c for c in target.checks}
+>       assert getattr(target, "record_id", ""), checker.render_text([report])
+E       AssertionError: FAIL  $TMP/pytest-of-<user>/pytest-237/test_renode_record_keeps_every0/p/uart.forgem  [forgem]
+E             FAIL  target 'Debug'
+E                 FAIL  Session record         not run: recording was asked for but is not possible: session recording needs openat/mkdirat/renameat/unlinkat, which this system does not offer
+E         
+E         1 project(s): 0 passed, 0 with warnings, 1 failed
+E       assert ''
+E        +  where '' = getattr(TargetReport(target='Debug', checks=[Check(name='Session record', status='fail', detail='not run: recording was asked ...nlinkat, which this system does not offer')], flash_used=0, ram_used=0, elapsed=0.0, record_id='', record_refused=True), 'record_id', '')
+
+tests/test_real_records.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_real_records.py::test_renode_record_keeps_every_uart_byte
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.10s

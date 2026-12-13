@@ -1,0 +1,10 @@
+mutant (no O_NOFOLLOW in SafeDir.child) run 1: E       AssertionError: {'recorded': 1, 'refused': 0}
+mutant (no O_NOFOLLOW in SafeDir.child) run 1: E       assert ['20261213T22... '.gitignore'] == []
+mutant (no O_NOFOLLOW in SafeDir.child) run 2: E       AssertionError: {'recorded': 1, 'refused': 0}
+mutant (no O_NOFOLLOW in SafeDir.child) run 2: E       assert ['20261213T22... '.gitignore'] == []
+mutant (no O_NOFOLLOW in SafeDir.child) run 3: E       AssertionError: {'recorded': 1, 'refused': 0}
+mutant (no O_NOFOLLOW in SafeDir.child) run 3: E       assert ['20261213T22... '.gitignore'] == []
+mutant (no O_NOFOLLOW in SafeDir.child) run 4: E       AssertionError: {'recorded': 1, 'refused': 0}
+mutant (no O_NOFOLLOW in SafeDir.child) run 4: E       assert ['20261213T22... '.gitignore'] == []
+mutant (no O_NOFOLLOW in SafeDir.child) run 5: E       AssertionError: {'recorded': 1, 'refused': 0}
+mutant (no O_NOFOLLOW in SafeDir.child) run 5: E       assert ['20261213T22... '.gitignore'] == []

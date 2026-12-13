@@ -1,7 +1,7 @@
 # Current engineering handoff
 
-Last updated: 13 December 2026 (UTC). **Phase 03 milestone M3.1 (session record and artifact
-persistence) is implemented and committed; its hosted run and evidence commit follow.** M3.0
+Last updated: 13 December 2026 (UTC). **M3.1 passed the hosted portable regression gate.
+Acceptance is open on the hard staging-file ceiling.** M3.0
 (design) was accepted by the owner and committed as a design checkpoint; Phase 03
 implementation (M3.1 to M3.6) is authorized.
 **DEV-01 is VERIFIED** on `60b3d1f`
@@ -18,9 +18,9 @@ implementation is authorized milestone by milestone.
 
 ## Phase 03 M3.1: session record and artifact persistence
 
-- **Hosted result of the M3.0 fix.** Run `49165545745` on `653e3cd` passed all seven jobs. It is
-  recorded together with the M3.1 hosted run in the M3.1 evidence commit, since M3.1 changes
-  some of the same bound files again.
+- **Hosted result of the M3.0 fix.** Run `49165545745` on `653e3cd` passed all seven jobs.
+  M3.1 changes some of the same bound files. The registry still requires current evidence for
+  those files.
 - **Scope (VS-01, milestone M3.1).** New core modules `forgem/core/fsafe.py` (descriptor-relative,
   `O_NOFOLLOW` filesystem operations), `forgem/core/records.py` (record store, manifests,
   budget lock and reservations, retention, pin, delete, finalize, integrity),
@@ -50,9 +50,9 @@ implementation is authorized milestone by milestone.
 - **Not in M3.1.** The GUI does not record (`CheckWorker` passes `record=False`) until the M3.5
   Sessions view asks for consent. Windows recording is disabled and fails closed. GDB values,
   trace and peripheral logs are reported `unsupported`. No VS-01 criterion is claimed complete.
-- **Registry.** VS-01 is IMPLEMENTING. FND-02, FND-03, FND-07, ENG-01, ENG-02, REN-07 and CORE-02
-  are STALE until the M3.1 evidence is recorded; DEV-01, CMD-01 and USER-08 were already STALE
-  from M3.0.
+- **Registry.** VS-01 is IMPLEMENTING. FND-02, FND-03, FND-07, ENG-01, CORE-02, DEV-01,
+  CMD-01 and USER-08 have current hosted evidence at `1b4c411`. ENG-02 and REN-07 retain
+  real-engine scope using the local full suite at the same revision.
 - **Hosted run of the M3.1 commit.** Run `49170669012` on `05dfc6f` **failed**: docs, both
   Ubuntu jobs and macOS 3.10 passed; both Windows jobs failed two UART store tests (the test
   helper opened files without `O_BINARY`, so Windows translated `\n` to `\r\n`); macOS 3.12
@@ -61,7 +61,15 @@ implementation is authorized milestone by milestone.
   recorder's staging reader) and rebuilds the race adversary so it cannot stall and holds the link
   long enough that dropping `O_NOFOLLOW` is caught. The failed run is kept in
   `.forgem/development/evidence/ci-49170669012/` and is not counted as verification.
-- **Next.** Hosted run on the correction, evidence commit, then M3.2.
+- **Correction checkpoint.** Hosted run `49175412566` passed all seven jobs on
+  `1b4c4113afb9be8666678c1d7626f6f814acbb01`.
+  Local regression: 1,560 passed, one native Windows Job Object test skipped on Linux. The
+  focused suite passed 132 tests, including seven real simulator cases.
+  See `.forgem/development/evidence/ci-49175412566/` for job outcomes, skip inventories and hashes.
+- **Open acceptance item.** Engine-owned staging files can grow between polls. The guard stops
+  the engine when it observes the limit, and the recorder enforces the persisted artifact cap.
+  The approved hard staging ceiling remains outstanding. M3.2 and M3.3a are independent
+  under the specification; M3.4 and later milestones require M3.1 acceptance.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 

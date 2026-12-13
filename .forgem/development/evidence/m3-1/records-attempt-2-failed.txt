@@ -1,0 +1,22 @@
+.....................F....................                               [100%]
+=================================== FAILURES ===================================
+_________ test_a_new_record_makes_room_by_retention_within_the_budget __________
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-243/test_a_new_record_makes_room_b0')
+
+    @posix_only
+    def test_a_new_record_makes_room_by_retention_within_the_budget(tmp_path):
+        """The project holds one reservation (16 KiB + 6 KiB) but not one beside a finished
+        record, so the second run deletes the first, oldest, record to fit."""
+        caps = Caps(artifact=16 * KiB, record=24 * KiB, project=24 * KiB, unpinned=20)
+        first = make_record(tmp_path, [b"a" * 1000], caps=caps)
+        second = make_record(tmp_path, [b"b" * 1000], caps=caps)
+>       assert first not in os.listdir(tmp_path / ".forgem" / "sessions")
+E       AssertionError: assert '20261213T213754Z-5bbb13' not in ['20261213T213754Z-5bbc76', '20261213T213754Z-5bbb13', 'budget.lock', '.gitignore']
+E        +  where ['20261213T213754Z-5bbc76', '20261213T213754Z-5bbb13', 'budget.lock', '.gitignore'] = <built-in function listdir>(((PosixPath('$TMP/pytest-of-<user>/pytest-243/test_a_new_record_makes_room_b0') / '.forgem') / 'sessions'))
+E        +    where <built-in function listdir> = os.listdir
+
+tests/test_records.py:346: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_records.py::test_a_new_record_makes_room_by_retention_within_the_budget
+1 failed, 41 passed in 1.73s

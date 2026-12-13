@@ -1,0 +1,72 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics[True] ______
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-240/test_qemu_semihosting_is_kept_0')
+granted = True
+
+    @needs_qemu
+    @pytest.mark.parametrize("granted", [True, False])
+    def test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics(tmp_path, granted):
+        """Semihosting goes to its own chardev: the semihosting artifact holds exactly what the
+        program wrote through SYS_WRITE0/SYS_WRITEC (NUL and invalid UTF-8 included), the UART
+        artifact exactly what it wrote to USART1, and neither holds anything of the other or of
+        QEMU's own messages.  Without the grant there is no semihosting artifact at all."""
+        project = create_project(str(tmp_path / "p"), "uart", "STM32F103C8", with_release=False)
+        with open(project.abspath("src/main.c"), "w", encoding="utf-8") as fh:
+            fh.write(SEMIHOSTING)
+        project.targets[0].record.semihosting = True
+        project.save()
+        tc = toolchain(renode=False, qemu=True)
+        capture = frozenset({"semihosting"}) if granted else frozenset()
+        report = checker.check_project(project.path, tc, str(tmp_path / "work"), simulate=True, run_ms=1200,
+                                       engine="qemu", record=RecordOverrides(record=True, capture=capture))
+        target = report.targets[0]
+>       assert target.record_id, checker.render_text([report])
+E       AssertionError: FAIL  $TMP/pytest-of-<user>/pytest-240/test_qemu_semihosting_is_kept_0/p/uart.forgem  [forgem]
+E             FAIL  target 'Debug'
+E                 PASS  Project setup          2 file(s) to build
+E                 FAIL  Build                  3 error(s) (main.c:2): implicit declaration of function 'REG' [-Wimplicit-function-declaration]
+E         
+E         1 project(s): 0 passed, 0 with warnings, 1 failed
+E       assert ''
+E        +  where '' = TargetReport(target='Debug', checks=[Check(name='Project setup', status='pass', detail='2 file(s) to build'), Check(na...t-function-declaration]")], flash_used=0, ram_used=0, elapsed=0.020999175030738115, record_id='', record_refused=False).record_id
+
+tests/test_real_records.py:205: AssertionError
+_____ test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics[False] _____
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-240/test_qemu_semihosting_is_kept_1')
+granted = False
+
+    @needs_qemu
+    @pytest.mark.parametrize("granted", [True, False])
+    def test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics(tmp_path, granted):
+        """Semihosting goes to its own chardev: the semihosting artifact holds exactly what the
+        program wrote through SYS_WRITE0/SYS_WRITEC (NUL and invalid UTF-8 included), the UART
+        artifact exactly what it wrote to USART1, and neither holds anything of the other or of
+        QEMU's own messages.  Without the grant there is no semihosting artifact at all."""
+        project = create_project(str(tmp_path / "p"), "uart", "STM32F103C8", with_release=False)
+        with open(project.abspath("src/main.c"), "w", encoding="utf-8") as fh:
+            fh.write(SEMIHOSTING)
+        project.targets[0].record.semihosting = True
+        project.save()
+        tc = toolchain(renode=False, qemu=True)
+        capture = frozenset({"semihosting"}) if granted else frozenset()
+        report = checker.check_project(project.path, tc, str(tmp_path / "work"), simulate=True, run_ms=1200,
+                                       engine="qemu", record=RecordOverrides(record=True, capture=capture))
+        target = report.targets[0]
+>       assert target.record_id, checker.render_text([report])
+E       AssertionError: FAIL  $TMP/pytest-of-<user>/pytest-240/test_qemu_semihosting_is_kept_1/p/uart.forgem  [forgem]
+E             FAIL  target 'Debug'
+E                 PASS  Project setup          2 file(s) to build
+E                 FAIL  Build                  3 error(s) (main.c:2): implicit declaration of function 'REG' [-Wimplicit-function-declaration]
+E         
+E         1 project(s): 0 passed, 0 with warnings, 1 failed
+E       assert ''
+E        +  where '' = TargetReport(target='Debug', checks=[Check(name='Project setup', status='pass', detail='2 file(s) to build'), Check(na...t-function-declaration]")], flash_used=0, ram_used=0, elapsed=0.017720155010465533, record_id='', record_refused=False).record_id
+
+tests/test_real_records.py:205: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_real_records.py::test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics[True]
+FAILED tests/test_real_records.py::test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics[False]
+2 failed, 5 deselected in 0.15s

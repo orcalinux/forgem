@@ -1,0 +1,96 @@
+.....................F...F...............                                [100%]
+=================================== FAILURES ===================================
+_________ test_a_new_record_makes_room_by_retention_within_the_budget __________
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-242/test_a_new_record_makes_room_b0')
+
+    @posix_only
+    def test_a_new_record_makes_room_by_retention_within_the_budget(tmp_path):
+        caps = Caps(artifact=16 * KiB, record=32 * KiB, project=48 * KiB, unpinned=20)
+        first = make_record(tmp_path, [b"a" * 1000], caps=caps)
+        second = make_record(tmp_path, [b"b" * 1000], caps=caps)
+>       assert first not in os.listdir(tmp_path / ".forgem" / "sessions")
+E       AssertionError: assert '20261213T213708Z-146669' not in ['20261213T213708Z-43bfbc', '20261213T213708Z-146669', 'budget.lock', '.gitignore']
+E        +  where ['20261213T213708Z-43bfbc', '20261213T213708Z-146669', 'budget.lock', '.gitignore'] = <built-in function listdir>(((PosixPath('$TMP/pytest-of-<user>/pytest-242/test_a_new_record_makes_room_b0') / '.forgem') / 'sessions'))
+E        +    where <built-in function listdir> = os.listdir
+
+tests/test_records.py:344: AssertionError
+_______ test_a_record_folder_swapped_for_a_link_receives_nothing_outside _______
+
+self = <forgem.core.fsafe.SafeDir object at 0x7f952250e270>
+name = '20261213T213708Z-dce110', create = False, mode = 448
+
+    def child(self, name: str, create: bool = False, mode: int = 0o700) -> "SafeDir":
+        """Open the sub-folder ``name``; with ``create`` make it first if it is missing."""
+        portable_component(name)
+        if create:
+            try:
+                os.mkdir(name, mode, dir_fd=self.fd)
+            except FileExistsError:
+                pass
+        try:
+>           fd = os.open(name, os.O_RDONLY | _O_DIRECTORY | _O_NOFOLLOW | _O_CLOEXEC, dir_fd=self.fd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           NotADirectoryError: [Errno 20] Not a directory: '20261213T213708Z-dce110'
+
+forgem/core/fsafe.py:150: NotADirectoryError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('$TMP/pytest-of-<user>/pytest-242/test_a_record_folder_swapped_f0')
+
+    @posix_only
+    def test_a_record_folder_swapped_for_a_link_receives_nothing_outside(tmp_path):
+        """The folder is replaced by a link after the record was opened: every later write still
+        reaches the original folder through its descriptor, and nothing appears outside."""
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        project = tmp_path / "p"
+        project.mkdir()
+        with RecordStore(str(project), create=True) as store:
+            active = store.begin(SMALL, 1, {})
+            writer = active.add_stream("usart1", "uart", "test")
+            folder = record_dir(project, active.record_id)
+            moved = str(tmp_path / "moved")
+            os.rename(folder, moved)
+            os.symlink(outside, folder)
+            writer.append(b"after the swap", 1)
+>           active.finalize("ran-to-limit")
+
+tests/test_records.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/core/records.py:844: in finalize
+    return self.store.info(self.record_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/core/records.py:417: in info
+    with self._open_record(record_id) as folder:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+forgem/core/records.py:386: in _open_record
+    return self.sessions.child(record_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <forgem.core.fsafe.SafeDir object at 0x7f952250e270>
+name = '20261213T213708Z-dce110', create = False, mode = 448
+
+    def child(self, name: str, create: bool = False, mode: int = 0o700) -> "SafeDir":
+        """Open the sub-folder ``name``; with ``create`` make it first if it is missing."""
+        portable_component(name)
+        if create:
+            try:
+                os.mkdir(name, mode, dir_fd=self.fd)
+            except FileExistsError:
+                pass
+        try:
+            fd = os.open(name, os.O_RDONLY | _O_DIRECTORY | _O_NOFOLLOW | _O_CLOEXEC, dir_fd=self.fd)
+        except OSError as exc:
+            if exc.errno in (errno.ELOOP, errno.ENOTDIR, errno.EMLINK):
+>               raise UnsafeStorage(exc.errno, f"{self.label}/{name} is a link or not a folder; "
+                                               "ForgeM does not follow it") from exc
+E               forgem.core.fsafe.UnsafeStorage: [Errno 20] $TMP/pytest-of-<user>/pytest-242/test_a_record_folder_swapped_f0/p/.forgem/sessions/20261213T213708Z-dce110 is a link or not a folder; ForgeM does not follow it
+
+forgem/core/fsafe.py:153: UnsafeStorage
+=========================== short test summary info ============================
+FAILED tests/test_records.py::test_a_new_record_makes_room_by_retention_within_the_budget
+FAILED tests/test_records.py::test_a_record_folder_swapped_for_a_link_receives_nothing_outside
+2 failed, 39 passed in 2.06s
