@@ -14,6 +14,7 @@ import subprocess
 import sys
 import textwrap
 import threading
+import time
 
 import pytest
 
@@ -402,62 +403,92 @@ def test_a_record_folder_swapped_for_a_link_receives_nothing_outside(tmp_path):
 
 
 _ADVERSARY = textwrap.dedent("""
-    import os, signal, sys
-    real, parked, outside = sys.argv[1:4]
-    swaps = 0
+    import os, sys, time
+    real, spares, outside = sys.argv[1:4]
+    os.write(1, b"g")
+    cycle = 0
+    while True:
+        cycle += 1
+        spare = os.path.join(spares, str(cycle))
+        try:
+            os.rename(real, spare)
+        except OSError:
+            spare = ""
+        try:
+            os.symlink(outside, real)
+        except OSError:
+            continue
+        os.write(1, b"s")
+        time.sleep(0.0005)
+        try:
+            os.unlink(real)
+        except OSError:
+            continue
+        if spare:
+            try:
+                os.rename(spare, real)
+            except OSError:
+                pass
+        time.sleep(0.002)
+""")
 
-    def report(*_):
-        print(swaps, flush=True)
-        os._exit(0)
 
-    signal.signal(signal.SIGTERM, report)
-    print("go", flush=True)
+def _drain(fd: int) -> int:
+    """Bytes waiting on a non-blocking pipe (the adversary writes one per swap)."""
+    total = 0
     while True:
         try:
-            os.rename(real, parked)
-            os.symlink(outside, real)
-            swaps += 1
-            os.unlink(real)
-            os.rename(parked, real)
-        except OSError:
-            pass
-""")
+            chunk = os.read(fd, 65536)
+        except BlockingIOError:
+            return total
+        if not chunk:
+            return total
+        total += len(chunk)
 
 
 @posix_only
 def test_racing_link_swaps_never_write_outside_the_project(tmp_path):
     """Another process keeps replacing ``.forgem/sessions`` with a link to an outside folder
-    while records are created: each attempt is refused or lands inside, never outside.  The
-    adversary's swap count shows the race really ran during the attempts."""
+    while records are created: each attempt is refused or lands inside, never outside.  The link
+    stays in place for half a millisecond per swap, so code that followed it would be caught.  The
+    adversary moves whatever folder it finds to a new spare name inside the project, so a folder
+    ForgeM re-creates meanwhile never stalls it.  The attempts go on until there were at least 300
+    of them, at least 20 recorded and 20 refused, and the adversary had swapped the folder at
+    least 50 times while they ran, so a slow runner cannot end the race early."""
     outside = tmp_path / "outside"
     outside.mkdir()
     project = tmp_path / "p"
     (project / ".forgem" / "sessions").mkdir(parents=True)
     real = project / ".forgem" / "sessions"
-    parked = project / ".forgem" / "parked"
-    adversary = subprocess.Popen([sys.executable, "-c", _ADVERSARY, str(real), str(parked), str(outside)],
-                                 stdout=subprocess.PIPE, text=True)
-    assert adversary.stdout.readline().strip() == "go"
+    spares = project / ".forgem" / "spares"
+    spares.mkdir()
+    adversary = subprocess.Popen([sys.executable, "-c", _ADVERSARY, str(real), str(spares), str(outside)],
+                                 stdout=subprocess.PIPE)
+    fd = adversary.stdout.fileno()
+    assert os.read(fd, 1) == b"g"
+    os.set_blocking(fd, False)
     outcomes = {"recorded": 0, "refused": 0}
     caps = Caps(artifact=16 * KiB, record=32 * KiB, project=1 << 30, unpinned=5)
+    swaps = 0
+    deadline = time.monotonic() + 120
     try:
-        for _attempt in range(300):
+        while (sum(outcomes.values()) < 300 or min(outcomes.values()) < 20 or swaps < 50) \
+                and time.monotonic() < deadline and not os.listdir(outside):
             try:
                 make_record(project, [b"x"], caps=caps)
                 outcomes["recorded"] += 1
             except (OSError, records.RecordError):
                 outcomes["refused"] += 1
+            swaps += _drain(fd)
     finally:
-        adversary.terminate()
-        swaps = int(adversary.stdout.readline() or 0)
+        adversary.kill()
         adversary.wait(10)
         adversary.stdout.close()
     if os.path.islink(real):
         os.unlink(real)
-    if not os.path.lexists(real) and parked.exists():
-        os.rename(parked, real)
     assert os.listdir(outside) == [], outcomes
-    assert sum(outcomes.values()) == 300
+    assert sum(outcomes.values()) >= 300 and min(outcomes.values()) >= 20, \
+        f"the race did not exercise both outcomes: {outcomes}"
     assert swaps >= 50, f"the folder was swapped only {swaps} times while records were made: {outcomes}"
 
 
@@ -486,8 +517,9 @@ def test_the_local_filesystem_is_accepted(tmp_path):
 
 # ------------------------------------------------------------ UART store
 def _pair(tmp_path, cap, room=None):
-    bin_fd = os.open(tmp_path / "u.bin", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    idx_fd = os.open(tmp_path / "u.idx", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | fsafe.O_BINARY
+    bin_fd = os.open(tmp_path / "u.bin", flags, 0o600)
+    idx_fd = os.open(tmp_path / "u.idx", flags, 0o600)
     return UartWriter(bin_fd, idx_fd, cap, room=room)
 
 

@@ -53,7 +53,15 @@ implementation is authorized milestone by milestone.
 - **Registry.** VS-01 is IMPLEMENTING. FND-02, FND-03, FND-07, ENG-01, ENG-02, REN-07 and CORE-02
   are STALE until the M3.1 evidence is recorded; DEV-01, CMD-01 and USER-08 were already STALE
   from M3.0.
-- **Next.** Hosted run on the M3.1 commit, evidence commit, then M3.2.
+- **Hosted run of the M3.1 commit.** Run `49170669012` on `05dfc6f` **failed**: docs, both
+  Ubuntu jobs and macOS 3.10 passed; both Windows jobs failed two UART store tests (the test
+  helper opened files without `O_BINARY`, so Windows translated `\n` to `\r\n`); macOS 3.12
+  failed the link-swap race precondition (49 of 50 swaps). The correction makes every byte-level
+  record open binary (`fsafe.O_BINARY`, also in `SafeDir.create`, `SafeDir.open_regular` and the
+  recorder's staging reader) and rebuilds the race adversary so it cannot stall and holds the link
+  long enough that dropping `O_NOFOLLOW` is caught. The failed run is kept in
+  `.forgem/development/evidence/ci-49170669012/` and is not counted as verification.
+- **Next.** Hosted run on the correction, evidence commit, then M3.2.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 

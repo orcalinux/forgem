@@ -28,7 +28,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-from forgem.core import records, redact
+from forgem.core import fsafe, records, redact
 from forgem.core.workspace import (EffectiveCapture, PermissionsLoad, RecordOverrides, load_recording_permissions,
                                    resolve_capture)
 
@@ -219,7 +219,8 @@ class RunRecording:
     def _pump(self, src: _Source, final: bool) -> None:
         if src.fd < 0:
             try:
-                src.fd = os.open(src.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+                src.fd = os.open(src.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+                                 | fsafe.O_BINARY)
             except FileNotFoundError:
                 return
         ceiling = self.capture.caps.staging_ceiling

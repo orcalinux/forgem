@@ -1,0 +1,101 @@
+=================================== FAILURES ===================================
+____________ test_racing_link_swaps_never_write_outside_the_project ____________
+
+tmp_path = PosixPath('$TMP/pytest-of-runner/pytest-0/test_racing_link_swaps_never_w0')
+
+    @posix_only
+    def test_racing_link_swaps_never_write_outside_the_project(tmp_path):
+        """Another process keeps replacing ``.forgem/sessions`` with a link to an outside folder
+        while records are created: each attempt is refused or lands inside, never outside.  The
+        adversary's swap count shows the race really ran during the attempts."""
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        project = tmp_path / "p"
+        (project / ".forgem" / "sessions").mkdir(parents=True)
+        real = project / ".forgem" / "sessions"
+        parked = project / ".forgem" / "parked"
+        adversary = subprocess.Popen([sys.executable, "-c", _ADVERSARY, str(real), str(parked), str(outside)],
+                                     stdout=subprocess.PIPE, text=True)
+        assert adversary.stdout.readline().strip() == "go"
+        outcomes = {"recorded": 0, "refused": 0}
+        caps = Caps(artifact=16 * KiB, record=32 * KiB, project=1 << 30, unpinned=5)
+        try:
+            for _attempt in range(300):
+                try:
+                    make_record(project, [b"x"], caps=caps)
+                    outcomes["recorded"] += 1
+                except (OSError, records.RecordError):
+                    outcomes["refused"] += 1
+        finally:
+            adversary.terminate()
+            swaps = int(adversary.stdout.readline() or 0)
+            adversary.wait(10)
+            adversary.stdout.close()
+        if os.path.islink(real):
+            os.unlink(real)
+        if not os.path.lexists(real) and parked.exists():
+            os.rename(parked, real)
+        assert os.listdir(outside) == [], outcomes
+        assert sum(outcomes.values()) == 300
+>       assert swaps >= 50, f"the folder was swapped only {swaps} times while records were made: {outcomes}"
+E       AssertionError: the folder was swapped only 49 times while records were made: {'recorded': 293, 'refused': 7}
+E       assert 49 >= 50
+
+tests/test_records.py:461: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+SKIPPED [1] tests/test_records.py:482: reads /proc/self/mountinfo
+SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+1 failed, 1494 passed, 66 skipped in 607.92s (0:10:07)

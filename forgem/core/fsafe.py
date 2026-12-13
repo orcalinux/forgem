@@ -26,6 +26,8 @@ from forgem.core.paths import portable_component
 _O_CLOEXEC = getattr(os, "O_CLOEXEC", 0)
 _O_NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
 _O_DIRECTORY = getattr(os, "O_DIRECTORY", 0)
+#: record files hold raw bytes; Windows would otherwise translate line endings
+O_BINARY = getattr(os, "O_BINARY", 0)
 
 WINDOWS_PROBLEM = ("session recording is not available on Windows yet: ForgeM has not verified that it can "
                    "keep record files inside the project folder there when a folder is swapped for a "
@@ -165,14 +167,14 @@ class SafeDir:
     def create(self, name: str, mode: int = 0o600) -> int:
         """A new file opened for writing; ``FileExistsError`` when the name is taken."""
         portable_component(name)
-        return os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_NOFOLLOW | _O_CLOEXEC, mode,
-                       dir_fd=self.fd)
+        return os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_NOFOLLOW | _O_CLOEXEC | O_BINARY,
+                       mode, dir_fd=self.fd)
 
     def open_regular(self, name: str, flags: int = os.O_RDONLY) -> int:
         """Open an existing regular file without following a link."""
         portable_component(name)
         try:
-            fd = os.open(name, flags | _O_NOFOLLOW | _O_CLOEXEC, dir_fd=self.fd)
+            fd = os.open(name, flags | _O_NOFOLLOW | _O_CLOEXEC | O_BINARY, dir_fd=self.fd)
         except OSError as exc:
             if exc.errno == errno.ELOOP:
                 raise UnsafeStorage(exc.errno, f"{self.label}/{name} is a link; ForgeM does not follow it") from exc
