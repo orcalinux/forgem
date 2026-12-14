@@ -1,0 +1,9 @@
+# Same tree after scripts/build-docs.sh; reruns the 7 doc-dependent skips
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /tmp/forgem-m34-fix/staged.l1dP/documentation-site
+INFO    -  Documentation built in 1.44 seconds
+EXIT=0
+
+.................                                                        [100%]
+17 passed in 91.84s (0:01:31)
+EXIT=0

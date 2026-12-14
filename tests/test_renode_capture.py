@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from forgem.core import records, renode_capture
+from forgem.core import fsafe, records, renode_capture
 from forgem.core.recorder import RunRecording, _Source
 from forgem.core.simulator import SimPlan
 
@@ -59,6 +59,15 @@ def test_recorded_uart_only_keeps_the_compatible_logging_settings(tmp_path):
     assert provenance["keys_used"] == ["general.log-timestamps-type", "general.use-synchronous-logging"]
 
 
+def test_the_provenance_hash_covers_the_exact_bytes_of_a_crlf_config(tmp_path):
+    plan, source = _plan(tmp_path, "")
+    raw = b"\xef\xbb\xbf[general]\r\n# \x1a\r\nterminal=Termsharp\r\n"
+    source.write_bytes(raw)
+    provenance, _notice = renode_capture.prepare_config(plan, peripheral=False)
+    assert provenance["user_file_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert provenance["keys_used"] == ["general.terminal"]
+
+
 def test_installation_config_is_used_before_the_profile(tmp_path, monkeypatch):
     plan, _source = _plan(tmp_path, "[general]\nterminal=Termsharp\n")
     config = Path(plan.argv[0]).parent / "renode.config"
@@ -83,7 +92,7 @@ def test_a_native_line_is_kept_byte_for_byte_and_other_logs_are_filtered(tmp_pat
     line = b"[host: 00:46:15.6539 | virt: 00:00:00.000000000]  [INFO] gpioPortC: [cpu: 0x8] ReadUInt32 from 0x4\r\n"
     noise = b"[host: 00:46:15.6539 | virt: 00:00:00.000000000]  [INFO] usart1: [cpu: 0x8] WriteUInt32 to 0x4\n"
     path = tmp_path / "raw.log"
-    writer = records.RawWriter(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600), 1024, lambda: 1024)
+    writer = records.RawWriter(os.open(path, os.O_CREAT | os.O_WRONLY | fsafe.O_BINARY, 0o600), 1024, lambda: 1024)
     source = _Source("test", "peripheral-log", "", "", writer=writer,
                      line_pattern=renode_capture.peripheral_line_pattern(("gpioPortC",)))
     RunRecording._peripheral_lines(source, noise + line[:14])

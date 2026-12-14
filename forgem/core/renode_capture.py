@@ -11,6 +11,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from forgem.core.fsafe import O_BINARY
 from forgem.debug.renode_monitor import MonitorError, RenodeMonitor
 
 CONFIG_LIMIT = 64 * 1024
@@ -47,7 +48,7 @@ def _config_source(executable: str, explicit: str, work: Path) -> tuple[str, byt
     ]
     for kind, path in candidates:
         try:
-            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | O_BINARY)
             with os.fdopen(fd, "rb") as stream:
                 if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                     raise RenodeCaptureError(f"Renode's {kind} configuration is not a regular file")

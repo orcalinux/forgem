@@ -1,12 +1,18 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.4 is in local validation.**
-The staged M3.4 source passed 88 focused cases, including pinned Renode trace and
-peripheral capture. Strict docs, UI contracts, the 82-task registry and all 404
-rendered Help checks passed. The full staged regression suite is running. The
-M3.3c evidence commit's own run `49223568812` finished all eight jobs successfully,
-with the Windows 3.10 job taking twenty minutes. See `.forgem/development/evidence/m3-4/`
-for the capture checks, earlier failures and that prior-run terminal state.
+Last updated: 14 December 2026 (UTC). **M3.4 correction is in local validation.**
+Implementation `d204a15` is on `origin/main`. Its hosted run `49228423132` passed docs,
+the pinned real-engine job, Ubuntu and macOS, but **both Windows jobs failed four
+tests in `tests/test_renode_capture.py`**. The Renode configuration reader used
+`os.O_NONBLOCK`, which Windows lacks, and opened the file without `O_BINARY`. One test
+fixture also opened its fd in text mode. The failed logs and analysis are in
+`.forgem/development/evidence/ci-49228423132/`. The correction makes the flag
+conditional, reads in binary mode, fixes the fixture with the assertion unchanged,
+and adds a CRLF provenance-hash test. The full local suite is re-running before the
+correction is committed and pushed. Before that run, the M3.4 source passed 88 focused
+cases, the full suite (1,637 passed, one native Windows Job Objects skip), strict docs,
+UI contracts, the 82-task registry and all 404 rendered Help checks. The M3.3c evidence
+commit's own run `49223568812` finished all eight jobs successfully.
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux
 simulator scope. Evidence for REN-01 and USER-08 is STALE on the M3.4 source.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
