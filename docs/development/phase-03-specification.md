@@ -270,9 +270,27 @@ Earlier revisions described both a staging-folder rename and an in-place manifes
   logs into their ForgeM-owned work folder in the system temp folder, which may be on another
   filesystem. The recorder copies those bytes into the record (the *promotion*), so no
   cross-filesystem rename is ever needed.
-  * The staging guard watches the work-folder files. At `min(artifact_cap + 16 MiB,
-    2 × artifact_cap)` it stops the engine with `run_outcome: capture-limit`.
-  * Bytes beyond the artifact cap are counted as `dropped_bytes` and are not stored.
+  * The staging ceiling is `min(artifact_cap + 16 MiB, 2 × artifact_cap)` per source. Once a
+    source has offered that many bytes the engine is stopped and the run ends `capture-limit`.
+  * **QEMU: hard ceiling.** A recorded QEMU run's `-chardev file` targets are named pipes
+    (`mkfifo`, mode `0600`) whose read end the recorder opens before the engine starts and
+    checks (a FIFO owned by this user, opened with `O_NOFOLLOW`). Nothing is staged on disk:
+    the kernel pipe buffer is the only staging space, bytes past the artifact cap are read and
+    counted as dropped without being written anywhere, and a writer that outruns the recorder
+    waits instead of filling a disk.
+  * **Renode 1.17.1: polled ceiling.** Renode's `UartFileBackend` opens a `SequencedFilePath`
+    with `FileMode.CreateNew`, and `SequencedFilePath` first moves a file already at the path
+    aside with `File.Move` (v1.17.1 source, linked under *Sources*).
+    Locally observed with 1.17.1: a pre-created FIFO was renamed to `usart1.txt.1` and Renode
+    wrote a new regular file. Renode's UART files therefore stay polled regular files. The
+    guard stops Renode as soon as it observes a file at the ceiling, so the file can overshoot
+    by what Renode writes between two 20 ms polls. The overshoot is counted in
+    `dropped_bytes` and never stored. This is a documented Renode limitation, not a hard bound.
+  * Earlier attempt, kept for the record: a process-wide `RLIMIT_FSIZE` also limited engine
+    startup files and failed with both real engines.
+  * Staged bytes that do not fit are counted as `dropped_bytes`. A source that never appeared
+    (or produced nothing in a `start-failed` run) is incomplete with `staged_bytes: null`, and
+    an I/O error leaves the record interrupted for explicit recovery.
 * **Commit point.**
   1. `fsync` each artifact file.
   2. Write `manifest.json.tmp` in the record folder and `fsync` it.
@@ -296,10 +314,14 @@ Earlier revisions described both a staging-folder rename and an in-place manifes
 Each recording run reserves its worst case in the project before it starts:
 `min(record cap, n × artifact cap + manifest allowance)` for `n` enabled artifacts (the manifest
 allowance is 1 MiB, or a quarter of the record cap when that is smaller, so a small record cap
-never leaves negative room for artifacts). The staging files live in the system temp folder, not in the project, so the
-staging ceiling is checked there instead: the temp folder must have at least
-`n × min(artifact cap + 16 MiB, 2 × artifact cap)` free. The check and the reservation are made
-under an exclusive lock on `.forgem/sessions/budget.lock`.
+never leaves negative room for artifacts). Under an exclusive lock on
+`.forgem/sessions/budget.lock`, ForgeM checks the project filesystem's current free space
+against this reservation plus one manifest allowance (transient manifest replacement), plus
+the same amount for every active record of the project (`project_disk_bytes` in each active
+manifest). Staging takes no reservation: QEMU stages in pipes, and Renode's polled files are
+bounded by the ceiling above in the system temp folder. This is admission control for ForgeM
+runs in this project. Other projects and processes can still use the disk; a run that then
+meets a full disk ends with an I/O error and an interrupted record.
 
 * **Budget check:** finalized and interrupted bytes, plus the `reserved_bytes` of every active
   record (lock held), plus the new reservation, must be ≤ the project budget. The new reservation
@@ -555,7 +577,8 @@ not by opening each link.
 * [`Program.cs`, configuration selection, lines 113 to 128](https://github.com/renode/renode/blob/e91f8232b77f0b73d8f0804da6d2b231be4af046/src/Renode/Program.cs#L113-L128)
 * [`execution-tracing.robot`](https://github.com/renode/renode/blob/e91f8232b77f0b73d8f0804da6d2b231be4af046/tests/unit-tests/execution-tracing.robot)
 * [`TemporaryFilesManager.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Utilities/Paths/TemporaryFilesManager.cs#L119-L150)
-* [`UartFileBackend.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/Utilities/UartFileBackend.cs)
+* [`UartFileBackend.cs`, `FileMode.CreateNew`, lines 56 to 62](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/Utilities/UartFileBackend.cs#L56-L62)
+* [`FilePath.cs`, `SequencedFilePath` moves an existing file aside, lines 177 to 228](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Utilities/Paths/FilePath.cs#L177-L228)
 * [`ExecutionTracer.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/CPU/ExecutionTracer/ExecutionTracer.cs)
 * [`Logger.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Logging/Logger.cs) and [`LogEntry.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Logging/LogEntry.cs)
 

@@ -32,8 +32,6 @@ import json
 import os
 import re
 import secrets
-import shutil
-import tempfile
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -182,6 +180,9 @@ def validate_manifest(data: Any, record_id: str = "") -> list[str]:
         problems.append("record_id does not match the folder name")
     kind("complete", bool)
     kind("pinned", bool)
+    for key in ("reserved_bytes", "project_disk_bytes"):
+        if key in data and (type(data[key]) is not int or data[key] < 0):
+            problems.append(f"{key} is not a nonnegative integer")
     if data.get("run_outcome") is not None and data.get("run_outcome") not in RUN_OUTCOMES:
         problems.append(f"unknown run_outcome {data.get('run_outcome')!r}")
     if data.get("complete") is True and data.get("run_outcome") is None:
@@ -651,6 +652,7 @@ class RecordStore:
                     manifest["verdict"] = "not-evaluated"
                     manifest["finalization"] = {"by": "recovery", "utc": _utc()}
                     manifest.pop("reserved_bytes", None)
+                    manifest.pop("project_disk_bytes", None)
                     others = self._folder_size(folder) - folder.lstat(MANIFEST).st_size
                     folder.write_atomic(MANIFEST, _dump_with_total(manifest, others))
                     return self._info(record_id, folder)
@@ -708,6 +710,24 @@ class RecordStore:
             self._release_budget(budget)
 
     # ---------------------------------------------------------- recording
+    def _check_disk_room(self, reserve: int, records: list[RecordInfo]) -> None:
+        """The project disk must hold this reservation plus every active one in this project.
+
+        Staging takes no disk (the recorder reads engine output through pipes), so only the
+        project's filesystem is checked.  This is admission control for ForgeM runs of this
+        project; other programs can still fill the disk, which a run then reports as an I/O error."""
+        assert self.sessions is not None
+        needed = reserve
+        for record in records:
+            if record.state != "active" or record.manifest is None:
+                continue
+            if "project_disk_bytes" not in record.manifest:
+                raise BudgetRefused("an active recording has no disk-space reservation; wait for it to finish")
+            needed += record.manifest["project_disk_bytes"]
+        free = os.fstatvfs(self.sessions.fd)
+        if free.f_bavail * free.f_frsize < needed:
+            raise BudgetRefused("the project disk cannot hold the requested recording and active reservations")
+
     def begin(self, caps: Caps, artifacts: int, header: dict) -> "ActiveRecord":
         """Reserve the worst case, then create the record folder, its lock and its first manifest.
 
@@ -719,14 +739,9 @@ class RecordStore:
         if problem:
             raise RecordingUnavailable(problem)
         reserve = min(caps.record, max(1, artifacts) * caps.artifact + caps.manifest_allowance)
-        staging = max(1, artifacts) * caps.staging_ceiling
-        free_tmp = shutil.disk_usage(tempfile.gettempdir()).free
-        if free_tmp < staging:
-            raise BudgetRefused(f"the temporary folder has {free_tmp // MiB} MiB free; a recorded run may stage "
-                                f"up to {staging // MiB} MiB there")
         budget = self._budget_lock()
         try:
-            used, pinned, _records = self._usage()
+            used, pinned, records = self._usage()
             if pinned + reserve > caps.project:
                 raise BudgetRefused(
                     f"pinned records use {pinned // MiB} MiB of the {caps.project // MiB} MiB project budget, so a new "
@@ -734,15 +749,14 @@ class RecordStore:
                     "delete some, or run without recording", pinned_over=True)
             if used + reserve > caps.project:
                 self._retention(caps, need=reserve)
-                used, pinned, _records = self._usage()
+                used, _, records = self._usage()
             if used + reserve > caps.project:
                 raise BudgetRefused(
                     f"records use {used // MiB} MiB of the {caps.project // MiB} MiB project budget; the rest is "
                     "pinned, interrupted, damaged or being recorded and is never deleted automatically. Delete "
                     "records with 'forgem records', or run without recording")
-            free = os.statvfs(self.sessions.fd)
-            if free.f_bavail * free.f_frsize < reserve:
-                raise BudgetRefused(f"the project's disk has less than {reserve // MiB} MiB free")
+            project_disk_bytes = reserve + caps.manifest_allowance
+            self._check_disk_room(project_disk_bytes, records)
             for _attempt in range(16):
                 record_id = _next_record_id(self.record_ids())
                 try:
@@ -753,6 +767,7 @@ class RecordStore:
             else:
                 raise RecordError("could not choose a new record id")
             self.sessions.fsync()
+            lock = -1
             try:
                 lock = folder.create(LOCK)
                 if not _flock(lock, exclusive=True):
@@ -760,9 +775,12 @@ class RecordStore:
                 manifest = {"schema": SCHEMA, "record_id": record_id, "created_utc": _utc(), **header,
                             "run_outcome": None, "complete": False, "finalization": None,
                             "verdict": "not-evaluated", "pinned": False, "artifacts": [],
-                            "caps": caps.to_dict(), "reserved_bytes": reserve, "totals": {"bytes": 0}}
+                            "caps": caps.to_dict(), "reserved_bytes": reserve,
+                            "project_disk_bytes": project_disk_bytes, "totals": {"bytes": 0}}
                 folder.write_atomic(MANIFEST, _dump(manifest))
             except BaseException:
+                if lock >= 0:
+                    os.close(lock)
                 folder.close()
                 raise
             return ActiveRecord(self, folder, record_id, lock, manifest, caps)
@@ -844,7 +862,8 @@ class ActiveRecord:
                     entry["bytes"], entry["sha256"] = _hash_fd(fd)
                 finally:
                     os.close(fd)
-            artifact.update(stored_bytes=writer.stored, staged_bytes=writer.staged, dropped_bytes=writer.dropped,
+            artifact.update(stored_bytes=writer.stored, staged_bytes=writer.staged if writer.source_available else None,
+                            dropped_bytes=writer.dropped if writer.source_available else None,
                             chunks=writer.entries, unindexed_tail_bytes=0, complete=writer.complete)
         if run_outcome in ("engine-crashed", "start-failed"):
             verdict = "fail"
@@ -855,6 +874,7 @@ class ActiveRecord:
         manifest.update(run_outcome=run_outcome, verdict=verdict, complete=True,
                         finalization={"by": "recorder", "utc": _utc()})
         manifest.pop("reserved_bytes", None)
+        manifest.pop("project_disk_bytes", None)
         others = self.store._folder_size(self.folder) - self.folder.lstat(MANIFEST).st_size
         self.folder.write_atomic(MANIFEST, _dump_with_total(manifest, others))
         self.finalized = True

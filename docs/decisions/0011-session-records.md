@@ -72,7 +72,10 @@ The full specification is [Phase 03 specification](../development/phase-03-speci
    nanoseconds), one entry per poll. Writes go to the `.bin` first. Truncation is explicit and
    exact: `dropped_bytes`, `unindexed_tail_bytes`, and an index that claims more than the file holds
    is an integrity failure. The UI renders text from the bytes; the stored bytes are never replaced.
-   QEMU's UART goes through `-chardev file`, Renode's through its UART file backend. Stdout and
+   QEMU's UART goes through `-chardev file` into a named pipe the recorder drains, so nothing is
+   staged on disk. Renode's goes through its UART file backend into a polled regular file:
+   Renode 1.17.1 opens that path with `FileMode.CreateNew` and renames anything already there,
+   so it cannot write into a pipe. Stdout and
    stderr stay separate. QEMU semihosting output is a separate `semihosting-bytes` artifact,
    opt-in, off by default, and is never merged with UART or diagnostics.
 6. **Clock domains are never converted.** Allowed labels are `host-monotonic`, `host-wallclock`,
@@ -82,9 +85,12 @@ The full specification is [Phase 03 specification](../development/phase-03-speci
 7. **Caps are enforced, configurable and validated.** Defaults: 64 MiB per artifact, 256 MiB per
    record, 20 unpinned records and 1 GiB per project. Validation requires artifact ≤ record ≤
    total; an invalid value is reported and the default is used. Caps count every file in the
-   record, including metadata. A recording run stops with `run_outcome: capture-limit` when its
-   staging file reaches `min(artifact_cap + 16 MiB, 2 × artifact_cap)` or free space is low;
-   `dropped_bytes` is staged minus stored. Retention removes only the oldest *unpinned* records
+   record, including metadata. A recording run stops with `run_outcome: capture-limit` once a
+   source has offered `min(artifact_cap + 16 MiB, 2 × artifact_cap)` bytes, and is refused
+   before it starts when the project disk cannot hold its reservation and the active ones;
+   `dropped_bytes` is staged minus stored. For QEMU's pipes the ceiling is hard. For Renode's
+   polled files it can be overshot by one poll interval of output, which is counted as dropped
+   and never stored. Retention removes only the oldest *unpinned* records
    that carry a valid ForgeM manifest or ownership marker. **Pinned records are never deleted
    automatically.** If pinned records alone exceed the project budget, the GUI offers "Run Without
    Recording" with the reason, and the CLI exits 2 unless `--no-record` is given.

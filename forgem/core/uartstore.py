@@ -39,6 +39,7 @@ class UartWriter:
         self.staged = 0          # bytes offered by the engine
         self.dropped = 0
         self.entries = 0
+        self.source_available = True
         self._write(idx_fd, MAGIC)
         self.index_bytes = len(MAGIC)
 
@@ -54,7 +55,7 @@ class UartWriter:
 
     @property
     def complete(self) -> bool:
-        return self.dropped == 0
+        return self.source_available and self.dropped == 0
 
     def append(self, data: bytes, t_ns: int) -> int:
         """Store as much of ``data`` as fits; return the number of bytes stored."""

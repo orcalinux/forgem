@@ -485,10 +485,16 @@ class SimulationSession:
             return "".join(list(self._lines)[-count:])
 
     def serial(self) -> dict[str, bytes]:
-        """Serial output so far: Renode's UART log files, or QEMU's console (its standard output)."""
+        """Serial output so far: Renode's UART log files, or QEMU's console (its standard output).
+
+        A recorded run's capture pipes are skipped: opening one would wait for a writer and
+        reading it would take bytes from the recorder (use ``RunRecording.serial_summary``)."""
+        import stat
         result: dict[str, bytes] = {}
         for name, path in (self.plan.serial_logs if self.plan else {}).items():
             try:
+                if not stat.S_ISREG(os.stat(path).st_mode):
+                    continue
                 with open(path, "rb") as fh:
                     data = fh.read()
             except OSError:

@@ -646,16 +646,19 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
                     report.add("FreeRTOS stacks", WARN, "little or no stack left (overflow?): " +
                                ", ".join(f"{t.name} ({t.stack_free_min} B free)" for t in low))
         time.sleep(0.2)
-        serial = session.serial()
+        if recorded:
+            serial = recording.serial_summary()
+        else:
+            serial = {name: (len(data), data) for name, data in session.serial().items()}
         unmapped = sorted(unmapped_seen)
         if unmapped:
             report.add("Memory accesses", WARN,
                        f"touched {len(unmapped)} address(es) where the simulated chip has nothing "
                        f"({', '.join(unmapped[:4])}{'…' if len(unmapped) > 4 else ''}) - a real chip may fault "
                        "there, or the peripheral is not modelled")
-        for name, data in serial.items():
-            shown = data[:120].decode("latin-1").replace("\r", "\\r").replace("\n", "\\n")
-            report.add(f"Serial output ({name})", PASS, f"{len(data)} bytes: {shown}")
+        for name, (count, head) in serial.items():
+            shown = head[:120].decode("latin-1").replace("\r", "\\r").replace("\n", "\\n")
+            report.add(f"Serial output ({name})", PASS, f"{count} bytes: {shown}")
     except (TimeoutError, EOFError, OSError) as exc:
         if recorded and recording.limit_hit:
             report.add("Simulator", FAIL, f"stopped: {session.kill_reason or 'the capture limit was reached'}")

@@ -431,6 +431,20 @@ def test_serial_reads_log_files(tmp_path, fake_plan):
     session.dispose()
 
 
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="named pipes are POSIX only")
+def test_serial_never_opens_a_recorded_runs_capture_pipe(tmp_path, fake_plan):
+    pipe = tmp_path / "serial0.bin"
+    os.mkfifo(pipe, 0o600)
+    plan = fake_plan()
+    plan.serial_logs = {"serial0": str(pipe)}
+    session = SimulationSession("qemu")
+    session.use_plan(plan)
+    started = time.monotonic()
+    assert session.serial() == {}
+    assert time.monotonic() - started < 1.0
+    session.dispose()
+
+
 def test_discard_workdir_only_removes_its_own_temp_folder(tmp_path):
     mine = tempfile.mkdtemp(prefix="forgem-renode-")
     other = tempfile.mkdtemp(prefix="other-")

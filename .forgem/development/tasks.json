@@ -2372,7 +2372,7 @@
     },
     "FND-03": {
       "run": "ci-49206151076",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Owned session and helper cleanup after leader exit, crash, cancellation, timeout and startup failure, port release and preservation of unrelated processes",
       "sources": [
         "forgem/engines/session.py",
@@ -2390,7 +2390,8 @@
         "Real-engine cleanup evidence for the same sources is local Linux (eng01-discovery-ownership).",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
-        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
       ]
     },
     "FND-02": {
@@ -2709,7 +2710,7 @@
     },
     "ENG-02": {
       "run": "ci-49206151076",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2729,7 +2730,8 @@
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
-        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
       ]
     },
     "REN-07": {
@@ -2753,7 +2755,7 @@
     },
     "ENG-01": {
       "run": "ci-49206151076",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
         "forgem/engines/session.py",
@@ -2819,7 +2821,8 @@
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
         "STALE since M3.3b (2026-12-14): forgem/debug/live.py now reads Renode through the shared Monitor client forgem/debug/renode_monitor.py (REN-01 R6); re-record on the M3.3b hosted run.",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
-        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
       ]
     },
     "CMD-01": {
@@ -4609,9 +4612,10 @@
       ],
       "evidence": [
         ".forgem/development/evidence/ci-49182398308/README.md",
-        ".forgem/development/evidence/m3-2/README.md"
+        ".forgem/development/evidence/m3-2/README.md",
+        ".forgem/development/evidence/m3-1/ceiling/README.md"
       ],
-      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete."
+      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete. The M3.1 open item (hard staging ceiling) is implemented: recorded QEMU runs write UART and semihosting into ForgeM-created named pipes (mode 0600, read end opened O_NOFOLLOW and checked before the engine starts), so nothing is staged on disk and the ceiling is hard. Renode 1.17.1 cannot write into a pipe (UartFileBackend FileMode.CreateNew on a SequencedFilePath that moves an existing file aside; renode-infrastructure 137582ff), so Renode keeps a polled regular-file guard whose overshoot of at most one 20 ms poll is counted as dropped and never stored: a documented limitation, not a hard bound. Admission now checks the project disk against this and every active reservation (project_disk_bytes)."
     },
     {
       "id": "VS-02",

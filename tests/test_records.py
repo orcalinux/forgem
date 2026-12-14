@@ -15,6 +15,7 @@ import sys
 import textwrap
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -296,6 +297,23 @@ def test_concurrent_processes_share_one_budget(tmp_path):
         proc.send_signal(signal.SIGKILL)
         proc.wait(10)
         proc.stdout.close()
+
+
+@posix_only
+def test_concurrent_records_reserve_room_on_the_project_disk(tmp_path, monkeypatch):
+    reserve = SMALL.artifact + SMALL.manifest_allowance
+    disk_room = reserve + SMALL.manifest_allowance
+    with RecordStore(str(tmp_path), create=True) as first_store, RecordStore(str(tmp_path)) as second_store:
+        first = first_store.begin(SMALL, 1, {})
+        try:
+            monkeypatch.setattr(os, "fstatvfs", lambda _fd: SimpleNamespace(
+                f_bavail=2 * disk_room - 1, f_frsize=1))
+            with pytest.raises(records.BudgetRefused, match="active reservations"):
+                second_store.begin(SMALL, 1, {})
+        finally:
+            first.release()
+        second = second_store.begin(SMALL, 1, {})
+        second.release()
 
 
 @posix_only

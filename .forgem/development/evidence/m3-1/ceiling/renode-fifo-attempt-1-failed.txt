@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_renode_record_keeps_every_uart_byte ___________________
+
+tmp_path = PosixPath('$TMP/pytest-of-$USER/pytest-423/test_renode_record_keeps_every0')
+
+    @needs_renode
+    def test_renode_record_keeps_every_uart_byte(tmp_path):
+        project, record_id, checks, report = recorded_run(tmp_path, RENODE_F103, "renode")
+>       _assert_exact(project, record_id, checks, report, "renode")
+
+tests/test_real_records.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project = Project(name='uart', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', file...ctive_target='Debug', path='$TMP/pytest-of-$USER/pytest-423/test_renode_record_keeps_every0/p/uart.forgem', notes=[])
+record_id = '20261214T033954Z-a158e4'
+checks = {'Project setup': Check(name='Project setup', status='pass', detail='2 file(s) to build'), 'Build': Check(name='Build'...etail='none'), 'ELF file': Check(name='ELF file', status='pass', detail='Arm ELF, entry 0x080001C1, 116 symbols'), ...}
+report = ProjectReport(source='$TMP/pytest-of-$USER/pytest-423/test_renode_record_keeps_every0/p/uart.forgem', kind='forgem',...lapsed=4.754421183024533, record_id='20261214T033954Z-a158e4', record_refused=False)], problems=[], import_warnings=[])
+expected_backend = 'renode'
+
+    def _assert_exact(project, record_id, checks, report, expected_backend):
+        info, integrity, data, uart = stored(project, record_id)
+        assert integrity.ok, integrity.to_dict()
+        assert info.state == "finalized" and info.manifest["complete"] is True
+        assert info.manifest["engine"]["kind"] == expected_backend if isinstance(info.manifest.get("engine"), dict) \
+            else True
+>       assert data == EXPECTED, (len(data), data[:64])
+E       AssertionError: (0, b'')
+E       assert b'' == b'\x00\x01\x0...\x00\r\nEND\n'
+E         
+E         Use -v to get more diff
+
+tests/test_real_records.py:114: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_real_records.py::test_renode_record_keeps_every_uart_byte
+1 failed, 6 deselected in 4.85s

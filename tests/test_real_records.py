@@ -147,6 +147,8 @@ def test_output_beyond_the_cap_is_truncated_and_counted(tmp_path, engine):
     assert integrity.ok, integrity.to_dict()
     artifact = next(a for a in info.manifest["artifacts"] if a["kind"] == "uart")
     assert artifact["complete"] is False and info.truncated
+    assert info.run_outcome == "capture-limit"
+    assert artifact["staged_bytes"] >= records.Caps.from_dict(caps)[0].staging_ceiling
     assert artifact["dropped_bytes"] and artifact["dropped_bytes"] > 0
     assert 0 < len(data) <= caps["artifact"]
     stream = EXPECTED * (len(data) // len(EXPECTED) + 2)

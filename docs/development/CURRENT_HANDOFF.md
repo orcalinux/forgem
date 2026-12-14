@@ -1,6 +1,10 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.3b (shared Renode Monitor client) passed all eight
+Last updated: 14 December 2026 (UTC). **The M3.1 hard staging ceiling is implemented and
+verified locally (section below); its hosted run is pending. ENG-01, FND-03 and ENG-02 are
+STALE until that run passes.** The M3.3b evidence commit `bd6c2ef` was pushed and has its own
+hosted run, `49208667047`.
+**M3.3b (shared Renode Monitor client) passed all eight
 hosted jobs on `cdbce23` in run `49206151076` (section below).** Two earlier runs failed and
 are kept as evidence: `49198134722` on `239833e` (one macOS test) and `49204251224` on
 `32962e3` (one Windows path-separator guard).
@@ -23,6 +27,31 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Phase 03 M3.1: hard staging ceiling (closes the M3.1 open item)
+
+- **QEMU: hard.** Recorded QEMU runs point `-chardev file` at named pipes (`mkfifo`, mode `0600`)
+  in the ForgeM-owned work folder (`forgem/core/recorder.py`, `PIPE_BACKENDS`). The read end is
+  opened before the engine starts with `O_NONBLOCK|O_NOFOLLOW` and must be a FIFO owned by this
+  user. Nothing is staged on disk. Bytes past the artifact cap are counted as dropped, and at the
+  staging ceiling the engine is stopped (`capture-limit`).
+- **Renode 1.17.1: polled (documented limitation).** Renode cannot write into a pipe:
+  `UartFileBackend` uses `FileMode.CreateNew` on a `SequencedFilePath`, which moves an existing
+  file aside (renode-infrastructure `137582ff`, the `v1.17.1` submodule commit). A first attempt
+  with a FIFO for Renode failed (0 bytes stored) and is kept. Renode keeps the polled-file guard,
+  and its overshoot of at most one 20 ms poll is counted as dropped and never stored.
+- **Admission and failures.** `RecordStore.begin` checks the project disk against this
+  reservation plus every active record's `project_disk_bytes`; the temp-folder check is gone.
+  A poll-thread exception stops the engine and leaves the record interrupted. Recorded runs report
+  serial output through `RunRecording.serial_summary()`, and `SimulationSession.serial()` skips
+  non-regular files.
+- **Local results.** Full suite 1,598 passed, 1 skipped (native Windows Job Objects); real engines
+  95 passed, 0 skipped; strict docs build and UI contracts pass. Evidence:
+  `.forgem/development/evidence/m3-1/ceiling/`.
+- **Registry.** ENG-01, FND-03 and ENG-02 are STALE (bound `forgem/engines/session.py` changed)
+  until the hosted run on the implementation commit passes. VS-01 stays IMPLEMENTING.
+- **Next.** Hosted verification and evidence commit, then M3.3c (REN-01 R1 to R5 and R7), then
+  M3.4.
 
 ## Phase 03 M3.3b: shared Renode Monitor client
 
@@ -63,8 +92,8 @@ implementation is authorized milestone by milestone.
 - **Registry.** ENG-01, USER-08, FND-03 and ENG-02 are CURRENT again on `ci-49206151076`. ENG-01
   now also binds the Monitor client and its tests. REN-01 stays IMPLEMENTED: R6 is delivered
   and hosted-verified, and R1 to R5 and R7 remain for M3.3c.
-- **Next.** The M3.1 hard staging ceiling (in progress), then M3.3c (REN-01 R1 to R5 and R7),
-  then M3.4.
+- **Next.** The M3.1 hard staging ceiling (done, section above), then M3.3c (REN-01 R1 to R5
+  and R7), then M3.4.
 
 ## Phase 03 M3.3a: hosted real-engine CI
 
@@ -148,6 +177,8 @@ implementation is authorized milestone by milestone.
   the engine when it observes the limit, and the recorder enforces the persisted artifact cap.
   The approved hard staging ceiling remains outstanding. M3.2 and M3.3a are independent
   under the specification; M3.4 and later milestones require M3.1 acceptance.
+  *Update:* implemented later (QEMU hard, Renode polled with a documented limitation); see
+  *Phase 03 M3.1: hard staging ceiling* above.
 
 ## Phase 03 M3.2: asynchronous project and session loading
 
