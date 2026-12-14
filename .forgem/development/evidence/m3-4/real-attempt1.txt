@@ -1,0 +1,21 @@
+.F...........                                                            [100%]
+=================================== FAILURES ===================================
+__________ test_raw_trace_and_named_peripheral_log_keep_their_clocks ___________
+
+tmp_path = PosixPath('<local path>')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f71dbb7fe10>
+
+    def test_raw_trace_and_named_peripheral_log_keep_their_clocks(tmp_path, monkeypatch):
+        pytest.importorskip("elftools", reason="the official Renode trace reader's test dependency is absent")
+        tools, info, folder = _run(tmp_path, monkeypatch, ("trace", "peripheral-logs"))
+        artifacts = {item["kind"]: item for item in info.manifest["artifacts"]}
+        trace, log = artifacts["execution-trace"], artifacts["peripheral-log"]
+>       assert info.run_outcome == "ran-to-limit", info.manifest
+E       AssertionError: {'schema': 1, 'record_id': '20261214T060812Z-97d4d3', 'created_utc': '2026-12-14T06:08:12Z', 'project_format': 1, ...}
+E       assert 'capture-limit' == 'ran-to-limit'
+E         
+E         - ran-to-limit
+E         + capture-limit
+
+tests/test_real_renode_capture.py:71: AssertionError
+1 failed, 12 passed in 232.08s (0:03:52)

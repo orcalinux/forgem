@@ -67,6 +67,32 @@ ForgeM reads live memory for the [Logic Analyzer](logic-analyzer.md) through Ren
 Monitor, using one shared client for the Monitor's text protocol. Closing a session while a
 Monitor command is waiting ends that command promptly instead of waiting for Renode to reply.
 
+### Recording a simulation
+
+Each recorded run uses a ForgeM-owned Renode configuration. ForgeM reads the effective
+Renode configuration, retains compatible display and log settings, and tells you before
+launch which settings it overrides or omits. The Monitor history stays in the temporary
+work folder. The record lists the configuration source, its SHA-256 and allowlisted key
+names. The original configuration is left in place. Unrecorded runs use Renode's normal
+configuration.
+
+Configure the target's `record.trace` and `record.peripheral_logs` requests separately.
+For example, with both requested, `forgem simulate project.forgem --record
+--capture trace,peripheral-logs` grants both for that invocation. Recording and the
+individual capture grants are off by default. Inspect the results with `forgem records show
+project.forgem RECORD_ID --json`.
+
+- **Execution trace** uses Renode 1.17.1's raw binary `PCAndOpcode` format. Its clock is
+  instruction order. The artifact contains executed code addresses and opcodes and can grow
+  quickly. A crash, missing flush acknowledgement or size limit leaves the trace incomplete.
+- **Peripheral log** retains access lines for the named bus peripherals you selected.
+  Entries preserve Renode's virtual timestamp and host wall-clock time of day. Those
+  timestamps are kept separate and carry no synchronization guarantee. The host entry
+  includes no date or timezone. The saved log can contain private register values.
+
+Both files and the serial output stay in the local project record. QEMU has a separate
+recording path and does not provide these Renode artifacts.
+
 ### Several sessions at once
 
 Several Renode runs can be active together, for example two `forgem check --simulate`

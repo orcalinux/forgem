@@ -62,7 +62,9 @@ RUN_OUTCOMES = ("stopped-by-user", "ran-to-limit", "engine-exited", "engine-cras
                 "timed-out", "capture-limit", "interrupted")
 VERDICTS = ("pass", "warn", "fail", "not-evaluated", "skip")
 CLOCKS = ("host-monotonic", "host-wallclock", "renode-virtual", "instruction-order")
-ARTIFACT_KINDS = ("uart", "semihosting-bytes")
+INDEXED_KINDS = ("uart", "semihosting-bytes")
+RAW_SUFFIXES = {"execution-trace": ".trace", "peripheral-log": ".log"}
+ARTIFACT_KINDS = (*INDEXED_KINDS, *RAW_SUFFIXES)
 CATEGORIES = ("gdb-values", "trace", "peripheral-logs", "semihosting")
 
 _RECORD_ID = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{6}$")
@@ -208,10 +210,19 @@ def validate_manifest(data: Any, record_id: str = "") -> list[str]:
             problems.append(f"{where} has unknown kind {artifact.get('kind')!r}")
         if artifact.get("clock") not in CLOCKS:
             problems.append(f"{where} has unknown clock {artifact.get('clock')!r}")
+        raw_kind = artifact.get("kind")
         files = artifact.get("files")
         if not isinstance(files, list) or not files:
             problems.append(f"{where} lists no files")
             continue
+        if isinstance(raw_kind, str) and raw_kind in RAW_SUFFIXES:
+            if len(files) != 1 or not isinstance(files[0], dict) or files[0].get("path") != raw_kind + RAW_SUFFIXES[raw_kind]:
+                problems.append(f"{where} does not use the expected raw artifact file")
+            if artifact.get("complete") is True and artifact.get("flush_confirmed") is not True:
+                problems.append(f"{where} is complete without a confirmed native flush")
+            expected_clock = "instruction-order" if raw_kind == "execution-trace" else "renode-virtual"
+            if artifact.get("clock") != expected_clock:
+                problems.append(f"{where} must use the {expected_clock} clock")
         for entry in files:
             path = entry.get("path") if isinstance(entry, dict) else None
             try:
@@ -500,7 +511,7 @@ class RecordStore:
                         continue
                     try:
                         size, digest = _hash_fd(fd)
-                        if artifact["kind"] in ARTIFACT_KINDS and size <= info.manifest.get("caps", {}).get(
+                        if artifact["kind"] in INDEXED_KINDS and size <= info.manifest.get("caps", {}).get(
                                 "artifact", DEFAULT_CAPS["artifact"]) + MANIFEST_ALLOWANCE:
                             os.lseek(fd, 0, os.SEEK_SET)
                             contents[name] = _read_all(fd)
@@ -640,8 +651,9 @@ class RecordStore:
                                 continue
                             try:
                                 entry["bytes"], entry["sha256"] = _hash_fd(fd)
-                                os.lseek(fd, 0, os.SEEK_SET)
-                                contents[entry["path"]] = _read_all(fd)
+                                if artifact["kind"] in INDEXED_KINDS:
+                                    os.lseek(fd, 0, os.SEEK_SET)
+                                    contents[entry["path"]] = _read_all(fd)
                             finally:
                                 os.close(fd)
                         bins = [n for n in contents if n.endswith(".bin")]
@@ -809,7 +821,50 @@ def _utc() -> str:
 @dataclass
 class _Stream:
     artifact: dict
-    writer: UartWriter
+    writer: UartWriter | RawWriter
+
+
+class RawWriter:
+    """Bounded promotion of a raw, engine-native file without a ForgeM time index."""
+
+    def __init__(self, fd: int, cap: int, room) -> None:
+        self.fd, self.cap, self.room = fd, cap, room
+        self.stored = self.staged = self.dropped = self.filtered = 0
+        self.source_available = True
+        self.flushed = False
+
+    @property
+    def size(self) -> int:
+        return self.stored
+
+    @property
+    def complete(self) -> bool:
+        return self.source_available and self.flushed and self.dropped == 0
+
+    def append(self, data: bytes) -> None:
+        keep = max(0, min(len(data), self.cap - self.size, self.room()))
+        view = memoryview(data)[:keep]
+        while view:
+            view = view[os.write(self.fd, view):]
+        self.stored += keep
+        self.staged += len(data)
+        self.dropped += len(data) - keep
+
+    def drop(self, count: int) -> None:
+        self.staged += count
+        self.dropped += count
+
+    def exclude(self, count: int) -> None:
+        self.staged += count
+        self.filtered += count
+
+    def close(self) -> None:
+        if self.fd >= 0:
+            try:
+                os.fsync(self.fd)
+            finally:
+                os.close(self.fd)
+                self.fd = -1
 
 
 class ActiveRecord:
@@ -831,7 +886,7 @@ class ActiveRecord:
 
     def add_stream(self, artifact_id: str, kind: str, source: str, clock: str = "host-monotonic") -> UartWriter:
         """A lossless byte stream (``uart`` or ``semihosting-bytes``) stored as ``<prefix>-<id>.bin/.idx``."""
-        if kind not in ARTIFACT_KINDS or clock not in CLOCKS:
+        if kind not in INDEXED_KINDS or clock not in CLOCKS:
             raise ValueError(f"unknown artifact kind {kind!r} or clock {clock!r}")
         prefix = "uart" if kind == "uart" else "semihosting"
         name = fsafe.portable_component(f"{prefix}-{artifact_id}")
@@ -844,10 +899,24 @@ class ActiveRecord:
                     "files": [{"path": name + ".bin", "bytes": 0, "sha256": None},
                               {"path": name + ".idx", "bytes": 0, "sha256": None}],
                     "complete": False, "dropped_bytes": 0, "unindexed_tail_bytes": 0}
+        self._register(name, artifact, writer)
+        return writer
+
+    def add_raw(self, kind: str, source: str, clock: str, provenance: dict) -> RawWriter:
+        """Create a raw artifact using a fixed filename within the confined record."""
+        if kind not in RAW_SUFFIXES or clock not in CLOCKS:
+            raise ValueError(f"unknown raw artifact kind {kind!r} or clock {clock!r}")
+        path = kind + RAW_SUFFIXES[kind]
+        writer = RawWriter(self.folder.create(path), self.caps.artifact, self._room)
+        artifact = {"id": kind, "kind": kind, "source": source, "clock": clock, "provenance": provenance,
+                    "files": [{"path": path, "bytes": 0, "sha256": None}], "complete": False, "dropped_bytes": 0}
+        self._register(kind, artifact, writer)
+        return writer
+
+    def _register(self, name: str, artifact: dict, writer: UartWriter | RawWriter) -> None:
         self.streams[name] = _Stream(artifact, writer)
         self.manifest["artifacts"].append(artifact)
         self.folder.write_atomic(MANIFEST, _dump(self.manifest))
-        return writer
 
     def finalize(self, run_outcome: str, verdict: str = "not-evaluated", extra: dict | None = None) -> RecordInfo:
         """The commit point: ``fsync`` every artifact, then replace the manifest atomically.
@@ -869,7 +938,11 @@ class ActiveRecord:
                     os.close(fd)
             artifact.update(stored_bytes=writer.stored, staged_bytes=writer.staged if writer.source_available else None,
                             dropped_bytes=writer.dropped if writer.source_available else None,
-                            chunks=writer.entries, unindexed_tail_bytes=0, complete=writer.complete)
+                            complete=writer.complete)
+            if isinstance(writer, RawWriter):
+                artifact.update(filtered_bytes=writer.filtered, flush_confirmed=writer.flushed)
+            else:
+                artifact.update(chunks=writer.entries, unindexed_tail_bytes=0)
         if run_outcome in ("engine-crashed", "start-failed"):
             verdict = "fail"
         elif run_outcome in ("timed-out", "capture-limit") and verdict == "pass":
@@ -890,11 +963,10 @@ class ActiveRecord:
     def release(self) -> None:
         """Drop the lock (a record not finalized is then *interrupted*)."""
         for stream in self.streams.values():
-            if stream.writer.bin_fd >= 0:
-                try:
-                    stream.writer.close()
-                except OSError:
-                    pass
+            try:
+                stream.writer.close()
+            except OSError:
+                pass
         if self._lock >= 0:
             os.close(self._lock)
             self._lock = -1

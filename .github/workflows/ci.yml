@@ -171,6 +171,7 @@ jobs:
           arm-none-eabi-gdb --version | head -1
           "$FORGEM_TEST_RENODE" --version
           "$FORGEM_TEST_QEMU" --version | head -1
+          python -c 'import elftools'
           pytest -q -rs -p no:cacheprovider \
             tests/test_real_toolchain.py \
             tests/test_real_simulation.py \
@@ -178,4 +179,5 @@ jobs:
             tests/test_breakpoints_real.py \
             tests/test_external_attach.py \
             tests/test_renode_monitor.py \
-            tests/test_real_renode_lifecycle.py
+            tests/test_real_renode_lifecycle.py \
+            tests/test_real_renode_capture.py

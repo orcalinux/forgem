@@ -410,11 +410,19 @@ exact count from incomplete data.
 ### Trace
 
 Renode's execution tracer is enabled per target through the Monitor. The raw trace file is stored
-with provenance (Renode version, trace options, output format), a clock label
-(`instruction-order`, or `renode-virtual` where the format carries it) and completeness. The
-reader in Renode's own tooling is used in tests only. Whether the tracer's output format and
-the commands used are documented for Renode 1.17.1 is part of M3.4 and is recorded there with
-the source reference; M3.0 only records the design.
+with provenance (Renode version, trace options, output format), the `instruction-order`
+clock label and completeness. ForgeM uses synchronous binary `PCAndOpcode`, format version
+5, without compression. Synchronous writing avoids Renode's default unbounded trace queue.
+The reader in Renode's own tooling is used in tests only. The raw file has no wall-clock or
+virtual timestamps.
+
+The recorder enables capture before continuing the target with GDB. A healthy stop pauses
+emulation and requests a native flush before the owned engine is stopped. The record marks a
+trace incomplete if a command fails, Renode dies, the header is missing, or any offered bytes
+are lost to a cap. Each raw artifact counts toward the same project reservation and artifact
+and record caps as UART. The Renode staging guard polls native files, so a writer can overshoot
+the staging ceiling between polls. The recorder counts the excess and keeps only the permitted
+prefix.
 
 ### Clocks
 
@@ -422,6 +430,13 @@ the source reference; M3.0 only records the design.
 **undocumented**: it rests on the v1.17.1 source and one local observation, so it is a labelled
 implementation detail pinned to 1.17.1. Virtual-time resolution is coarse, and host time is never
 converted to virtual time.
+
+The file sink runs with synchronous logging, repeat collapse disabled and per-write flushing.
+ForgeM promotes only complete bus-access lines from the selected peripherals. It preserves
+both source timestamps byte for byte, designates `renode-virtual` as the primary artifact
+clock, and lists `host-wallclock` alongside it in provenance. The wall-clock field is a local
+time of day without a date or timezone. Unrelated log lines count as filtered bytes and are
+left in the private staging folder. The raw staging ceiling counts those bytes too.
 
 ### ForgeM-owned configuration
 
@@ -432,8 +447,10 @@ converted to virtual time.
    plugins are excluded unless allowlisted.
 3. Override only what recording needs: log timestamp type when peripheral logging is on, history
    path into the work folder, and logging synchronicity as required.
-4. Before launch, show the *names* of overridden and dropped keys.
-5. Record the source kind, the SHA-256 of the user's file and key names. Never values.
+4. Before launch, show the *names* of overridden and dropped keys. A recorded run also
+   suppresses a nonempty inherited `STARTUP_COMMAND` and names that override in the notice.
+5. Record the source kind, the SHA-256 of the user's file and allowlisted key names.
+   Unknown keys can themselves contain sensitive text, so the record holds only their count.
 6. Never write the user's file. Document how recorded and unrecorded runs differ.
 
 ### `TMPDIR`
@@ -592,12 +609,28 @@ not by opening each link.
 
 * [Renode documentation](https://renode.readthedocs.io/en/latest/) (latest only; no version-specific guarantee is taken from it)
 * [Monitor syntax](https://renode.readthedocs.io/en/latest/basic/monitor-syntax.html)
+* [Execution tracing](https://renode.readthedocs.io/en/latest/execution-tracing/execution-tracing.html)
+  documents `CreateExecutionTracing` and `DisableExecutionTracing`. The pinned
+  [`ExecutionTracer.cs` implementation](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/CPU/ExecutionTracer/ExecutionTracer.cs#L25-L59)
+  defines the binary, compression and synchronous options. The matching
+  [`execution-tracing.robot` test](https://github.com/renode/renode/blob/e91f8232b77f0b73d8f0804da6d2b231be4af046/tests/unit-tests/execution-tracing.robot#L265-L281)
+  exercises binary `PCAndOpcode`.
+* [Logger commands](https://renode.readthedocs.io/en/latest/basic/logger.html) document
+  `logFile` and `LogPeripheralAccess`. The per-write flush option is in
+  [`LoggerFileCommand.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/UserInterface/Commands/LoggerFileCommand.cs#L30-L53)
+  and [`FileBackend.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Logging/Backends/FileBackend.cs#L19-L47).
+  [`SystemBus.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Peripherals/Bus/SystemBus.cs#L685-L701)
+  defines the `LogPeripheralAccess` enable and disable switches. ForgeM tests the exact
+  `Both` output and the selected GPIO line shape in `tests/test_real_renode_capture.py`.
+* [Working with machines](https://renode.readthedocs.io/en/latest/basic/machines.html)
+  describes pausing. The exact Monitor `pause` acknowledgement is defined in
+  [`PauseCommand.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/UserInterface/Commands/PauseCommand.cs#L14-L23).
 * [`Program.cs`, configuration selection, lines 113 to 128](https://github.com/renode/renode/blob/e91f8232b77f0b73d8f0804da6d2b231be4af046/src/Renode/Program.cs#L113-L128)
-* [`execution-tracing.robot`](https://github.com/renode/renode/blob/e91f8232b77f0b73d8f0804da6d2b231be4af046/tests/unit-tests/execution-tracing.robot)
+  defines `--config` precedence. [`ShellProvider.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/UserInterface/ShellProvider.cs#L21-L41)
+  defines the history setting and reads the startup command environment setting.
 * [`TemporaryFilesManager.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Utilities/Paths/TemporaryFilesManager.cs#L119-L150)
 * [`UartFileBackend.cs`, `FileMode.CreateNew`, lines 56 to 62](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Extensions/Utilities/UartFileBackend.cs#L56-L62)
 * [`FilePath.cs`, `SequencedFilePath` moves an existing file aside, lines 177 to 228](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Utilities/Paths/FilePath.cs#L177-L228)
-* [`ExecutionTracer.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/CPU/ExecutionTracer/ExecutionTracer.cs)
 * [`Logger.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Logging/Logger.cs) and [`LogEntry.cs`](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Main/Logging/LogEntry.cs)
 
 **QEMU 9.2.4** (tag `v9.2.4`, commit `b2995afed254e4804611df52210067a4d5dbdf0b`):

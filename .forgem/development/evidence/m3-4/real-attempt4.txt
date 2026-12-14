@@ -1,0 +1,8 @@
+logFile '\n\r(forgem) '
+sysbus '\n\r(forgem) '
+cpu '\n\r(forgem) '
+pause '\n\rPausing emulation...\r\n\r(forgem) '
+cpu '\n\r(forgem) '
+sysbus '\n\r(forgem) '
+.
+1 passed in 19.24s

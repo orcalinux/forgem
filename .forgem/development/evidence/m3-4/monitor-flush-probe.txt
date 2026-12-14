@@ -1,0 +1,24 @@
+logFile '\n\r(forgem) '
+sysbus '\n\r(forgem) '
+cpu '\n\r(forgem) '
+F
+=================================== FAILURES ===================================
+__________ test_raw_trace_and_named_peripheral_log_keep_their_clocks ___________
+
+tmp_path = PosixPath('<local path>')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff25923be10>
+
+    def test_raw_trace_and_named_peripheral_log_keep_their_clocks(tmp_path, monkeypatch):
+        pytest.importorskip("elftools", reason="the official Renode trace reader's test dependency is absent")
+        tools, info, folder = _run(tmp_path, monkeypatch, ("trace", "peripheral-logs"))
+        artifacts = {item["kind"]: item for item in info.manifest["artifacts"]}
+        trace, log = artifacts["execution-trace"], artifacts["peripheral-log"]
+        assert info.run_outcome == "ran-to-limit", info.manifest
+>       assert trace["complete"] and log["complete"], info.manifest
+E       AssertionError: {'schema': 1, 'record_id': '20261214T061415Z-fb3ce8', 'created_utc': '2026-12-14T06:14:15Z', 'project_format': 1, ...}
+E       assert (False)
+
+tests/test_real_renode_capture.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_real_renode_capture.py::test_raw_trace_and_named_peripheral_log_keep_their_clocks
+1 failed in 29.26s

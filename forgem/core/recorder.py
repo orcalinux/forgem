@@ -31,11 +31,13 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
+import stat
 import threading
 import time
 from dataclasses import dataclass, field
 
-from forgem.core import fsafe, records, redact
+from forgem.core import fsafe, records, redact, renode_capture
 from forgem.core.workspace import (EffectiveCapture, PermissionsLoad, RecordOverrides, load_recording_permissions,
                                    resolve_capture)
 
@@ -52,7 +54,9 @@ LOG_TAIL_LINE_CHARS = 300
 LOG_TAIL_BYTES = 8192
 LOG_TAIL_OUTCOMES = frozenset({"engine-crashed", "start-failed"})
 #: capture categories each engine can record in this version (beyond UART, which both record)
-SUPPORTED: dict[str, frozenset[str]] = {"qemu": frozenset({"semihosting"}), "renode": frozenset()}
+SUPPORTED: dict[str, frozenset[str]] = {
+    "qemu": frozenset({"semihosting"}), "renode": frozenset({"trace", "peripheral-logs"}),
+}
 
 _BINARY_HASHES: dict[tuple[str, int, int], str] = {}
 
@@ -105,6 +109,11 @@ class _Source:
     head: bytes = b""
     pipe: bool = False
     opened: bool = False
+    clock: str = "host-monotonic"
+    provenance: dict = field(default_factory=dict)
+    line_pattern: re.Pattern[bytes] | None = None
+    partial_line: bytes = b""
+    discard_line: bool = False
 
 
 HEAD_BYTES = 4096
@@ -119,7 +128,6 @@ def _make_pipe(path: str) -> None:
 
 def _open_pipe(path: str) -> int:
     """Open the read end without waiting for a writer; refuse anything that is not our FIFO."""
-    import stat
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
     info = os.fstat(fd)
     if not stat.S_ISFIFO(info.st_mode) or info.st_uid != os.getuid():
@@ -142,6 +150,9 @@ class RunRecording:
     record_id: str = ""
     limit_hit: bool = False
     notes: list[str] = field(default_factory=list)
+    launch_notice: str = ""
+    config_provenance: dict = field(default_factory=dict)
+    native_capture: renode_capture.NativeCapture | None = None
     _store: records.RecordStore | None = None
     _sources: list[_Source] = field(default_factory=list)
     _thread: threading.Thread | None = None
@@ -191,9 +202,9 @@ class RunRecording:
             raise RecordRefused(f"the project's records cannot be opened: {exc}") from exc
 
     # ------------------------------------------------------------ planning
-    def prepare_plan(self, plan):
+    def prepare_plan(self, plan, tc=None):
         """Point the plan's serial output (and opted-in channels) at staging files."""
-        from forgem.core.simulator import SimulatorError, qemu_recorded_plan
+        from forgem.core.simulator import SimulatorError, discard_workdir, qemu_recorded_plan
         capture = self.resolve(plan.backend)
         self.plan = plan
         if not capture.recording:
@@ -208,6 +219,12 @@ class RunRecording:
         self.plan = plan
         self._sources = [_Source(name, "uart", path, f"{plan.backend}:{plan.board}:{name}")
                          for name, path in sorted(plan.serial_logs.items())]
+        if plan.backend == "renode":
+            try:
+                self._prepare_renode(plan, tc)
+            except renode_capture.RenodeCaptureError as exc:
+                discard_workdir(plan)
+                raise RecordRefused(str(exc)) from None
         if getattr(plan, "semihosting_log", ""):
             self._sources.append(_Source("0", "semihosting-bytes", plan.semihosting_log,
                                          f"{plan.backend}:{plan.board}:semihosting"))
@@ -219,6 +236,57 @@ class RunRecording:
             except OSError as exc:
                 raise SimulatorError(f"cannot create the capture pipes for this recorded run: {exc}") from exc
         return plan
+
+    def _prepare_renode(self, plan, tc) -> None:
+        from forgem.core.health import installed_version
+        from forgem.core.simulator import RENODE_VERSION
+
+        capture = self.capture
+        trace, peripheral = (capture.effective[category] for category in ("trace", "peripheral-logs"))
+        if trace or peripheral:
+            version = installed_version("renode", getattr(tc, "renode", ""))
+            if version != RENODE_VERSION:
+                for category in ("trace", "peripheral-logs"):
+                    if capture.effective[category]:
+                        capture.effective[category] = False
+                        capture.reasons[category] = "unsupported-engine-version"
+                trace = peripheral = False
+                self.launch_notice = f"Trace and peripheral capture require Renode {RENODE_VERSION}. "
+        self.config_provenance, notice = renode_capture.prepare_config(plan, peripheral)
+        self.launch_notice += notice
+        if not (trace or peripheral):
+            return
+        paths = renode_capture.NativeCapture(plan.live[1])
+        if trace:
+            paths.trace = os.path.join(plan.workdir, "capture.trace")
+            self._sources.append(_Source(
+                "trace", "execution-trace", paths.trace, f"renode:{plan.board}:cpu", clock="instruction-order",
+                provenance={"renode_version": RENODE_VERSION, "format": renode_capture.TRACE_FORMAT,
+                            "binary": True, "compressed": False, "synchronous": True, "format_version": 5}))
+        if peripheral:
+            paths.peripherals = renode_capture.peripheral_names(self.target.record.peripheral_logs)
+            paths.log = os.path.join(plan.workdir, "capture.log")
+            self._sources.append(_Source(
+                "peripheral log", "peripheral-log", paths.log, f"renode:{plan.board}:sysbus", clock="renode-virtual",
+                provenance={"renode_version": RENODE_VERSION, "format": "renode-log-both",
+                            "clock_domains": ["renode-virtual", "host-wallclock"], "host_date_available": False,
+                            "peripherals": list(paths.peripherals)},
+                line_pattern=renode_capture.peripheral_line_pattern(paths.peripherals)))
+        self.native_capture = paths
+
+    def start_capture(self) -> None:
+        """Arm native outputs after Renode starts, before the firmware is continued."""
+        if self.native_capture is not None:
+            self.native_capture.start()
+
+    def flush_capture(self) -> None:
+        """Confirm native flushes before stopping a healthy simulator."""
+        if self.native_capture is None:
+            return
+        flushed = self.native_capture.flush()
+        for src in self._sources:
+            if src.kind in records.RAW_SUFFIXES:
+                src.writer.flushed = src.kind in flushed
 
     def _header(self, tc) -> dict:
         from forgem.core.health import installed_version
@@ -241,7 +309,8 @@ class RunRecording:
                 "build": {"toolchain": f"arm-none-eabi-gcc {gcc_version}".strip(), "elf_sha256": file_sha256(elf)
                           or None},
                 **(self.capture.to_dict() if self.capture else {}),
-                "disclosures": self.capture.disclosures() if self.capture else []}
+                "disclosures": self.capture.disclosures() if self.capture else [],
+                **({"config_provenance": self.config_provenance} if self.config_provenance else {})}
 
     # ------------------------------------------------------------ recording
     def begin(self, tc, on_limit=None) -> str:
@@ -253,7 +322,10 @@ class RunRecording:
             self._store = records.RecordStore(self.project.directory, create=True)
             self.active = self._store.begin(self.capture.caps, len(self._sources), self._header(tc))
             for src in self._sources:
-                src.writer = self.active.add_stream(src.name, src.kind, src.source, "host-monotonic")
+                if src.kind in records.RAW_SUFFIXES:
+                    src.writer = self.active.add_raw(src.kind, src.source, src.clock, src.provenance)
+                else:
+                    src.writer = self.active.add_stream(src.name, src.kind, src.source, src.clock)
             for src in self._sources:
                 if src.pipe:
                     src.fd = _open_pipe(src.path)
@@ -295,7 +367,13 @@ class RunRecording:
             src.head += data[:HEAD_BYTES - len(src.head)]
         within = max(0, min(len(data), ceiling - src.consumed))
         if within:
-            src.writer.append(data[:within], time.monotonic_ns())
+            chunk = data[:within]
+            if src.line_pattern is not None:
+                self._peripheral_lines(src, chunk)
+            elif isinstance(src.writer, records.RawWriter):
+                src.writer.append(chunk)
+            else:
+                src.writer.append(chunk, time.monotonic_ns())
         if len(data) > within:
             src.writer.drop(len(data) - within)
         src.consumed += len(data)
@@ -305,14 +383,34 @@ class RunRecording:
             if not final:
                 self._signal(f"{src.name} output reached the staging limit of {ceiling} bytes")
 
+    @staticmethod
+    def _peripheral_lines(src: _Source, data: bytes) -> None:
+        """Promote complete, matching lines and bound the partial-line buffer."""
+        lines = (src.partial_line + data).split(b"\n")
+        src.partial_line = lines.pop()
+        for line in lines:
+            if src.discard_line or len(line) > renode_capture.LOG_LINE_LIMIT:
+                src.writer.drop(len(line) + 1)
+                src.discard_line = False
+            elif src.line_pattern.match(line):
+                src.writer.append(line + b"\n")
+            else:
+                src.writer.exclude(len(line) + 1)
+        if len(src.partial_line) > renode_capture.LOG_LINE_LIMIT or src.discard_line:
+            src.writer.drop(len(src.partial_line))
+            src.partial_line = b""
+            src.discard_line = True
+
     def _pump_file(self, src: _Source, final: bool) -> None:
         """A polled regular staging file (Renode): read new bytes up to the ceiling, count the rest."""
         if src.fd < 0:
             try:
-                src.fd = os.open(src.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
-                                 | fsafe.O_BINARY)
+                src.fd = os.open(src.path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
             except FileNotFoundError:
                 return
+            info = os.fstat(src.fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+                raise records.RecordError(f"{src.name} is not an owned regular staging file")
             src.opened = True
         ceiling = self.capture.caps.staging_ceiling
         size = os.fstat(src.fd).st_size
@@ -369,6 +467,8 @@ class RunRecording:
         """Drain the pipes (the engine has stopped), finalize, apply retention."""
         if self.active is None:
             return None
+        if self.native_capture is not None:
+            self.native_capture.close()
         self._stop.set()
         if self._thread is not None:
             self._thread.join(5)
@@ -386,6 +486,12 @@ class RunRecording:
                             src.fd = -1
                     if not src.opened or (run_outcome == "start-failed" and not src.consumed):
                         src.writer.source_available = False
+                    if src.partial_line:
+                        src.writer.drop(len(src.partial_line))
+                    if src.kind == "execution-trace" and not src.head.startswith(renode_capture.TRACE_HEADER):
+                        src.writer.flushed = False
+                    if isinstance(src.writer, records.RawWriter) and not src.writer.flushed:
+                        self.notes.append(f"{src.name}: native flush could not be confirmed; capture is incomplete")
             if self._error:
                 raise records.RecordError(self._error)
             if self.limit_hit:
@@ -417,6 +523,8 @@ class RunRecording:
 
     def abandon(self) -> None:
         """Stop copying and release the record without finalizing it (it reads as interrupted)."""
+        if self.native_capture is not None:
+            self.native_capture.close()
         self._stop.set()
         if self._thread is not None:
             self._thread.join(5)

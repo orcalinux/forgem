@@ -1,7 +1,14 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.3c passed all eight hosted jobs on `03fbf82`.**
-REN-01 is VERIFIED for its Linux simulator scope. M3.4 is next.
+Last updated: 14 December 2026 (UTC). **M3.4 is in local validation.**
+The staged M3.4 source passed 88 focused cases, including pinned Renode trace and
+peripheral capture. Strict docs, UI contracts, the 82-task registry and all 404
+rendered Help checks passed. The full staged regression suite is running. The
+M3.3c evidence commit's own run `49223568812` finished all eight jobs successfully,
+with the Windows 3.10 job taking twenty minutes. See `.forgem/development/evidence/m3-4/`
+for the capture checks, earlier failures and that prior-run terminal state.
+M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux
+simulator scope. Evidence for REN-01 and USER-08 is STALE on the M3.4 source.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
 staging ceiling (`ce34941`) and the M3.3b Monitor close fix. The evidence commit `131930d`
 also passed all eight jobs in run `49216655058`. M3.3c changes source bindings for

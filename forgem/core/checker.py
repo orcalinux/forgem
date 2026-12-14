@@ -519,6 +519,7 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     finalized with the run outcome after it stops.
     """
     from forgem.core.recorder import RecordRefused, run_outcome
+    from forgem.core.renode_capture import RenodeCaptureError
     from forgem.core.simulator import SimulatorError
     from forgem.debug.freertos import sync_with_gdb_process
     from forgem.debug.gdb_controller import GdbProcess, frame_from
@@ -541,9 +542,13 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     if recorded and target.record.run_limit_s:
         run_ms = int(target.record.run_limit_s * 1000)
     try:
-        extra = {"prepare": recording.prepare_plan} if recorded else {}
+        extra = {"prepare": lambda plan: recording.prepare_plan(plan, tc)} if recorded else {}
         session = default_registry().session(project, target, tc, _free_port(), engine_id=engine, on_line=watch,
                                              **extra)
+    except RecordRefused as exc:
+        report.record_refused = True
+        report.add("Session record", FAIL, f"not recorded and not run: {exc}")
+        return
     except SimulatorError as exc:
         report.add("Simulator", SKIP, str(exc))
         if recorded:
@@ -551,6 +556,8 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
         return
     plan = session.plan
     port = plan.gdb_port
+    if recorded and recording.launch_notice:
+        emit("notice", recording.launch_notice)
     emit("cmd", " ".join(plan.argv))
     if plan.network_note():
         emit("info", plan.network_note())
@@ -576,6 +583,13 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
         if not started:
             report.add("Simulator", FAIL, session.failure)
             return
+        if recorded:
+            try:
+                recording.start_capture()
+            except RenodeCaptureError as exc:
+                started = False
+                report.add("Session record", FAIL, str(exc))
+                return
         with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", project.elf_path(target)],
                         cwd=project.directory) as g:
             g.ctl.setup()
@@ -680,6 +694,8 @@ def _finish_record(session, recording, report: TargetReport, started: bool, user
     """Stop the engine, then drain and finalize its record before the work folder is deleted."""
     from forgem.core import records
     ended_alone = started and not session.alive() and not session.kill_reason and not session.watchdog_fired
+    if started and session.alive() and not session.kill_reason and not session.watchdog_fired:
+        recording.flush_capture()
     session.stop()
     outcome, facts = outcome_of(session, started, ended_alone, user_stopped)
     try:
