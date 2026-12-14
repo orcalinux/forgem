@@ -1,8 +1,9 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.3b (shared Renode Monitor client) is implemented
-and locally verified; its hosted run is pending (section below).** The M3.3a evidence commit's
-run `49198134722` on `239833e` failed one macOS test (kept as evidence; fixed in M3.3b).
+Last updated: 14 December 2026 (UTC). **M3.3b (shared Renode Monitor client) passed all eight
+hosted jobs on `cdbce23` in run `49206151076` (section below).** Two earlier runs failed and
+are kept as evidence: `49198134722` on `239833e` (one macOS test) and `49204251224` on
+`32962e3` (one Windows path-separator guard).
 **M3.3a (hosted real-engine CI) passed all eight jobs
 on `0aafbc2` in run `49195959181`, including the new pinned Ubuntu real-engine job.
 M3.2 is implemented and hosted-verified on `4bfd6dc` in run `49182398308` (7/7 jobs). M3.1
@@ -52,11 +53,18 @@ implementation is authorized milestone by milestone.
      delayed the exit watcher broke two disposal tests; it was reverted and its log kept. The
      hosted cause is inferred, not observed. The same run's real-engine job passed on the first
      archive cache hit: no downloads, and SHA-256 checked again before extraction.
-- **Registry.** ENG-01, USER-08, FND-03 and ENG-02 are STALE until the M3.3b hosted run, because
-  their bound sources changed. ENG-01 now also binds the Monitor client and its tests. REN-01
-  stays IMPLEMENTED until M3.3c covers R1 to R7.
-- **Next.** Hosted verification of M3.3b. Then M3.3c (REN-01 R1 to R5 and R7), then the M3.1
-  hard staging ceiling before M3.4.
+- **Hosted verification.** Run `49206151076` on `cdbce23` passed 8/8: real engines 83 passed,
+  6 skipped (FreeRTOS pack not installed); Ubuntu 1,532/59, macOS 1,524/67 and Windows 1,441/150
+  passed/skipped per job; docs 12. The hash-pinned install ran with `pip check` clean, and the
+  archive cache was restored and re-verified. Run `49204251224` on `32962e3` failed both
+  Windows jobs on one test, `test_the_monitor_protocol_has_one_handler`: the guard compared
+  `/` paths with Windows `\` paths. `cdbce23` compares POSIX forms. Evidence:
+  `.forgem/development/evidence/ci-49206151076/`.
+- **Registry.** ENG-01, USER-08, FND-03 and ENG-02 are CURRENT again on `ci-49206151076`. ENG-01
+  now also binds the Monitor client and its tests. REN-01 stays IMPLEMENTED: R6 is delivered
+  and hosted-verified, and R1 to R5 and R7 remain for M3.3c.
+- **Next.** The M3.1 hard staging ceiling (in progress), then M3.3c (REN-01 R1 to R5 and R7),
+  then M3.4.
 
 ## Phase 03 M3.3a: hosted real-engine CI
 

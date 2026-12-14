@@ -1,0 +1,614 @@
+Offline documentation and rendering	Set up job	﻿2026-12-14T03:17:10.3950283Z Current runner version: '2.338.2'
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3973232Z ##[group]Runner Image Provisioner
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3974042Z Hosted Compute Agent
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3974574Z Version: 20261111.635
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3975085Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3975746Z Build Date: 2026-11-11T01:49:01Z
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3976328Z Worker ID: {bb84b64a-4b67-40fa-81bf-7c57ce939e66}
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3976944Z Region: centralus
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3977594Z Cloud: Azure
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3978163Z ##[endgroup]
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3979569Z ##[group]Operating System
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3980104Z Ubuntu
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3980591Z 26.04.1
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3981079Z LTS
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3981527Z ##[endgroup]
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3982100Z ##[group]Runner Image
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3982647Z Image: ubuntu-26.04
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3983099Z Version: 20261129.15.1
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3984012Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3985457Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3986239Z ##[endgroup]
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3987763Z ##[group]GITHUB_TOKEN Permissions
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3989621Z Contents: read
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3990218Z Metadata: read
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3990694Z Packages: read
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3991152Z ##[endgroup]
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3993315Z Secret source: Actions
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3994108Z Cache mode: write
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.3994883Z Prepare workflow directory
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.4309308Z Prepare all required actions
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.4382944Z Getting action download info
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.7319171Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.8039207Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Offline documentation and rendering	Set up job	2026-12-14T03:17:10.9710728Z Complete job name: Offline documentation and rendering
+Offline documentation and rendering	Run actions/checkout@v4	﻿2026-12-14T03:17:11.0401069Z ##[group]Run actions/checkout@v4
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0401760Z with:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0402179Z   repository: orcalinux/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0405237Z   token: ***
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0405600Z   ssh-strict: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0405972Z   ssh-user: git
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0406330Z   persist-credentials: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0406724Z   clean: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0407086Z   sparse-checkout-cone-mode: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0407671Z   fetch-depth: 1
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0408023Z   fetch-tags: false
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0408387Z   show-progress: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0408746Z   lfs: false
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0409083Z   submodules: false
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0409444Z   set-safe-directory: true
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0409854Z   allow-unsafe-pr-checkout: false
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0410469Z env:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0410825Z   QT_QPA_PLATFORM: offscreen
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0411235Z   NO_MKDOCS_2_WARNING: 1
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.0411612Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2499994Z Syncing repository: orcalinux/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2502103Z ##[group]Getting Git version info
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2502926Z Working directory is '/home/runner/work/forgem/forgem'
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2504131Z [command]/usr/bin/git version
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2504613Z git version 2.56.1
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2519666Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2532967Z Temporarily overriding HOME='/home/runner/work/_temp/7c46da42-c00a-47bb-ac8b-5ec892d4519d' before making global git config changes
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2534408Z Adding repository directory to the temporary git global config as a safe directory
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2536893Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2592981Z Deleting the contents of '/home/runner/work/forgem/forgem'
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2601924Z ##[group]Initializing the repository
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2610105Z [command]/usr/bin/git init /home/runner/work/forgem/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2673101Z hint: Using 'master' as the name for the initial branch. This default branch name
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2674508Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2675272Z hint: to use in all of your new repositories, which will suppress this warning,
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2675869Z hint: call:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2676234Z hint:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2676649Z hint: 	git config --global init.defaultBranch <name>
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2677153Z hint:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2677805Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2678541Z hint: 'development'. The just-created branch can be renamed via this command:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2679121Z hint:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2679451Z hint: 	git branch -m <name>
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2679839Z hint:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2680344Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2687578Z Initialized empty Git repository in /home/runner/work/forgem/forgem/.git/
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2698466Z [command]/usr/bin/git remote add origin https://github.com/orcalinux/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2745643Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2746321Z ##[group]Disabling automatic garbage collection
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2749537Z [command]/usr/bin/git config --local gc.auto 0
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2794492Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2795308Z ##[group]Setting up auth
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2796073Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.2820691Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3204303Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3241461Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3496119Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3525778Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3766307Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3803441Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3804410Z ##[group]Fetching the repository
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:11.3812552Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +32962e32a2bd9fed9f7526ea59960bb11c6d540c:refs/remotes/origin/main
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7909490Z From https://github.com/orcalinux/forgem
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7910960Z  * [new ref]         32962e32a2bd9fed9f7526ea59960bb11c6d540c -> origin/main
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7914112Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7915402Z ##[group]Determining the checkout info
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7916935Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7921703Z [command]/usr/bin/git sparse-checkout disable
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.7998981Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.8029898Z ##[group]Checking out the ref
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.8040724Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.8992340Z Switched to a new branch 'main'
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.8994321Z branch 'main' set up to track 'origin/main'.
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.9010004Z ##[endgroup]
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.9051022Z [command]/usr/bin/git log -1 --format=%H
+Offline documentation and rendering	Run actions/checkout@v4	2026-12-14T03:17:12.9073111Z 32962e32a2bd9fed9f7526ea59960bb11c6d540c
+Offline documentation and rendering	Run actions/setup-python@v5	﻿2026-12-14T03:17:12.9375748Z ##[group]Run actions/setup-python@v5
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9376806Z with:
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9377682Z   python-version: 3.13
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9378545Z   check-latest: false
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9385043Z   token: ***
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9386036Z   update-environment: true
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9386941Z   allow-prereleases: false
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9387910Z   freethreaded: false
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9388728Z env:
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9389478Z   QT_QPA_PLATFORM: offscreen
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9390356Z   NO_MKDOCS_2_WARNING: 1
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:12.9391162Z ##[endgroup]
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:13.0485639Z ##[group]Installed versions
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:13.0574660Z (node:2246) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:13.0577833Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:13.0579720Z Successfully set up CPython (3.13.18)
+Offline documentation and rendering	Run actions/setup-python@v5	2026-12-14T03:17:13.0581276Z ##[endgroup]
+Offline documentation and rendering	Runtime and display tools	﻿2026-12-14T03:17:13.0798845Z ##[group]Run sudo apt-get update
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0800460Z [36;1msudo apt-get update[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0802220Z [36;1msudo apt-get install -y --no-install-recommends \[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0804618Z [36;1m  xvfb xauth xfonts-base libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0807019Z [36;1m  libfontconfig1 libdbus-1-3 libnss3 libxcomposite1 libxdamage1 libxrandr2 \[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0809111Z [36;1m  libxtst6 libxkbfile1 libxshmfence1 libgbm1 \[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0810781Z [36;1m  libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0812863Z [36;1m  libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0814837Z [36;1mpython -m pip install -e ".[test]" -r requirements-docs.txt[0m
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0876565Z shell: /usr/bin/bash -e {0}
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0878301Z env:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0879452Z   QT_QPA_PLATFORM: offscreen
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0880870Z   NO_MKDOCS_2_WARNING: 1
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0882581Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0884721Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0886845Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0888904Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0890767Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0892646Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.0894332Z ##[endgroup]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1577515Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1882967Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1907988Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1914450Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1950459Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.1989985Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2206077Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2420806Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2425824Z Get:17 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2525327Z Get:18 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [198 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2585156Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2590806Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2594104Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2599418Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2643329Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2662698Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2681618Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2690100Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.2699895Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [857 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.3173273Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [185 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4494330Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [613 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4521461Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [122 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4533069Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4564085Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4575342Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:13.4748537Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:16.5644467Z Fetched 6192 kB in 0s (14.2 MB/s)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.1866123Z Reading package lists...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.2151293Z Reading package lists...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.3978057Z Building dependency tree...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.3985085Z Reading state information...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4309736Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4310387Z xauth is already the newest version (1:1.1.2-1.1build1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4310930Z xauth set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4311622Z libgl1 is already the newest version (1.7.0-3).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4312020Z libgl1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4312664Z libxkbcommon0 is already the newest version (1.13.1-1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4313024Z libxkbcommon0 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4313427Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4313833Z libfontconfig1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4314202Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4314605Z libnss3 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4314959Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4315352Z libxcomposite1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4315717Z libxdamage1 is already the newest version (1:1.1.7-1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4316119Z libxdamage1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4316474Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4316841Z libxrandr2 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4317206Z libxtst6 is already the newest version (2:1.2.5-1ubuntu0.1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4317777Z libxkbfile1 is already the newest version (1:1.1.0-1build5).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4318144Z libxkbfile1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4318496Z libxshmfence1 is already the newest version (1.3.3-1build1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4318884Z libxshmfence1 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4319254Z libxcb-randr0 is already the newest version (1.17.0-2ubuntu1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4319676Z libxcb-randr0 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4320172Z libxcb-xfixes0 is already the newest version (1.17.0-2ubuntu1).
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4320617Z libxcb-xfixes0 set to manually installed.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.4915951Z Solving dependencies...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.5728138Z The following additional packages will be installed:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.5728737Z   dbus dbus-bin dbus-broker dbus-daemon dbus-session-bus-common
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.5738232Z   dbus-system-bus-common libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.5744932Z   libegl-mesa0 libgl1-mesa-dri libglx-mesa0 libxcb-util1 mesa-libgallium
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.5745412Z   xfonts-encodings xfonts-utils
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6011262Z The following NEW packages will be installed:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6015879Z   dbus-broker libegl-mesa0 libegl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6016462Z   libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6020669Z   libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 xfonts-base xfonts-encodings
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6024920Z   xfonts-utils
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6025212Z The following packages will be upgraded:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6025990Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6027242Z   libdbus-1-3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6032717Z   libgl1-mesa-dri libglx-mesa0 mesa-libgallium
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6227284Z 14 upgraded, 16 newly installed, 0 to remove and 192 not upgraded.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6227992Z Need to get 20.3 MB of archives.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6228393Z After this operation, 14.2 MB of additional disk space will be used.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6228889Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6469433Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-session-bus-common all 1.16.2-2ubuntu4.1 [49.7 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6571286Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-daemon amd64 1.16.2-2ubuntu4.1 [120 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6600195Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-bin amd64 1.16.2-2ubuntu4.1 [40.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6609232Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-system-bus-common all 1.16.2-2ubuntu4.1 [51.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6621873Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus amd64 1.16.2-2ubuntu4.1 [24.2 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6630501Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdbus-1-3 amd64 1.16.2-2ubuntu4.1 [181 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6651528Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6661327Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6671083Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 dbus-broker amd64 37-5 [155 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6692849Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6702764Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6715194Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6725613Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6745995Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.6767758Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.8530774Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9103637Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-shape0 amd64 1.17.0-2ubuntu1 [6196 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9110635Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xinerama0 amd64 1.17.0-2ubuntu1 [5574 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9529777Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9542312Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9551783Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9687578Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:17.9724395Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-base all 1:1.0.5+nmu1build1 [5940 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1425753Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1442350Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-util1 amd64 0.4.1-1build1 [11.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1452472Z Get:27 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-image0 amd64 0.4.0-2build2 [11.1 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1462945Z Get:28 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-render-util0 amd64 0.3.10-1build1 [10.5 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1471851Z Get:29 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-cursor0 amd64 0.1.6-1 [10.6 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1481871Z Get:30 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-icccm4 amd64 0.4.2-1build1 [11.0 kB]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.1492316Z Get:31 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxcb-keysyms1 amd64 0.4.1-1build1 [8728 B]
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4145905Z Fetched 20.3 MB in 1s (37.8 MB/s)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4561717Z (Reading database ... 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4562338Z (Reading database ... 5%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4562732Z (Reading database ... 10%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4563068Z (Reading database ... 15%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4563280Z (Reading database ... 20%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4563461Z (Reading database ... 25%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4563661Z (Reading database ... 30%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4563844Z (Reading database ... 35%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4564023Z (Reading database ... 40%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4564200Z (Reading database ... 45%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4564382Z (Reading database ... 50%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.4712943Z (Reading database ... 55%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.5259990Z (Reading database ... 60%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.5414733Z (Reading database ... 65%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.5574250Z (Reading database ... 70%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.5849262Z (Reading database ... 75%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.7252154Z (Reading database ... 80%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:18.8877494Z (Reading database ... 85%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.0697057Z (Reading database ... 90%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2397494Z (Reading database ... 95%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2397954Z (Reading database ... 100%
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2398242Z (Reading database ... 214387 files and directories currently installed.)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2442148Z Preparing to unpack .../00-dbus-session-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2532021Z Unpacking dbus-session-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2902866Z Preparing to unpack .../01-dbus-daemon_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.2922295Z Unpacking dbus-daemon (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.3409244Z Preparing to unpack .../02-dbus-bin_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.3427985Z Unpacking dbus-bin (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.3899512Z Preparing to unpack .../03-dbus-system-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.3919253Z Unpacking dbus-system-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.4403210Z Preparing to unpack .../04-dbus_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.4475775Z Unpacking dbus (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.4868958Z Preparing to unpack .../05-libdbus-1-3_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.4895427Z Unpacking libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5255039Z Preparing to unpack .../06-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5272487Z Unpacking libdrm-common (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5610744Z Preparing to unpack .../07-libdrm2_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5630856Z Unpacking libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5859413Z Selecting previously unselected package dbus-broker.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5983781Z Preparing to unpack .../08-dbus-broker_37-5_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.5990783Z Unpacking dbus-broker (37-5) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.6358536Z Preparing to unpack .../09-libdrm-amdgpu1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.6379062Z Unpacking libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.6717731Z Preparing to unpack .../10-libdrm-intel1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.6740702Z Unpacking libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.7100480Z Preparing to unpack .../11-libgl1-mesa-dri_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.7273485Z Unpacking libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.7744574Z Preparing to unpack .../12-libglx-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.7764289Z Unpacking libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.8129061Z Preparing to unpack .../13-libgbm1_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.8149077Z Unpacking libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.8509662Z Preparing to unpack .../14-mesa-libgallium_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:19.8529309Z Unpacking mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2332252Z Selecting previously unselected package libegl-mesa0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2456841Z Preparing to unpack .../15-libegl-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2464926Z Unpacking libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2684893Z Selecting previously unselected package libxcb-shape0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2806053Z Preparing to unpack .../16-libxcb-shape0_1.17.0-2ubuntu1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.2813587Z Unpacking libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3011198Z Selecting previously unselected package libxcb-xinerama0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3134215Z Preparing to unpack .../17-libxcb-xinerama0_1.17.0-2ubuntu1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3142428Z Unpacking libxcb-xinerama0:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3355359Z Selecting previously unselected package libxcb-xkb1:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3480849Z Preparing to unpack .../18-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3488125Z Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3706887Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3832936Z Preparing to unpack .../19-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.3840794Z Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4044321Z Selecting previously unselected package xfonts-encodings.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4168685Z Preparing to unpack .../20-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4175365Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4472467Z Selecting previously unselected package xfonts-utils.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4595133Z Preparing to unpack .../21-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4601866Z Unpacking xfonts-utils (1:7.7+7build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4868103Z Selecting previously unselected package xfonts-base.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4992890Z Preparing to unpack .../22-xfonts-base_1%3a1.0.5+nmu1build1_all.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.4999781Z Unpacking xfonts-base (1:1.0.5+nmu1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6141661Z Selecting previously unselected package libegl1:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6265377Z Preparing to unpack .../23-libegl1_1.7.0-3_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6272683Z Unpacking libegl1:amd64 (1.7.0-3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6532991Z Selecting previously unselected package libxcb-util1:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6656604Z Preparing to unpack .../24-libxcb-util1_0.4.1-1build1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6683679Z Unpacking libxcb-util1:amd64 (0.4.1-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.6888046Z Selecting previously unselected package libxcb-image0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7012598Z Preparing to unpack .../25-libxcb-image0_0.4.0-2build2_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7019286Z Unpacking libxcb-image0:amd64 (0.4.0-2build2) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7259432Z Selecting previously unselected package libxcb-render-util0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7380918Z Preparing to unpack .../26-libxcb-render-util0_0.3.10-1build1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7387716Z Unpacking libxcb-render-util0:amd64 (0.3.10-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7583460Z Selecting previously unselected package libxcb-cursor0:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7704199Z Preparing to unpack .../27-libxcb-cursor0_0.1.6-1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7711509Z Unpacking libxcb-cursor0:amd64 (0.1.6-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.7978150Z Selecting previously unselected package libxcb-icccm4:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.8100726Z Preparing to unpack .../28-libxcb-icccm4_0.4.2-1build1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.8107044Z Unpacking libxcb-icccm4:amd64 (0.4.2-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.8379239Z Selecting previously unselected package libxcb-keysyms1:amd64.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.8501770Z Preparing to unpack .../29-libxcb-keysyms1_0.4.1-1build1_amd64v3.deb ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.8509236Z Unpacking libxcb-keysyms1:amd64 (0.4.1-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9113902Z Setting up libxcb-keysyms1:amd64 (0.4.1-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9133118Z Setting up libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9150740Z Setting up libxcb-render-util0:amd64 (0.3.10-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9166668Z Setting up libxcb-icccm4:amd64 (0.4.2-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9182794Z Setting up libxcb-util1:amd64 (0.4.1-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9200007Z Setting up libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9220357Z Setting up libxcb-image0:amd64 (0.4.0-2build2) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9236531Z Setting up libxcb-xinerama0:amd64 (1.17.0-2ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9253955Z Setting up libxcb-cursor0:amd64 (0.1.6-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9269291Z Setting up libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9284449Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9304877Z Setting up libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9320817Z Setting up dbus-session-bus-common (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9340120Z Setting up dbus-system-bus-common (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9398009Z Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9413106Z Setting up dbus-bin (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9429409Z Setting up dbus-daemon (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9514754Z Setting up xfonts-utils (1:7.7+7build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:20.9564999Z Setting up xfonts-base (1:1.0.5+nmu1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.0084353Z Setting up dbus (1.16.2-2ubuntu4.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.0197007Z A reboot is required to replace the running dbus-daemon.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.0197570Z Please reboot the system when convenient.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.3087647Z Setting up libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.3104188Z Setting up dbus-broker (37-5) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.3163762Z Replacing the running dbus-daemon with dbus-broker requires a reboot:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.3164467Z please reboot the system when convenient.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4054369Z Created symlink '/etc/systemd/user/dbus.service' → '/usr/lib/systemd/user/dbus-broker.service'.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4054748Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4897495Z Created symlink '/etc/systemd/system/dbus.service' → '/usr/lib/systemd/system/dbus-broker.service'.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4897916Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4927162Z Setting up libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4944624Z Setting up libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4961283Z Setting up mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4977122Z Setting up libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.4993302Z Setting up libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5076490Z Setting up libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5093689Z Setting up libegl1:amd64 (1.7.0-3) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5110837Z Setting up libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5132030Z Processing triggers for systemd (259.9-0ubuntu0.1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5302395Z Processing triggers for man-db (2.13.1-1build1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5321569Z Not building database; man-db/auto-update is not 'true'.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.5334311Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:21.7243620Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3755145Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3755692Z Running kernel seems to be up-to-date.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3755910Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3755993Z Restarting services...
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3979100Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3979633Z Service restarts being deferred:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3981770Z  /etc/needrestart/restart.d/dbus.service
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3982189Z  systemctl restart hosted-compute-agent.service
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.3982471Z  systemctl restart networkd-dispatcher.service
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4007887Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4008055Z No containers need to be restarted.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4008309Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4008455Z No user sessions are running outdated binaries.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4008726Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:22.4008977Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:24.0160736Z Obtaining file:///home/runner/work/forgem/forgem
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:24.0175077Z   Installing build dependencies: started
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:24.7027938Z   Installing build dependencies: finished with status 'done'
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:24.7033768Z   Checking if build backend supports build_editable: started
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.0241562Z   Checking if build backend supports build_editable: finished with status 'done'
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.0248575Z   Getting requirements to build editable: started
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.3258092Z   Getting requirements to build editable: finished with status 'done'
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.3265220Z   Preparing editable metadata (pyproject.toml): started
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.4968738Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.5578004Z Collecting mkdocs==1.6.1 (from -r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.6048555Z   Downloading mkdocs-1.6.1-py3-none-any.whl.metadata (6.0 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.6672566Z Collecting mkdocs-material==9.8.2 (from -r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.6806176Z   Downloading mkdocs_material-9.8.2-py3-none-any.whl.metadata (6.6 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.7128831Z Collecting pymdown-extensions==13.1.2 (from -r requirements-docs.txt (line 4))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.7260349Z   Downloading pymdown_extensions-13.1.2-py3-none-any.whl.metadata (2.8 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.7547523Z Collecting PySide6>=6.5 (from forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.7747672Z   Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (5.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8052781Z Collecting pytest>=7 (from forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8181196Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8416675Z Collecting click>=7.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8544540Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8739456Z Collecting ghp-import>=1.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.8869389Z   Downloading ghp_import-2.1.0-py3-none-any.whl.metadata (7.2 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.9084805Z Collecting jinja2>=2.11.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.9212751Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.9433997Z Collecting markdown>=3.3.6 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:25.9563546Z   Downloading markdown-3.11.4-py3-none-any.whl.metadata (5.1 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0066518Z Collecting markupsafe>=2.0.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0201090Z   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0387786Z Collecting mergedeep>=1.3.4 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0514556Z   Downloading mergedeep-1.3.4-py3-none-any.whl.metadata (4.3 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0697737Z Collecting mkdocs-get-deps>=0.2.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.0829772Z   Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl.metadata (4.0 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1042952Z Collecting packaging>=20.5 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1170687Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1364444Z Collecting pathspec>=0.11.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1502537Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1705028Z Collecting pyyaml-env-tag>=0.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.1834509Z   Downloading pyyaml_env_tag-1.1-py3-none-any.whl.metadata (5.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.2201802Z Collecting pyyaml>=5.1 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.2332827Z   Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.2772064Z Collecting watchdog>=2.0 (from mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.2903295Z   Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl.metadata (69 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.3270798Z Collecting babel>=2.10 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.3399038Z   Downloading babel-2.19.0-py3-none-any.whl.metadata (2.6 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.3644764Z Collecting backrefs>=5.7.post1 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.3802059Z   Downloading backrefs-8.3.1-py313-none-any.whl.metadata (3.0 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.4165618Z Collecting colorama>=0.4 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.4294965Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.4553371Z Collecting mkdocs-material-extensions>=1.3 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.4685292Z   Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl.metadata (6.9 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.4871268Z Collecting paginate>=0.5 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.5000660Z   Downloading paginate-0.5.7-py2.py3-none-any.whl.metadata (11 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.5226871Z Collecting pygments>=2.20.0 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.5353731Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.5760841Z Collecting requests>=2.33.0 (from mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.5892297Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.6168585Z Collecting python-dateutil>=2.8.1 (from ghp-import>=1.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.6295336Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.6706041Z Collecting platformdirs>=2.2.0 (from mkdocs-get-deps>=0.2.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.6838975Z   Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7121077Z Collecting PySide6_Essentials==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7258146Z   Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.7 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7506660Z Collecting PySide6_Addons==6.12.1 (from PySide6>=6.5->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7645905Z   Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (4.3 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7836383Z Collecting PySide6_WebEngine==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.7968850Z   Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.8160109Z Collecting PySide6_Pdf==6.12.1.140 (from PySide6>=6.5->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.8287517Z   Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.8569667Z Collecting shiboken6==6.12.1 (from PySide6_Essentials==6.12.1->PySide6>=6.5->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.8696300Z   Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.8916296Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.9043792Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.9562852Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:26.9690846Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.0036079Z Collecting tzdata (from python-dateutil>=2.8.1->ghp-import>=1.0->mkdocs==1.6.1->-r requirements-docs.txt (line 2))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.0164283Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.1420543Z Collecting charset_normalizer<4,>=2 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.1569147Z   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.1865680Z Collecting idna<4,>=2.5 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.1993129Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.2237719Z Collecting urllib3<3,>=1.26 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.2364103Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.2612800Z Collecting certifi>=2023.5.7 (from requests>=2.33.0->mkdocs-material==9.8.2->-r requirements-docs.txt (line 3))
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.2740508Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.2919652Z Downloading mkdocs-1.6.1-py3-none-any.whl (3.9 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.3729794Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 58.1 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.3863691Z Downloading mkdocs_material-9.8.2-py3-none-any.whl (9.3 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.4578813Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 130.6 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.4709208Z Downloading pymdown_extensions-13.1.2-py3-none-any.whl (286 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.4860970Z Downloading babel-2.19.0-py3-none-any.whl (11.0 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.5702478Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 130.6 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.5833159Z Downloading backrefs-8.3.1-py313-none-any.whl (406 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6008378Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6193759Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6340120Z Downloading ghp_import-2.1.0-py3-none-any.whl (11 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6488143Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6683428Z Downloading markdown-3.11.4-py3-none-any.whl (119 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6829172Z Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.6971169Z Downloading mergedeep-1.3.4-py3-none-any.whl (6.4 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7111992Z Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl (9.6 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7253330Z Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl (8.7 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7399532Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7546013Z Downloading paginate-0.5.7-py2.py3-none-any.whl (13 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7694759Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.7913263Z Downloading platformdirs-4.14.9-py3-none-any.whl (94 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.8061382Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.8163599Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 121.8 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.8292677Z Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (3.1 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:27.8467878Z Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (59.4 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:28.4685938Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.4/59.4 MB 95.3 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:28.4845259Z Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:29.3879801Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 MB 93.5 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:29.4011068Z Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (2.9 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:29.4226618Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 132.4 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:29.4435778Z Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (117.0 MB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.6257860Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 117.0/117.0 MB 99.0 MB/s  0:00:01
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.6397733Z Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.6579498Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.6748057Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.6903514Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7141039Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7283516Z Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7377847Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 838.5/838.5 kB 74.5 MB/s  0:00:00
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7513280Z Downloading pyyaml_env_tag-1.1-py3-none-any.whl (4.7 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7655934Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7802095Z Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.7959126Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.8121827Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.8266383Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.8412304Z Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl (116 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:30.8729690Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.1916820Z Building wheels for collected packages: forgem
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.1923535Z   Building editable for forgem (pyproject.toml): started
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3939454Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3946191Z   /tmp/pip-build-env-y7jdfz70/overlay/lib/python3.13/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3947092Z   !!
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3947247Z   
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3947620Z           ********************************************************************************
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3947987Z           Please be careful with folders in your working directory with the same
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3948361Z           name as your package as they may take precedence during imports.
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3948687Z           ********************************************************************************
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3948927Z   
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3949115Z   !!
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3949417Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3950327Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10873 sha256=1ecc2922f661b8ae157116a721870c077f9ee215c14dc3bd1ff4bf91753cfa8d
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3951346Z   Stored in directory: /tmp/pip-ephem-wheel-cache-xv4qcz1l/wheels/fd/8c/72/0812c4031f5c890f8a174316bacea331f639e9882b19a37936
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.3970169Z Successfully built forgem
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:31.5206052Z Installing collected packages: paginate, watchdog, urllib3, tzdata, shiboken6, pyyaml, pygments, pluggy, platformdirs, pathspec, packaging, mkdocs-material-extensions, mergedeep, markupsafe, markdown, iniconfig, idna, colorama, click, charset_normalizer, certifi, backrefs, babel, requests, pyyaml-env-tag, python-dateutil, pytest, PySide6_Essentials, pymdown-extensions, mkdocs-get-deps, jinja2, PySide6_Pdf, PySide6_Addons, ghp-import, PySide6_WebEngine, mkdocs, PySide6, mkdocs-material, forgem
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:37.7953891Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:37.7985722Z Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 babel-2.19.0 backrefs-8.3.1 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 colorama-0.4.6 forgem-0.4.0 ghp-import-2.1.0 idna-3.20 iniconfig-2.3.1 jinja2-3.1.6 markdown-3.11.4 markupsafe-3.0.4 mergedeep-1.3.4 mkdocs-1.6.1 mkdocs-get-deps-0.2.2 mkdocs-material-9.8.2 mkdocs-material-extensions-1.3.1 packaging-26.4 paginate-0.5.7 pathspec-1.1.1 platformdirs-4.14.9 pluggy-1.7.0 pygments-2.21.0 pymdown-extensions-13.1.2 pytest-9.2.0 python-dateutil-4.0.0 pyyaml-6.0.4 pyyaml-env-tag-1.1 requests-2.34.2 shiboken6-6.12.1 tzdata-2026.6 urllib3-2.8.0 watchdog-7.1.1
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:37.7992830Z 
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:37.7993070Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Offline documentation and rendering	Runtime and display tools	2026-12-14T03:17:37.7993520Z [notice] To update, run: pip install --upgrade pip
+Offline documentation and rendering	Strict documentation build	﻿2026-12-14T03:17:37.9174714Z ##[group]Run python -m mkdocs build --strict
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9175029Z [36;1mpython -m mkdocs build --strict[0m
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9207053Z shell: /usr/bin/bash -e {0}
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9207271Z env:
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9207598Z   QT_QPA_PLATFORM: offscreen
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9207801Z   NO_MKDOCS_2_WARNING: 1
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9208054Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9208394Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9208745Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9209041Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9209333Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9209636Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:37.9209896Z ##[endgroup]
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:38.3528045Z INFO    -  Cleaning site directory
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:38.3528746Z INFO    -  Building documentation to directory: /home/runner/work/forgem/forgem/documentation-site
+Offline documentation and rendering	Strict documentation build	2026-12-14T03:17:40.2253056Z INFO    -  Documentation built in 1.92 seconds
+Offline documentation and rendering	Resource and real WebEngine regression tests	﻿2026-12-14T03:17:40.2700222Z ##[group]Run pytest -q tests/test_docs_site.py tests/test_docs_controls.py
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2700657Z [36;1mpytest -q tests/test_docs_site.py tests/test_docs_controls.py[0m
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2730323Z shell: /usr/bin/bash -e {0}
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2730525Z env:
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2730691Z   QT_QPA_PLATFORM: offscreen
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2731038Z   NO_MKDOCS_2_WARNING: 1
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2731277Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2731608Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2731940Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2732236Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2732527Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2732815Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:17:40.2733070Z ##[endgroup]
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:18:29.8620978Z ............                                                             [100%]
+Offline documentation and rendering	Resource and real WebEngine regression tests	2026-12-14T03:18:29.8621507Z 12 passed in 48.36s
+Offline documentation and rendering	Post Run actions/setup-python@v5	﻿2026-12-14T03:18:29.9199208Z Post job cleanup.
+Offline documentation and rendering	Post Run actions/setup-python@v5	2026-12-14T03:18:30.0186208Z (node:3070) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Offline documentation and rendering	Post Run actions/setup-python@v5	2026-12-14T03:18:30.0186865Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Offline documentation and rendering	Post Run actions/checkout@v4	﻿2026-12-14T03:18:30.0358056Z Post job cleanup.
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1104774Z [command]/usr/bin/git version
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1144743Z git version 2.56.1
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1175197Z Temporarily overriding HOME='/home/runner/work/_temp/51926816-d45d-4454-9bd0-53e4029a4c29' before making global git config changes
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1176182Z Adding repository directory to the temporary git global config as a safe directory
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1179938Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1217677Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1250045Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1532162Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1556423Z http.https://github.com/.extraheader
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1566887Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1600885Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1875132Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Offline documentation and rendering	Post Run actions/checkout@v4	2026-12-14T03:18:30.1909629Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Offline documentation and rendering	Complete job	﻿2026-12-14T03:18:30.2309790Z Cleaning up orphan processes
+Offline documentation and rendering	Complete job	2026-12-14T03:18:30.2633616Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,502 @@
+windows-latest · Python 3.10	﻿2026-12-14T03:33:34.9617624Z Current runner version: '2.338.2'
+windows-latest · Python 3.10	2026-12-14T03:33:34.9642087Z ##[group]Runner Image Provisioner
+windows-latest · Python 3.10	2026-12-14T03:33:34.9642829Z Hosted Compute Agent
+windows-latest · Python 3.10	2026-12-14T03:33:34.9643295Z Version: 20261207.648
+windows-latest · Python 3.10	2026-12-14T03:33:34.9643834Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+windows-latest · Python 3.10	2026-12-14T03:33:34.9644404Z Build Date: 2026-12-07T12:11:09Z
+windows-latest · Python 3.10	2026-12-14T03:33:34.9644918Z Worker ID: {06be6817-75e7-4452-b317-2da4c9f1fabd}
+windows-latest · Python 3.10	2026-12-14T03:33:34.9645492Z Region: eastus2
+windows-latest · Python 3.10	2026-12-14T03:33:34.9645947Z Cloud: Azure
+windows-latest · Python 3.10	2026-12-14T03:33:34.9646395Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:34.9647390Z ##[group]Operating System
+windows-latest · Python 3.10	2026-12-14T03:33:34.9647879Z Microsoft Windows Server 2025
+windows-latest · Python 3.10	2026-12-14T03:33:34.9648414Z 10.0.26100
+windows-latest · Python 3.10	2026-12-14T03:33:34.9648808Z Datacenter
+windows-latest · Python 3.10	2026-12-14T03:33:34.9649288Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:34.9649732Z ##[group]Runner Image
+windows-latest · Python 3.10	2026-12-14T03:33:34.9650170Z Image: windows-2025-vs2026
+windows-latest · Python 3.10	2026-12-14T03:33:34.9650632Z Version: 20261207.335.1
+windows-latest · Python 3.10	2026-12-14T03:33:34.9652055Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+windows-latest · Python 3.10	2026-12-14T03:33:34.9653663Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+windows-latest · Python 3.10	2026-12-14T03:33:34.9654460Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:34.9655526Z ##[group]GITHUB_TOKEN Permissions
+windows-latest · Python 3.10	2026-12-14T03:33:34.9657049Z Contents: read
+windows-latest · Python 3.10	2026-12-14T03:33:34.9657665Z Metadata: read
+windows-latest · Python 3.10	2026-12-14T03:33:34.9658407Z Packages: read
+windows-latest · Python 3.10	2026-12-14T03:33:34.9658872Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:34.9660611Z Secret source: Actions
+windows-latest · Python 3.10	2026-12-14T03:33:34.9661292Z Cache mode: write
+windows-latest · Python 3.10	2026-12-14T03:33:34.9661861Z Prepare workflow directory
+windows-latest · Python 3.10	2026-12-14T03:33:35.0039153Z Prepare all required actions
+windows-latest · Python 3.10	2026-12-14T03:33:35.0098725Z Getting action download info
+windows-latest · Python 3.10	2026-12-14T03:33:35.2334088Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+windows-latest · Python 3.10	2026-12-14T03:33:35.3355098Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+windows-latest · Python 3.10	2026-12-14T03:33:35.5533326Z Complete job name: windows-latest · Python 3.10
+windows-latest · Python 3.10	2026-12-14T03:33:35.7073885Z ##[group]Run actions/checkout@v4
+windows-latest · Python 3.10	2026-12-14T03:33:35.7074864Z with:
+windows-latest · Python 3.10	2026-12-14T03:33:35.7075180Z   repository: orcalinux/forgem
+windows-latest · Python 3.10	2026-12-14T03:33:35.7078670Z   token: ***
+windows-latest · Python 3.10	2026-12-14T03:33:35.7079002Z   ssh-strict: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7079318Z   ssh-user: git
+windows-latest · Python 3.10	2026-12-14T03:33:35.7079628Z   persist-credentials: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7080003Z   clean: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7080312Z   sparse-checkout-cone-mode: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7080689Z   fetch-depth: 1
+windows-latest · Python 3.10	2026-12-14T03:33:35.7080986Z   fetch-tags: false
+windows-latest · Python 3.10	2026-12-14T03:33:35.7081327Z   show-progress: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7081634Z   lfs: false
+windows-latest · Python 3.10	2026-12-14T03:33:35.7081929Z   submodules: false
+windows-latest · Python 3.10	2026-12-14T03:33:35.7082245Z   set-safe-directory: true
+windows-latest · Python 3.10	2026-12-14T03:33:35.7082631Z   allow-unsafe-pr-checkout: false
+windows-latest · Python 3.10	2026-12-14T03:33:35.7083147Z env:
+windows-latest · Python 3.10	2026-12-14T03:33:35.7083437Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:33:35.7083818Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:33:35.7084112Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:35.8309939Z Syncing repository: orcalinux/forgem
+windows-latest · Python 3.10	2026-12-14T03:33:35.8311338Z ##[group]Getting Git version info
+windows-latest · Python 3.10	2026-12-14T03:33:35.8311777Z Working directory is 'D:\a\forgem\forgem'
+windows-latest · Python 3.10	2026-12-14T03:33:35.8909023Z [command]"C:\Program Files\Git\bin\git.exe" version
+windows-latest · Python 3.10	2026-12-14T03:33:36.2606184Z git version 2.56.1.windows.2
+windows-latest · Python 3.10	2026-12-14T03:33:36.2645330Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:36.2662248Z Temporarily overriding HOME='D:\a\_temp\f234c195-5fbd-4a22-8db2-b7f1691625be' before making global git config changes
+windows-latest · Python 3.10	2026-12-14T03:33:36.2663244Z Adding repository directory to the temporary git global config as a safe directory
+windows-latest · Python 3.10	2026-12-14T03:33:36.2670992Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\forgem\forgem
+windows-latest · Python 3.10	2026-12-14T03:33:36.3264747Z Deleting the contents of 'D:\a\forgem\forgem'
+windows-latest · Python 3.10	2026-12-14T03:33:36.3270078Z ##[group]Initializing the repository
+windows-latest · Python 3.10	2026-12-14T03:33:36.3277433Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\forgem\forgem
+windows-latest · Python 3.10	2026-12-14T03:33:36.4236669Z Initialized empty Git repository in D:/a/forgem/forgem/.git/
+windows-latest · Python 3.10	2026-12-14T03:33:36.4277433Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/orcalinux/forgem
+windows-latest · Python 3.10	2026-12-14T03:33:36.4922533Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:36.4923626Z ##[group]Disabling automatic garbage collection
+windows-latest · Python 3.10	2026-12-14T03:33:36.4930850Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+windows-latest · Python 3.10	2026-12-14T03:33:36.5245776Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:36.5246666Z ##[group]Setting up auth
+windows-latest · Python 3.10	2026-12-14T03:33:36.5256659Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+windows-latest · Python 3.10	2026-12-14T03:33:36.5563271Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+windows-latest · Python 3.10	2026-12-14T03:33:38.0922979Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+windows-latest · Python 3.10	2026-12-14T03:33:38.1250732Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+windows-latest · Python 3.10	2026-12-14T03:33:38.6025061Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+windows-latest · Python 3.10	2026-12-14T03:33:38.6336136Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+windows-latest · Python 3.10	2026-12-14T03:33:39.0941752Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+windows-latest · Python 3.10	2026-12-14T03:33:39.1257827Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:39.1258574Z ##[group]Fetching the repository
+windows-latest · Python 3.10	2026-12-14T03:33:39.1270817Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +cdbce2355245a7a0f22ba3782bc1696caf4202c7:refs/remotes/origin/main
+windows-latest · Python 3.10	2026-12-14T03:33:40.8968227Z From https://github.com/orcalinux/forgem
+windows-latest · Python 3.10	2026-12-14T03:33:40.8968917Z  * [new ref]         cdbce2355245a7a0f22ba3782bc1696caf4202c7 -> origin/main
+windows-latest · Python 3.10	2026-12-14T03:33:40.9005943Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:40.9006558Z ##[group]Determining the checkout info
+windows-latest · Python 3.10	2026-12-14T03:33:40.9007115Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:40.9016504Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+windows-latest · Python 3.10	2026-12-14T03:33:40.9493461Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+windows-latest · Python 3.10	2026-12-14T03:33:40.9798413Z ##[group]Checking out the ref
+windows-latest · Python 3.10	2026-12-14T03:33:40.9806043Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+windows-latest · Python 3.10	2026-12-14T03:33:41.4287158Z Switched to a new branch 'main'
+windows-latest · Python 3.10	2026-12-14T03:33:41.4397710Z branch 'main' set up to track 'origin/main'.
+windows-latest · Python 3.10	2026-12-14T03:33:41.4472485Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:41.4910989Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+windows-latest · Python 3.10	2026-12-14T03:33:41.5185432Z cdbce2355245a7a0f22ba3782bc1696caf4202c7
+windows-latest · Python 3.10	2026-12-14T03:33:41.5581321Z ##[group]Run actions/setup-python@v5
+windows-latest · Python 3.10	2026-12-14T03:33:41.5581683Z with:
+windows-latest · Python 3.10	2026-12-14T03:33:41.5581845Z   python-version: 3.10
+windows-latest · Python 3.10	2026-12-14T03:33:41.5582014Z   cache: pip
+windows-latest · Python 3.10	2026-12-14T03:33:41.5582182Z   check-latest: false
+windows-latest · Python 3.10	2026-12-14T03:33:41.5584282Z   token: ***
+windows-latest · Python 3.10	2026-12-14T03:33:41.5584445Z   update-environment: true
+windows-latest · Python 3.10	2026-12-14T03:33:41.5584631Z   allow-prereleases: false
+windows-latest · Python 3.10	2026-12-14T03:33:41.5584799Z   freethreaded: false
+windows-latest · Python 3.10	2026-12-14T03:33:41.5584951Z env:
+windows-latest · Python 3.10	2026-12-14T03:33:41.5585096Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:33:41.5585281Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:33:41.5585424Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:33:41.6941475Z ##[group]Installed versions
+windows-latest · Python 3.10	2026-12-14T03:33:41.7078752Z Version 3.10 was not found in the local cache
+windows-latest · Python 3.10	2026-12-14T03:33:41.7246908Z (node:6928) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+windows-latest · Python 3.10	2026-12-14T03:33:41.7247668Z (Use `node --trace-deprecation ...` to show where the warning was created)
+windows-latest · Python 3.10	2026-12-14T03:33:42.3102596Z Version 3.10 is available for downloading
+windows-latest · Python 3.10	2026-12-14T03:33:42.3103360Z Download from "https://github.com/actions/python-versions/releases/download/3.10.11-11114431484/python-3.10.11-win32-x64.zip"
+windows-latest · Python 3.10	2026-12-14T03:33:42.7161724Z Extract downloaded archive
+windows-latest · Python 3.10	2026-12-14T03:33:42.7960803Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command "$ErrorActionPreference = 'Stop' ; try { Add-Type -AssemblyName System.IO.Compression.ZipFile } catch { } ; try { [System.IO.Compression.ZipFile]::ExtractToDirectory('D:\a\_temp\python-3.10.11-win32-x64.zip', 'D:\a\_temp\958e6861-f181-4073-93b4-076334dc5773', $true) } catch { if (($_.Exception.GetType().FullName -eq 'System.Management.Automation.MethodException') -or ($_.Exception.GetType().FullName -eq 'System.Management.Automation.RuntimeException') ){ Expand-Archive -LiteralPath 'D:\a\_temp\python-3.10.11-win32-x64.zip' -DestinationPath 'D:\a\_temp\958e6861-f181-4073-93b4-076334dc5773' -Force } else { throw $_ } } ;"
+windows-latest · Python 3.10	2026-12-14T03:33:43.2046958Z Execute installation script
+windows-latest · Python 3.10	2026-12-14T03:33:45.9124337Z Check if Python hostedtoolcache folder exist...
+windows-latest · Python 3.10	2026-12-14T03:33:45.9125784Z 
+windows-latest · Python 3.10	2026-12-14T03:33:45.9210150Z Check if current Python version is installed...
+windows-latest · Python 3.10	2026-12-14T03:33:45.9210836Z 
+windows-latest · Python 3.10	2026-12-14T03:33:45.9341914Z No Python3.10.* found
+windows-latest · Python 3.10	2026-12-14T03:33:45.9342275Z 
+windows-latest · Python 3.10	2026-12-14T03:33:45.9347061Z Remove registry entries for Python 3.10(x64)...
+windows-latest · Python 3.10	2026-12-14T03:33:45.9348457Z 
+windows-latest · Python 3.10	2026-12-14T03:33:46.4331047Z Create Python 3.10.11 folder in C:\hostedtoolcache\windows\Python
+windows-latest · Python 3.10	2026-12-14T03:33:46.4331456Z 
+windows-latest · Python 3.10	2026-12-14T03:33:46.4386365Z Copy Python binaries to C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:33:46.4386834Z 
+windows-latest · Python 3.10	2026-12-14T03:33:46.4491019Z Install Python 3.10.11 in C:\hostedtoolcache\windows\Python...
+windows-latest · Python 3.10	2026-12-14T03:33:46.4491389Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.3565154Z Create python3 symlink
+windows-latest · Python 3.10	2026-12-14T03:34:15.3565702Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.4288039Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.4291035Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.4292012Z Directory: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:15.4292393Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.4292399Z 
+windows-latest · Python 3.10	2026-12-14T03:34:15.4301560Z Mode                 LastWriteTime         Length Name
+windows-latest · Python 3.10	2026-12-14T03:34:15.4304902Z ----                 -------------         ------ ----
+windows-latest · Python 3.10	2026-12-14T03:34:15.4312763Z -a---l        12/14/2026   3:34 AM              0 python3.exe
+windows-latest · Python 3.10	2026-12-14T03:34:15.4320579Z Install and upgrade Pip
+windows-latest · Python 3.10	2026-12-14T03:34:15.4321588Z 
+windows-latest · Python 3.10	2026-12-14T03:34:17.3135016Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmp5j2ywd62
+windows-latest · Python 3.10	2026-12-14T03:34:17.3137302Z Requirement already satisfied: setuptools in c:\hostedtoolcache\windows\python\3.10.11\x64\lib\site-packages (65.5.0)
+windows-latest · Python 3.10	2026-12-14T03:34:17.3141039Z Requirement already satisfied: pip in c:\hostedtoolcache\windows\python\3.10.11\x64\lib\site-packages (23.0.1)
+windows-latest · Python 3.10	2026-12-14T03:34:18.3689809Z Collecting pip
+windows-latest · Python 3.10	2026-12-14T03:34:18.4205030Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+windows-latest · Python 3.10	2026-12-14T03:34:18.5528787Z 
+windows-latest · Python 3.10	2026-12-14T03:34:18.5529714Z ---------------------------------------- 2.0/2.0 MB 15.5 MB/s eta 0:00:00
+windows-latest · Python 3.10	2026-12-14T03:34:18.5530266Z 
+windows-latest · Python 3.10	2026-12-14T03:34:18.5878031Z Installing collected packages: pip
+windows-latest · Python 3.10	2026-12-14T03:34:18.5878323Z Attempting uninstall: pip
+windows-latest · Python 3.10	2026-12-14T03:34:18.5884572Z Found existing installation: pip 23.0.1
+windows-latest · Python 3.10	2026-12-14T03:34:18.8946649Z Uninstalling pip-23.0.1:
+windows-latest · Python 3.10	2026-12-14T03:34:18.9142633Z Successfully uninstalled pip-23.0.1
+windows-latest · Python 3.10	2026-12-14T03:34:20.9181739Z Successfully installed pip-26.3.1
+windows-latest · Python 3.10	2026-12-14T03:34:21.5987934Z Create complete file
+windows-latest · Python 3.10	2026-12-14T03:34:21.5988138Z 
+windows-latest · Python 3.10	2026-12-14T03:34:21.6000248Z 
+windows-latest · Python 3.10	2026-12-14T03:34:21.6000355Z 
+windows-latest · Python 3.10	2026-12-14T03:34:21.6562546Z Successfully set up CPython (3.10.11)
+windows-latest · Python 3.10	2026-12-14T03:34:21.6564092Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:34:22.4094226Z Cache hit for: setup-python-Windows-x64-python-3.10.11-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771
+windows-latest · Python 3.10	2026-12-14T03:34:22.4199970Z (node:6928) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+windows-latest · Python 3.10	2026-12-14T03:34:23.4490870Z Received 138412032 of 250971468 (55.2%), 130.7 MBs/sec
+windows-latest · Python 3.10	2026-12-14T03:34:24.1647297Z Received 250971468 of 250971468 (100.0%), 138.7 MBs/sec
+windows-latest · Python 3.10	2026-12-14T03:34:24.1649673Z Cache Size: ~239 MB (250971468 B)
+windows-latest · Python 3.10	2026-12-14T03:34:24.1681338Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/7dba8056-6dff-4e4e-8bcc-b25b59fb77a5/cache.tzst -P -C D:/a/forgem/forgem --force-local --use-compress-program "zstd -d"
+windows-latest · Python 3.10	2026-12-14T03:34:24.7485820Z Cache restored successfully
+windows-latest · Python 3.10	2026-12-14T03:34:24.7636280Z Cache restored from key: setup-python-Windows-x64-python-3.10.11-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771
+windows-latest · Python 3.10	2026-12-14T03:34:24.8104403Z ##[group]Run python -m pip install --upgrade pip
+windows-latest · Python 3.10	2026-12-14T03:34:24.8104892Z [36;1mpython -m pip install --upgrade pip[0m
+windows-latest · Python 3.10	2026-12-14T03:34:24.8105138Z [36;1mpip install -e ".[test]"[0m
+windows-latest · Python 3.10	2026-12-14T03:34:24.8182657Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.10	2026-12-14T03:34:24.8182958Z env:
+windows-latest · Python 3.10	2026-12-14T03:34:24.8183131Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:34:24.8183326Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:34:24.8183614Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:24.8184009Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+windows-latest · Python 3.10	2026-12-14T03:34:24.8184617Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:24.8184955Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:24.8185275Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:24.8185723Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:34:26.1986298Z Requirement already satisfied: pip in c:\hostedtoolcache\windows\python\3.10.11\x64\lib\site-packages (26.3.1)
+windows-latest · Python 3.10	2026-12-14T03:34:27.2623917Z Obtaining file:///D:/a/forgem/forgem
+windows-latest · Python 3.10	2026-12-14T03:34:27.2650750Z   Installing build dependencies: started
+windows-latest · Python 3.10	2026-12-14T03:34:28.6406155Z   Installing build dependencies: finished with status 'done'
+windows-latest · Python 3.10	2026-12-14T03:34:28.6423176Z   Checking if build backend supports build_editable: started
+windows-latest · Python 3.10	2026-12-14T03:34:28.9941475Z   Checking if build backend supports build_editable: finished with status 'done'
+windows-latest · Python 3.10	2026-12-14T03:34:28.9962228Z   Getting requirements to build editable: started
+windows-latest · Python 3.10	2026-12-14T03:34:29.3940579Z   Getting requirements to build editable: finished with status 'done'
+windows-latest · Python 3.10	2026-12-14T03:34:29.3965664Z   Preparing editable metadata (pyproject.toml): started
+windows-latest · Python 3.10	2026-12-14T03:34:29.6657130Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+windows-latest · Python 3.10	2026-12-14T03:34:29.7835252Z Collecting PySide6<6.12,>=6.5 (from forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.7857092Z   Using cached pyside6-6.11.3-cp310-abi3-win_amd64.whl.metadata (5.4 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:29.8310472Z Collecting pytest>=7 (from forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.8331576Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:29.8723651Z Collecting shiboken6==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.8743334Z   Using cached shiboken6-6.11.3-cp310-abi3-win_amd64.whl.metadata (2.5 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9105780Z Collecting PySide6_Essentials==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9124766Z   Using cached pyside6_essentials-6.11.3-cp310-abi3-win_amd64.whl.metadata (3.8 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9461603Z Collecting PySide6_Addons==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9481690Z   Using cached pyside6_addons-6.11.3-cp310-abi3-win_amd64.whl.metadata (4.2 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9826089Z Collecting tomli>=2.0.1 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:29.9846114Z   Using cached tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0079069Z Collecting colorama>=0.4 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0098279Z   Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0334994Z Collecting exceptiongroup>=1 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0355436Z   Using cached exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0551240Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0569792Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0820933Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.0840596Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1137480Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1156927Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1428811Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1450081Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1726344Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest>=7->forgem==0.4.0)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1748182Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1812060Z Using cached pyside6-6.11.3-cp310-abi3-win_amd64.whl (578 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.1847904Z Using cached pyside6_addons-6.11.3-cp310-abi3-win_amd64.whl (168.4 MB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2527022Z Using cached pyside6_essentials-6.11.3-cp310-abi3-win_amd64.whl (77.1 MB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2839712Z Using cached shiboken6-6.11.3-cp310-abi3-win_amd64.whl (1.2 MB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2864392Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2883981Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2901622Z Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2917861Z Using cached exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2934096Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2949299Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2966387Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.2988394Z Using cached tomli-2.5.0-py3-none-any.whl (14 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.3004440Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+windows-latest · Python 3.10	2026-12-14T03:34:30.5619686Z Building wheels for collected packages: forgem
+windows-latest · Python 3.10	2026-12-14T03:34:30.5644903Z   Building editable for forgem (pyproject.toml): started
+windows-latest · Python 3.10	2026-12-14T03:34:31.1325871Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+windows-latest · Python 3.10	2026-12-14T03:34:31.1336307Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-ww4ts7j3\overlay\Lib\site-packages\setuptools\command\editable_wheel.py:354: BuildBackendWarning: Editable installation.
+windows-latest · Python 3.10	2026-12-14T03:34:31.1337240Z   !!
+windows-latest · Python 3.10	2026-12-14T03:34:31.1337438Z   
+windows-latest · Python 3.10	2026-12-14T03:34:31.1337723Z           ********************************************************************************
+windows-latest · Python 3.10	2026-12-14T03:34:31.1338254Z           Please be careful with folders in your working directory with the same
+windows-latest · Python 3.10	2026-12-14T03:34:31.1338709Z           name as your package as they may take precedence during imports.
+windows-latest · Python 3.10	2026-12-14T03:34:31.1339008Z           ********************************************************************************
+windows-latest · Python 3.10	2026-12-14T03:34:31.1339230Z   
+windows-latest · Python 3.10	2026-12-14T03:34:31.1339355Z   !!
+windows-latest · Python 3.10	2026-12-14T03:34:31.1339535Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+windows-latest · Python 3.10	2026-12-14T03:34:31.1367999Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10937 sha256=abffbdda47e3f63d27811e1e995c5c9af041c35fb16da0ac479a4cb29995ed28
+windows-latest · Python 3.10	2026-12-14T03:34:31.1369655Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-koxbbedb\wheels\00\11\35\252030eef470bf5feaa55d5fb332b05c5ebaa46c1a5a9307f2
+windows-latest · Python 3.10	2026-12-14T03:34:31.1392388Z Successfully built forgem
+windows-latest · Python 3.10	2026-12-14T03:34:31.1875404Z Installing collected packages: typing-extensions, tomli, shiboken6, pygments, pluggy, packaging, iniconfig, colorama, PySide6_Essentials, exceptiongroup, pytest, PySide6_Addons, PySide6, forgem
+windows-latest · Python 3.10	2026-12-14T03:34:41.1325992Z 
+windows-latest · Python 3.10	2026-12-14T03:34:41.1376679Z Successfully installed PySide6-6.11.3 PySide6_Addons-6.11.3 PySide6_Essentials-6.11.3 colorama-0.4.6 exceptiongroup-1.3.2 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.11.3 tomli-2.5.0 typing-extensions-4.16.0
+windows-latest · Python 3.10	2026-12-14T03:34:41.3829582Z ##[group]Run forgem --help
+windows-latest · Python 3.10	2026-12-14T03:34:41.3829851Z [36;1mforgem --help[0m
+windows-latest · Python 3.10	2026-12-14T03:34:41.3886369Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.10	2026-12-14T03:34:41.3886643Z env:
+windows-latest · Python 3.10	2026-12-14T03:34:41.3886801Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:34:41.3886987Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:34:41.3887240Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.3887595Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+windows-latest · Python 3.10	2026-12-14T03:34:41.3887951Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.3888268Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.3888570Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.3888812Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:34:41.6714149Z usage: forgem [-h] [--version] [--screenshot PNG]
+windows-latest · Python 3.10	2026-12-14T03:34:41.6714774Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+windows-latest · Python 3.10	2026-12-14T03:34:41.6715243Z               ...
+windows-latest · Python 3.10	2026-12-14T03:34:41.6715347Z 
+windows-latest · Python 3.10	2026-12-14T03:34:41.6715498Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+windows-latest · Python 3.10	2026-12-14T03:34:41.6715712Z 
+windows-latest · Python 3.10	2026-12-14T03:34:41.6715789Z positional arguments:
+windows-latest · Python 3.10	2026-12-14T03:34:41.6716226Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+windows-latest · Python 3.10	2026-12-14T03:34:41.6716680Z     gui                 open the IDE
+windows-latest · Python 3.10	2026-12-14T03:34:41.6716892Z     build               build a project
+windows-latest · Python 3.10	2026-12-14T03:34:41.6717129Z     flash               download the built image to the board
+windows-latest · Python 3.10	2026-12-14T03:34:41.6717388Z     import              convert a .uvprojx project
+windows-latest · Python 3.10	2026-12-14T03:34:41.6717627Z     packs               list or install CMSIS packs
+windows-latest · Python 3.10	2026-12-14T03:34:41.6717913Z     check               build and verify projects (.forgem/.uvprojx files or
+windows-latest · Python 3.10	2026-12-14T03:34:41.6718179Z                         folders of them)
+windows-latest · Python 3.10	2026-12-14T03:34:41.6718399Z     new                 create a project from templates
+windows-latest · Python 3.10	2026-12-14T03:34:41.6718672Z     simulate            build a project and run it in the simulator
+windows-latest · Python 3.10	2026-12-14T03:34:41.6718997Z     engines             list simulation engines, their health, capabilities
+windows-latest · Python 3.10	2026-12-14T03:34:41.6719269Z                         and boards
+windows-latest · Python 3.10	2026-12-14T03:34:41.6719507Z     tools               list or install helper programs (simulators)
+windows-latest · Python 3.10	2026-12-14T03:34:41.6719802Z     devices             list known devices and their build, debug and
+windows-latest · Python 3.10	2026-12-14T03:34:41.6720062Z                         simulation support
+windows-latest · Python 3.10	2026-12-14T03:34:41.6720374Z     boards              list or install board packages (named boards and
+windows-latest · Python 3.10	2026-12-14T03:34:41.6720727Z                         custom devices)
+windows-latest · Python 3.10	2026-12-14T03:34:41.6720994Z     toolchain           show detected tools, their versions and compatibility
+windows-latest · Python 3.10	2026-12-14T03:34:41.6721347Z     doctor              check this installation: tools, engines and devices in
+windows-latest · Python 3.10	2026-12-14T03:34:41.6721615Z                         one report
+windows-latest · Python 3.10	2026-12-14T03:34:41.6721862Z     session             show a project's saved workspace state and missing
+windows-latest · Python 3.10	2026-12-14T03:34:41.6722284Z                         artifacts
+windows-latest · Python 3.10	2026-12-14T03:34:41.6722539Z     records             list, show, pin, delete, finalize or check a project's
+windows-latest · Python 3.10	2026-12-14T03:34:41.6722979Z                         session records
+windows-latest · Python 3.10	2026-12-14T03:34:41.6723117Z 
+windows-latest · Python 3.10	2026-12-14T03:34:41.6723176Z options:
+windows-latest · Python 3.10	2026-12-14T03:34:41.6723362Z   -h, --help            show this help message and exit
+windows-latest · Python 3.10	2026-12-14T03:34:41.6723644Z   --version             show program's version number and exit
+windows-latest · Python 3.10	2026-12-14T03:34:41.6723966Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+windows-latest · Python 3.10	2026-12-14T03:34:41.7972833Z ##[group]Run pytest -q -rs -p no:cacheprovider
+windows-latest · Python 3.10	2026-12-14T03:34:41.7973202Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+windows-latest · Python 3.10	2026-12-14T03:34:41.8028676Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.10	2026-12-14T03:34:41.8028959Z env:
+windows-latest · Python 3.10	2026-12-14T03:34:41.8029107Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:34:41.8029290Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:34:41.8029514Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.8029883Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+windows-latest · Python 3.10	2026-12-14T03:34:41.8030246Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.8030554Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.8030856Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:34:41.8031097Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:34:52.7164392Z ........................................................................ [  4%]
+windows-latest · Python 3.10	2026-12-14T03:34:55.7571176Z ...............s.......sssss............................................ [  9%]
+windows-latest · Python 3.10	2026-12-14T03:35:03.8778515Z ..............................sss.ss..sss.........s..................... [ 13%]
+windows-latest · Python 3.10	2026-12-14T03:35:48.5431135Z ........................................................................ [ 18%]
+windows-latest · Python 3.10	2026-12-14T03:35:54.8499780Z ..........................................................s............. [ 22%]
+windows-latest · Python 3.10	2026-12-14T03:36:00.6342203Z .............................................s.....s..............ssss.. [ 27%]
+windows-latest · Python 3.10	2026-12-14T03:36:22.2571458Z s....................................................................... [ 31%]
+windows-latest · Python 3.10	2026-12-14T03:36:32.5477555Z .................sssssss...sssss........................................ [ 36%]
+windows-latest · Python 3.10	2026-12-14T03:36:40.9334359Z ...s.......................................................s............ [ 40%]
+windows-latest · Python 3.10	2026-12-14T03:36:45.2357902Z ...............................ss.....s.sss........sss..sss..ssss.s..... [ 45%]
+windows-latest · Python 3.10	2026-12-14T03:36:50.4015676Z ........................................................................ [ 49%]
+windows-latest · Python 3.10	2026-12-14T03:37:18.8238338Z ............................ssss........................................ [ 54%]
+windows-latest · Python 3.10	2026-12-14T03:38:38.9037333Z ..................sssss................................................. [ 58%]
+windows-latest · Python 3.10	2026-12-14T03:38:48.4446615Z .....................................s......ssssssssssssssssssssssssssss [ 63%]
+windows-latest · Python 3.10	2026-12-14T03:38:50.5834983Z ssssssss.........ssssss........sss......ssssssssssssssssssssssssss.ss... [ 67%]
+windows-latest · Python 3.10	2026-12-14T03:39:28.9463443Z ..........s...ss.......................s........s....................... [ 72%]
+windows-latest · Python 3.10	2026-12-14T03:39:50.0870117Z ............................s.ss............ss.......................... [ 76%]
+windows-latest · Python 3.10	2026-12-14T03:40:28.8969872Z ..........................................................s............. [ 81%]
+windows-latest · Python 3.10	2026-12-14T03:42:28.1454460Z ...................................s.s.................................. [ 85%]
+windows-latest · Python 3.10	2026-12-14T03:45:02.9787578Z ........................................................................ [ 90%]
+windows-latest · Python 3.10	2026-12-14T03:46:45.7209387Z ........................................................................ [ 95%]
+windows-latest · Python 3.10	2026-12-14T03:47:17.6722227Z ........................................................................ [ 99%]
+windows-latest · Python 3.10	2026-12-14T03:47:48.8444918Z .......                                                                  [100%]
+windows-latest · Python 3.10	2026-12-14T03:47:48.8445669Z =========================== short test summary info ===========================
+windows-latest · Python 3.10	2026-12-14T03:47:48.8446272Z SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+windows-latest · Python 3.10	2026-12-14T03:47:48.8447472Z SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8448047Z SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8448658Z SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8451565Z SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8452320Z SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8452923Z SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8453674Z SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8454262Z SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8454811Z SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8455360Z SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8456020Z SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8456555Z SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8457075Z SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8457623Z SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8458290Z SKIPPED [1] tests\test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.10	2026-12-14T03:47:48.8459095Z SKIPPED [1] tests\test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.10	2026-12-14T03:47:48.8460013Z SKIPPED [1] tests\test_discovery_precedence.py:63: Windows has no executable permission bit; every file passes os.access(X_OK)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8460854Z SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8461539Z SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8462202Z SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8462866Z SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8463500Z SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8464044Z SKIPPED [1] tests\test_engines.py:221: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8464504Z SKIPPED [1] tests\test_engines.py:250: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8465011Z SKIPPED [1] tests\test_engines.py:261: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8465425Z SKIPPED [1] tests\test_engines.py:274: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8465834Z SKIPPED [1] tests\test_engines.py:284: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8466244Z SKIPPED [1] tests\test_engines.py:304: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8466689Z SKIPPED [1] tests\test_engines.py:316: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8467097Z SKIPPED [1] tests\test_engines.py:354: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8467580Z SKIPPED [1] tests\test_engines.py:370: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8467990Z SKIPPED [1] tests\test_engines.py:379: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8468401Z SKIPPED [1] tests\test_engines.py:390: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8468849Z SKIPPED [1] tests\test_engines.py:398: process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8469448Z SKIPPED [1] tests\test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8470126Z SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8470778Z SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8471497Z SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8472207Z SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8473089Z SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8473969Z SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8474668Z SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8476035Z SKIPPED [1] tests\test_foundation_safety.py:364: delays the POSIX guardian with /bin/sh
+windows-latest · Python 3.10	2026-12-14T03:47:48.8476770Z SKIPPED [1] tests\test_foundation_safety.py:384: unreaped-leader ownership is POSIX
+windows-latest · Python 3.10	2026-12-14T03:47:48.8477420Z SKIPPED [1] tests\test_foundation_safety.py:432: wait statuses are POSIX
+windows-latest · Python 3.10	2026-12-14T03:47:48.8478053Z SKIPPED [1] tests\test_foundation_safety.py:459: process groups are POSIX
+windows-latest · Python 3.10	2026-12-14T03:47:48.8478693Z SKIPPED [2] tests\test_foundation_safety.py:504: emulates macOS killpg from /proc
+windows-latest · Python 3.10	2026-12-14T03:47:48.8479353Z SKIPPED [1] tests\test_foundation_safety.py:554: emulates macOS killpg from /proc
+windows-latest · Python 3.10	2026-12-14T03:47:48.8480026Z SKIPPED [1] tests\test_foundation_safety.py:612: checks real POSIX process groups
+windows-latest · Python 3.10	2026-12-14T03:47:48.8480714Z SKIPPED [1] tests\test_health_integration.py:580: arm-gcc is not installed here
+windows-latest · Python 3.10	2026-12-14T03:47:48.8481329Z SKIPPED [1] tests\test_health_integration.py:580: gdb is not installed here
+windows-latest · Python 3.10	2026-12-14T03:47:48.8481955Z SKIPPED [1] tests\test_health_integration.py:580: qemu is not installed here
+windows-latest · Python 3.10	2026-12-14T03:47:48.8482553Z SKIPPED [1] tests\test_health_integration.py:580: renode is not installed here
+windows-latest · Python 3.10	2026-12-14T03:47:48.8483184Z SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+windows-latest · Python 3.10	2026-12-14T03:47:48.8483734Z SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+windows-latest · Python 3.10	2026-12-14T03:47:48.8484303Z SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+windows-latest · Python 3.10	2026-12-14T03:47:48.8484906Z SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8485450Z SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8486064Z SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+windows-latest · Python 3.10	2026-12-14T03:47:48.8486708Z SKIPPED [1] tests\test_real_records.py:126: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8487396Z SKIPPED [1] tests\test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8487979Z SKIPPED [1] tests\test_real_records.py:138: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8488711Z SKIPPED [1] tests\test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8489410Z SKIPPED [1] tests\test_real_records.py:157: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8489980Z SKIPPED [2] tests\test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8492053Z SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8492737Z SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8493559Z SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8494211Z SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8494833Z SKIPPED [1] tests\test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8495477Z SKIPPED [1] tests\test_real_simulation.py:342: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	2026-12-14T03:47:48.8496098Z SKIPPED [1] tests\test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8496695Z SKIPPED [1] tests\test_real_simulation.py:364: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	2026-12-14T03:47:48.8497304Z SKIPPED [1] tests\test_real_simulation.py:374: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	2026-12-14T03:47:48.8497956Z SKIPPED [1] tests\test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8498598Z SKIPPED [1] tests\test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8500046Z SKIPPED [1] tests\test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8500728Z SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8501354Z SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8502121Z SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8502744Z SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8503398Z SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8504035Z SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8504628Z SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8505230Z SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8505900Z SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8506633Z SKIPPED [1] tests\test_recording_config.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8507481Z SKIPPED [1] tests\test_recording_config.py:86: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8508384Z SKIPPED [3] tests\test_recording_config.py:96: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8509237Z SKIPPED [1] tests\test_recording_config.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8510070Z SKIPPED [1] tests\test_recording_config.py:201: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8510900Z SKIPPED [1] tests\test_recording_config.py:234: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8511784Z SKIPPED [1] tests\test_recording_config.py:247: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8512616Z SKIPPED [1] tests\test_records.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8513365Z SKIPPED [1] tests\test_records.py:92: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8514364Z SKIPPED [1] tests\test_records.py:101: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8515127Z SKIPPED [1] tests\test_records.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8515865Z SKIPPED [4] tests\test_records.py:129: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8516529Z SKIPPED [1] tests\test_records.py:153: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8517061Z SKIPPED [1] tests\test_records.py:163: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8517560Z SKIPPED [1] tests\test_records.py:176: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8518050Z SKIPPED [1] tests\test_records.py:189: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8518555Z SKIPPED [1] tests\test_records.py:198: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8519036Z SKIPPED [1] tests\test_records.py:209: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8519516Z SKIPPED [1] tests\test_records.py:250: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8519984Z SKIPPED [1] tests\test_records.py:283: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8520585Z SKIPPED [1] tests\test_records.py:301: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8521130Z SKIPPED [1] tests\test_records.py:315: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8521613Z SKIPPED [1] tests\test_records.py:329: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8522275Z SKIPPED [1] tests\test_records.py:340: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8522882Z SKIPPED [1] tests\test_records.py:351: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8523374Z SKIPPED [1] tests\test_records.py:358: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8523975Z SKIPPED [2] tests\test_records.py:369: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8524506Z SKIPPED [1] tests\test_records.py:384: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8525097Z SKIPPED [1] tests\test_records.py:449: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8525576Z SKIPPED [1] tests\test_records.py:504: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	2026-12-14T03:47:48.8526017Z SKIPPED [1] tests\test_records.py:513: reads /proc/self/mountinfo
+windows-latest · Python 3.10	2026-12-14T03:47:48.8526471Z SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+windows-latest · Python 3.10	2026-12-14T03:47:48.8527098Z SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+windows-latest · Python 3.10	2026-12-14T03:47:48.8527575Z SKIPPED [1] tests\test_renode_monitor.py:315: Renode is not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8528005Z SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	2026-12-14T03:47:48.8528479Z SKIPPED [1] tests\test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	2026-12-14T03:47:48.8528983Z SKIPPED [1] tests\test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	2026-12-14T03:47:48.8529471Z SKIPPED [1] tests\test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	2026-12-14T03:47:48.8529953Z SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8530367Z SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8530794Z SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8531257Z SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8531784Z SKIPPED [1] tests\test_ui.py:102: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	2026-12-14T03:47:48.8532145Z 1441 passed, 150 skipped in 786.20s (0:13:06)
+windows-latest · Python 3.10	2026-12-14T03:47:49.2532516Z ##[group]Run python scripts/check_ui_contracts.py
+windows-latest · Python 3.10	2026-12-14T03:47:49.2532931Z [36;1mpython scripts/check_ui_contracts.py[0m
+windows-latest · Python 3.10	2026-12-14T03:47:49.2598625Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.10	2026-12-14T03:47:49.2598982Z env:
+windows-latest · Python 3.10	2026-12-14T03:47:49.2599205Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	2026-12-14T03:47:49.2599460Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	2026-12-14T03:47:49.2599795Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:47:49.2600208Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+windows-latest · Python 3.10	2026-12-14T03:47:49.2600617Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:47:49.2601043Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:47:49.2601402Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	2026-12-14T03:47:49.2601710Z ##[endgroup]
+windows-latest · Python 3.10	2026-12-14T03:47:49.9880052Z UI contracts: no unreviewed patterns; module inventory is complete.
+windows-latest · Python 3.10	2026-12-14T03:47:50.1186363Z Post job cleanup.
+windows-latest · Python 3.10	2026-12-14T03:47:50.2389166Z Cache hit occurred on the primary key setup-python-Windows-x64-python-3.10.11-pip-dfc96b12f5b8ab6c3a827fc69250ed79903b323a49747c017502a9eb33684771, not saving cache.
+windows-latest · Python 3.10	2026-12-14T03:47:50.2390402Z (node:6528) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+windows-latest · Python 3.10	2026-12-14T03:47:50.2390927Z (Use `node --trace-deprecation ...` to show where the warning was created)
+windows-latest · Python 3.10	2026-12-14T03:47:50.2660061Z Post job cleanup.
+windows-latest · Python 3.10	2026-12-14T03:47:50.4141547Z [command]"C:\Program Files\Git\bin\git.exe" version
+windows-latest · Python 3.10	2026-12-14T03:47:50.4460597Z git version 2.56.1.windows.2
+windows-latest · Python 3.10	2026-12-14T03:47:50.4531583Z Temporarily overriding HOME='D:\a\_temp\b762f98d-7c5f-4883-aa22-dd2fbf75fe72' before making global git config changes
+windows-latest · Python 3.10	2026-12-14T03:47:50.4532620Z Adding repository directory to the temporary git global config as a safe directory
+windows-latest · Python 3.10	2026-12-14T03:47:50.4542200Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\forgem\forgem
+windows-latest · Python 3.10	2026-12-14T03:47:50.4958803Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+windows-latest · Python 3.10	2026-12-14T03:47:50.5274236Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+windows-latest · Python 3.10	2026-12-14T03:47:51.0359603Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+windows-latest · Python 3.10	2026-12-14T03:47:51.0627275Z http.https://github.com/.extraheader
+windows-latest · Python 3.10	2026-12-14T03:47:51.0666153Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+windows-latest · Python 3.10	2026-12-14T03:47:51.0982126Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+windows-latest · Python 3.10	2026-12-14T03:47:51.6078045Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+windows-latest · Python 3.10	2026-12-14T03:47:51.6392844Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+windows-latest · Python 3.10	2026-12-14T03:47:52.1307124Z Cleaning up orphan processes
+windows-latest · Python 3.10	2026-12-14T03:47:52.1716776Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

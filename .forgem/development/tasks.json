@@ -2231,6 +2231,75 @@
         "Recording fails closed on Windows; record writes exercised only on POSIX.",
         "Matrix skip inventories match run 49182398308 once line numbers are removed."
       ]
+    },
+    "ci-49206151076": {
+      "date": "2026-12-14",
+      "revision": "cdbce2355245a7a0f22ba3782bc1696caf4202c7",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49206151076/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49206151076"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 49.06s",
+        "real-engines": "83 passed, 6 skipped in 140.15s (0:02:20)",
+        "ubuntu-py3.10": "1532 passed, 59 skipped in 559.88s (0:09:19)",
+        "ubuntu-py3.12": "1532 passed, 59 skipped in 615.42s (0:10:15)",
+        "macos-py3.10": "1524 passed, 67 skipped in 600.29s (0:10:00)",
+        "macos-py3.12": "1524 passed, 67 skipped in 705.42s (0:11:45)",
+        "windows-py3.10": "1441 passed, 150 skipped in 786.20s (0:13:06)",
+        "windows-py3.12": "1441 passed, 150 skipped in 983.59s (0:16:23)",
+        "failed-49198134722": "failure on 239833e (kept in .forgem/development/evidence/m3-3b/failed-49198134722/): macOS Python 3.10 failed test_server_that_cannot_be_executed, the start failure read the engine's output before it arrived; real engines 59 passed, 6 skipped on the first archives-only cache hit",
+        "failed-49204251224": "failure on 32962e3: both Windows jobs failed only tests/test_renode_monitor.py::test_the_monitor_protocol_has_one_handler (path separator in the guard), 1 failed, 1440 passed, 150 skipped each; every other job passed (real engines 83 passed, 6 skipped)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49206151076/README.md",
+        ".forgem/development/evidence/ci-49206151076/jobs.json",
+        ".forgem/development/evidence/ci-49206151076/docs.txt",
+        ".forgem/development/evidence/ci-49206151076/real-engines.txt",
+        ".forgem/development/evidence/ci-49206151076/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49206151076/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49206151076/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/windows-py3.12.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/jobs.json",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/docs.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/real-engines.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49206151076/failed-49204251224/windows-py3.12.txt"
+      ],
+      "limitations": [
+        "Hosted simulator evidence on Ubuntu only; no physical hardware and no native Windows/macOS engines.",
+        "Six FreeRTOS real-engine cases skip because the ARM.CMSIS-FreeRTOS pack is not installed on the runner.",
+        "The archives-only cache was restored; every archive was checked against its pinned SHA-256 again before extraction.",
+        "Recording fails closed on Windows; record writes exercised only on POSIX.",
+        "Matrix skip inventories match run 49195959181 once line numbers are removed, plus tests/test_renode_monitor.py (Renode not installed, every matrix job) and one more Windows process-group skip in tests/test_engines.py (the M3.3b lagging-output test)."
+      ]
     }
   },
   "verifications": {
@@ -2302,8 +2371,8 @@
       ]
     },
     "FND-03": {
-      "run": "ci-49175412566",
-      "state": "STALE",
+      "run": "ci-49206151076",
+      "state": "CURRENT",
       "scope": "Owned session and helper cleanup after leader exit, crash, cancellation, timeout and startup failure, port release and preservation of unrelated processes",
       "sources": [
         "forgem/engines/session.py",
@@ -2320,7 +2389,8 @@
         "Linux and macOS ran the guardian-led process-group and owner-death tests natively, including the version-probe owner-death case; both Windows interpreters ran the owner-death tests through the kill-on-close Job Object and the Job Object helper test.",
         "Real-engine cleanup evidence for the same sources is local Linux (eng01-discovery-ownership).",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
-        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
       ]
     },
     "FND-02": {
@@ -2343,8 +2413,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49195959181",
-      "state": "STALE",
+      "run": "ci-49206151076",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2417,7 +2487,8 @@
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "Marked STALE after the M3.3a real-engine CI commit changed .github/workflows/ci.yml; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
-        "STALE since M3.3b (2026-12-14): .github/workflows/ci.yml now installs the real-engine Python dependencies from requirements-real-engine.txt with --require-hashes; re-record on the M3.3b hosted run."
+        "STALE since M3.3b (2026-12-14): .github/workflows/ci.yml now installs the real-engine Python dependencies from requirements-real-engine.txt with --require-hashes; re-record on the M3.3b hosted run.",
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
       ]
     },
     "FND-07": {
@@ -2637,8 +2708,8 @@
       ]
     },
     "ENG-02": {
-      "run": "ci-49195959181",
-      "state": "STALE",
+      "run": "ci-49206151076",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2657,7 +2728,8 @@
         "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
-        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
       ]
     },
     "REN-07": {
@@ -2680,9 +2752,9 @@
       ]
     },
     "ENG-01": {
-      "run": "ci-49195959181",
-      "state": "STALE",
-      "scope": "All eleven ENG-01 criteria on the hosted matrix at 0aafbc2, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run.",
+      "run": "ci-49206151076",
+      "state": "CURRENT",
+      "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
         "forgem/engines/session.py",
         "forgem/engines/guardian.py",
@@ -2746,7 +2818,8 @@
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
         "STALE since M3.3b (2026-12-14): forgem/debug/live.py now reads Renode through the shared Monitor client forgem/debug/renode_monitor.py (REN-01 R6); re-record on the M3.3b hosted run.",
-        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
       ]
     },
     "CMD-01": {
@@ -3849,7 +3922,7 @@
         "R7 REN-07 (Renode GDB debugging, VERIFIED) is unchanged and still passes"
       ],
       "evidence": [],
-      "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007). Criteria R1 to R7 were added by the owner-approved Phase 03 design (M3.0, 2026-12-13, docs/development/phase-03-specification.md); none of them is met yet, so the task stays IMPLEMENTED. Delivered by milestones M3.3b and M3.3c."
+      "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007). Criteria R1 to R7 were added by the owner-approved Phase 03 design (M3.0, 2026-12-13, docs/development/phase-03-specification.md); R6 (one shared Renode Monitor client, forgem/debug/renode_monitor.py) is delivered by M3.3b and hosted-verified in ci-49206151076 on cdbce23. R1 to R5 and R7 remain for M3.3c, so the task stays IMPLEMENTED."
     },
     {
       "id": "REN-02",
