@@ -2359,12 +2359,76 @@
         "The Windows event-loop stall seen in 49208667047 did not recur in this run; that does not show it cannot recur.",
         "Matrix skip inventories match ci-49206151076 once line numbers are removed, plus the eight Windows skips listed in the README."
       ]
+    },
+    "ci-49220944541": {
+      "date": "2026-12-14",
+      "revision": "03fbf82645c0339467b0bac4d120b9936ffb7b98",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49220944541/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49220944541"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 47.79s",
+        "macos-py3.10": "1551 passed, 74 skipped in 495.10s (0:08:15)",
+        "macos-py3.12": "1551 passed, 74 skipped in 646.46s (0:10:46)",
+        "real-engines": "87 passed, 6 skipped in 209.33s (0:03:29)",
+        "ubuntu-py3.10": "1563 passed, 62 skipped in 873.32s (0:14:33)",
+        "ubuntu-py3.12": "1563 passed, 62 skipped in 669.43s (0:11:09)",
+        "windows-py3.10": "1458 passed, 167 skipped in 1059.03s (0:17:39)",
+        "windows-py3.12": "1458 passed, 167 skipped in 904.50s (0:15:04)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49220944541/README.md",
+        ".forgem/development/evidence/ci-49220944541/docs.txt",
+        ".forgem/development/evidence/ci-49220944541/jobs.json",
+        ".forgem/development/evidence/ci-49220944541/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49220944541/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49220944541/real-engines.txt",
+        ".forgem/development/evidence/ci-49220944541/run.json",
+        ".forgem/development/evidence/ci-49220944541/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49220944541/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49220944541/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49220944541/windows-py3.12.txt",
+        ".forgem/development/evidence/m3-3c/README.md",
+        ".forgem/development/evidence/m3-3c/full-staged.txt",
+        ".forgem/development/evidence/m3-3c/managed-install.txt",
+        ".forgem/development/evidence/m3-3c/real-lifecycle-pinned-staged.txt"
+      ],
+      "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
+      ]
     }
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-49214437288",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2397,12 +2461,13 @@
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
-        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "CORE-02": {
-      "run": "ci-49195959181",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
       "sources": [
         "forgem/core/workspace.py",
@@ -2430,12 +2495,13 @@
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
-        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "FND-03": {
-      "run": "ci-49214437288",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Owned session and helper cleanup after leader exit, crash, cancellation, timeout and startup failure, port release and preservation of unrelated processes",
       "sources": [
         "forgem/engines/session.py",
@@ -2456,7 +2522,8 @@
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
         "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
-        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "FND-02": {
@@ -2479,8 +2546,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49214437288",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2557,12 +2624,13 @@
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
         "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
-        "M3.3c changed .github/workflows/ci.yml, forgem/cli.py; current source evidence awaits hosted verification."
+        "M3.3c changed .github/workflows/ci.yml, forgem/cli.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "FND-07": {
-      "run": "ci-49195959181",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
       "sources": [
         "forgem/core/builder.py",
@@ -2583,7 +2651,8 @@
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
-        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "FND-01": {
@@ -2778,8 +2847,8 @@
       ]
     },
     "ENG-02": {
-      "run": "ci-49214437288",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2802,12 +2871,13 @@
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
         "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
-        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "REN-07": {
-      "run": "ci-49195959181",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -2822,12 +2892,13 @@
         "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
-        "M3.3c changed forgem/core/simulator.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/core/simulator.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "ENG-01": {
-      "run": "ci-49214437288",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
         "forgem/engines/session.py",
@@ -2896,12 +2967,13 @@
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
         "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
-        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "CMD-01": {
-      "run": "ci-49175412566",
-      "state": "STALE",
+      "run": "ci-49220944541",
+      "state": "CURRENT",
       "scope": "Command catalog shared by the CLI parser, the GUI registry and palette, and the generated reference; forgem doctor and devices --json, on the hosted matrix at 1b4c411",
       "sources": [
         "forgem/core/commands.py",
@@ -2924,7 +2996,8 @@
         "Run 48904745194 completed all seven jobs on 60b3d1f; the CORE-02 skip inventories were unchanged.",
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
-        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification."
+        "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
       ]
     },
     "UX-02": {
@@ -2967,6 +3040,37 @@
       ],
       "limitations": [
         "Restricted hosts retain disclosed exposure fallback; no Linux namespace claim on Windows/macOS."
+      ]
+    },
+    "REN-01": {
+      "run": "ci-49220944541",
+      "state": "CURRENT",
+      "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
+      "sources": [
+        ".github/workflows/ci.yml",
+        "forgem/cli.py",
+        "forgem/core/recorder.py",
+        "forgem/core/records.py",
+        "forgem/core/redact.py",
+        "forgem/core/simulator.py",
+        "forgem/debug/renode_monitor.py",
+        "forgem/engines/renode.py",
+        "forgem/engines/session.py",
+        "docs/user-guide/renode.md"
+      ],
+      "tests": [
+        "tests/test_renode_lifecycle.py",
+        "tests/test_real_renode_lifecycle.py",
+        "tests/test_real_simulation.py",
+        "tests/test_renode_monitor.py",
+        "tests/test_gutter_graphs.py"
+      ],
+      "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "Retained-archive recovery used a verified official Renode archive on local Debian. Hosted installer coverage uses controlled archives.",
+        "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder."
       ]
     }
   },
@@ -3983,7 +4087,7 @@
       "id": "REN-01",
       "title": "Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting)",
       "section": "§7.1",
-      "status": "IMPLEMENTED",
+      "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation/renode",
       "acceptance": [
@@ -3999,8 +4103,11 @@
         "R6 One shared Renode Monitor client is the only handler of the Monitor text protocol",
         "R7 REN-07 (Renode GDB debugging, VERIFIED) is unchanged and still passes"
       ],
-      "evidence": [],
-      "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007). Criteria R1 to R7 were added by the owner-approved Phase 03 design (M3.0, 2026-12-13, docs/development/phase-03-specification.md); R6 (one shared Renode Monitor client, forgem/debug/renode_monitor.py) is delivered by M3.3b and hosted-verified in ci-49206151076 on cdbce23. R1 to R5 and R7 remain for M3.3c, so the task stays IMPLEMENTED. M3.3c implements concurrent session tests, redacted crash diagnostics, checked installer retry, dedicated guide and Linux temporary-folder containment. REN-07 regression and hosted acceptance are required before VERIFIED."
+      "evidence": [
+        ".forgem/development/evidence/ci-49220944541/README.md (original acceptance and R1–R7)",
+        ".forgem/development/evidence/m3-3c/README.md (managed-install retry and local verification)"
+      ],
+      "notes": "Discovery, version detection and managed HTTPS download exist; Renode archives are checked against a pinned SHA-256 before unpacking. Since Phase 02C the installed version comes from the shared asynchronous health check (ADR 0007). Criteria R1 to R7 were added by the owner-approved Phase 03 design (M3.0, 2026-12-13, docs/development/phase-03-specification.md); R6 (one shared Renode Monitor client, forgem/debug/renode_monitor.py) is delivered by M3.3b and hosted-verified in ci-49206151076 on cdbce23. R1 to R5 and R7 remain for M3.3c, so the task stays IMPLEMENTED. M3.3c implements concurrent session tests, redacted crash diagnostics, checked installer retry, dedicated guide and Linux temporary-folder containment. REN-07 regression and hosted acceptance are required before VERIFIED. M3.3c satisfied these criteria on Linux in ci-49220944541 on 03fbf82."
     },
     {
       "id": "REN-02",

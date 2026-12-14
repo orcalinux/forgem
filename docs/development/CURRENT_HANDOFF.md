@@ -1,12 +1,12 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.3c is implemented and awaits hosted verification.**
-REN-01 remains IMPLEMENTED. M3.4 follows independent REN-01 acceptance.
+Last updated: 14 December 2026 (UTC). **M3.3c passed all eight hosted jobs on `03fbf82`.**
+REN-01 is VERIFIED for its Linux simulator scope. M3.4 is next.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
 staging ceiling (`ce34941`) and the M3.3b Monitor close fix. The evidence commit `131930d`
 also passed all eight jobs in run `49216655058`. M3.3c changes source bindings for
 ENG-01, ENG-02, FND-03, FND-07, USER-08, CMD-01,
-CORE-02, DEV-01 and REN-07. Their evidence is STALE pending verification of this revision.
+CORE-02, DEV-01 and REN-07. Their evidence is CURRENT on `03fbf82`.
 Earlier, the M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted run `49208667047` with
 two intermittent failures. The Monitor close fix passed both macOS jobs in `49214437288`.
 The Windows event-loop stall remains open.
@@ -36,6 +36,12 @@ implementation is authorized milestone by milestone.
 
 ## Phase 03 M3.3c Renode lifecycle completion
 
+- **Hosted acceptance.** Run `49220944541` passed all eight jobs on
+  `03fbf82645c0339467b0bac4d120b9936ffb7b98`. Per Python version, Ubuntu passed
+  1,563 with 62 skipped, macOS passed 1,551 with 74 skipped, and Windows passed
+  1,458 with 167 skipped. Offline docs passed 12. The pinned Ubuntu engine job
+  passed 87 with six skips for the absent FreeRTOS pack. The job identities, skip
+  inventories and independent review are in `.forgem/development/evidence/ci-49220944541/`.
 - **R1 and R5.** Real Renode 1.17.1 on Linux ran two concurrent recorded checks with separate
   GDB and Monitor ports, work directories and UART output. The child-only `TMPDIR` contains the
   engine and .NET temporary files and is removed with the owned work directory. Long paths

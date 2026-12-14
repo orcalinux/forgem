@@ -1,0 +1,53 @@
+SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+SKIPPED [1] tests/test_network_exposure.py:128: no private network here: the private network could not be set up (Permission denied)
+SKIPPED [1] tests/test_network_exposure.py:164: no private network here: the private network could not be set up (Permission denied)
+SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_records.py:159: Renode, Arm GCC or GDB not installed
+SKIPPED [2] tests/test_real_records.py:189: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_renode_lifecycle.py:115: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_renode_lifecycle.py:134: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_renode_lifecycle.py:173: Renode, Arm GCC or GDB not installed
+SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:342: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:364: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:374: no simulator, Arm GCC or GDB
+SKIPPED [1] tests/test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+SKIPPED [1] tests/test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+SKIPPED [1] tests/test_renode_monitor.py:363: Renode is not installed
+SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+1563 passed, 62 skipped in 873.32s (0:14:33)
