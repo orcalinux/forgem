@@ -33,11 +33,13 @@ def test_record_request_parses_and_an_unchanged_target_stays_unchanged():
     assert "record" not in plain.to_dict()
     data = plain.to_dict()
     data["record"] = {"trace": True, "peripheral_logs": ["gpioC"], "semihosting": True,
-                      "gdb_expressions": ["g_count"], "run_limit_s": 2.5, "assertions": [{"uart.contains": "ok"}]}
+                      "gdb_expressions": ["g_count"], "run_limit_s": 2.5,
+                      "assertions": [{"kind": "uart.contains", "text": "ok"}, {"kind": "future.kind", "x": 1}]}
     target = Target.from_dict(data)
     assert target.record.requested() == {"gdb-values": True, "trace": True, "peripheral-logs": True,
                                          "semihosting": True}
     assert Target.from_dict(target.to_dict()).record == target.record
+    assert target.to_dict()["record"]["assertions"] == data["record"]["assertions"]
 
 
 @pytest.mark.parametrize("record, words", [
@@ -48,6 +50,11 @@ def test_record_request_parses_and_an_unchanged_target_stays_unchanged():
     ({"run_limit_s": 7200}, "0 to 3600"),
     ({"run_limit_s": True}, "0 to 3600"),
     ({"assertions": ["x"]}, "list of objects"),
+    ({"assertions": [{"uart.contains": "ok"}]}, "no 'kind'"),
+    ({"assertions": [{"kind": "uart.contains"}]}, "exactly one of 'text' or 'hex'"),
+    ({"assertions": [{"kind": "uart.count", "text": "x", "op": ">", "count": 1}]}, "'op' must be one of"),
+    ({"assertions": [{"kind": "trace.reaches", "symbol": "a", "address": 4}]}, "exactly one of 'symbol'"),
+    ({"assertions": [{"kind": "uart.contains", "hex": "abc"}]}, "pairs of hex digits"),
 ])
 def test_invalid_record_requests_are_reported(record, words):
     data = Target(name="t").to_dict()

@@ -1,0 +1,77 @@
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+....................................................s................... [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+..........................................F............................. [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+......................................................F................. [ 75%]
+..............................................................F......... [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.............................................................            [100%]
+=================================== FAILURES ===================================
+_________ test_project_request_alone_does_not_grant_the_native_outputs _________
+
+tmp_path = PosixPath('<tmp>/test_project_request_alone_doe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8196ef5320>
+
+    def test_project_request_alone_does_not_grant_the_native_outputs(tmp_path, monkeypatch):
+        _tools, info, _folder = _run(tmp_path, monkeypatch, ())
+>       assert {item["kind"] for item in info.manifest["artifacts"]} == {"uart"}
+E       AssertionError: assert {'gdb-observations', 'uart'} == {'uart'}
+E         
+E         Extra items in the left set:
+E         'gdb-observations'
+E         Use -v to get more diff
+
+tests/test_real_renode_capture.py:66: AssertionError
+_______ test_keymap_search_matches_shortcuts_and_main_search_reaches_it ________
+
+window = <forgem.ui.main_window.MainWindow(0x35dfa8f0) at 0x7f81a6d164c0>
+
+    def test_keymap_search_matches_shortcuts_and_main_search_reaches_it(window):
+        dlg = PreferencesDialog(window.settings, window, registry=window.action_registry)
+        keymap = dlg.keymap
+        keymap.search.setText("ctrl+shift+f")
+        assert keymap.current_id() == "edit.find_in_files"
+>       assert "of 135 commands" in keymap.matches.text()
+E       assert 'of 135 commands' in '3 of 137 commands'
+E        +  where '3 of 137 commands' = <built-in method text of PySide6.QtWidgets.QLabel object at 0x7f81a489fa80>()
+E        +    where <built-in method text of PySide6.QtWidgets.QLabel object at 0x7f81a489fa80> = <PySide6.QtWidgets.QLabel(0x37bb2e20, name="prefMatches") at 0x7f81a489fa80>.text
+E        +      where <PySide6.QtWidgets.QLabel(0x37bb2e20, name="prefMatches") at 0x7f81a489fa80> = <forgem.ui.actions.KeymapEditor(0x37b6f8b0) at 0x7f81a489f980>.matches
+
+tests/test_settings.py:307: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_registry_is_valid_and_roadmap_is_current _________________
+
+    def test_registry_is_valid_and_roadmap_is_current():
+        data = task_queue.load()
+>       assert task_queue.problems(data) == []
+E       AssertionError: assert ['FND-07: inv...orgem/cli.py'] == []
+E         
+E         Left contains 5 more items, first extra item: 'FND-07: invalid verification metadata stale verification for forgem/cli.py'
+E         Use -v to get more diff
+
+tests/test_task_queue.py:18: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+3 failed, 1713 passed, 1 skipped in 1014.06s (0:16:54)
+EXIT=1

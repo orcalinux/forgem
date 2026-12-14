@@ -70,6 +70,8 @@ GUI_EQUIVALENTS: dict[str, str] = {
     "tools.install_sim": "forgem tools install TOOL",
     "tools.check": "forgem check PROJECT",
     "tools.check_board": "forgem check PROJECT --on-board",
+    "tools.check_sim": "forgem check PROJECT --simulate",
+    "tools.records": "forgem records list PROJECT",
 }
 
 _BY_NAME = {command.name: command for command in CLI_COMMANDS}

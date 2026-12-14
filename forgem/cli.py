@@ -716,12 +716,35 @@ def _print_record(info, integrity) -> None:
                 f"truncated, {dropped} byte(s) dropped" if dropped else "incomplete")
             print(f"  artifact {artifact.get('id')} [{artifact.get('kind')}, clock {artifact.get('clock')}]: "
                   f"{artifact.get('stored_bytes', 0)} byte(s) stored, {state}")
+        stored = manifest.get("assertions")
+        if isinstance(stored, dict) and stored.get("results"):
+            print(f"  assertions evaluated when recorded (verdict {info.verdict}):")
+            for result in stored["results"]:
+                print(f"    {result.get('status', '?'):4}  {result.get('label', '?')}: {result.get('detail', '')}")
     if integrity is not None:
         print("  integrity: " + ("ok" if integrity.ok else "FAILED"))
         for problem in integrity.problems:
             print(f"    problem: {problem}")
         for note in integrity.notes:
             print(f"    note: {note}")
+
+
+def _print_evaluation(evaluation, why: str) -> None:
+    if evaluation is None:
+        print(f"  assertions: {why}")
+        return
+    if not evaluation.results:
+        print("  assertions: none evaluated; none are defined for this record's target (verdict not-evaluated)")
+        return
+    source = ("the definitions stored in the record" if evaluation.source == "record"
+              else "the target's current definitions (the record stores none)")
+    print(f"  assertions evaluated offline from the saved files, using {source}: verdict {evaluation.verdict}")
+    for result in evaluation.results:
+        print(f"    {result['status']:4}  {result['label']}: {result['detail']}")
+    if evaluation.reproduced is True:
+        print("  offline results reproduce the results recorded at finalization")
+    elif evaluation.reproduced is False:
+        print("  MISMATCH: offline results differ from the results recorded at finalization")
 
 
 def _confirm_delete(args: argparse.Namespace) -> bool:
@@ -746,6 +769,7 @@ def cmd_records(args: argparse.Namespace) -> int:
 
     from forgem.core import records
     from forgem.core.project import Project, ProjectError
+    from forgem.core.recorder import offline_evaluation
 
     try:
         project = Project.load(_find_project(args.project))
@@ -788,17 +812,23 @@ def cmd_records(args: argparse.Namespace) -> int:
                 info = store.info(args.record_id)
                 integrity = store.check(args.record_id)
                 code = 0 if integrity.ok else 1
+                evaluation, why = (None, "")
+                if args.action == "check":
+                    evaluation, why = offline_evaluation(store, project, info, integrity)
+                    if evaluation is not None and (evaluation.verdict == "fail" or evaluation.reproduced is False):
+                        code = 1
                 if args.json:
                     body = {"record": info.summary(), "integrity": integrity.to_dict(), "exit_code": code}
                     if args.action == "show":
                         body["manifest"] = info.manifest
                     else:
-                        body["assertions"] = {"evaluated": 0, "note": "this version evaluates no assertions"}
+                        body["assertions"] = (evaluation.to_dict() if evaluation is not None
+                                              else {"verdict": "not-evaluated", "note": why})
                     print(json.dumps(body, indent=2))
                     return code
                 _print_record(info, integrity)
                 if args.action == "check":
-                    print("  assertions: none evaluated (this version checks integrity only)")
+                    _print_evaluation(evaluation, why)
                 return code
             if args.action in ("pin", "unpin"):
                 info = store.set_pinned(args.record_id, args.action == "pin")

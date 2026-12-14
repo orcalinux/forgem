@@ -1,0 +1,2 @@
+UI contracts: no unreviewed patterns; module inventory is complete.
+EXIT=0

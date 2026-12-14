@@ -36,7 +36,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from forgem.core import fsafe
+from forgem.core import assertions, fsafe
 from forgem.core.uartstore import UartWriter, read_uart
 
 SCHEMA = 1
@@ -64,7 +64,9 @@ VERDICTS = ("pass", "warn", "fail", "not-evaluated", "skip")
 CLOCKS = ("host-monotonic", "host-wallclock", "renode-virtual", "instruction-order")
 INDEXED_KINDS = ("uart", "semihosting-bytes")
 RAW_SUFFIXES = {"execution-trace": ".trace", "peripheral-log": ".log"}
-ARTIFACT_KINDS = (*INDEXED_KINDS, *RAW_SUFFIXES)
+#: whole documents ForgeM writes once at the end of a run: kind -> (file name, clock)
+DOCUMENTS = {assertions.OBSERVATIONS_KIND: (assertions.OBSERVATIONS_FILE, "host-monotonic")}
+ARTIFACT_KINDS = (*INDEXED_KINDS, *RAW_SUFFIXES, *DOCUMENTS)
 CATEGORIES = ("gdb-values", "trace", "peripheral-logs", "semihosting")
 
 _RECORD_ID = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{6}$")
@@ -223,6 +225,12 @@ def validate_manifest(data: Any, record_id: str = "") -> list[str]:
             expected_clock = "instruction-order" if raw_kind == "execution-trace" else "renode-virtual"
             if artifact.get("clock") != expected_clock:
                 problems.append(f"{where} must use the {expected_clock} clock")
+        if isinstance(raw_kind, str) and raw_kind in DOCUMENTS:
+            name, clock = DOCUMENTS[raw_kind]
+            if len(files) != 1 or not isinstance(files[0], dict) or files[0].get("path") != name:
+                problems.append(f"{where} does not use the expected file {name}")
+            if artifact.get("clock") != clock:
+                problems.append(f"{where} must use the {clock} clock")
         for entry in files:
             path = entry.get("path") if isinstance(entry, dict) else None
             try:
@@ -236,6 +244,8 @@ def validate_manifest(data: Any, record_id: str = "") -> list[str]:
             size = entry.get("bytes")
             if type(size) is not int or size < 0:
                 problems.append(f"{where} file {path} has an invalid size")
+    if "assertions" in data:
+        problems.extend(assertions.validate_block(data["assertions"]))
     return problems
 
 
@@ -299,6 +309,24 @@ class RecordInfo:
         return {"id": self.record_id, "state": self.state, "size": self.size, "pinned": self.pinned,
                 "run_outcome": self.run_outcome or None, "verdict": self.verdict or None,
                 "truncated": self.truncated, "problems": list(self.problems)}
+
+
+@dataclass
+class Evaluation:
+    """Assertions evaluated offline from a record's saved evidence."""
+
+    record_id: str
+    #: ``record``: the definitions stored at finalization; ``project``: the target's current ones
+    source: str
+    results: list[dict]
+    verdict: str
+    stored: list[dict] | None
+    #: for ``record``: whether every status and observation equals the stored result
+    reproduced: bool | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"record_id": self.record_id, "source": self.source, "verdict": self.verdict,
+                "reproduced": self.reproduced, "results": self.results}
 
 
 @dataclass
@@ -542,6 +570,32 @@ class RecordStore:
             result.ok = not result.problems
             return result
 
+    def evaluate(self, record_id: str, definitions: list[dict] | None = None) -> Evaluation:
+        """Evaluate assertions offline from the saved files.  Reads only.
+
+        ``definitions`` ``None`` means the definitions stored in the record when it was finalized;
+        their results must then equal the stored ones (``reproduced``)."""
+        with self._open_record(record_id) as folder:
+            info = self._info(record_id, folder)
+            if info.manifest is None or info.state in ("invalid", "newer"):
+                raise RecordError(f"record {record_id} is {info.state}: {'; '.join(info.problems)}")
+            manifest = info.manifest
+            stored = manifest.get("assertions")
+            if definitions is None:
+                if not stored:
+                    return Evaluation(record_id, "record", [], "not-evaluated", None, None)
+                definitions = stored["definitions"]
+                source = "record"
+            else:
+                source = "project"
+            results = assertions.evaluate(definitions, manifest, lambda path, limit: folder.read(path, limit))
+            verdict = assertions.verdict_of(results)
+            reproduced = None
+            if source == "record":
+                reproduced = assertions.comparable(results) == assertions.comparable(stored["results"])
+            return Evaluation(record_id, source, results, verdict, stored["results"] if stored else None,
+                              reproduced)
+
     # ------------------------------------------------------------ changing
     def _budget_lock(self, wait: float = 15.0) -> int:
         assert self.sessions is not None
@@ -745,7 +799,7 @@ class RecordStore:
         if free.f_bavail * free.f_frsize < needed:
             raise BudgetRefused("the project disk cannot hold the requested recording and active reservations")
 
-    def begin(self, caps: Caps, artifacts: int, header: dict) -> "ActiveRecord":
+    def begin(self, caps: Caps, artifacts: int, header: dict, document_bytes: int = 0) -> "ActiveRecord":
         """Reserve the worst case, then create the record folder, its lock and its first manifest.
 
         Raises :class:`BudgetRefused` when the project budget cannot hold it without deleting
@@ -755,7 +809,7 @@ class RecordStore:
         problem = fsafe.filesystem_problem(self.label)
         if problem:
             raise RecordingUnavailable(problem)
-        reserve = min(caps.record, max(1, artifacts) * caps.artifact + caps.manifest_allowance)
+        reserve = min(caps.record, max(1, artifacts) * caps.artifact + caps.manifest_allowance + document_bytes)
         budget = self._budget_lock()
         try:
             used, pinned, records = self._usage()
@@ -913,15 +967,36 @@ class ActiveRecord:
         self._register(kind, artifact, writer)
         return writer
 
+    def add_document(self, kind: str, data: bytes, limit: int) -> bool:
+        """Write a whole document artifact (``gdb-observations``) once; ``False`` when it did not fit.
+
+        A document that does not fit is listed as incomplete with nothing stored; it is never cut."""
+        if kind not in DOCUMENTS:
+            raise ValueError(f"unknown document kind {kind!r}")
+        name, clock = DOCUMENTS[kind]
+        writer = RawWriter(self.folder.create(name), min(limit, self.caps.artifact), self._room)
+        if len(data) <= min(writer.cap, self._room()):
+            writer.append(data)
+        else:
+            writer.drop(len(data))
+        writer.flushed = True
+        artifact = {"id": kind, "kind": kind, "source": "gdb", "clock": clock,
+                    "files": [{"path": name, "bytes": 0, "sha256": None}], "complete": False, "dropped_bytes": 0}
+        self._register(kind, artifact, writer)
+        return writer.dropped == 0
+
     def _register(self, name: str, artifact: dict, writer: UartWriter | RawWriter) -> None:
         self.streams[name] = _Stream(artifact, writer)
         self.manifest["artifacts"].append(artifact)
         self.folder.write_atomic(MANIFEST, _dump(self.manifest))
 
-    def finalize(self, run_outcome: str, verdict: str = "not-evaluated", extra: dict | None = None) -> RecordInfo:
+    def finalize(self, run_outcome: str, verdict: str = "not-evaluated", extra: dict | None = None,
+                 checks: list[dict] | None = None) -> RecordInfo:
         """The commit point: ``fsync`` every artifact, then replace the manifest atomically.
 
-        An artifact is ``complete`` only when no byte the engine produced was dropped."""
+        An artifact is ``complete`` only when no byte the engine produced was dropped.  With
+        ``checks`` (resolved assertion definitions) the assertions are evaluated from the files
+        just written, by the same code ``forgem records check`` runs later, and give the verdict."""
         if run_outcome not in RUN_OUTCOMES or verdict not in VERDICTS:
             raise ValueError(f"unknown run outcome {run_outcome!r} or verdict {verdict!r}")
         if self.finalized:
@@ -939,16 +1014,20 @@ class ActiveRecord:
             artifact.update(stored_bytes=writer.stored, staged_bytes=writer.staged if writer.source_available else None,
                             dropped_bytes=writer.dropped if writer.source_available else None,
                             complete=writer.complete)
-            if isinstance(writer, RawWriter):
+            if isinstance(writer, RawWriter) and artifact["kind"] in RAW_SUFFIXES:
                 artifact.update(filtered_bytes=writer.filtered, flush_confirmed=writer.flushed)
-            else:
+            elif isinstance(writer, UartWriter):
                 artifact.update(chunks=writer.entries, unindexed_tail_bytes=0)
+        manifest = self.manifest
+        manifest.update(extra or {})
+        if checks is not None:
+            results = assertions.evaluate(checks, manifest, lambda path, limit: self.folder.read(path, limit))
+            manifest["assertions"] = assertions.block(checks, results, "recorder")
+            verdict = assertions.verdict_of(results)
         if run_outcome in ("engine-crashed", "start-failed"):
             verdict = "fail"
         elif run_outcome in ("timed-out", "capture-limit") and verdict == "pass":
             verdict = "warn"
-        manifest = self.manifest
-        manifest.update(extra or {})
         manifest.update(run_outcome=run_outcome, verdict=verdict, complete=True,
                         finalization={"by": "recorder", "utc": _utc()})
         manifest.pop("reserved_bytes", None)

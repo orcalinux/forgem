@@ -43,7 +43,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from typing import Callable
 
-from forgem.core import builder, flasher
+from forgem.core import assertions, builder, flasher
 from forgem.core.devices import Device, get_device
 from forgem.core.elfinfo import ElfError, HexError, parse_ihex, read_elf
 from forgem.core.project import Project, ProjectError
@@ -469,9 +469,7 @@ def board_test(project: Project, target, tc: Toolchain, settings: Settings, repo
 
 # ---------------------------------------------------------- in the simulator
 #: Functions a healthy program should never be sitting in.
-FAULT_FUNCTIONS = ("HardFault_Handler", "Default_Handler", "MemManage_Handler", "BusFault_Handler",
-                   "UsageFault_Handler", "NMI_Handler", "vApplicationStackOverflowHook",
-                   "vApplicationMallocFailedHook")
+FAULT_FUNCTIONS = assertions.FAULT_FUNCTIONS
 
 
 #: A call of an assert-like check: ``configASSERT(x)``, ``assert(x)``, ``my_assert(x)``...
@@ -523,6 +521,7 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
     from forgem.core.simulator import SimulatorError
     from forgem.debug.freertos import sync_with_gdb_process
     from forgem.debug.gdb_controller import GdbProcess, frame_from
+    from forgem.debug.mi_parser import mi_quote
     from forgem.engines.registry import default_registry
 
     if not (tc.qemu or getattr(tc, "renode", "")):
@@ -576,6 +575,10 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
         emit("notice", f"privacy: recording {captured} of this run as {report.record_id} in "
                        f"{project.directory}/.forgem/sessions; it stays on this computer, may hold anything the "
                        "firmware prints, and Git ignores it unless you add it")
+        if recording.value_expressions:
+            emit("notice", "privacy: the values of " + ", ".join(recording.value_expressions)
+                 + " are kept in this record at each GDB stop and can hold application data; "
+                 "values browsed in Variables or Watch and the GDB console are never kept")
     started = user_stopped = False
 
     try:
@@ -600,6 +603,16 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
             g.call('-break-insert -t "main"', timeout)
             g.ctl.exec_continue()
             session.mark_running()
+
+            def observe(st: dict, frame) -> None:
+                if not recorded:
+                    return
+                values = {}
+                for expr in recording.value_expressions:
+                    got = g.call(f"-data-evaluate-expression {mi_quote(expr)}", timeout)
+                    values[expr] = None if got.is_error else got.results.get("value")
+                recording.observe_stop(st, frame, values)
+
             try:
                 stop = g.wait_for_stop(timeout)
                 session.mark_halted()
@@ -607,9 +620,11 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
                 g.ctl.exec_interrupt()
                 stop = g.wait_for_stop(10)
                 fr = frame_from(stop.get("frame", {}) or {})
+                observe(stop, fr)
                 report.add("Reaches main()", FAIL, f"still in {fr.function} ({fr.location}) after {timeout:.0f} s")
                 return
             fr = frame_from(stop.get("frame", {}) or {})
+            observe(stop, fr)
             if fr.function != "main":
                 report.add("Reaches main()", FAIL, f"stopped in {fr.function} ({stop.get('reason', '?')})")
                 return
@@ -622,7 +637,9 @@ def simulate_target(project: Project, target, tc: Toolchain, report: TargetRepor
                 g.ctl.exec_interrupt()
                 st = g.wait_for_stop(timeout)
                 session.mark_halted()
-                return st, frame_from(st.get("frame", {}) or {})
+                frame = frame_from(st.get("frame", {}) or {})
+                observe(st, frame)
+                return st, frame
 
             stop, fr = run_and_halt(run_ms)
             line_text = _source_line(fr.fullname, fr.line)
@@ -715,6 +732,12 @@ def _finish_record(session, recording, report: TargetReport, started: bool, user
     for note in recording.notes:
         detail += f"; {note}"
     report.add("Session record", WARN if info.truncated or info.run_outcome == "capture-limit" else PASS, detail)
+    block = (info.manifest or {}).get("assertions")
+    if isinstance(block, dict):
+        status_of = {"pass": PASS, "fail": FAIL, "skip": SKIP}
+        for result in block.get("results", []):
+            report.add(f"Assertion: {result.get('label', '?')}", status_of.get(result.get("status"), SKIP),
+                       f"{result.get('detail', '')} (from {info.record_id}'s saved evidence)")
 
 
 # ------------------------------------------------------------------- main

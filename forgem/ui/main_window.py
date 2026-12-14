@@ -86,10 +86,12 @@ class CheckWorker(QThread):
     finishedCheck = Signal(object)  # ProjectReport
 
     def __init__(self, project_path: str, tc: Toolchain, settings: Settings, on_board: bool, parent=None,
-                 many: bool = False, simulate: bool = False) -> None:
+                 many: bool = False, simulate: bool = False, record: bool | None = False) -> None:
         super().__init__(parent)
         self.project_path, self.tc, self.settings, self.on_board = project_path, tc, settings, on_board
         self.many, self.simulate = many, simulate
+        #: ``None``: this computer's recording setting for the project; ``False``: never record
+        self.record = record
 
     def run(self) -> None:
         import tempfile
@@ -104,8 +106,9 @@ class CheckWorker(QThread):
                                       simulate=self.simulate, record=unrecorded)
             self.finishedCheck.emit(reps)
             return
+        record = RecordOverrides(record=self.record) if self.simulate else unrecorded
         rep = checker.check_project(self.project_path, self.tc, work, emit, on_board=self.on_board,
-                                    settings=self.settings, simulate=self.simulate, record=unrecorded)
+                                    settings=self.settings, simulate=self.simulate, record=record)
         self.finishedCheck.emit(rep)
 
 
@@ -155,6 +158,7 @@ class MainWindow(QMainWindow):
         self._debug_after_restore = False
         self.build_worker: BuildWorker | None = None
         self.check_worker: CheckWorker | None = None
+        self.records_dialog = None
         self.flash_proc: QProcess | None = None
         self.session: DebugSession | None = None
         # Closing the window during a debug session: unsaved files were resolved, the window
@@ -599,6 +603,11 @@ class MainWindow(QMainWindow):
                          "Build every target from scratch and verify the firmware")
         self.a_check_board = A("Check Project on &Board", lambda: self.check_project(True), None, "download",
                                "Also program the board and debug-run to main")
+        self.a_check_sim = A("Check Project in Si&mulator", lambda: self.check_project(False, simulate=True), None,
+                             "simulate", "Build every target, run it in the simulator and check it; the run is "
+                                         "recorded when recording is on for this project on this computer")
+        self.a_records = A("Session &Records…", self.show_records, None, "history",
+                           "Reopen, check, pin and delete this project's session records")
         self.a_about = A("&About ForgeM", self.about, None, "app")
         self.a_commands = A("Command Palette…", self.show_commands, "Ctrl+Shift+P", "command")
         self.a_shortcuts = A("Keyboard Shortcuts…", self.show_shortcuts, "Ctrl+Alt+K", "keyboard")
@@ -656,7 +665,8 @@ class MainWindow(QMainWindow):
                 "word_wrap": "wrap", "whitespace": "whitespace", "minimap": "panel_right"}),
             "Tools": ("tools", "getting-started", {
                 "settings": "settings", "packs": "pack", "tools": "tools", "install_sim": "simulate",
-                "check": "ok", "check_board": "download", "shortcuts": "keyboard"}),
+                "check": "ok", "check_board": "download", "check_sim": "simulate", "records": "history",
+                "shortcuts": "keyboard"}),
             "Help": ("help", "getting-started", {
                 "help": "doc_start", "guide": "help", "debug_help": "bug", "logic_help": "analyzer",
                 "rtos_help": "rtos", "troubleshoot": "doc_troubleshoot", "release_notes": "doc_releases",
@@ -666,7 +676,8 @@ class MainWindow(QMainWindow):
                          "fold", "unfold", "fold_all", "unfold_all", "cursor_above", "cursor_below",
                          "next_occurrence", "all_occurrences"}
         topic_overrides = {"tools.settings": "preferences", "tools.tools": "tools", "tools.install_sim": "tools",
-                           "tools.shortcuts": "shortcuts", "view.theme": "appearance"}
+                           "tools.shortcuts": "shortcuts", "view.theme": "appearance",
+                           "tools.check_sim": "session-records", "tools.records": "session-records"}
         for category, (prefix, documentation, entries) in groups.items():
             for attribute, icon_name in entries.items():
                 action = getattr(self, "a_" + attribute)
@@ -681,7 +692,8 @@ class MainWindow(QMainWindow):
         self.project_actions = [self.a_save_all, self.a_close, self.a_add_files, self.a_add_group, self.a_options,
                                 self.a_add_target, self.a_makefile, self.a_build, self.a_rebuild, self.a_clean,
                                 self.a_download, self.a_erase, self.a_reset_board, self.a_debug,
-                                self.a_check, self.a_check_board, self.a_simulate]
+                                self.a_check, self.a_check_board, self.a_check_sim, self.a_records,
+                                self.a_simulate]
         self.exec_actions = [self.a_run, self.a_halt, self.a_step_over, self.a_step_into, self.a_step_out,
                              self.a_reset_target]
 
@@ -777,6 +789,9 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.a_check)
         m.addAction(self.a_check_board)
+        m.addAction(self.a_check_sim)
+        m.addSeparator()
+        m.addAction(self.a_records)
         m = mb.addMenu("&Help")
         for action in (self.a_help, self.a_guide, self.a_debug_help, self.a_logic_help, self.a_rtos_help, None,
                        self.a_shortcuts, self.a_troubleshoot, self.a_release_notes, None,
@@ -1116,12 +1131,13 @@ class MainWindow(QMainWindow):
         if hasattr(self, "toolbar_target"):
             self.toolbar_target.setVisible(has)
             self.project_tree.target_combo.setEnabled(has and not building and not debugging)
-        for a in (self.a_build, self.a_rebuild, self.a_download, self.a_check, self.a_check_board):
+        for a in (self.a_build, self.a_rebuild, self.a_download, self.a_check, self.a_check_board, self.a_check_sim):
             if debugging:
                 a.setEnabled(False)
         if self.check_worker is not None:
             self.a_check.setEnabled(False)
             self.a_check_board.setEnabled(False)
+            self.a_check_sim.setEnabled(False)
         if self.project:
             t = self.project.target()
             self.st_target.setText(f"{self.project.name} › {t.name}")
@@ -2245,8 +2261,12 @@ class MainWindow(QMainWindow):
         self.check_worker = w
         w.start()
 
-    def check_project(self, on_board: bool = False) -> None:
-        """Tools › Check Project: clean-build every target in a temp folder and verify the firmware."""
+    def check_project(self, on_board: bool = False, simulate: bool = False, record: bool | None = None) -> None:
+        """Tools › Check Project: clean-build every target in a temp folder and verify the firmware.
+
+        ``simulate`` (Check Project in Simulator) also runs each target in the simulator; the run
+        is recorded when this computer's setting for the project says so (``record=None``), never
+        with ``record=False`` (Run Without Recording)."""
         if not self.project or self.check_worker or self.session:
             return
         if not self.ensure_trusted("Checking the project"):
@@ -2254,20 +2274,24 @@ class MainWindow(QMainWindow):
         if self.settings.save_before_build:
             self.editors.save_all()
         self.save_project()
-        self._with_tools("the project check", lambda: self._check_project_now(on_board))
+        self._with_tools("the project check", lambda: self._check_project_now(on_board, simulate, record))
 
-    def _check_project_now(self, on_board: bool) -> None:
+    def _check_project_now(self, on_board: bool, simulate: bool = False, record: bool | None = None) -> None:
         if not self.project or self.check_worker or self.session:
             return
         self.docks["output"].raise_()
-        self.output.write(f"Checking {self.project.name}" + (" on the board" if on_board else "") + "…", "info")
-        w = CheckWorker(self.project.path, self.tc, self.settings, on_board, self)
-        w.line.connect(lambda k, t: self.output.write(t, k if k in ("error", "warning", "info", "ok") else "out")
-                       if k != "out" else None)
+        where = " on the board" if on_board else " in the simulator" if simulate else ""
+        unrecorded = " without recording" if simulate and record is False else ""
+        self.output.write(f"Checking {self.project.name}{where}{unrecorded}…", "info")
+        w = CheckWorker(self.project.path, self.tc, self.settings, on_board, self, simulate=simulate,
+                        record=record if simulate else False)
+        w.line.connect(lambda k, t: self.output.write(t, "info" if k == "notice" else k if k in (
+            "error", "warning", "info", "ok") else "out") if k != "out" else None)
         w.finishedCheck.connect(self._check_finished)
         self.check_worker = w
         self.a_check.setEnabled(False)
         self.a_check_board.setEnabled(False)
+        self.a_check_sim.setEnabled(False)
         w.start()
 
     def _check_finished(self, rep) -> None:
@@ -2279,8 +2303,47 @@ class MainWindow(QMainWindow):
             kind = "error" if "FAIL" in line else "warning" if "WARN" in line else "ok" if "PASS" in line else "info"
             self.output.write(line, kind)
         self.statusBar().showMessage(f"Project check: {rep.status.upper()}", 10000)
-        self.check_worker = None
+        worker, self.check_worker = self.check_worker, None
         self._update_actions()
+        if worker is not None and worker.simulate and not worker.many:
+            self._after_simulated_check(reps, worker.record)
+
+    def _after_simulated_check(self, reps, record) -> None:
+        """Point at the new records, or offer Run Without Recording when recording was refused (Q2)."""
+        targets = [t for r in reps for t in getattr(r, "targets", [])]
+        recorded = [t.record_id for t in targets if t.record_id]
+        if recorded:
+            self.output.write(f"Session record{'s' if len(recorded) > 1 else ''} {', '.join(recorded)}: "
+                              "Tools › Session Records reopens and checks them.", "info")
+        refused = [t for t in targets if t.record_refused]
+        if not refused or record is False:
+            return
+        reasons = [c.detail for t in refused for c in t.checks if c.name == "Session record"]
+        from forgem.ui.message import Button, ask
+        choice = ask(self, "warning", "Recording was refused, so the check did not run",
+                     reasons[0] if reasons else "This run cannot be recorded.",
+                     "Pinned records are never deleted automatically. You can run the check without a record, "
+                     "or open Session Records to unpin or delete records first.",
+                     (Button("records", "Session Records…"), Button("cancel", "Cancel"),
+                      Button("run", "Run Without Recording", "primary")),
+                     default="run", escape="cancel", window_title="Check Project in Simulator")
+        if choice == "run":
+            self.check_project(False, simulate=True, record=False)
+        elif choice == "records":
+            self.show_records()
+
+    def show_records(self, select: str = "") -> None:
+        """Tools › Session Records: the open project's records (ADR 0011)."""
+        if not self.project:
+            return
+        from forgem.ui.records_view import RecordsDialog
+        dialog = RecordsDialog(self.project.path, self, select=select)
+        self.records_dialog = dialog
+        try:
+            dialog.exec()
+        finally:
+            self.records_dialog = None
+            dialog.deleteLater()
 
     def show_pack_manager(self) -> None:
         dlg = PackManagerDialog(self.settings, self)

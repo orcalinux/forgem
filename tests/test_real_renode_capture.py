@@ -1,5 +1,6 @@
 """M3.4 real Renode capture using the test-authored GPIO firmware."""
 
+import json
 import os
 import signal
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 import pytest
 from test_real_simulation import GPIO_BLINK, needs_renode, toolchain, write_main
 
-from forgem.core import checker, records, renode_capture
+from forgem.core import assertions, checker, records, renode_capture
 from forgem.core.templates import create_project
 from forgem.core.workspace import RecordOverrides, RecordingPermissions, save_recording_permissions
 from forgem.engines.session import SimulationSession
@@ -62,8 +63,14 @@ def _run(tmp_path, monkeypatch, grants, caps=None):
 
 
 def test_project_request_alone_does_not_grant_the_native_outputs(tmp_path, monkeypatch):
-    _tools, info, _folder = _run(tmp_path, monkeypatch, ())
-    assert {item["kind"] for item in info.manifest["artifacts"]} == {"uart"}
+    _tools, info, folder = _run(tmp_path, monkeypatch, ())
+    # GDB stop locations are always kept (specification, "GDB observations"); values are not.
+    assert {item["kind"] for item in info.manifest["artifacts"]} <= {"uart", assertions.OBSERVATIONS_KIND}
+    assert "uart" in {item["kind"] for item in info.manifest["artifacts"]}
+    if (folder / assertions.OBSERVATIONS_FILE).exists():
+        observations = json.loads((folder / assertions.OBSERVATIONS_FILE).read_text())
+        assert observations["values_recorded"] is False and observations["expressions"] == []
+        assert all("values" not in stop for stop in observations["stops"])
     assert info.manifest["capture_reasons"]["trace"] == "not-granted"
     assert info.manifest["capture_reasons"]["peripheral-logs"] == "not-granted"
     assert info.manifest["config_provenance"]["source_kind"]

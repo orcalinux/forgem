@@ -180,4 +180,5 @@ jobs:
             tests/test_external_attach.py \
             tests/test_renode_monitor.py \
             tests/test_real_renode_lifecycle.py \
-            tests/test_real_renode_capture.py
+            tests/test_real_renode_capture.py \
+            tests/test_real_golden.py

@@ -167,8 +167,13 @@ is a prerequisite for it. Revisit when EVT-01 starts.
 
 ## How it is checked
 
-Nothing is checked yet. M3.1 adds tests for the manifest, caps, retention, pinning, redaction, the
-lossless UART and index cases (many small chunks, index limit, contiguous offsets, dropped bytes,
-killed writer, bytes 0x00–0xFF), `.gitignore` conflicts and filesystem races on Linux and, natively,
-on Windows. Later milestones add the real-engine and golden tests listed in the specification. The
-record becomes Accepted when code follows it and those tests pass.
+M3.1 added tests for the manifest, caps, retention, pinning, redaction, the lossless UART and
+index cases (many small chunks, index limit, contiguous offsets, dropped bytes, killed writer,
+bytes 0x00–0xFF), `.gitignore` conflicts and filesystem races on Linux. It also added the native
+Windows refusal (`test_records.py`, `test_recording_config.py`, `test_real_records.py`). M3.3c
+and M3.4 added the Renode lifecycle and capture tests. M3.5 added the assertion evaluator and
+truncation matrix (`test_assertions.py`), the golden Renode and QEMU runs (`test_real_golden.py`)
+and the Session Records view on real record folders (`test_records_view.py`). Evidence for each
+milestone is under `.forgem/development/evidence/`. The record stays Proposed until the M3.6
+acceptance review confirms that the code follows it and every listed test passes on the
+platforms it names.

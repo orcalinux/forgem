@@ -21,15 +21,20 @@ One run is recorded like this:
    counted as dropped and never stored; once a source has offered the staging ceiling
    (``min(artifact + 16 MiB, 2 × artifact)``) the engine is stopped (``capture-limit``).
 4. :meth:`RunRecording.finish` drains what is left after the engine stopped,
-   finalizes the record with the run outcome, and applies retention.
+   writes the GDB stop observations, finalizes the record with the run outcome, and applies
+   retention.
 
-The verdict stays ``not-evaluated`` (assertions arrive in M3.5) except where the run outcome
-decides it (``engine-crashed`` and ``start-failed`` give ``fail``).  Qt-free.
+The target's assertions (:mod:`forgem.core.assertions`, M3.5) are resolved against the ELF
+that ran and evaluated from the finalized files; the run outcome still limits the verdict
+(``engine-crashed`` and ``start-failed`` give ``fail``).  GDB stop locations are always kept;
+expression values only when ``gdb-values`` is granted, and only for the target's listed
+``gdb_expressions``.  Qt-free.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import stat
@@ -37,7 +42,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-from forgem.core import fsafe, records, redact, renode_capture
+from forgem.core import assertions, fsafe, records, redact, renode_capture
 from forgem.core.workspace import (EffectiveCapture, PermissionsLoad, RecordOverrides, load_recording_permissions,
                                    resolve_capture)
 
@@ -55,8 +60,12 @@ LOG_TAIL_BYTES = 8192
 LOG_TAIL_OUTCOMES = frozenset({"engine-crashed", "start-failed"})
 #: capture categories each engine can record in this version (beyond UART, which both record)
 SUPPORTED: dict[str, frozenset[str]] = {
-    "qemu": frozenset({"semihosting"}), "renode": frozenset({"trace", "peripheral-logs"}),
+    "qemu": frozenset({"semihosting", "gdb-values"}), "renode": frozenset({"trace", "peripheral-logs", "gdb-values"}),
 }
+#: GDB stops kept in a record, expressions evaluated per stop, characters kept per value
+STOP_LIMIT = 32
+EXPRESSION_LIMIT = 16
+VALUE_CHARS = 512
 
 _BINARY_HASHES: dict[tuple[str, int, int], str] = {}
 
@@ -153,6 +162,8 @@ class RunRecording:
     launch_notice: str = ""
     config_provenance: dict = field(default_factory=dict)
     native_capture: renode_capture.NativeCapture | None = None
+    _stops: list[dict] = field(default_factory=list)
+    _stops_dropped: int = 0
     _store: records.RecordStore | None = None
     _sources: list[_Source] = field(default_factory=list)
     _thread: threading.Thread | None = None
@@ -288,6 +299,64 @@ class RunRecording:
             if src.kind in records.RAW_SUFFIXES:
                 src.writer.flushed = src.kind in flushed
 
+    # ------------------------------------------------------------ GDB stops
+    @property
+    def value_expressions(self) -> list[str]:
+        """The expressions whose values this run may keep (empty unless ``gdb-values`` is granted)."""
+        if self.capture is None or not self.capture.recording or not self.capture.effective.get("gdb-values"):
+            return []
+        return list(self.target.record.gdb_expressions[:EXPRESSION_LIMIT])
+
+    def observe_stop(self, stop: dict, frame, values: dict[str, str] | None = None) -> None:
+        """Keep where GDB stopped the target (and, when granted, the listed expressions' values).
+
+        Only the stop reason, function, source file name and line are kept, never the raw MI
+        record or console history.  ``values`` outside :attr:`value_expressions` are ignored."""
+        if self.active is None:
+            return
+        if len(self._stops) >= STOP_LIMIT:
+            self._stops_dropped += 1
+            return
+        entry = {"seq": len(self._stops), "t_ns": time.monotonic_ns(),
+                 "reason": str(stop.get("reason", "") or "unknown")[:80],
+                 "function": str(getattr(frame, "function", "") or "")[:128] or None,
+                 "file": os.path.basename(str(getattr(frame, "file", "") or getattr(frame, "fullname", "") or ""))
+                 [:128] or None,
+                 "line": getattr(frame, "line", 0) or None}
+        allowed = self.value_expressions
+        if allowed:
+            entry["values"] = {expr: (str(values[expr])[:VALUE_CHARS] if values and values.get(expr) is not None
+                                      else None) for expr in allowed}
+        self._stops.append(entry)
+
+    def _observations(self) -> bytes:
+        document = {"format": 1, "clock": "host-monotonic", "source": "gdb",
+                    "values_recorded": bool(self.value_expressions), "expressions": self.value_expressions,
+                    "stops": self._stops, "stops_dropped": self._stops_dropped}
+        return json.dumps(document, indent=1, sort_keys=True).encode("utf-8")
+
+    def _assertion_snapshot(self) -> list[dict] | None:
+        """The target's assertions, symbols resolved from the ELF that ran (``None``: none defined)."""
+        definitions = self.target.record.assertions
+        if not definitions:
+            return None
+        try:
+            checks = assertions.validate(definitions)
+        except assertions.AssertionDefinitionError as exc:
+            self.notes.append(f"assertions not evaluated: {exc}")
+            return None
+        symbols = None
+        wanted = (self.active.manifest.get("build") or {}).get("elf_sha256") if self.active else None
+        if any(item.get("kind") in assertions.TRACE_KINDS and "symbol" in item for item in checks) and wanted:
+            from forgem.core.elfinfo import read_elf
+            elf = self.project.elf_path(self.target)
+            try:
+                if file_sha256(elf) == wanted:
+                    symbols = assertions.elf_symbols(read_elf(elf))
+            except (OSError, ValueError):
+                symbols = None
+        return assertions.resolve(checks, symbols)
+
     def _header(self, tc) -> dict:
         from forgem.core.health import installed_version
         plan, project, target = self.plan, self.project, self.target
@@ -320,7 +389,8 @@ class RunRecording:
         self._on_limit = on_limit
         try:
             self._store = records.RecordStore(self.project.directory, create=True)
-            self.active = self._store.begin(self.capture.caps, len(self._sources), self._header(tc))
+            self.active = self._store.begin(self.capture.caps, len(self._sources), self._header(tc),
+                                            document_bytes=assertions.OBSERVATIONS_LIMIT)
             for src in self._sources:
                 if src.kind in records.RAW_SUFFIXES:
                     src.writer = self.active.add_raw(src.kind, src.source, src.clock, src.provenance)
@@ -496,8 +566,12 @@ class RunRecording:
                 raise records.RecordError(self._error)
             if self.limit_hit:
                 run_outcome = "capture-limit"
+            self.active.add_document(assertions.OBSERVATIONS_KIND, self._observations(),
+                                     assertions.OBSERVATIONS_LIMIT)
+            checks = self._assertion_snapshot()
             info = self.active.finalize(run_outcome, extra={**self._masked(extra),
-                                                            **({"notes": self.notes} if self.notes else {})})
+                                                            **({"notes": self.notes} if self.notes else {})},
+                                        checks=checks)
             deleted, notes = self._store.apply_retention(self.capture.caps)
             self.notes.extend(notes)
             if deleted:
@@ -564,3 +638,102 @@ def run_outcome(session, started: bool, ended_alone: bool, user_stopped: bool) -
     if outcome in LOG_TAIL_OUTCOMES and callable(getattr(session, "tail", None)):
         facts["engine_log_tail"] = session.tail(LOG_TAIL_LINES)
     return outcome, facts
+
+
+# ------------------------------------------------------------ reviewing records
+# What the CLI (``forgem records``) and the GUI (Tools › Session Records) show about a project's
+# records.  Both call these, so they report the same states, problems and offline verdicts.
+
+def offline_evaluation(store: records.RecordStore, project, info: records.RecordInfo,
+                       integrity: records.Integrity) -> tuple[records.Evaluation | None, str]:
+    """Evaluate a record's assertions again from its saved files.
+
+    Returns ``(None, why)`` when it cannot be done: the record is not finalized or its files
+    fail the integrity check.  A record that stores no definitions is evaluated with the
+    target's current ones; symbols are resolved only from the ELF that ran (same SHA-256)."""
+    if not integrity.ok or info.manifest is None or info.state != "finalized":
+        return None, ("not evaluated: the record is " + info.state if info.state != "finalized"
+                      else "not evaluated: the integrity check failed")
+    evaluation = store.evaluate(info.record_id)
+    if evaluation.source == "record" and evaluation.stored is None:
+        target = next((t for t in project.targets if t.name == info.manifest.get("target")), None)
+        if target is not None and target.record.assertions:
+            from forgem.core.elfinfo import read_elf
+            symbols = None
+            elf = project.elf_path(target)
+            ran = (info.manifest.get("build") or {}).get("elf_sha256")
+            if ran and file_sha256(elf) == ran:
+                try:
+                    symbols = assertions.elf_symbols(read_elf(elf))
+                except (OSError, ValueError):
+                    symbols = None
+            evaluation = store.evaluate(info.record_id, assertions.resolve(
+                assertions.validate(target.record.assertions), symbols))
+    return evaluation, ""
+
+
+@dataclass
+class RecordReview:
+    """One record reopened: its manifest state, integrity and offline assertion verdict."""
+
+    info: records.RecordInfo
+    integrity: records.Integrity | None
+    evaluation: records.Evaluation | None
+    #: why there is no evaluation ("" when there is one)
+    why: str = ""
+
+
+def review_record(project, record_id: str) -> RecordReview:
+    """Reopen ``record_id``: read its manifest, hash its files and evaluate its assertions offline.
+
+    Reads only.  Raises :class:`records.RecordNotFound`, :class:`records.RecordError` or ``OSError``."""
+    with records.RecordStore(project.directory) as store:
+        info = store.info(record_id)
+        integrity = store.check(record_id)
+        evaluation, why = offline_evaluation(store, project, info, integrity)
+        return RecordReview(info, integrity, evaluation, why)
+
+
+@dataclass
+class RecordsOverview:
+    """A project's records and this computer's recording settings, read without writing anything."""
+
+    project_dir: str
+    #: why records cannot be kept or read here at all ("" when they can)
+    unavailable: str
+    permissions: PermissionsLoad
+    records: list[records.RecordInfo] = field(default_factory=list)
+    caps: records.Caps = field(default_factory=lambda: records.Caps())
+    used_bytes: int = 0
+    pinned_bytes: int = 0
+    #: target name -> the capture categories its shared ``record`` block asks for
+    requests: dict[str, list[str]] = field(default_factory=dict)
+    #: the folder exists but its ``.gitignore`` is not ForgeM's (records are then refused)
+    gitignore_conflict: bool = False
+
+    @property
+    def pinned_full(self) -> bool:
+        """Pinned records alone leave no room for a new record (recorded runs are refused)."""
+        reserve = min(self.caps.record, self.caps.artifact + self.caps.manifest_allowance)
+        return self.pinned_bytes + reserve > self.caps.project
+
+
+def records_overview(project) -> RecordsOverview:
+    """Everything the Session Records view lists.  Never writes; never raises for storage problems."""
+    from forgem.core import fsafe
+    load = load_recording_permissions(project)
+    unavailable = fsafe.platform_problem() or recording_problem(project)
+    requests = {t.name: [c for c, on in t.record.requested().items() if on] for t in project.targets}
+    overview = RecordsOverview(project.directory, unavailable, load, requests=requests)
+    overview.caps, _notes = records.Caps.from_dict(load.permissions.caps if load.status == "loaded" else None)
+    if fsafe.platform_problem():
+        return overview
+    try:
+        with records.RecordStore(project.directory) as store:
+            overview.used_bytes, overview.pinned_bytes, overview.records = store._usage()
+            overview.gitignore_conflict = store.sessions is not None and not store.gitignore_ok()
+    except records.RecordingUnavailable as exc:
+        overview.unavailable = overview.unavailable or str(exc)
+    except OSError as exc:
+        overview.unavailable = overview.unavailable or f"the project's records cannot be opened: {exc}"
+    return overview

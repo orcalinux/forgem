@@ -147,7 +147,7 @@ class RecordRequest:
     gdb_expressions: list[str] = field(default_factory=list)
     #: how long a recorded run lasts, in seconds (0: the command's own run time)
     run_limit_s: float = 0
-    #: Checker assertions (M3.5); kept as written until then
+    #: Checker assertions (:mod:`forgem.core.assertions`), validated on load and kept as written
     assertions: list[dict] = field(default_factory=list)
 
     def requested(self) -> dict[str, bool]:
@@ -179,8 +179,11 @@ class RecordRequest:
             request.run_limit_s = value
         if "assertions" in data:
             value = data["assertions"]
-            if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
-                raise ProjectError("record option 'assertions' must be a list of objects")
+            from forgem.core.assertions import AssertionDefinitionError, validate
+            try:
+                validate(value)
+            except AssertionDefinitionError as exc:
+                raise ProjectError(str(exc)) from None
             request.assertions = copy.deepcopy(value)
         return request
 

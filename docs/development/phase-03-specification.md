@@ -359,6 +359,33 @@ meets a full disk ends with an I/O error and an interrupted record.
 Reports show `count: {observed, bound: "lower"}` when truncated. `uart.count` never reports an
 exact count from incomplete data.
 
+### Assertions as implemented (M3.5)
+
+`forgem.core.assertions` (Qt-free, read-only) extends the Checker. Kinds: `uart.contains`,
+`uart.absent`, `uart.count`, `trace.reaches`, `trace.absent` and `fault.none`. An unknown kind
+is kept in the project file and evaluates to `skip`. Trace rules follow the UART table:
+`reaches` is treated like `contains` and `absent` like `absent`. `fault.none` reads the
+`gdb-observations` document. It fails when any stop is in a fault handler, gives `skip`
+when GDB never stopped the target or the observations are incomplete, and otherwise passes.
+The verdict is `fail` if any result fails, else `skip` if any is skipped, else `pass`.
+`engine-crashed` and `start-failed` force `fail`. Without assertions it is `not-evaluated`.
+
+The recorder resolves symbols against the ELF that ran and stores the resolved definitions
+and their results in the manifest's `assertions` block before the commit point. `forgem
+records check` and the GUI's Session Records view share one function,
+`recorder.offline_evaluation`. It evaluates the stored definitions again from the saved
+files only and reports `reproduced` when the results compare equal. A record without stored
+definitions uses the target's current ones. Symbols then resolve only from an ELF with the
+SHA-256 that ran. A record that fails its integrity check is not evaluated.
+
+**Tools › Session Records** (`forgem/ui/records_view.py`) lists, reopens, pins, finalizes and
+deletes records. It is the only GUI writer of `local.json`, through Recording Settings, which
+requires the privacy acknowledgement before it enables anything not yet acknowledged.
+Listing, hashing, evaluation and every action run on `LatestLoad` workers, and answers for
+an older selection are dropped. **Tools › Check Project in Simulator** records according to
+this computer's setting. When pinned records fill the budget, it offers Run Without
+Recording (Q2).
+
 ## Privacy and redaction
 
 * **Local:** UART, peripheral logs, traces, GDB observations and manifests of real projects stay

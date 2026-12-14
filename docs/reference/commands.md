@@ -1,6 +1,6 @@
 # Registered command reference
 
-Generated from the production registry on December 13, 2026 by `scripts/gen_commands_doc.py`.
+Generated from the production registry on December 14, 2026 by `scripts/gen_commands_doc.py`.
 These are default shortcuts; Ctrl+Alt+K opens searchable, conflict-checked customization.
 Ctrl+Shift+P searches commands, including by their command line (for example `forgem build`).
 Shortcuts are written in Qt's portable form; on macOS, Ctrl is ⌘ Command and Alt is ⌥ Option.
@@ -118,6 +118,8 @@ for prerequisites.
 | `tools.install_sim` | Simulator Manager… | — | Tools | `forgem tools install TOOL` | [tools](../user-guide/tools.md) |
 | `tools.check` | Check Project | — | Tools | `forgem check PROJECT` | [getting-started](../getting-started/index.md) |
 | `tools.check_board` | Check Project on Board | — | Tools | `forgem check PROJECT --on-board` | [getting-started](../getting-started/index.md) |
+| `tools.check_sim` | Check Project in Simulator | — | Tools | `forgem check PROJECT --simulate` | [session-records](../user-guide/session-records.md) |
+| `tools.records` | Session Records… | — | Tools | `forgem records list PROJECT` | [session-records](../user-guide/session-records.md) |
 | `tools.shortcuts` | Keyboard Shortcuts… | Ctrl+Alt+K | Tools | — | [shortcuts](../user-guide/keyboard-shortcuts.md) |
 | `help.help` | Getting Started | F1 | Help | — | [getting-started](../getting-started/index.md) |
 | `help.guide` | User Guide | — | Help | — | [getting-started](../getting-started/index.md) |
@@ -145,7 +147,7 @@ for prerequisites.
 | `view.panel.rtos` | RTOS | — | Panels | — | [workspace](../user-guide/workspace.md) |
 | `view.panel.analyzer` | Logic Analyzer | — | Panels | — | [workspace](../user-guide/workspace.md) |
 
-135 registered commands. Defaults are tested for ambiguity.
+137 registered commands. Defaults are tested for ambiguity.
 
 ¹ Line-editing command: its shortcut works only while a source editor has keyboard focus,
 so dropdowns and text fields keep keys such as Alt+Down and Ctrl+D.
@@ -164,7 +166,7 @@ where it does the same work. Upper-case words are placeholders. See
 | `cli.flash` | `forgem flash` | download the built image to the board | `build.download` | [build](../user-guide/build-and-flash.md) |
 | `cli.import` | `forgem import` | convert a .uvprojx project | `file.import` | [workspace](../user-guide/workspace.md) |
 | `cli.packs` | `forgem packs` | list or install CMSIS packs | `tools.packs` | [targets](../reference/targets.md) |
-| `cli.check` | `forgem check` | build and verify projects (.forgem/.uvprojx files or folders of them) | `tools.check`, `tools.check_board` | [build](../user-guide/build-and-flash.md) |
+| `cli.check` | `forgem check` | build and verify projects (.forgem/.uvprojx files or folders of them) | `tools.check`, `tools.check_board`, `tools.check_sim` | [build](../user-guide/build-and-flash.md) |
 | `cli.new` | `forgem new` | create a project from templates | `file.new` | [first-project](../getting-started/first-project.md) |
 | `cli.simulate` | `forgem simulate` | build a project and run it in the simulator | — | [build](../user-guide/build-and-flash.md) |
 | `cli.engines` | `forgem engines` | list simulation engines, their health, capabilities and boards | `project.capabilities` | [capabilities](../reference/capabilities.md) |
@@ -174,4 +176,4 @@ where it does the same work. Upper-case words are placeholders. See
 | `cli.toolchain` | `forgem toolchain` | show detected tools, their versions and compatibility | `tools.tools` | [toolchains](../getting-started/toolchains.md) |
 | `cli.doctor` | `forgem doctor` | check this installation: tools, engines and devices in one report | — | [troubleshooting](../troubleshooting/index.md) |
 | `cli.session` | `forgem session` | show a project's saved workspace state and missing artifacts | — | [workspace](../user-guide/workspace.md) |
-| `cli.records` | `forgem records` | list, show, pin, delete, finalize or check a project's session records | — | [session-records](../user-guide/session-records.md) |
+| `cli.records` | `forgem records` | list, show, pin, delete, finalize or check a project's session records | `tools.records` | [session-records](../user-guide/session-records.md) |

@@ -10,8 +10,18 @@ the flag conditional, reads in binary mode and fixes the fixture with the assert
 unchanged. Run `49235000396`: Ubuntu 1,573/66, macOS 1,561/78 and Windows 1,467/172
 passed/skipped per interpreter, docs 12 passed, pinned Ubuntu engines 91 passed with six
 FreeRTOS skips. Evidence: `.forgem/development/evidence/ci-49235000396/`. REN-01 and
-USER-08 are CURRENT on `91617c9`. **Next: M3.5 (assertions, golden workflows and the
-Session Records view), then M3.6.**
+USER-08 are CURRENT on `91617c9`; the record commit `a0ba224` also passed all eight
+jobs in run `49238401515`.
+**M3.5 (assertions, golden workflows and the Session Records view) is implemented locally.**
+`forgem/core/assertions.py` extends the Checker (UART, trace and `fault.none` kinds, skip on
+missing or incomplete evidence, lower-bound counts), `recorder.offline_evaluation` re-evaluates
+stored definitions from the saved files for `forgem records check` and Tools › Session Records
+(`forgem/ui/records_view.py`), and `tests/test_real_golden.py` runs the Renode and QEMU golden
+workflows. The first local full run on tree `d4f397e` failed three tests (kept in
+`.forgem/development/evidence/m3-5/full-attempt1.txt`): a stale command count (two new
+commands), an M3.4 test that predated always-kept GDB stop locations, and the registry before
+the M3.5 STALE marks. DEV-01, CORE-02, USER-08, FND-07, ENG-01, CMD-01 and REN-01 are STALE
+until M3.5's hosted run. **Next: commit and verify M3.5 on the hosted matrix, then M3.6.**
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux
 simulator scope.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
