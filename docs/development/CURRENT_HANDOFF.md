@@ -1,10 +1,11 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **The M3.1 hard staging ceiling is implemented and
-verified locally (section below); its hosted run is pending. ENG-01, FND-03 and ENG-02 are
-STALE until that run passes.** The M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted
-run `49208667047`: two intermittent tests, one fixed and one diagnosed (next section).
-USER-08 and DEV-01 are STALE until the next hosted run passes.
+Last updated: 14 December 2026 (UTC). **Hosted run `49214437288` passed all eight jobs on
+`526cbe3`, which holds the M3.1 hard staging ceiling (`ce34941`) and the M3.3b Monitor close fix
+(`526cbe3`). ENG-01, FND-03, ENG-02, USER-08 and DEV-01 are CURRENT again on that run (next
+section).** Earlier, the M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted run
+`49208667047` with two intermittent tests: one is fixed, and the other (a Windows event-loop
+stall) is diagnosed and stays open. **Next: M3.3c (REN-01 R1 to R5 and R7).**
 **M3.3b (shared Renode Monitor client) passed all eight
 hosted jobs on `cdbce23` in run `49206151076` (section below).** Two earlier runs failed and
 are kept as evidence: `49198134722` on `239833e` (one macOS test) and `49204251224` on
@@ -12,8 +13,8 @@ are kept as evidence: `49198134722` on `239833e` (one macOS test) and `492042512
 **M3.3a (hosted real-engine CI) passed all eight jobs
 on `0aafbc2` in run `49195959181`, including the new pinned Ubuntu real-engine job.
 M3.2 is implemented and hosted-verified on `4bfd6dc` in run `49182398308` (7/7 jobs). M3.1
-passed the hosted portable regression gate; acceptance remains open on the hard staging-file
-ceiling.**
+passed the hosted portable regression gate and the QEMU staging ceiling is now hosted-verified
+above. Renode retains its documented polled guard.**
 M3.0
 (design) was accepted by the owner and committed as a design checkpoint; Phase 03
 implementation (M3.1 to M3.6) is authorized.
@@ -28,6 +29,23 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Hosted run 49214437288: M3.1 ceiling and Monitor close fix verified
+
+- **Result.** All eight jobs passed on `526cbe3`:
+  - docs: 12 passed;
+  - real engines: 84 passed, 6 skipped (FreeRTOS pack);
+  - Ubuntu: 1,541 passed, 59 skipped;
+  - macOS: 1,533 passed, 67 skipped;
+  - Windows: 1,442 passed, 158 skipped.
+- **Skips.** The skip inventories match `ci-49206151076`, except that each Windows job has eight
+  more skips from the `ce34941` tests: seven because recording fails closed on Windows, and one
+  POSIX named-pipe case.
+- **Intermittent failures from `49208667047`.** Neither recurred, on either macOS or Windows
+  job. For the Windows stall that shows only that it did not recur here; it stays open.
+- **Registry.** ENG-01, FND-03, ENG-02, USER-08 and DEV-01 are CURRENT on `ci-49214437288`.
+- **Evidence.** `.forgem/development/evidence/ci-49214437288/` (logs, `jobs.json`, manifest and
+  `POST_RECORD.md`).
 
 ## Hosted run 49208667047: Monitor close fix and an open Windows stall
 

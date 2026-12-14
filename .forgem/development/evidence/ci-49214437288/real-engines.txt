@@ -1,0 +1,567 @@
+Ubuntu real engines (pinned)	﻿2026-12-14T04:44:52.9908133Z Current runner version: '2.338.2'
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9924009Z ##[group]Runner Image Provisioner
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9924497Z Hosted Compute Agent
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9924938Z Version: 20261111.635
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9925323Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9925766Z Build Date: 2026-11-11T01:49:01Z
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9926216Z Worker ID: {3ec10f47-9aac-43ec-b2b2-3bd4e3bb853e}
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9926630Z Region: centralus
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9926986Z Cloud: Azure
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9927307Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9928532Z ##[group]Operating System
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9928933Z Ubuntu
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9929242Z 26.04.1
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9929574Z LTS
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9929872Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9930178Z ##[group]Runner Image
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9930586Z Image: ubuntu-26.04
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9930910Z Version: 20261129.15.1
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9931651Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9932471Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9933183Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9933858Z ##[group]GITHUB_TOKEN Permissions
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9935187Z Contents: read
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9935527Z Metadata: read
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9935956Z Packages: read
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9936279Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9937499Z Secret source: Actions
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9938063Z Cache mode: write
+Ubuntu real engines (pinned)	2026-12-14T04:44:52.9938580Z Prepare workflow directory
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.0181154Z Prepare all required actions
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.0223645Z Getting action download info
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.3223673Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.3862422Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.4778740Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.6550747Z Complete job name: Ubuntu real engines (pinned)
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7044707Z ##[group]Run actions/checkout@v4
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7045105Z with:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7045342Z   repository: orcalinux/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7047187Z   token: ***
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7047420Z   ssh-strict: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7047657Z   ssh-user: git
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7047898Z   persist-credentials: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7048158Z   clean: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7048399Z   sparse-checkout-cone-mode: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7048681Z   fetch-depth: 1
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7048908Z   fetch-tags: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7049148Z   show-progress: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7049385Z   lfs: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7049607Z   submodules: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7049854Z   set-safe-directory: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7050129Z   allow-unsafe-pr-checkout: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7050462Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7050686Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7050967Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.7051196Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9354903Z Syncing repository: orcalinux/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9356210Z ##[group]Getting Git version info
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9356727Z Working directory is '<runner-home>/work/forgem/forgem'
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9357460Z [command]/usr/bin/git version
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9373397Z git version 2.56.1
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9389932Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9399967Z Temporarily overriding HOME='<runner-home>/work/_temp/d1ccff3a-b78c-48b9-bf4e-fcaf5f3d6fb5' before making global git config changes
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9401138Z Adding repository directory to the temporary git global config as a safe directory
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9403131Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/forgem/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9457293Z Deleting the contents of '<runner-home>/work/forgem/forgem'
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9459988Z ##[group]Initializing the repository
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9462507Z [command]/usr/bin/git init <runner-home>/work/forgem/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9536309Z hint: Using 'master' as the name for the initial branch. This default branch name
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9536838Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9537334Z hint: to use in all of your new repositories, which will suppress this warning,
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9537725Z hint: call:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9537947Z hint:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9538292Z hint: 	git config --global init.defaultBranch <name>
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9538619Z hint:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9538927Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9539416Z hint: 'development'. The just-created branch can be renamed via this command:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9539806Z hint:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9540029Z hint: 	git branch -m <name>
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9540282Z hint:
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9540609Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9546274Z Initialized empty Git repository in <runner-home>/work/forgem/forgem/.git/
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9553645Z [command]/usr/bin/git remote add origin https://github.com/orcalinux/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9600090Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9600848Z ##[group]Disabling automatic garbage collection
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9603110Z [command]/usr/bin/git config --local gc.auto 0
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9636088Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9636701Z ##[group]Setting up auth
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9639238Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Ubuntu real engines (pinned)	2026-12-14T04:44:53.9666771Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0505107Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0534188Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0737671Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0762412Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0961906Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0992342Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0993096Z ##[group]Fetching the repository
+Ubuntu real engines (pinned)	2026-12-14T04:44:54.0997922Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +526cbe38148053e57ff8713696c76210467b6ed2:refs/remotes/origin/main
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5639862Z From https://github.com/orcalinux/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5641290Z  * [new ref]         526cbe38148053e57ff8713696c76210467b6ed2 -> origin/main
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5644845Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5646158Z ##[group]Determining the checkout info
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5647615Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5649795Z [command]/usr/bin/git sparse-checkout disable
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5835346Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5860102Z ##[group]Checking out the ref
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.5861925Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.6820745Z Switched to a new branch 'main'
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.6824102Z branch 'main' set up to track 'origin/main'.
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.6840017Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.6881507Z [command]/usr/bin/git log -1 --format=%H
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.6901393Z 526cbe38148053e57ff8713696c76210467b6ed2
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7157377Z ##[group]Run actions/setup-python@v5
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7158086Z with:
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7158599Z   python-version: 3.13
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7214571Z   check-latest: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7219993Z   token: ***
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7220567Z   update-environment: true
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7221209Z   allow-prereleases: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7221850Z   freethreaded: false
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7222438Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7223128Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7223751Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.7224275Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8042637Z ##[group]Installed versions
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8122867Z (node:2182) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8125059Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8126611Z Successfully set up CPython (3.13.18)
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8128134Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8250184Z ##[group]Run sudo apt-get update
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8250967Z [36;1msudo apt-get update[0m
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8251764Z [36;1msudo apt-get install -y --no-install-recommends \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8253342Z [36;1m  libegl1 libgl1 libxkbcommon-x11-0 libxkbcommon0 libfontconfig1 libdbus-1-3[0m
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8294659Z shell: /usr/bin/bash -e {0}
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8295265Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8295758Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8296358Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8297019Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8298048Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8299076Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8300011Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8300964Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8301944Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8302932Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.8972046Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9324052Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9330449Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9351780Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9385645Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9424926Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9617604Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [198 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9758185Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9855789Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9873905Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9896435Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:55.9954286Z Get:25 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0011997Z Get:26 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0275073Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0302025Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0309356Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0319164Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0326609Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.0333809Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [857 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1079531Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [185 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1094023Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [613 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1117526Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [122 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1127911Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1155475Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1168982Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:56.1176622Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.3151196Z Fetched 6192 kB in 0s (15.5 MB/s)
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.7133555Z Reading package lists...
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.7405415Z Reading package lists...
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8540016Z Building dependency tree...
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8545120Z Reading state information...
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8774253Z libgl1 is already the newest version (1.7.0-3).
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8774703Z libgl1 set to manually installed.
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8775051Z libxkbcommon0 is already the newest version (1.13.1-1).
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8775548Z libxkbcommon0 set to manually installed.
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8775909Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.8776293Z libfontconfig1 set to manually installed.
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9170859Z Solving dependencies...
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9806463Z The following additional packages will be installed:
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9807067Z   dbus dbus-bin dbus-broker dbus-daemon dbus-session-bus-common
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9814611Z   dbus-system-bus-common libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9815382Z   libegl-mesa0 libgbm1 libgl1-mesa-dri libglx-mesa0 libxcb-xkb1
+Ubuntu real engines (pinned)	2026-12-14T04:44:58.9815752Z   mesa-libgallium
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0031864Z The following NEW packages will be installed:
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0036829Z   dbus-broker libegl-mesa0 libegl1 libxcb-xkb1 libxkbcommon-x11-0
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0039011Z The following packages will be upgraded:
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0039769Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0040140Z   libdbus-1-3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0044318Z   libgl1-mesa-dri libglx-mesa0 mesa-libgallium
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0202896Z 14 upgraded, 5 newly installed, 0 to remove and 192 not upgraded.
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0203320Z Need to get 13.6 MB of archives.
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0203664Z After this operation, 5486 kB of additional disk space will be used.
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0204039Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0516863Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-session-bus-common all 1.16.2-2ubuntu4.1 [49.7 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0531154Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-daemon amd64 1.16.2-2ubuntu4.1 [120 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0571196Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-bin amd64 1.16.2-2ubuntu4.1 [40.1 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0613056Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-system-bus-common all 1.16.2-2ubuntu4.1 [51.1 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0625504Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus amd64 1.16.2-2ubuntu4.1 [24.2 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0646695Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdbus-1-3 amd64 1.16.2-2ubuntu4.1 [181 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0692997Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0719686Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0743311Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 dbus-broker amd64 37-5 [155 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0782605Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0849251Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0874893Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0889100Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0915126Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.0938891Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.2228228Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.2269525Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.2283848Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.2731381Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5015443Z Fetched 13.6 MB in 0s (51.8 MB/s)
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5657900Z (Reading database ... 
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658082Z (Reading database ... 5%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658243Z (Reading database ... 10%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658511Z (Reading database ... 15%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658646Z (Reading database ... 20%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658778Z (Reading database ... 25%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5658904Z (Reading database ... 30%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5659037Z (Reading database ... 35%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5659165Z (Reading database ... 40%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5659291Z (Reading database ... 45%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5659415Z (Reading database ... 50%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.5916102Z (Reading database ... 55%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.6321899Z (Reading database ... 60%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.6675978Z (Reading database ... 65%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.7008152Z (Reading database ... 70%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.7372967Z (Reading database ... 75%
+Ubuntu real engines (pinned)	2026-12-14T04:44:59.8798137Z (Reading database ... 80%
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.0836415Z (Reading database ... 85%
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.2305240Z (Reading database ... 90%
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4380567Z (Reading database ... 95%
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4380813Z (Reading database ... 100%
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4381136Z (Reading database ... 214387 files and directories currently installed.)
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4413682Z Preparing to unpack .../00-dbus-session-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4642396Z Unpacking dbus-session-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.4986167Z Preparing to unpack .../01-dbus-daemon_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.5001951Z Unpacking dbus-daemon (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.5579496Z Preparing to unpack .../02-dbus-bin_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.5595995Z Unpacking dbus-bin (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.5927401Z Preparing to unpack .../03-dbus-system-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.5945049Z Unpacking dbus-system-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.6449831Z Preparing to unpack .../04-dbus_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.6570288Z Unpacking dbus (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.6931583Z Preparing to unpack .../05-libdbus-1-3_1.16.2-2ubuntu4.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.7009441Z Unpacking libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.7310513Z Preparing to unpack .../06-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.7328490Z Unpacking libdrm-common (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.7824367Z Preparing to unpack .../07-libdrm2_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.7843752Z Unpacking libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8053646Z Selecting previously unselected package dbus-broker.
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8152112Z Preparing to unpack .../08-dbus-broker_37-5_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8158849Z Unpacking dbus-broker (37-5) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8501658Z Preparing to unpack .../09-libdrm-amdgpu1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8522105Z Unpacking libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8818683Z Preparing to unpack .../10-libdrm-intel1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.8840919Z Unpacking libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.9160860Z Preparing to unpack .../11-libgl1-mesa-dri_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.9381434Z Unpacking libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.9830232Z Preparing to unpack .../12-libglx-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:00.9852309Z Unpacking libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.0259204Z Preparing to unpack .../13-libgbm1_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.0279910Z Unpacking libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.0593252Z Preparing to unpack .../14-mesa-libgallium_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.0779281Z Unpacking mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.4980925Z Selecting previously unselected package libegl-mesa0:amd64.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5086917Z Preparing to unpack .../15-libegl-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5114922Z Unpacking libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5394654Z Selecting previously unselected package libxcb-xkb1:amd64.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5495085Z Preparing to unpack .../16-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5500979Z Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5690432Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5786270Z Preparing to unpack .../17-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5792172Z Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.5977927Z Selecting previously unselected package libegl1:amd64.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6072639Z Preparing to unpack .../18-libegl1_1.7.0-3_amd64v3.deb ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6079347Z Unpacking libegl1:amd64 (1.7.0-3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6817016Z Setting up libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6839550Z Setting up libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6855814Z Setting up libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6872582Z Setting up dbus-session-bus-common (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6888416Z Setting up dbus-system-bus-common (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6944092Z Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6960643Z Setting up dbus-bin (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.6977007Z Setting up dbus-daemon (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.7047381Z Setting up dbus (1.16.2-2ubuntu4.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.7190441Z A reboot is required to replace the running dbus-daemon.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.7190755Z Please reboot the system when convenient.
+Ubuntu real engines (pinned)	2026-12-14T04:45:01.9705554Z Setting up libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.0886282Z Setting up dbus-broker (37-5) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.2035586Z Replacing the running dbus-daemon with dbus-broker requires a reboot:
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.2035960Z please reboot the system when convenient.
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.2846807Z Created symlink '/etc/systemd/user/dbus.service' → '/usr/lib/systemd/user/dbus-broker.service'.
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.2847035Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.3473013Z Created symlink '/etc/systemd/system/dbus.service' → '/usr/lib/systemd/system/dbus-broker.service'.
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.3473360Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.3687491Z Setting up libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.3993060Z Setting up libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.4290271Z Setting up mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.4795506Z Setting up libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.5290044Z Setting up libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7297891Z Setting up libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7315251Z Setting up libegl1:amd64 (1.7.0-3) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7416423Z Setting up libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7443816Z Processing triggers for systemd (259.9-0ubuntu0.1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7635478Z Processing triggers for man-db (2.13.1-1build1) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7652477Z Not building database; man-db/auto-update is not 'true'.
+Ubuntu real engines (pinned)	2026-12-14T04:45:02.7660390Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3692664Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3693398Z Running kernel seems to be up-to-date.
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3693628Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3693712Z Restarting services...
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3868536Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3868924Z Service restarts being deferred:
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3871129Z  /etc/needrestart/restart.d/dbus.service
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3871430Z  systemctl restart hosted-compute-agent.service
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3871731Z  systemctl restart networkd-dispatcher.service
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3871928Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3872032Z No containers need to be restarted.
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3872198Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3872306Z No user sessions are running outdated binaries.
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3872482Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.3872654Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9744782Z ##[group]Run python -m pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9745205Z [36;1mpython -m pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9745505Z [36;1mpython -m pip install --no-deps --no-build-isolation -e .[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9745704Z [36;1mpython -m pip check[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773160Z shell: /usr/bin/bash -e {0}
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773298Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773416Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773546Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773699Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9773933Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9774162Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9774369Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9774606Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9774819Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	2026-12-14T04:45:03.9774996Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:45:04.6836632Z Collecting PySide6==6.12.1 (from -r requirements-real-engine.txt (line 5))
+Ubuntu real engines (pinned)	2026-12-14T04:45:04.7359097Z   Downloading pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (3.1 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:04.7635550Z Collecting PySide6_Addons==6.12.1 (from -r requirements-real-engine.txt (line 7))
+Ubuntu real engines (pinned)	2026-12-14T04:45:04.7757817Z   Downloading pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (59.4 MB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:05.3852701Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.4/59.4 MB 101.3 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:05.4443711Z Collecting PySide6_Essentials==6.12.1 (from -r requirements-real-engine.txt (line 9))
+Ubuntu real engines (pinned)	2026-12-14T04:45:05.4568160Z   Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.2349824Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 MB 108.6 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.3074475Z Collecting PySide6_Pdf==6.12.1.140 (from -r requirements-real-engine.txt (line 11))
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.3242868Z   Downloading pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (2.9 MB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.3410146Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 168.6 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.3620858Z Collecting PySide6_WebEngine==6.12.1.140 (from -r requirements-real-engine.txt (line 13))
+Ubuntu real engines (pinned)	2026-12-14T04:45:06.3723378Z   Downloading pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl (117.0 MB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.3633699Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 117.0/117.0 MB 118.0 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.4471451Z Collecting shiboken6==6.12.1 (from -r requirements-real-engine.txt (line 15))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.4569546Z   Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.4927552Z Collecting pytest==9.2.0 (from -r requirements-real-engine.txt (line 17))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5029155Z   Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5234410Z Collecting iniconfig==2.3.1 (from -r requirements-real-engine.txt (line 19))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5331847Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5542435Z Collecting packaging==26.4 (from -r requirements-real-engine.txt (line 21))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5641420Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5854594Z Collecting pluggy==1.7.0 (from -r requirements-real-engine.txt (line 23))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.5952258Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.6193884Z Collecting pygments==2.21.0 (from -r requirements-real-engine.txt (line 25))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.6291614Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.6340329Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 291.9 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.6923874Z Collecting setuptools==84.2.1 (from -r requirements-real-engine.txt (line 27))
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.7020114Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.7057164Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 256.4 MB/s  0:00:00
+Ubuntu real engines (pinned)	2026-12-14T04:45:07.7626341Z Installing collected packages: shiboken6, setuptools, pygments, pluggy, packaging, iniconfig, pytest, PySide6_Essentials, PySide6_Pdf, PySide6_Addons, PySide6_WebEngine, PySide6
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.0284504Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.0296270Z Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 setuptools-84.2.1 shiboken6-6.12.1
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.0302082Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.0302316Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.0302654Z [notice] To update, run: pip install --upgrade pip
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.2753886Z Obtaining file://<runner-home>/work/forgem/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.2761670Z   Checking if build backend supports build_editable: started
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.5034296Z   Checking if build backend supports build_editable: finished with status 'done'
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.5039924Z   Preparing editable metadata (pyproject.toml): started
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.6484501Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.6521335Z Building wheels for collected packages: forgem
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.6526638Z   Building editable for forgem (pyproject.toml): started
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7951305Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7957083Z   /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7957588Z   !!
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7957694Z   
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7957970Z           ********************************************************************************
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7958343Z           Please be careful with folders in your working directory with the same
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7958770Z           name as your package as they may take precedence during imports.
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7959094Z           ********************************************************************************
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7959341Z   
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7959499Z   !!
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7959705Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7960572Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10873 sha256=78ba35865eccb2afc73d29f83fa68ba3b3cb907ea7653d3a4d44074746ead104
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7961442Z   Stored in directory: /tmp/pip-ephem-wheel-cache-th2e8_4h/wheels/fd/8c/72/0812c4031f5c890f8a174316bacea331f639e9882b19a37936
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.7980111Z Successfully built forgem
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.8088572Z Installing collected packages: forgem
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.8145384Z Successfully installed forgem-0.4.0
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.8150921Z 
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.8151059Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.8151370Z [notice] To update, run: pip install --upgrade pip
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9637327Z No broken requirements found.
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9851427Z ##[group]Run actions/cache@v4
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9851574Z with:
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9851717Z   path: <runner-home>/work/_temp/forgem-ci-tools/archives
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9851915Z   key: real-engine-archives-v2
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852059Z   enableCrossOsArchive: false
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852196Z   fail-on-cache-miss: false
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852326Z   lookup-only: false
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852443Z   save-always: false
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852554Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852665Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9852953Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9853105Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9853335Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9853558Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9853766Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9853995Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9854206Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	2026-12-14T04:45:11.9854377Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:45:12.0548890Z (node:2778) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	2026-12-14T04:45:12.0549266Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	2026-12-14T04:45:12.1902927Z Cache hit for: real-engine-archives-v2
+Ubuntu real engines (pinned)	2026-12-14T04:45:12.1958138Z (node:2778) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Ubuntu real engines (pinned)	2026-12-14T04:45:13.3493128Z Received 134217728 of 258987633 (51.8%), 126.0 MBs/sec
+Ubuntu real engines (pinned)	2026-12-14T04:45:13.9473967Z Received 258987633 of 258987633 (100.0%), 153.0 MBs/sec
+Ubuntu real engines (pinned)	2026-12-14T04:45:13.9475204Z Cache Size: ~247 MB (258987633 B)
+Ubuntu real engines (pinned)	2026-12-14T04:45:13.9553522Z [command]/usr/bin/tar -xf <runner-home>/work/_temp/36b54bfd-6277-4e75-b38b-cced47c01048/cache.tzst -P -C <runner-home>/work/forgem/forgem --use-compress-program unzstd
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.1881040Z Cache restored successfully
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2125047Z Cache restored from key: real-engine-archives-v2
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2264555Z ##[group]Run set -euo pipefail
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2264779Z [36;1mset -euo pipefail[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2264942Z [36;1mTOOLS="$RUNNER_TEMP/forgem-ci-tools"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2265114Z [36;1mARCHIVES="$TOOLS/archives"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2265269Z [36;1mmkdir -p "$ARCHIVES"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2265402Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2265722Z [36;1mARM_URL="https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi.tar.xz"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2266140Z [36;1mARM_SHA="62a63b981fe391a9cbad7ef51b17e49aeaa3e7b0d029b36ca1e9c3b2a9b78823"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2266401Z [36;1mARM_DIR="$TOOLS/arm-gnu-toolchain-14.2.rel1"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2266723Z [36;1mRENODE_URL="https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2267093Z [36;1mRENODE_SHA="ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2267380Z [36;1mRENODE_DIR="$TOOLS/renode-1.17.1"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2267712Z [36;1mQEMU_URL="https://github.com/xpack-dev-tools/qemu-arm-xpack/releases/download/v9.2.4-1/xpack-qemu-arm-9.2.4-1-linux-x64.tar.gz"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2268101Z [36;1mQEMU_SHA="203dc2c71e25fcf97b95181328e9b888cc8092ff404bffd4d267b9defabcb698"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2268348Z [36;1mQEMU_DIR="$TOOLS/xpack-qemu-arm-9.2.4-1"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2268513Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2268622Z [36;1mfetch_verified() {[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2268854Z [36;1m  url="$1"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2269034Z [36;1m  out="$2"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2269243Z [36;1m  expected="$3"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2269419Z [36;1m  if [ ! -f "$out" ]; then[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2269583Z [36;1m    echo "Downloading $url"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2269788Z [36;1m    curl -fL --retry 3 --connect-timeout 30 -o "$out.part" "$url"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270005Z [36;1m    mv "$out.part" "$out"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270146Z [36;1m  fi[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270298Z [36;1m  actual="$(sha256sum "$out" | awk '{print $1}')"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270484Z [36;1m  if [ "$actual" != "$expected" ]; then[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270663Z [36;1m    echo "SHA-256 mismatch for $out" >&2[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270833Z [36;1m    echo "expected: $expected" >&2[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2270999Z [36;1m    echo "actual:   $actual" >&2[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271150Z [36;1m    exit 1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271271Z [36;1m  fi[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271390Z [36;1m}[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271495Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271673Z [36;1mfetch_verified "$ARM_URL" "$ARCHIVES/arm-gnu-toolchain.tar.xz" "$ARM_SHA"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2271950Z [36;1mfetch_verified "$RENODE_URL" "$ARCHIVES/renode.tar.gz" "$RENODE_SHA"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2272210Z [36;1mfetch_verified "$QEMU_URL" "$ARCHIVES/qemu.tar.gz" "$QEMU_SHA"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2272403Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2272540Z [36;1mfor dir in "$ARM_DIR" "$RENODE_DIR" "$QEMU_DIR"; do[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2272846Z [36;1m  rm -rf "$dir"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2272992Z [36;1m  mkdir -p "$dir"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2273120Z [36;1mdone[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2273323Z [36;1mtar -xJf "$ARCHIVES/arm-gnu-toolchain.tar.xz" -C "$ARM_DIR" --strip-components=1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2273624Z [36;1mtar -xzf "$ARCHIVES/renode.tar.gz" -C "$RENODE_DIR" --strip-components=1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2273907Z [36;1mtar -xzf "$ARCHIVES/qemu.tar.gz" -C "$QEMU_DIR" --strip-components=1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2274103Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2274246Z [36;1m"$ARM_DIR/bin/arm-none-eabi-gcc" --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2274459Z [36;1m"$ARM_DIR/bin/arm-none-eabi-gdb" --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2274646Z [36;1m"$RENODE_DIR/renode" --version[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2274826Z [36;1m"$QEMU_DIR/bin/qemu-system-arm" --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2275125Z [36;1m[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2275353Z [36;1mecho "$ARM_DIR/bin" >> "$GITHUB_PATH"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2275564Z [36;1mecho "FORGEM_TEST_RENODE=$RENODE_DIR/renode" >> "$GITHUB_ENV"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2275817Z [36;1mecho "FORGEM_TEST_QEMU=$QEMU_DIR/bin/qemu-system-arm" >> "$GITHUB_ENV"[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2303934Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304120Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304240Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304374Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304531Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304765Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2304995Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2305204Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2305417Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2305654Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	2026-12-14T04:45:14.2305863Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4157987Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4450922Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4790994Z Renode v1.17.1
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4791194Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4791369Z   build type: Release
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4791504Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.4883302Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5013180Z ##[group]Run arm-none-eabi-gcc --version | head -1
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5013534Z [36;1marm-none-eabi-gcc --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5013826Z [36;1marm-none-eabi-gdb --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5014093Z [36;1m"$FORGEM_TEST_RENODE" --version[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5014358Z [36;1m"$FORGEM_TEST_QEMU" --version | head -1[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5014644Z [36;1mpytest -q -rs -p no:cacheprovider \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5014920Z [36;1m  tests/test_real_toolchain.py \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5015160Z [36;1m  tests/test_real_simulation.py \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5015413Z [36;1m  tests/test_real_records.py \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5015674Z [36;1m  tests/test_breakpoints_real.py \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5015938Z [36;1m  tests/test_external_attach.py \[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5016189Z [36;1m  tests/test_renode_monitor.py[0m
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5043645Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5043829Z env:
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5043997Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5044221Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5044453Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5044838Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5045201Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5045475Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5045688Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5045906Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5046158Z   FORGEM_TEST_RENODE: <runner-home>/work/_temp/forgem-ci-tools/renode-1.17.1/renode
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5046619Z   FORGEM_TEST_QEMU: <runner-home>/work/_temp/forgem-ci-tools/xpack-qemu-arm-9.2.4-1/bin/qemu-system-arm
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5046916Z ##[endgroup]
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5640576Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.5706281Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.6053783Z Renode v1.17.1
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.6054039Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.6054218Z   build type: Release
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.6054348Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	2026-12-14T04:45:20.6148093Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	2026-12-14T04:47:31.8118466Z ..............sssss......s.............................................. [ 80%]
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6357969Z ..................                                                       [100%]
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6359673Z =========================== short test summary info ============================
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6360163Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6360632Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6361117Z SKIPPED [1] tests/test_real_simulation.py:374: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6361463Z 84 passed, 6 skipped in 137.01s (0:02:17)
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.6966358Z Post job cleanup.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.7676775Z Cache hit occurred on the primary key real-engine-archives-v2, not saving cache.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.7677724Z (node:4495) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.7678109Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.7765927Z Post job cleanup.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.8498537Z (node:4503) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.8499018Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.8632007Z Post job cleanup.
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9175191Z [command]/usr/bin/git version
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9208353Z git version 2.56.1
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9229961Z Temporarily overriding HOME='<runner-home>/work/_temp/32bc7abd-2286-4512-88c8-bd87f0ca8f59' before making global git config changes
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9230635Z Adding repository directory to the temporary git global config as a safe directory
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9233601Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/forgem/forgem
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9264510Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9291605Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9555267Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9586377Z http.https://github.com/.extraheader
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9595729Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9620257Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9857936Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Ubuntu real engines (pinned)	2026-12-14T04:47:38.9884492Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Ubuntu real engines (pinned)	2026-12-14T04:47:39.0228293Z Cleaning up orphan processes
+Ubuntu real engines (pinned)	2026-12-14T04:47:39.0490725Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

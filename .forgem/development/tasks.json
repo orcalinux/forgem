@@ -2300,12 +2300,71 @@
         "Recording fails closed on Windows; record writes exercised only on POSIX.",
         "Matrix skip inventories match run 49195959181 once line numbers are removed, plus tests/test_renode_monitor.py (Renode not installed, every matrix job) and one more Windows process-group skip in tests/test_engines.py (the M3.3b lagging-output test)."
       ]
+    },
+    "ci-49214437288": {
+      "date": "2026-12-14",
+      "revision": "526cbe38148053e57ff8713696c76210467b6ed2",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49214437288/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49214437288"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 54.28s",
+        "real-engines": "84 passed, 6 skipped in 137.01s (0:02:17)",
+        "ubuntu-py3.10": "1541 passed, 59 skipped in 531.48s (0:08:51)",
+        "ubuntu-py3.12": "1541 passed, 59 skipped in 681.18s (0:11:21)",
+        "macos-py3.10": "1533 passed, 67 skipped in 627.80s (0:10:27)",
+        "macos-py3.12": "1533 passed, 67 skipped in 642.68s (0:10:42)",
+        "windows-py3.10": "1442 passed, 158 skipped in 802.76s (0:13:22)",
+        "windows-py3.12": "1442 passed, 158 skipped in 605.89s (0:10:05)",
+        "failed-49208667047": "failure on bd6c2ef (kept in .forgem/development/evidence/m3-3b/failed-49208667047/): macOS Python 3.12 failed test_closing_from_another_thread_ends_a_waiting_command (fixed in 526cbe3); Windows Python 3.12 measured a 0.439 s event-loop gap in tests/test_tool_discovery_async.py (no product cause found, open intermittent)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49214437288/README.md",
+        ".forgem/development/evidence/ci-49214437288/jobs.json",
+        ".forgem/development/evidence/ci-49214437288/docs.txt",
+        ".forgem/development/evidence/ci-49214437288/real-engines.txt",
+        ".forgem/development/evidence/ci-49214437288/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49214437288/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49214437288/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49214437288/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49214437288/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49214437288/windows-py3.12.txt"
+      ],
+      "limitations": [
+        "Hosted simulator evidence on Ubuntu only; no physical hardware and no native Windows/macOS engines.",
+        "Six FreeRTOS real-engine cases skip because the ARM.CMSIS-FreeRTOS pack is not installed on the runner.",
+        "Recording fails closed on Windows; record writes exercised only on POSIX (eight new Windows skips from ce34941).",
+        "The Windows event-loop stall seen in 49208667047 did not recur in this run; that does not show it cannot recur.",
+        "Matrix skip inventories match ci-49206151076 once line numbers are removed, plus the eight Windows skips listed in the README."
+      ]
     }
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-49182398308",
-      "state": "STALE",
+      "run": "ci-49214437288",
+      "state": "CURRENT",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2336,7 +2395,8 @@
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
-        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run."
+        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run.",
+        "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8)."
       ]
     },
     "CORE-02": {
@@ -2372,8 +2432,8 @@
       ]
     },
     "FND-03": {
-      "run": "ci-49206151076",
-      "state": "STALE",
+      "run": "ci-49214437288",
+      "state": "CURRENT",
       "scope": "Owned session and helper cleanup after leader exit, crash, cancellation, timeout and startup failure, port release and preservation of unrelated processes",
       "sources": [
         "forgem/engines/session.py",
@@ -2392,7 +2452,8 @@
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
-        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
+        "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8)."
       ]
     },
     "FND-02": {
@@ -2415,8 +2476,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49206151076",
-      "state": "STALE",
+      "run": "ci-49214437288",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2491,7 +2552,8 @@
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
         "STALE since M3.3b (2026-12-14): .github/workflows/ci.yml now installs the real-engine Python dependencies from requirements-real-engine.txt with --require-hashes; re-record on the M3.3b hosted run.",
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
-        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run."
+        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run.",
+        "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8)."
       ]
     },
     "FND-07": {
@@ -2711,8 +2773,8 @@
       ]
     },
     "ENG-02": {
-      "run": "ci-49206151076",
-      "state": "STALE",
+      "run": "ci-49214437288",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2733,7 +2795,8 @@
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
-        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
+        "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8)."
       ]
     },
     "REN-07": {
@@ -2756,8 +2819,8 @@
       ]
     },
     "ENG-01": {
-      "run": "ci-49206151076",
-      "state": "STALE",
+      "run": "ci-49214437288",
+      "state": "CURRENT",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
         "forgem/engines/session.py",
@@ -2824,7 +2887,8 @@
         "STALE since M3.3b (2026-12-14): forgem/debug/live.py now reads Renode through the shared Monitor client forgem/debug/renode_monitor.py (REN-01 R6); re-record on the M3.3b hosted run.",
         "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run.",
         "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
-        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit."
+        "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
+        "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8)."
       ]
     },
     "CMD-01": {

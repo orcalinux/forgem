@@ -1,0 +1,439 @@
+macos-latest · Python 3.10	﻿2026-12-14T04:44:53.1523950Z Current runner version: '2.338.2'
+macos-latest · Python 3.10	2026-12-14T04:44:53.1543130Z ##[group]Runner Image Provisioner
+macos-latest · Python 3.10	2026-12-14T04:44:53.1543840Z Hosted Compute Agent
+macos-latest · Python 3.10	2026-12-14T04:44:53.1544320Z Version: 20261111.635
+macos-latest · Python 3.10	2026-12-14T04:44:53.1545790Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+macos-latest · Python 3.10	2026-12-14T04:44:53.1546710Z Build Date: 2026-11-11T01:49:01Z
+macos-latest · Python 3.10	2026-12-14T04:44:53.1547320Z Worker ID: {720cc22e-fdef-4b88-8dc8-038c22090c5c}
+macos-latest · Python 3.10	2026-12-14T04:44:53.1547850Z Region: westus
+macos-latest · Python 3.10	2026-12-14T04:44:53.1548510Z Cloud: MacCloud
+macos-latest · Python 3.10	2026-12-14T04:44:53.1549010Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:53.1550580Z ##[group]Operating System
+macos-latest · Python 3.10	2026-12-14T04:44:53.1619110Z macOS
+macos-latest · Python 3.10	2026-12-14T04:44:53.1620600Z 26.7.3
+macos-latest · Python 3.10	2026-12-14T04:44:53.1621060Z 25G342
+macos-latest · Python 3.10	2026-12-14T04:44:53.1621490Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:53.1621920Z ##[group]Runner Image
+macos-latest · Python 3.10	2026-12-14T04:44:53.1622460Z Image: macos-26-arm64
+macos-latest · Python 3.10	2026-12-14T04:44:53.1623280Z Version: 20261207.0551.1
+macos-latest · Python 3.10	2026-12-14T04:44:53.1624750Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+macos-latest · Python 3.10	2026-12-14T04:44:53.1626130Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+macos-latest · Python 3.10	2026-12-14T04:44:53.1626860Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:53.1627750Z ##[group]GITHUB_TOKEN Permissions
+macos-latest · Python 3.10	2026-12-14T04:44:53.1629750Z Contents: read
+macos-latest · Python 3.10	2026-12-14T04:44:53.1630100Z Metadata: read
+macos-latest · Python 3.10	2026-12-14T04:44:53.1630450Z Packages: read
+macos-latest · Python 3.10	2026-12-14T04:44:53.1630800Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:53.1634410Z Secret source: Actions
+macos-latest · Python 3.10	2026-12-14T04:44:53.1635070Z Cache mode: write
+macos-latest · Python 3.10	2026-12-14T04:44:53.1635530Z Prepare workflow directory
+macos-latest · Python 3.10	2026-12-14T04:44:53.2209230Z Prepare all required actions
+macos-latest · Python 3.10	2026-12-14T04:44:53.2301160Z Getting action download info
+macos-latest · Python 3.10	2026-12-14T04:44:53.5162500Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+macos-latest · Python 3.10	2026-12-14T04:44:54.2889360Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+macos-latest · Python 3.10	2026-12-14T04:44:54.4731090Z Complete job name: macos-latest · Python 3.10
+macos-latest · Python 3.10	2026-12-14T04:44:54.5657160Z ##[group]Run actions/checkout@v4
+macos-latest · Python 3.10	2026-12-14T04:44:54.5657820Z with:
+macos-latest · Python 3.10	2026-12-14T04:44:54.5658280Z   repository: orcalinux/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:54.5661720Z   token: ***
+macos-latest · Python 3.10	2026-12-14T04:44:54.5662080Z   ssh-strict: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5662440Z   ssh-user: git
+macos-latest · Python 3.10	2026-12-14T04:44:54.5663540Z   persist-credentials: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5664040Z   clean: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5664410Z   sparse-checkout-cone-mode: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5664840Z   fetch-depth: 1
+macos-latest · Python 3.10	2026-12-14T04:44:54.5665190Z   fetch-tags: false
+macos-latest · Python 3.10	2026-12-14T04:44:54.5665550Z   show-progress: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5665920Z   lfs: false
+macos-latest · Python 3.10	2026-12-14T04:44:54.5666370Z   submodules: false
+macos-latest · Python 3.10	2026-12-14T04:44:54.5666740Z   set-safe-directory: true
+macos-latest · Python 3.10	2026-12-14T04:44:54.5667150Z   allow-unsafe-pr-checkout: false
+macos-latest · Python 3.10	2026-12-14T04:44:54.5667780Z env:
+macos-latest · Python 3.10	2026-12-14T04:44:54.5668220Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:44:54.5668650Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:44:54.5669010Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:54.9442900Z Syncing repository: orcalinux/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:54.9444450Z ##[group]Getting Git version info
+macos-latest · Python 3.10	2026-12-14T04:44:54.9444970Z Working directory is '<runner-home>/work/forgem/forgem'
+macos-latest · Python 3.10	2026-12-14T04:44:54.9445710Z [command]/opt/homebrew/bin/git version
+macos-latest · Python 3.10	2026-12-14T04:44:54.9695500Z git version 2.56.1
+macos-latest · Python 3.10	2026-12-14T04:44:54.9708370Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:54.9715110Z Copying '<runner-home>/.gitconfig' to '<runner-home>/work/_temp/3fb17737-1b8f-4904-956f-c12e206c1b90/.gitconfig'
+macos-latest · Python 3.10	2026-12-14T04:44:54.9722870Z Temporarily overriding HOME='<runner-home>/work/_temp/3fb17737-1b8f-4904-956f-c12e206c1b90' before making global git config changes
+macos-latest · Python 3.10	2026-12-14T04:44:54.9723920Z Adding repository directory to the temporary git global config as a safe directory
+macos-latest · Python 3.10	2026-12-14T04:44:54.9726610Z [command]/opt/homebrew/bin/git config --global --add safe.directory <runner-home>/work/forgem/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:54.9841400Z Deleting the contents of '<runner-home>/work/forgem/forgem'
+macos-latest · Python 3.10	2026-12-14T04:44:54.9850100Z ##[group]Initializing the repository
+macos-latest · Python 3.10	2026-12-14T04:44:54.9858520Z [command]/opt/homebrew/bin/git init <runner-home>/work/forgem/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:55.0337640Z hint: Using 'master' as the name for the initial branch. This default branch name
+macos-latest · Python 3.10	2026-12-14T04:44:55.0338540Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+macos-latest · Python 3.10	2026-12-14T04:44:55.0339370Z hint: to use in all of your new repositories, which will suppress this warning,
+macos-latest · Python 3.10	2026-12-14T04:44:55.0340040Z hint: call:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0340390Z hint:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0340900Z hint: 	git config --global init.defaultBranch <name>
+macos-latest · Python 3.10	2026-12-14T04:44:55.0341360Z hint:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0341860Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+macos-latest · Python 3.10	2026-12-14T04:44:55.0342570Z hint: 'development'. The just-created branch can be renamed via this command:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0343240Z hint:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0343620Z hint: 	git branch -m <name>
+macos-latest · Python 3.10	2026-12-14T04:44:55.0344100Z hint:
+macos-latest · Python 3.10	2026-12-14T04:44:55.0344770Z hint: Disable this message with "git config set advice.defaultBranchName false"
+macos-latest · Python 3.10	2026-12-14T04:44:55.0347110Z Initialized empty Git repository in <runner-home>/work/forgem/forgem/.git/
+macos-latest · Python 3.10	2026-12-14T04:44:55.0358890Z [command]/opt/homebrew/bin/git remote add origin https://github.com/orcalinux/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:55.0452890Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:55.0453640Z ##[group]Disabling automatic garbage collection
+macos-latest · Python 3.10	2026-12-14T04:44:55.0455880Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+macos-latest · Python 3.10	2026-12-14T04:44:55.0538550Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:55.0540900Z ##[group]Setting up auth
+macos-latest · Python 3.10	2026-12-14T04:44:55.0543800Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+macos-latest · Python 3.10	2026-12-14T04:44:55.0626220Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+macos-latest · Python 3.10	2026-12-14T04:44:55.1872680Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+macos-latest · Python 3.10	2026-12-14T04:44:55.1939750Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+macos-latest · Python 3.10	2026-12-14T04:44:55.2873210Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+macos-latest · Python 3.10	2026-12-14T04:44:55.2957580Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+macos-latest · Python 3.10	2026-12-14T04:44:55.3797810Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+macos-latest · Python 3.10	2026-12-14T04:44:55.3857980Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:55.3858710Z ##[group]Fetching the repository
+macos-latest · Python 3.10	2026-12-14T04:44:55.3863490Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +526cbe38148053e57ff8713696c76210467b6ed2:refs/remotes/origin/main
+macos-latest · Python 3.10	2026-12-14T04:44:57.3402760Z From https://github.com/orcalinux/forgem
+macos-latest · Python 3.10	2026-12-14T04:44:57.3406380Z  * [new ref]         526cbe38148053e57ff8713696c76210467b6ed2 -> origin/main
+macos-latest · Python 3.10	2026-12-14T04:44:57.3413350Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:57.3415730Z ##[group]Determining the checkout info
+macos-latest · Python 3.10	2026-12-14T04:44:57.3418560Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:57.3420290Z [command]/opt/homebrew/bin/git sparse-checkout disable
+macos-latest · Python 3.10	2026-12-14T04:44:57.3540870Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+macos-latest · Python 3.10	2026-12-14T04:44:57.3624100Z ##[group]Checking out the ref
+macos-latest · Python 3.10	2026-12-14T04:44:57.3627750Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+macos-latest · Python 3.10	2026-12-14T04:44:57.6764970Z Switched to a new branch 'main'
+macos-latest · Python 3.10	2026-12-14T04:44:57.6774510Z branch 'main' set up to track 'origin/main'.
+macos-latest · Python 3.10	2026-12-14T04:44:57.6783590Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:57.6932660Z [command]/opt/homebrew/bin/git log -1 --format=%H
+macos-latest · Python 3.10	2026-12-14T04:44:57.7026930Z 526cbe38148053e57ff8713696c76210467b6ed2
+macos-latest · Python 3.10	2026-12-14T04:44:57.7445340Z ##[group]Run actions/setup-python@v5
+macos-latest · Python 3.10	2026-12-14T04:44:57.7446310Z with:
+macos-latest · Python 3.10	2026-12-14T04:44:57.7447060Z   python-version: 3.10
+macos-latest · Python 3.10	2026-12-14T04:44:57.7447770Z   cache: pip
+macos-latest · Python 3.10	2026-12-14T04:44:57.7448390Z   check-latest: false
+macos-latest · Python 3.10	2026-12-14T04:44:57.7455010Z   token: ***
+macos-latest · Python 3.10	2026-12-14T04:44:57.7455630Z   update-environment: true
+macos-latest · Python 3.10	2026-12-14T04:44:57.7456330Z   allow-prereleases: false
+macos-latest · Python 3.10	2026-12-14T04:44:57.7457020Z   freethreaded: false
+macos-latest · Python 3.10	2026-12-14T04:44:57.7457640Z env:
+macos-latest · Python 3.10	2026-12-14T04:44:57.7458210Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:44:57.7458890Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:44:57.7459460Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:44:58.1153970Z ##[group]Installed versions
+macos-latest · Python 3.10	2026-12-14T04:44:58.1311160Z Version 3.10 was not found in the local cache
+macos-latest · Python 3.10	2026-12-14T04:44:58.1675170Z (node:1182) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+macos-latest · Python 3.10	2026-12-14T04:44:58.1682850Z (Use `node --trace-deprecation ...` to show where the warning was created)
+macos-latest · Python 3.10	2026-12-14T04:44:59.3429050Z Version 3.10 is available for downloading
+macos-latest · Python 3.10	2026-12-14T04:44:59.3429710Z Download from "https://github.com/actions/python-versions/releases/download/3.10.11-11114431484/python-3.10.11-darwin-arm64.tar.gz"
+macos-latest · Python 3.10	2026-12-14T04:44:59.9310300Z Extract downloaded archive
+macos-latest · Python 3.10	2026-12-14T04:44:59.9614440Z [command]/usr/bin/tar xz -C <runner-home>/work/_temp/33d5bede-2722-4f96-9108-d03f960ead17 -f <runner-home>/work/_temp/524c6b60-5794-4260-bb61-4969956db060
+macos-latest · Python 3.10	2026-12-14T04:45:00.0487150Z Execute installation script
+macos-latest · Python 3.10	2026-12-14T04:45:00.1219880Z Check if Python hostedtoolcache folder exist...
+macos-latest · Python 3.10	2026-12-14T04:45:00.1431030Z Install Python binaries from prebuilt package
+macos-latest · Python 3.10	2026-12-14T04:45:16.0611970Z installer: Package name is Python
+macos-latest · Python 3.10	2026-12-14T04:45:16.0630670Z installer: Upgrading at base path /
+macos-latest · Python 3.10	2026-12-14T04:45:16.0676130Z installer: The upgrade was successful.
+macos-latest · Python 3.10	2026-12-14T04:45:16.0677040Z Create hostedtoolcach symlinks (Required for the backward compatibility)
+macos-latest · Python 3.10	2026-12-14T04:45:16.0724850Z Create Python 3.10.11 folder
+macos-latest · Python 3.10	2026-12-14T04:45:16.0875480Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+macos-latest · Python 3.10	2026-12-14T04:45:16.0990440Z Upgrading pip...
+macos-latest · Python 3.10	2026-12-14T04:45:17.7368430Z Looking in links: /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmpt_mlcicc
+macos-latest · Python 3.10	2026-12-14T04:45:17.7369400Z Requirement already satisfied: setuptools in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (65.5.0)
+macos-latest · Python 3.10	2026-12-14T04:45:17.7374940Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (23.0.1)
+macos-latest · Python 3.10	2026-12-14T04:45:18.1884630Z Collecting pip
+macos-latest · Python 3.10	2026-12-14T04:45:18.2352250Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+macos-latest · Python 3.10	2026-12-14T04:45:18.2889690Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 38.7 MB/s eta 0:00:00
+macos-latest · Python 3.10	2026-12-14T04:45:18.2890250Z 
+macos-latest · Python 3.10	2026-12-14T04:45:18.3185870Z Installing collected packages: pip
+macos-latest · Python 3.10	2026-12-14T04:45:18.3186350Z Attempting uninstall: pip
+macos-latest · Python 3.10	2026-12-14T04:45:18.3189640Z Found existing installation: pip 23.0.1
+macos-latest · Python 3.10	2026-12-14T04:45:18.4144240Z Uninstalling pip-23.0.1:
+macos-latest · Python 3.10	2026-12-14T04:45:18.7090670Z Successfully uninstalled pip-23.0.1
+macos-latest · Python 3.10	2026-12-14T04:45:19.3784120Z Successfully installed pip-26.3.1
+macos-latest · Python 3.10	2026-12-14T04:45:19.4526250Z Install OpenSSL certificates
+macos-latest · Python 3.10	2026-12-14T04:45:19.8970770Z Collecting certifi
+macos-latest · Python 3.10	2026-12-14T04:45:19.9057660Z Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:19.9312720Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:19.9788050Z Installing collected packages: certifi
+macos-latest · Python 3.10	2026-12-14T04:45:19.9868710Z Successfully installed certifi-2026.11.20
+macos-latest · Python 3.10	2026-12-14T04:45:20.0523070Z -- pip install --upgrade certifi
+macos-latest · Python 3.10	2026-12-14T04:45:20.0523680Z  -- removing any existing file or link
+macos-latest · Python 3.10	2026-12-14T04:45:20.0525040Z  -- creating symlink to certifi certificate bundle
+macos-latest · Python 3.10	2026-12-14T04:45:20.0525350Z  -- setting permissions
+macos-latest · Python 3.10	2026-12-14T04:45:20.0525700Z  -- update complete
+macos-latest · Python 3.10	2026-12-14T04:45:20.0587290Z Create complete file
+macos-latest · Python 3.10	2026-12-14T04:45:20.1297540Z Successfully set up CPython (3.10.11)
+macos-latest · Python 3.10	2026-12-14T04:45:20.1410450Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:45:20.2551140Z [command]<runner-home>/hostedtoolcache/Python/3.10.11/arm64/bin/pip cache dir
+macos-latest · Python 3.10	2026-12-14T04:45:20.3604880Z <runner-home>/Library/Caches/pip
+macos-latest · Python 3.10	2026-12-14T04:45:20.4580210Z Cache hit for: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+macos-latest · Python 3.10	2026-12-14T04:45:20.4675110Z (node:1182) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+macos-latest · Python 3.10	2026-12-14T04:45:21.5231090Z Received 12582912 of 911097408 (1.4%), 12.0 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:22.5618270Z Received 113246208 of 911097408 (12.4%), 53.7 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:23.5352880Z Received 213909504 of 911097408 (23.5%), 67.6 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:24.5468590Z Received 348127232 of 911097408 (38.2%), 82.5 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:25.5537840Z Received 499122176 of 911097408 (54.8%), 94.7 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:26.5546200Z Received 671088640 of 911097408 (73.7%), 106.0 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:27.5600050Z Received 759169024 of 911097408 (83.3%), 102.8 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:28.5602250Z Received 847249408 of 911097408 (93.0%), 100.4 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:28.9758330Z Received 911097408 of 911097408 (100.0%), 102.7 MBs/sec
+macos-latest · Python 3.10	2026-12-14T04:45:28.9774360Z Cache Size: ~869 MB (911097408 B)
+macos-latest · Python 3.10	2026-12-14T04:45:28.9864690Z [command]/opt/homebrew/bin/gtar -xf <runner-home>/work/_temp/6e53c665-d5cf-4a4c-9161-8466dc3b3262/cache.tzst -P -C <runner-home>/work/forgem/forgem --delay-directory-restore --use-compress-program unzstd
+macos-latest · Python 3.10	2026-12-14T04:45:32.9911430Z Cache restored successfully
+macos-latest · Python 3.10	2026-12-14T04:45:33.0232110Z Cache restored from key: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+macos-latest · Python 3.10	2026-12-14T04:45:33.0912480Z ##[group]Run python -m pip install --upgrade pip
+macos-latest · Python 3.10	2026-12-14T04:45:33.0913800Z [36;1mpython -m pip install --upgrade pip[0m
+macos-latest · Python 3.10	2026-12-14T04:45:33.0919180Z [36;1mpip install -e ".[test]"[0m
+macos-latest · Python 3.10	2026-12-14T04:45:33.1110450Z shell: /bin/bash -e {0}
+macos-latest · Python 3.10	2026-12-14T04:45:33.1110710Z env:
+macos-latest · Python 3.10	2026-12-14T04:45:33.1111000Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:45:33.1111240Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:45:33.1111530Z   pythonLocation: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:33.1112060Z   PKG_CONFIG_PATH: <runner-home>/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+macos-latest · Python 3.10	2026-12-14T04:45:33.1112570Z   Python_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:33.1112950Z   Python2_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:33.1113330Z   Python3_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:33.1113620Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:45:34.3317790Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (26.3.1)
+macos-latest · Python 3.10	2026-12-14T04:45:34.8409920Z Obtaining file://<runner-home>/work/forgem/forgem
+macos-latest · Python 3.10	2026-12-14T04:45:34.8428580Z   Installing build dependencies: started
+macos-latest · Python 3.10	2026-12-14T04:45:35.4232500Z   Installing build dependencies: finished with status 'done'
+macos-latest · Python 3.10	2026-12-14T04:45:35.4241730Z   Checking if build backend supports build_editable: started
+macos-latest · Python 3.10	2026-12-14T04:45:35.6852990Z   Checking if build backend supports build_editable: finished with status 'done'
+macos-latest · Python 3.10	2026-12-14T04:45:35.6864100Z   Getting requirements to build editable: started
+macos-latest · Python 3.10	2026-12-14T04:45:35.9259480Z   Getting requirements to build editable: finished with status 'done'
+macos-latest · Python 3.10	2026-12-14T04:45:35.9271450Z   Preparing editable metadata (pyproject.toml): started
+macos-latest · Python 3.10	2026-12-14T04:45:36.1198170Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+macos-latest · Python 3.10	2026-12-14T04:45:36.1792350Z Collecting PySide6<6.12,>=6.5 (from forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.1839910Z   Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (5.2 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2152130Z Collecting pytest>=7 (from forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2200250Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2444640Z Collecting shiboken6==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2479810Z   Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (2.4 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2685700Z Collecting PySide6_Essentials==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.2793180Z   Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (3.6 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3060240Z Collecting PySide6_Addons==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3091220Z   Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (4.0 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3402120Z Collecting tomli>=2.0.1 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3445900Z   Using cached tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3679390Z Collecting exceptiongroup>=1 (from pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3726310Z   Using cached exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3898060Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.3951030Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4132340Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4156960Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4242000Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4265280Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4391730Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4416490Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4586720Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest>=7->forgem==0.4.0)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4610810Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4655230Z Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (571 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:36.4698350Z Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (332.5 MB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.2024030Z Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (111.1 MB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3509810Z Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (476 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3579230Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3645910Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3708630Z Using cached exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3778850Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3865610Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.3941970Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.4064080Z Using cached tomli-2.5.0-py3-none-any.whl (14 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.4146380Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+macos-latest · Python 3.10	2026-12-14T04:45:37.7579840Z Building wheels for collected packages: forgem
+macos-latest · Python 3.10	2026-12-14T04:45:37.7588300Z   Building editable for forgem (pyproject.toml): started
+macos-latest · Python 3.10	2026-12-14T04:45:38.0212530Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+macos-latest · Python 3.10	2026-12-14T04:45:38.0222620Z   /private/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/pip-build-env-fokc08ee/overlay/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+macos-latest · Python 3.10	2026-12-14T04:45:38.0224980Z   !!
+macos-latest · Python 3.10	2026-12-14T04:45:38.0225500Z   
+macos-latest · Python 3.10	2026-12-14T04:45:38.0226120Z           ********************************************************************************
+macos-latest · Python 3.10	2026-12-14T04:45:38.0227450Z           Please be careful with folders in your working directory with the same
+macos-latest · Python 3.10	2026-12-14T04:45:38.0230380Z           name as your package as they may take precedence during imports.
+macos-latest · Python 3.10	2026-12-14T04:45:38.0231480Z           ********************************************************************************
+macos-latest · Python 3.10	2026-12-14T04:45:38.0232280Z   
+macos-latest · Python 3.10	2026-12-14T04:45:38.0232720Z   !!
+macos-latest · Python 3.10	2026-12-14T04:45:38.0233470Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+macos-latest · Python 3.10	2026-12-14T04:45:38.0235750Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10876 sha256=a50e52cb672d3c0f77b47cdb825c1c16890eaad40ead99202a48205b96a218ee
+macos-latest · Python 3.10	2026-12-14T04:45:38.0239070Z   Stored in directory: /private/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/pip-ephem-wheel-cache-n27_976l/wheels/c3/85/c0/6ec6510e29d500fe3e7c778e2bf9a507a2d7dcd39398ca0eb7
+macos-latest · Python 3.10	2026-12-14T04:45:38.0245890Z Successfully built forgem
+macos-latest · Python 3.10	2026-12-14T04:45:38.0758140Z Installing collected packages: typing-extensions, tomli, shiboken6, pygments, pluggy, packaging, iniconfig, PySide6_Essentials, exceptiongroup, pytest, PySide6_Addons, PySide6, forgem
+macos-latest · Python 3.10	2026-12-14T04:45:42.5437230Z 
+macos-latest · Python 3.10	2026-12-14T04:45:42.5456810Z Successfully installed PySide6-6.11.3 PySide6_Addons-6.11.3 PySide6_Essentials-6.11.3 exceptiongroup-1.3.2 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.11.3 tomli-2.5.0 typing-extensions-4.16.0
+macos-latest · Python 3.10	2026-12-14T04:45:42.6508060Z ##[group]Run forgem --help
+macos-latest · Python 3.10	2026-12-14T04:45:42.6508310Z [36;1mforgem --help[0m
+macos-latest · Python 3.10	2026-12-14T04:45:42.6547340Z shell: /bin/bash -e {0}
+macos-latest · Python 3.10	2026-12-14T04:45:42.6547530Z env:
+macos-latest · Python 3.10	2026-12-14T04:45:42.6547700Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:45:42.6548460Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:45:42.6548750Z   pythonLocation: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.6549260Z   PKG_CONFIG_PATH: <runner-home>/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+macos-latest · Python 3.10	2026-12-14T04:45:42.6549700Z   Python_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.6550150Z   Python2_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.6550560Z   Python3_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.6550840Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:45:42.7416330Z usage: forgem [-h] [--version] [--screenshot PNG]
+macos-latest · Python 3.10	2026-12-14T04:45:42.7417230Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+macos-latest · Python 3.10	2026-12-14T04:45:42.7417800Z               ...
+macos-latest · Python 3.10	2026-12-14T04:45:42.7417900Z 
+macos-latest · Python 3.10	2026-12-14T04:45:42.7418070Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+macos-latest · Python 3.10	2026-12-14T04:45:42.7418320Z 
+macos-latest · Python 3.10	2026-12-14T04:45:42.7418390Z positional arguments:
+macos-latest · Python 3.10	2026-12-14T04:45:42.7418870Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+macos-latest · Python 3.10	2026-12-14T04:45:42.7419370Z     gui                 open the IDE
+macos-latest · Python 3.10	2026-12-14T04:45:42.7419600Z     build               build a project
+macos-latest · Python 3.10	2026-12-14T04:45:42.7419870Z     flash               download the built image to the board
+macos-latest · Python 3.10	2026-12-14T04:45:42.7420200Z     import              convert a .uvprojx project
+macos-latest · Python 3.10	2026-12-14T04:45:42.7420570Z     packs               list or install CMSIS packs
+macos-latest · Python 3.10	2026-12-14T04:45:42.7420960Z     check               build and verify projects (.forgem/.uvprojx files or
+macos-latest · Python 3.10	2026-12-14T04:45:42.7421310Z                         folders of them)
+macos-latest · Python 3.10	2026-12-14T04:45:42.7421580Z     new                 create a project from templates
+macos-latest · Python 3.10	2026-12-14T04:45:42.7421890Z     simulate            build a project and run it in the simulator
+macos-latest · Python 3.10	2026-12-14T04:45:42.7422270Z     engines             list simulation engines, their health, capabilities
+macos-latest · Python 3.10	2026-12-14T04:45:42.7422580Z                         and boards
+macos-latest · Python 3.10	2026-12-14T04:45:42.7422860Z     tools               list or install helper programs (simulators)
+macos-latest · Python 3.10	2026-12-14T04:45:42.7423220Z     devices             list known devices and their build, debug and
+macos-latest · Python 3.10	2026-12-14T04:45:42.7423510Z                         simulation support
+macos-latest · Python 3.10	2026-12-14T04:45:42.7423870Z     boards              list or install board packages (named boards and
+macos-latest · Python 3.10	2026-12-14T04:45:42.7427790Z                         custom devices)
+macos-latest · Python 3.10	2026-12-14T04:45:42.7428360Z     toolchain           show detected tools, their versions and compatibility
+macos-latest · Python 3.10	2026-12-14T04:45:42.7428820Z     doctor              check this installation: tools, engines and devices in
+macos-latest · Python 3.10	2026-12-14T04:45:42.7429170Z                         one report
+macos-latest · Python 3.10	2026-12-14T04:45:42.7429510Z     session             show a project's saved workspace state and missing
+macos-latest · Python 3.10	2026-12-14T04:45:42.7429850Z                         artifacts
+macos-latest · Python 3.10	2026-12-14T04:45:42.7430190Z     records             list, show, pin, delete, finalize or check a project's
+macos-latest · Python 3.10	2026-12-14T04:45:42.7430590Z                         session records
+macos-latest · Python 3.10	2026-12-14T04:45:42.7430740Z 
+macos-latest · Python 3.10	2026-12-14T04:45:42.7430830Z options:
+macos-latest · Python 3.10	2026-12-14T04:45:42.7431100Z   -h, --help            show this help message and exit
+macos-latest · Python 3.10	2026-12-14T04:45:42.7431500Z   --version             show program's version number and exit
+macos-latest · Python 3.10	2026-12-14T04:45:42.7438970Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+macos-latest · Python 3.10	2026-12-14T04:45:42.7494090Z ##[group]Run pytest -q -rs -p no:cacheprovider
+macos-latest · Python 3.10	2026-12-14T04:45:42.7494470Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+macos-latest · Python 3.10	2026-12-14T04:45:42.7535930Z shell: /bin/bash -e {0}
+macos-latest · Python 3.10	2026-12-14T04:45:42.7536190Z env:
+macos-latest · Python 3.10	2026-12-14T04:45:42.7536360Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:45:42.7536550Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:45:42.7536800Z   pythonLocation: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.7537460Z   PKG_CONFIG_PATH: <runner-home>/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+macos-latest · Python 3.10	2026-12-14T04:45:42.7538000Z   Python_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.7538450Z   Python2_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.7538920Z   Python3_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:45:42.7539220Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:45:50.8402800Z ........................................................................ [  4%]
+macos-latest · Python 3.10	2026-12-14T04:45:55.6706160Z ...............s........................................................ [  9%]
+macos-latest · Python 3.10	2026-12-14T04:46:10.2578120Z ..................................................s..................... [ 13%]
+macos-latest · Python 3.10	2026-12-14T04:46:59.9862680Z ........................................................................ [ 18%]
+macos-latest · Python 3.10	2026-12-14T04:47:04.3676330Z ..........................................................s............. [ 22%]
+macos-latest · Python 3.10	2026-12-14T04:47:08.1499230Z .............................................s....................ssss.. [ 27%]
+macos-latest · Python 3.10	2026-12-14T04:47:27.3161460Z s....................................................................... [ 31%]
+macos-latest · Python 3.10	2026-12-14T04:47:51.7595500Z ........................................................................ [ 36%]
+macos-latest · Python 3.10	2026-12-14T04:47:57.5942250Z ....s................................................................... [ 40%]
+macos-latest · Python 3.10	2026-12-14T04:48:04.8030400Z ...............................................................ssss..... [ 45%]
+macos-latest · Python 3.10	2026-12-14T04:48:10.4889890Z ........................................................................ [ 49%]
+macos-latest · Python 3.10	2026-12-14T04:48:30.4076810Z .............................ssss....................................... [ 54%]
+macos-latest · Python 3.10	2026-12-14T04:49:34.3651660Z ...................sssss................................................ [ 58%]
+macos-latest · Python 3.10	2026-12-14T04:49:39.3430490Z .............................................sssssssssssssssssssssssssss [ 63%]
+macos-latest · Python 3.10	2026-12-14T04:49:46.5700790Z sssssssss............................................................... [ 67%]
+macos-latest · Python 3.10	2026-12-14T04:50:18.7039390Z ....s.................ss........................s........s.............. [ 72%]
+macos-latest · Python 3.10	2026-12-14T04:50:39.0102820Z .....................................s.ss............................... [ 76%]
+macos-latest · Python 3.10	2026-12-14T04:51:09.1393850Z ........................................................................ [ 81%]
+macos-latest · Python 3.10	2026-12-14T04:51:57.0070480Z ........................................................................ [ 85%]
+macos-latest · Python 3.10	2026-12-14T04:54:23.4349420Z ........................................................................ [ 90%]
+macos-latest · Python 3.10	2026-12-14T04:55:31.6054880Z ........................................................................ [ 94%]
+macos-latest · Python 3.10	2026-12-14T04:55:46.1721490Z ........................................................................ [ 99%]
+macos-latest · Python 3.10	2026-12-14T04:56:11.2195810Z ................                                                         [100%]
+macos-latest · Python 3.10	2026-12-14T04:56:11.2196650Z =========================== short test summary info ============================
+macos-latest · Python 3.10	2026-12-14T04:56:11.2197360Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+macos-latest · Python 3.10	2026-12-14T04:56:11.2197900Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2198510Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	2026-12-14T04:56:11.2199530Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	2026-12-14T04:56:11.2201360Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	2026-12-14T04:56:11.2202150Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	2026-12-14T04:56:11.2202870Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	2026-12-14T04:56:11.2203600Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	2026-12-14T04:56:11.2204170Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	2026-12-14T04:56:11.2204770Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2205650Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+macos-latest · Python 3.10	2026-12-14T04:56:11.2206240Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+macos-latest · Python 3.10	2026-12-14T04:56:11.2206800Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+macos-latest · Python 3.10	2026-12-14T04:56:11.2207320Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+macos-latest · Python 3.10	2026-12-14T04:56:11.2208060Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+macos-latest · Python 3.10	2026-12-14T04:56:11.2208630Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+macos-latest · Python 3.10	2026-12-14T04:56:11.2209090Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+macos-latest · Python 3.10	2026-12-14T04:56:11.2209690Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+macos-latest · Python 3.10	2026-12-14T04:56:11.2210170Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+macos-latest · Python 3.10	2026-12-14T04:56:11.2210660Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+macos-latest · Python 3.10	2026-12-14T04:56:11.2211160Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2211570Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2212080Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2212590Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2213100Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2213630Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2214160Z SKIPPED [1] tests/test_real_records.py:159: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2214660Z SKIPPED [2] tests/test_real_records.py:189: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2215240Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2215870Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2216620Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2217220Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2217770Z SKIPPED [1] tests/test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2225610Z SKIPPED [1] tests/test_real_simulation.py:342: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	2026-12-14T04:56:11.2226210Z SKIPPED [1] tests/test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2226700Z SKIPPED [1] tests/test_real_simulation.py:364: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	2026-12-14T04:56:11.2227340Z SKIPPED [1] tests/test_real_simulation.py:374: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	2026-12-14T04:56:11.2227860Z SKIPPED [1] tests/test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2228510Z SKIPPED [1] tests/test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2229080Z SKIPPED [1] tests/test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2229620Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2230230Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2231020Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2231600Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2232170Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2232680Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2234860Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2235420Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2235930Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2236420Z SKIPPED [1] tests/test_records.py:531: reads /proc/self/mountinfo
+macos-latest · Python 3.10	2026-12-14T04:56:11.2258470Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+macos-latest · Python 3.10	2026-12-14T04:56:11.2259320Z SKIPPED [1] tests/test_renode_monitor.py:363: Renode is not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2259870Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	2026-12-14T04:56:11.2260750Z SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	2026-12-14T04:56:11.2261580Z SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	2026-12-14T04:56:11.2262510Z SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	2026-12-14T04:56:11.2263080Z 1533 passed, 67 skipped in 627.80s (0:10:27)
+macos-latest · Python 3.10	2026-12-14T04:56:11.5129340Z ##[group]Run python scripts/check_ui_contracts.py
+macos-latest · Python 3.10	2026-12-14T04:56:11.5129920Z [36;1mpython scripts/check_ui_contracts.py[0m
+macos-latest · Python 3.10	2026-12-14T04:56:11.5395020Z shell: /bin/bash -e {0}
+macos-latest · Python 3.10	2026-12-14T04:56:11.5395230Z env:
+macos-latest · Python 3.10	2026-12-14T04:56:11.5395390Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	2026-12-14T04:56:11.5395590Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	2026-12-14T04:56:11.5396130Z   pythonLocation: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:56:11.5396590Z   PKG_CONFIG_PATH: <runner-home>/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+macos-latest · Python 3.10	2026-12-14T04:56:11.5397000Z   Python_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:56:11.5397630Z   Python2_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:56:11.5398080Z   Python3_ROOT_DIR: <runner-home>/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	2026-12-14T04:56:11.5398450Z ##[endgroup]
+macos-latest · Python 3.10	2026-12-14T04:56:11.9299770Z UI contracts: no unreviewed patterns; module inventory is complete.
+macos-latest · Python 3.10	2026-12-14T04:56:11.9442750Z Post job cleanup.
+macos-latest · Python 3.10	2026-12-14T04:56:12.4578320Z Cache hit occurred on the primary key setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955, not saving cache.
+macos-latest · Python 3.10	2026-12-14T04:56:12.4579570Z (node:17264) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+macos-latest · Python 3.10	2026-12-14T04:56:12.4580360Z (Use `node --trace-deprecation ...` to show where the warning was created)
+macos-latest · Python 3.10	2026-12-14T04:56:12.4710220Z Post job cleanup.
+macos-latest · Python 3.10	2026-12-14T04:56:12.5869740Z [command]/opt/homebrew/bin/git version
+macos-latest · Python 3.10	2026-12-14T04:56:12.6124130Z git version 2.56.1
+macos-latest · Python 3.10	2026-12-14T04:56:12.6148440Z Copying '<runner-home>/.gitconfig' to '<runner-home>/work/_temp/63e1f77e-7f9f-4c73-9b78-95711025838b/.gitconfig'
+macos-latest · Python 3.10	2026-12-14T04:56:12.6156020Z Temporarily overriding HOME='<runner-home>/work/_temp/63e1f77e-7f9f-4c73-9b78-95711025838b' before making global git config changes
+macos-latest · Python 3.10	2026-12-14T04:56:12.6156860Z Adding repository directory to the temporary git global config as a safe directory
+macos-latest · Python 3.10	2026-12-14T04:56:12.6160540Z [command]/opt/homebrew/bin/git config --global --add safe.directory <runner-home>/work/forgem/forgem
+macos-latest · Python 3.10	2026-12-14T04:56:12.6303170Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+macos-latest · Python 3.10	2026-12-14T04:56:12.6369570Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+macos-latest · Python 3.10	2026-12-14T04:56:12.7387990Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+macos-latest · Python 3.10	2026-12-14T04:56:12.7446260Z http.https://github.com/.extraheader
+macos-latest · Python 3.10	2026-12-14T04:56:12.7454120Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+macos-latest · Python 3.10	2026-12-14T04:56:12.7528870Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+macos-latest · Python 3.10	2026-12-14T04:56:12.8414960Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+macos-latest · Python 3.10	2026-12-14T04:56:12.8480990Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+macos-latest · Python 3.10	2026-12-14T04:56:12.9487480Z Cleaning up orphan processes
+macos-latest · Python 3.10	2026-12-14T04:56:14.2438590Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
