@@ -383,6 +383,9 @@ class SimulationSession:
         return self.machine.advance_if(S.PAUSED, "waiting for the debugger")
 
     def _launch(self, argv: list[str], **options) -> subprocess.Popen:
+        engine_env = getattr(self.plan, "env", None)
+        if engine_env:
+            options["env"] = {**os.environ, **engine_env}
         return subprocess.Popen(argv, cwd=self.plan.workdir or self.cwd or None, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                                 **options)

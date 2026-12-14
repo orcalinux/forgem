@@ -1,0 +1,11 @@
+arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Renode v1.17.1
+  build: 1.17.1+20261123gite91f8232b
+  build type: Release
+  runtime: .NET 10.0.15
+xPack QEMU emulator version 9.2.4
+...                                                                      [100%]
+3 passed in 52.14s
+
+EXIT=0

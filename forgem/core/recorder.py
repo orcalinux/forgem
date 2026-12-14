@@ -45,6 +45,12 @@ READ_CHUNK = 1 << 20
 READS_PER_POLL = 64
 #: engines whose serial file chardev can write into a named pipe (see the module docstring)
 PIPE_BACKENDS = frozenset({"qemu"})
+#: engine output kept in the record of a run whose engine crashed or failed to start (REN-01 R2):
+#: the last lines, host paths masked, at most this many lines and bytes
+LOG_TAIL_LINES = 40
+LOG_TAIL_LINE_CHARS = 300
+LOG_TAIL_BYTES = 8192
+LOG_TAIL_OUTCOMES = frozenset({"engine-crashed", "start-failed"})
 #: capture categories each engine can record in this version (beyond UART, which both record)
 SUPPORTED: dict[str, frozenset[str]] = {"qemu": frozenset({"semihosting"}), "renode": frozenset()}
 
@@ -384,7 +390,7 @@ class RunRecording:
                 raise records.RecordError(self._error)
             if self.limit_hit:
                 run_outcome = "capture-limit"
-            info = self.active.finalize(run_outcome, extra={**(extra or {}),
+            info = self.active.finalize(run_outcome, extra={**self._masked(extra),
                                                             **({"notes": self.notes} if self.notes else {})})
             deleted, notes = self._store.apply_retention(self.capture.caps)
             self.notes.extend(notes)
@@ -395,6 +401,19 @@ class RunRecording:
             if not self.active.finalized:
                 self.active.release()
             self._close_store()
+
+    def _masked(self, extra: dict | None) -> dict:
+        """``extra`` with an allowlisted, bounded summary of the engine's last lines."""
+        extra = dict(extra or {})
+        tail = extra.pop("engine_log_tail", None)
+        if isinstance(tail, str) and tail.strip():
+            lines = [redact.diagnostic_line(line)[:LOG_TAIL_LINE_CHARS]
+                     for line in tail.splitlines() if line.strip()][-LOG_TAIL_LINES:]
+            while lines and len("\n".join(lines).encode("utf-8")) > LOG_TAIL_BYTES:
+                lines.pop(0)
+            extra["engine_log_tail"] = {"source": "engine output (stdout and stderr)", "masked": True,
+                                        "lines": lines}
+        return extra
 
     def abandon(self) -> None:
         """Stop copying and release the record without finalizing it (it reads as interrupted)."""
@@ -416,17 +435,24 @@ class RunRecording:
 
 
 def run_outcome(session, started: bool, ended_alone: bool, user_stopped: bool) -> tuple[str, dict]:
-    """The manifest's ``run_outcome`` for a finished session, and its exit facts."""
+    """The manifest's ``run_outcome`` for a finished session, and its exit facts.
+
+    A crashed or failed start also carries the engine's last output lines. The recorder
+    stores only an allowlisted summary of these lines."""
     facts: dict = {}
     if session.exit_code is not None:
         facts = {"engine_exit": {"code": session.exit_code if session.exit_code >= 0 else None,
                                  "signal": -session.exit_code if session.exit_code < 0 else None}}
     if user_stopped:
-        return "stopped-by-user", facts
-    if not started:
-        return "start-failed", facts
-    if session.watchdog_fired:
-        return "timed-out", facts
-    if ended_alone:
-        return ("engine-exited" if session.exit_code == 0 else "engine-crashed"), facts
-    return "ran-to-limit", facts
+        outcome = "stopped-by-user"
+    elif not started:
+        outcome = "start-failed"
+    elif session.watchdog_fired:
+        outcome = "timed-out"
+    elif ended_alone:
+        outcome = "engine-exited" if session.exit_code == 0 else "engine-crashed"
+    else:
+        outcome = "ran-to-limit"
+    if outcome in LOG_TAIL_OUTCOMES and callable(getattr(session, "tail", None)):
+        facts["engine_log_tail"] = session.tail(LOG_TAIL_LINES)
+    return outcome, facts

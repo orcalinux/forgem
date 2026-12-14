@@ -32,7 +32,7 @@ behaviour, that has not been run.
 | Git | `.forgem/sessions/.gitignore` is ForgeM-owned. ForgeM runs no `git` command. The user pins a record, then shares it with `git add -f`. |
 | Pinned records over budget | GUI: "Run Without Recording" with an explanation. CLI: exit 2 unless `--no-record`. Pinned records are never deleted automatically. |
 | Renode configuration | A ForgeM-owned configuration for **every** recorded run, merged safely from the user's, with the overridden and dropped settings disclosed before launch. |
-| Renode `TMPDIR` | Redirected for the Renode child process only (checked on Linux, see below). |
+| Renode `TMPDIR` | Redirected for the Renode child process only, for every ForgeM-planned Renode run (checked on Linux, see below). |
 | QEMU checksum | The xPack QEMU 9.2.4-1 SHA-256 is pinned in the repository. |
 | CI artifacts | Sanitized test evidence only, 14 days. Real user-project records are never uploaded. |
 | ADR 0003 | Not amended in M3.0 (see ADR 0011). |
@@ -137,7 +137,7 @@ REN-01 stays IMPLEMENTED. Proposed, owner-approved additions to its three origin
 | ID | Criterion |
 |---|---|
 | R1 | Concurrent Renode sessions run without port, work-folder or temporary-folder collisions. |
-| R2 | Crash diagnostics are captured (exit status or signal, last log lines) and give `run_outcome: engine-crashed`. |
+| R2 | Crash diagnostics include the exit status or signal and a bounded, redacted summary of the last engine log lines. An engine crash gives `run_outcome: engine-crashed`. |
 | R3 | The managed install is repeatable: pinned archive SHA-256 checked before extraction and again for a cached archive. |
 | R4 | A dedicated Renode user guide page exists. |
 | R5 | Renode's temporary files are contained in the ForgeM-owned work folder (verified on Linux; other systems are stated, not claimed). |
@@ -447,6 +447,24 @@ dead `renode-<pid>` folders in its temporary directory; redirecting keeps that s
 ForgeM folder. Open: Unix-socket path length (108 bytes on Linux, 104 on macOS) must be checked
 with macOS's long `$TMPDIR`; macOS and Windows behaviour is unverified.
 
+**M3.3c outcome.** `renode_temp_env` (`forgem/core/simulator.py`) gives Renode
+`TMPDIR=<work>/tmp` (mode 0700) for every Renode run ForgeM plans, recorded or not, because the
+leak it prevents does not depend on recording. Before the change a `renode-<pid>` folder was
+left in `/tmp`; after it, Renode 1.17.1 made its `renode-<pid>` folder, `clr-debug-pipe-*` and
+`dotnet-diagnostic-*-socket` inside `<work>/tmp`, nothing new appeared in `/tmp`, and the work
+folder was deleted (`tests/test_real_renode_lifecycle.py`, Linux). The socket-length question
+was **not** checked on a macOS runner as planned: the hosted macOS job has no Renode, and ForgeM
+has no managed Renode for macOS. Instead, a `<work>/tmp` longer than 60 filesystem-encoded bytes
+(`RENODE_TMPDIR_MAX`) is not used, which leaves room for the runtime's
+`/dotnet-diagnostic-<pid>-<key>-socket` name within the 104-byte macOS limit. Renode then keeps
+the system temporary folder, as before Phase 03. macOS's usual `$TMPDIR` takes this path, so
+macOS containment is not claimed; Windows is not checked.
+
+**R3 note (M3.3c).** A downloaded archive is deleted after a successful unpack. It is kept only
+when unpacking did not finish, and it is hashed again against the pinned SHA-256 before the next
+attempt reuses it. A mismatch discards it and downloads again. `.part` files and archives that
+fail the check are always deleted (`_fetch_pinned`, `tests/test_renode_lifecycle.py`).
+
 ### Monitor client
 
 Today the Monitor text protocol is used by the live sampler (`forgem/debug/live.py`). M3.3b
@@ -553,7 +571,7 @@ Names marked *new* are provisional and are decided in M3.1 and later.
 | `log-timestamps-type` is undocumented | Labelled implementation detail, pinned to 1.17.1 |
 | Virtual-time resolution is coarse | Stated in the record |
 | Renode logger INFO lines reach the console | Documented |
-| macOS socket-path length with a long `TMPDIR` | Checked in M3.3c on a macOS runner |
+| macOS socket-path length with a long `TMPDIR` | Not checked on macOS (no Renode on the hosted macOS runner); ForgeM skips the redirect when `<work>/tmp` is over 60 characters, so macOS keeps the system folder and containment there is not claimed (M3.3c) |
 | Unrecorded runs keep lossy, bounded in-memory output (4,000 lines) | Pre-existing; not changed by Phase 03 |
 | Network filesystems are refused for recording | By design, with a message |
 | Runner image drift against the bundled GDB | Record the image version |

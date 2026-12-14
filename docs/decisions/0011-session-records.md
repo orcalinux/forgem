@@ -116,9 +116,11 @@ The full specification is [Phase 03 specification](../development/phase-03-speci
     the run's work folder, overrides only what recording needs, and never writes the user's file.
     Before launch ForgeM names the keys it overrode or dropped. The manifest records the source
     kind, the SHA-256 of the user's file and key *names*, never values. `TMPDIR` is redirected for
-    the Renode child process only, into the owned work folder (checked on Linux against Renode
-    1.17.1; macOS and Windows are not checked). ForgeM never deletes a Renode temporary folder
-    outside its own work folder.
+    the Renode child process only, into the owned work folder, for every Renode run ForgeM plans,
+    recorded or not (M3.3c; checked on Linux against Renode 1.17.1). When that folder's path is
+    longer than 60 filesystem-encoded bytes, too long for the .NET runtime's Unix-socket names, as under
+    macOS's usual `$TMPDIR`, it is left alone; macOS and Windows containment is not claimed.
+    ForgeM never deletes a Renode temporary folder outside its own work folder.
 11. **Assertions extend the existing Checker.** UART and trace assertions are added to the Checker
     and its reports. They run offline from saved evidence and give the same result. Missing
     evidence gives `skip`, never `pass`. Over a truncated artifact counts are lower bounds:
@@ -153,8 +155,8 @@ is a prerequisite for it. Revisit when EVT-01 starts.
 
 * Session evidence becomes a new kind of project state under ADR 0009's owner. Panels do not write
   it.
-* Recorded runs differ from unrecorded ones (owned Renode configuration, redirected `TMPDIR`,
-  separate raw streams, staging cap). Unrecorded runs keep today's behaviour: output is decoded as
+* Recorded runs differ from unrecorded ones (owned Renode configuration, separate raw streams,
+  staging cap). Unrecorded runs keep today's behaviour: output is decoded as
   text, merged with stderr and held in a bounded in-memory buffer (4,000 lines by default, older
   lines dropped), and is not persisted.
 * Recording is refused on network filesystems, and on Windows until the handle-relative design is

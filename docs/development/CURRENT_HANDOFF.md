@@ -1,11 +1,15 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **Hosted run `49214437288` passed all eight jobs on
-`526cbe3`, which holds the M3.1 hard staging ceiling (`ce34941`) and the M3.3b Monitor close fix
-(`526cbe3`). ENG-01, FND-03, ENG-02, USER-08 and DEV-01 are CURRENT again on that run (next
-section).** Earlier, the M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted run
-`49208667047` with two intermittent tests: one is fixed, and the other (a Windows event-loop
-stall) is diagnosed and stays open. **Next: M3.3c (REN-01 R1 to R5 and R7).**
+Last updated: 14 December 2026 (UTC). **M3.3c is implemented and awaits hosted verification.**
+REN-01 remains IMPLEMENTED. M3.4 follows independent REN-01 acceptance.
+**Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
+staging ceiling (`ce34941`) and the M3.3b Monitor close fix. The evidence commit `131930d`
+also passed all eight jobs in run `49216655058`. M3.3c changes source bindings for
+ENG-01, ENG-02, FND-03, FND-07, USER-08, CMD-01,
+CORE-02, DEV-01 and REN-07. Their evidence is STALE pending verification of this revision.
+Earlier, the M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted run `49208667047` with
+two intermittent failures. The Monitor close fix passed both macOS jobs in `49214437288`.
+The Windows event-loop stall remains open.
 **M3.3b (shared Renode Monitor client) passed all eight
 hosted jobs on `cdbce23` in run `49206151076` (section below).** Two earlier runs failed and
 are kept as evidence: `49198134722` on `239833e` (one macOS test) and `49204251224` on
@@ -29,6 +33,30 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Phase 03 M3.3c Renode lifecycle completion
+
+- **R1 and R5.** Real Renode 1.17.1 on Linux ran two concurrent recorded checks with separate
+  GDB and Monitor ports, work directories and UART output. The child-only `TMPDIR` contains the
+  engine and .NET temporary files and is removed with the owned work directory. Long paths
+  use the existing system temp fallback. macOS and Windows containment remain unverified.
+- **R2.** Killing the live engine finalized a record with `engine-crashed`, signal 9,
+  verdict `fail` and a redacted tail. The recorder keeps fixed event and severity labels.
+  `forgem records show` includes these diagnostics.
+- **R3.** A fresh private-profile install downloaded the official Renode 1.17.1 archive,
+  verified its pinned digest, interrupted before extraction, then reverified and
+  unpacked the retained archive on retry. The installed binary reported version 1.17.1.
+- **R4 and R6.** The [Renode guide](../user-guide/renode.md) documents managed installs,
+  concurrent sessions, crash records, networking limits and the shared Monitor client.
+  The client retains its independent M3.3b hosted evidence.
+- **R7.** The real-engine regression suite covers REN-07. Its historical verification stays
+  in the registry. M3.3c adds the real lifecycle tests to the pinned Ubuntu job.
+- **Local validation.** The final staged source passed 1,624 tests with one native Windows Job
+  Object skip. All three lifecycle cases passed a separate run with the pinned GCC/GDB bundle.
+  Strict docs, UI contracts, the registry and 404 rendered Help checks passed.
+- Evidence, including earlier test failures, is under `.forgem/development/evidence/m3-3c/`.
+  Simulator evidence is Linux-only. Native Windows/macOS engines and physical boards are
+  outside this checkpoint's verification coverage.
 
 ## Hosted run 49214437288: M3.1 ceiling and Monitor close fix verified
 

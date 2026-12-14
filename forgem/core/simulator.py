@@ -37,7 +37,7 @@ import hashlib
 import os
 import re
 import tarfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from forgem.core.elfinfo import ElfImage, read_elf
 from forgem.core.settings import config_dir
@@ -283,6 +283,8 @@ class SimPlan:
     private_ports: tuple[int, ...] = ()
     #: file receiving the program's semihosting output (recorded QEMU runs that capture it)
     semihosting_log: str = ""
+    #: environment variables set for the engine's process tree only (never for ForgeM itself)
+    env: dict[str, str] = field(default_factory=dict)
 
     def network_note(self) -> str:
         if not self.private_ports:
@@ -355,6 +357,23 @@ def renode_root(renode: str) -> str:
     return os.path.dirname(os.path.realpath(renode))
 
 
+#: longest ``TMPDIR`` that leaves room for the .NET runtime's Unix socket names
+#: (``dotnet-diagnostic-<pid>-<key>-socket``, about 42 bytes) under the 104-byte macOS limit
+RENODE_TMPDIR_MAX = 60
+
+
+def renode_temp_env(work: str) -> dict[str, str]:
+    """``TMPDIR`` for Renode inside its work folder, so its ``renode-<pid>`` folder, the .NET
+    runtime's pipes and Renode's start-up sweep of dead ``renode-*`` folders stay in a folder
+    ForgeM owns and deletes.  Empty (Renode keeps the system temp folder) when the path would
+    leave no room for the runtime's socket names, as with macOS's long ``$TMPDIR``."""
+    tmp = os.path.join(work, "tmp")
+    if len(os.fsencode(tmp)) > RENODE_TMPDIR_MAX:
+        return {}
+    os.mkdir(tmp, 0o700)
+    return {"TMPDIR": tmp}
+
+
 def renode_platform_for(device_name: str, renode: str) -> RenodePlatform | None:
     name = (device_name or "").upper()
     for p in RENODE_PLATFORMS:
@@ -412,7 +431,7 @@ def renode_plan(renode: str, elf_path: str, platform: RenodePlatform, gdb_port: 
                    r"GDB server.*started on port", work, live=("renode", mon), gdb_port=gdb_port,
                    owns_workdir=True, exposed_ports=() if not problem else (gdb_port, mon),
                    private_ports=(gdb_port, mon) if not problem else (),
-                   isolation_problem="" if isolate is False else problem)
+                   isolation_problem="" if isolate is False else problem, env=renode_temp_env(work))
 
 
 def plan_simulation(project, target, tc, gdb_port: int | None = None) -> SimPlan:
@@ -539,14 +558,38 @@ def _discard(*paths: str) -> None:
             pass
 
 
+def _fetch_pinned(url: str, archive: str, expected: str, what: str, progress, status, timeout: float) -> None:
+    """Leave at ``archive`` a release archive whose SHA-256 is ``expected``.
+
+    An archive kept by an earlier install that did not finish unpacking is hashed again and
+    reused only when it still matches; otherwise it is deleted and downloaded again.  A
+    download that does not match is deleted and refused, so nothing unverified is unpacked."""
+    from forgem.packs.cmsis_pack import download
+    if os.path.isfile(archive):
+        status("Checking the archive kept from an earlier attempt")
+        if _sha256_of(archive) == expected:
+            return
+        status("The kept archive no longer matches its pinned SHA-256: downloading it again")
+        _discard(archive)
+    status("Downloading")
+    try:
+        download(url, archive, progress, timeout=timeout)
+    finally:
+        _discard(archive + ".part")
+    status("Checking SHA-256")
+    if _sha256_of(archive) != expected:
+        _discard(archive)
+        raise SimulatorError(f"downloaded {what} does not match its pinned SHA-256 - not installed")
+
+
 def install_renode(version: str = RENODE_VERSION, progress=None, status=None) -> str:
     """Download the portable Renode build (Linux x64) from its GitHub release and unpack it.
 
     ``progress(done, total)`` follows the download (raise from it to cancel);
-    ``status(text)`` names each stage.
+    ``status(text)`` names each stage.  The verified archive is deleted once it is unpacked;
+    if unpacking does not finish it is kept and checked again before the next attempt uses it.
     """
     _require_linux_x64("Renode")
-    from forgem.packs.cmsis_pack import download
 
     status = status or (lambda _t: None)
     dest_root = os.path.join(tools_dir(), "renode", version)
@@ -563,16 +606,10 @@ def install_renode(version: str = RENODE_VERSION, progress=None, status=None) ->
         status("Removing an incomplete earlier install")
         shutil.rmtree(dest_root)          # only ForgeM's own tools folder
     archive = os.path.join(tools_dir(), f"renode-{version}.tar.gz")
-    try:
-        status("Downloading")
-        download(RENODE_URL.format(v=version), archive, progress, timeout=900)
-        status("Checking SHA-256")
-        if _sha256_of(archive) != expected:
-            raise SimulatorError("downloaded Renode does not match its pinned SHA-256 - not installed")
-        status("Unpacking")
-        _unpack(archive, dest_root, "tar")
-    finally:
-        _discard(archive, archive + ".part")
+    _fetch_pinned(RENODE_URL.format(v=version), archive, expected, "Renode", progress, status, 900)
+    status("Unpacking")
+    _unpack(archive, dest_root, "tar")
+    _discard(archive)
     if not renode_complete(dest_root):
         raise SimulatorError("the Renode archive did not contain the 'renode' program and its platforms")
     return exe
@@ -607,10 +644,9 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
     :data:`XPACK_QEMU_SHA256` and unpack it.  A version without a pinned checksum is refused.
 
     Returns the path of ``qemu-system-arm``.  ``progress``/``status`` as for
-    :func:`install_renode`.
+    :func:`install_renode`, which also describes how the archive is kept and checked again.
     """
     _require_linux_x64("QEMU")
-    from forgem.packs.cmsis_pack import download
 
     status = status or (lambda _t: None)
     url = XPACK_QEMU_URL.format(v=version)
@@ -624,16 +660,10 @@ def install_qemu(version: str = XPACK_QEMU_VERSION, progress=None, status=None) 
         raise SimulatorError(f"ForgeM has no pinned SHA-256 for xPack QEMU {version}, so it will not download it. "
                              f"Install QEMU {XPACK_QEMU_VERSION}, or install QEMU yourself and set its path.")
     archive = os.path.join(tools_dir(), f"xpack-qemu-arm-{version}.tar.gz")
-    try:
-        status("Downloading")
-        download(url, archive, progress, timeout=600)
-        status("Checking SHA-256")
-        if _sha256_of(archive) != expected:
-            raise SimulatorError("downloaded QEMU does not match its pinned SHA-256 - not installed")
-        status("Unpacking")
-        _unpack(archive, dest_root, "data")
-    finally:
-        _discard(archive, archive + ".part")
+    _fetch_pinned(url, archive, expected, "QEMU", progress, status, 600)
+    status("Unpacking")
+    _unpack(archive, dest_root, "data")
+    _discard(archive)
     if not os.path.isfile(exe):
         raise SimulatorError("the QEMU archive did not contain bin/qemu-system-arm")
     return exe

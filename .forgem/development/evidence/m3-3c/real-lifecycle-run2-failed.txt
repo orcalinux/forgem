@@ -1,0 +1,26 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_renode_keeps_its_temporary_files_in_the_forgem_work_folder ________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-465/test_renode_keeps_its_temporar0')
+launches = [{'session': <forgem.engines.session.SimulationSession object at 0x7f3dd77b2cf0>, 'plan': SimPlan(argv=['$HOME...), semihosting_log='', env={'TMPDIR': '/tmp/fm-5fphpawp/forgem-renode-cw5tzj1x/tmp'}), 'env': {}, 'pid': 3654978, ...}]
+
+    def test_renode_keeps_its_temporary_files_in_the_forgem_work_folder(tmp_path, launches):
+        before = _system_temp()
+        project, report = _recorded_check(tmp_path, "p")
+        checks = _checks(report)
+        assert "hello from ForgeM" in checks["Serial output (usart1)"].detail, checker.render_text([report])
+        assert len(launches) == 1
+        entry = launches[0]
+        work, tmp = entry["plan"].workdir, entry["plan"].env["TMPDIR"]
+>       assert tmp == os.path.join(work, "tmp") and entry["env"]["TMPDIR"] == tmp
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'TMPDIR'
+
+tests/test_real_renode_lifecycle.py:114: KeyError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_real_renode_lifecycle.py::test_two_recorded_renode_sessions_at_once_do_not_collide
+PASSED tests/test_real_renode_lifecycle.py::test_a_renode_killed_while_running_leaves_a_finalized_crash_record
+FAILED tests/test_real_renode_lifecycle.py::test_renode_keeps_its_temporary_files_in_the_forgem_work_folder
+1 failed, 2 passed in 51.88s

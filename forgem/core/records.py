@@ -183,6 +183,11 @@ def validate_manifest(data: Any, record_id: str = "") -> list[str]:
     for key in ("reserved_bytes", "project_disk_bytes"):
         if key in data and (type(data[key]) is not int or data[key] < 0):
             problems.append(f"{key} is not a nonnegative integer")
+    if "engine_log_tail" in data:
+        tail = data["engine_log_tail"]
+        if not (isinstance(tail, dict) and isinstance(tail.get("lines"), list)
+                and all(isinstance(line, str) and line.isprintable() for line in tail["lines"])):
+            problems.append("engine_log_tail is not a list of printable lines")
     if data.get("run_outcome") is not None and data.get("run_outcome") not in RUN_OUTCOMES:
         problems.append(f"unknown run_outcome {data.get('run_outcome')!r}")
     if data.get("complete") is True and data.get("run_outcome") is None:

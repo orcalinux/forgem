@@ -1,0 +1,7 @@
+...                                                                      [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_real_renode_lifecycle.py::test_renode_keeps_its_temporary_files_in_the_forgem_work_folder
+PASSED tests/test_real_renode_lifecycle.py::test_two_recorded_renode_sessions_at_once_do_not_collide
+PASSED tests/test_real_renode_lifecycle.py::test_a_renode_killed_while_running_leaves_a_finalized_crash_record
+3 passed in 51.94s

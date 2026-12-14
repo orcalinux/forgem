@@ -1,0 +1,13 @@
+Downloading
+Checking SHA-256
+Unpacking
+Simulated interruption after the real archive passed SHA-256 validation.
+Renode v1.17.1
+  build: 1.17.1+20261123gite91f8232b
+  build type: Release
+  runtime: .NET 10.0.15
+Checking the archive kept from an earlier attempt
+Unpacking
+already installed
+Managed Renode install resumed from verified archive and ran.
+EXIT=0

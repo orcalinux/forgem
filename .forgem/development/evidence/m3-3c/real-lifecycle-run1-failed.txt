@@ -1,0 +1,23 @@
+F
+=================================== FAILURES ===================================
+_______ test_renode_keeps_its_temporary_files_in_the_forgem_work_folder ________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-464/test_renode_keeps_its_temporar0')
+launches = [{'session': <forgem.engines.session.SimulationSession object at 0x7fdf75f96ba0>, 'plan': SimPlan(argv=['$HOME...s=(), isolation_problem='', private_ports=(52349, 52351), semihosting_log='', env={}), 'env': {}, 'pid': 3651218, ...}]
+
+    def test_renode_keeps_its_temporary_files_in_the_forgem_work_folder(tmp_path, launches):
+        before = _system_temp()
+        project, report = _recorded_check(tmp_path, "p")
+        checks = _checks(report)
+        assert "hello from ForgeM" in checks["Serial output (usart1)"].detail, checker.render_text([report])
+        assert len(launches) == 1
+        entry = launches[0]
+>       work, tmp = entry["plan"].workdir, entry["plan"].env["TMPDIR"]
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'TMPDIR'
+
+tests/test_real_renode_lifecycle.py:98: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_real_renode_lifecycle.py::test_renode_keeps_its_temporary_files_in_the_forgem_work_folder
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 4.20s

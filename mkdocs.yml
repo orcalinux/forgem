@@ -158,6 +158,7 @@ nav:
       - Keil projects and examples: user-guide/examples.md
       - Preferences: user-guide/preferences.md
       - Tool Manager and simulators: user-guide/tools.md
+      - Renode: user-guide/renode.md
       - Session records: user-guide/session-records.md
       - Keyboard shortcuts: user-guide/keyboard-shortcuts.md
   - Reference:

@@ -97,7 +97,8 @@ a plain Install. The **⋯** menu holds the other actions:
 
 A device that Renode does not model falls back to QEMU, so only core code runs. On Linux
 x86-64 both are installed into ForgeM's own folder without a password. The command line can
-do the same: `forgem tools install renode qemu`.
+do the same: `forgem tools install renode qemu`. [Renode](renode.md) describes how ForgeM
+checks, runs and cleans up after Renode.
 
 ### Which simulator runs your firmware
 

@@ -59,7 +59,7 @@ PAGE_ICONS = {
     "tutorials/first-debug-session": "bug-play", "tutorials/visualize-variables": "activity",
     "tutorials/peripheral-registers": "cpu", "tutorials/freertos": "list-tree",
     "user-guide/index": "book-open", "user-guide/workspace": "layout-template",
-    "user-guide/session-records": "history",
+    "user-guide/renode": "monitor-play", "user-guide/session-records": "history",
     "user-guide/editor": "file-code", "user-guide/find-replace": "search",
     "user-guide/build-and-flash": "hammer", "user-guide/debugging": "bug",
     "user-guide/breakpoints": "circle-dot", "user-guide/logic-analyzer": "activity",

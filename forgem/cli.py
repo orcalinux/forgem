@@ -695,6 +695,17 @@ def _print_record(info, integrity) -> None:
         if finalization:
             print(f"  finalized by: {finalization.get('by')} at {finalization.get('utc')}")
         print("  complete means the record was finalized, not that the run passed")
+        engine_exit = manifest.get("engine_exit")
+        if isinstance(engine_exit, dict):
+            if type(engine_exit.get("signal")) is int:
+                print(f"  engine ended by signal {engine_exit['signal']}")
+            elif type(engine_exit.get("code")) is int:
+                print(f"  engine exit code: {engine_exit['code']}")
+        tail = manifest.get("engine_log_tail")
+        if info.state == "finalized" and isinstance(tail, dict) and tail.get("lines"):
+            print(f"  engine's last {len(tail['lines'])} line(s), redacted:")
+            for line in tail["lines"]:
+                print(f"    | {line}")
         effective = manifest.get("effective") or {}
         print("  captured: " + (", ".join(name for name, on in effective.items() if on) or "nothing"))
         for category, reason in sorted((manifest.get("capture_reasons") or {}).items()):

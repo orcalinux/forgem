@@ -1,0 +1,24 @@
+PASS  /tmp/probe-_hvuqb8k/p/uart.forgem  [forgem]
+    PASS  target 'Debug'
+        PASS  Project setup          2 file(s) to build
+        PASS  Build                  5 step(s), 0.0 s
+        PASS  Compiler warnings      none
+        PASS  ELF file               Arm ELF, entry 0x080001D1, 119 symbols
+        PASS  Float ABI              soft-float
+        PASS  Fits in flash          760 of 65536 bytes (1.2%)
+        PASS  Fits in RAM            3104 of 20480 bytes (15.2%)
+        PASS  Vector table           at 0x08000000: SP=0x20005000, reset=0x080001D1
+        PASS  main()                 at 0x08000230
+        PASS  .hex file              760 bytes, all checksums valid, matches the ELF
+        PASS  .bin file              760 bytes from 0x08000000, matches the ELF
+        PASS  Reaches main()         on renode:stm32f103: STM32F103 with GPIO, USART, timers, EXTI (Renode)
+        PASS  Runs without faults    after 600 ms: in main (/tmp/probe-_hvuqb8k/p/src/main.c:20) - idling in an endless loop
+        PASS  Serial output (usart1) 18 bytes: hello from ForgeM\n
+
+1 project(s): 1 passed, 0 with warnings, 0 failed
+SEEN {}
+renode-* new: ['/tmp/renode-3644035']
+clr-debug-pipe-* new: []
+dotnet-diagnostic-* new: []
+forgem-renode-* new: []
+work exists after: False

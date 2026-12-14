@@ -61,3 +61,21 @@ def launch_metadata(facts: dict, project_dir: str, tools_dir: str = "") -> dict:
             return [clean(item) for item in value if isinstance(item, (str, int, float, bool))]
         return None
     return {key: clean(facts[key]) for key in LAUNCH_KEYS if key in facts}
+
+
+_LOG_LEVEL = re.compile(r"^(?:\d{2}:\d{2}:\d{2}(?:\.\d+)?\s+)?\[(DEBUG|INFO|WARNING|ERROR|FATAL)\]")
+_SAFE_ENGINE_EVENTS = (
+    (re.compile(r"Starting emulation(?:\.\.\.)?"), "Starting emulation"),
+    (re.compile(r"GDB server.*started on port \d+"), "GDB server started"),
+    (re.compile(r"Unhandled exception(?:[.:\s].*)?"), "Unhandled exception"),
+)
+
+
+def diagnostic_line(line: str) -> str:
+    """Summarize one engine line without persisting its arbitrary text or arguments."""
+    severity = _LOG_LEVEL.match(line)
+    message = line[severity.end():].lstrip() if severity else line.strip()
+    for pattern, label in _SAFE_ENGINE_EVENTS:
+        if pattern.fullmatch(message):
+            return label
+    return f"[{severity[1]}] <redacted line>" if severity else "<redacted line>"

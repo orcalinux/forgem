@@ -177,4 +177,5 @@ jobs:
             tests/test_real_records.py \
             tests/test_breakpoints_real.py \
             tests/test_external_attach.py \
-            tests/test_renode_monitor.py
+            tests/test_renode_monitor.py \
+            tests/test_real_renode_lifecycle.py

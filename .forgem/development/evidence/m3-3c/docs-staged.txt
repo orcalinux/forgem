@@ -1,0 +1,3 @@
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /tmp/forgem-m33c/staged.6UKSOp/documentation-site
+INFO    -  Documentation built in 1.51 seconds
