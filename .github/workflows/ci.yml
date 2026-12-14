@@ -103,8 +103,8 @@ jobs:
       - uses: actions/cache@v4
         id: real-engine-cache
         with:
-          path: ${{ runner.temp }}/forgem-ci-tools
-          key: real-engine-pinned-v1
+          path: ${{ runner.temp }}/forgem-ci-tools/archives
+          key: real-engine-archives-v2
 
       - name: Prepare pinned real engines
         shell: bash
@@ -146,18 +146,13 @@ jobs:
           fetch_verified "$RENODE_URL" "$ARCHIVES/renode.tar.gz" "$RENODE_SHA"
           fetch_verified "$QEMU_URL" "$ARCHIVES/qemu.tar.gz" "$QEMU_SHA"
 
-          if [ ! -x "$ARM_DIR/bin/arm-none-eabi-gcc" ]; then
-            mkdir -p "$ARM_DIR"
-            tar -xJf "$ARCHIVES/arm-gnu-toolchain.tar.xz" -C "$ARM_DIR" --strip-components=1
-          fi
-          if [ ! -x "$RENODE_DIR/renode" ]; then
-            mkdir -p "$RENODE_DIR"
-            tar -xzf "$ARCHIVES/renode.tar.gz" -C "$RENODE_DIR" --strip-components=1
-          fi
-          if [ ! -x "$QEMU_DIR/bin/qemu-system-arm" ]; then
-            mkdir -p "$QEMU_DIR"
-            tar -xzf "$ARCHIVES/qemu.tar.gz" -C "$QEMU_DIR" --strip-components=1
-          fi
+          for dir in "$ARM_DIR" "$RENODE_DIR" "$QEMU_DIR"; do
+            rm -rf "$dir"
+            mkdir -p "$dir"
+          done
+          tar -xJf "$ARCHIVES/arm-gnu-toolchain.tar.xz" -C "$ARM_DIR" --strip-components=1
+          tar -xzf "$ARCHIVES/renode.tar.gz" -C "$RENODE_DIR" --strip-components=1
+          tar -xzf "$ARCHIVES/qemu.tar.gz" -C "$QEMU_DIR" --strip-components=1
 
           "$ARM_DIR/bin/arm-none-eabi-gcc" --version | head -1
           "$ARM_DIR/bin/arm-none-eabi-gdb" --version | head -1
