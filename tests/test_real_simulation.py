@@ -231,7 +231,13 @@ def test_gpio_blink_on_simulated_stm32f103(tmp_path):
             smp.add(live.resolve_signal("0x4001100C.13", elf))
             smp.add(live.resolve_signal("g_toggles", elf))
             smp.start()
-            time.sleep(1.5)
+            sample_deadline = time.monotonic() + 20
+            while time.monotonic() < sample_deadline:
+                _t, pin = smp.snapshot("0x4001100C.13")
+                _t, count = smp.snapshot("g_toggles")
+                if len(pin) > 50 and count and count[-1] > count[0]:
+                    break
+                time.sleep(0.25)
             smp.stop()
             assert not smp.error, smp.error
             _t, pin = smp.snapshot("0x4001100C.13")

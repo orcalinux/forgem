@@ -2566,7 +2566,7 @@
     },
     "ENG-02": {
       "run": "m3-1-local-correction",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2582,12 +2582,13 @@
       ],
       "limitations": [
         "Local Linux with Renode 1.17.1 and QEMU 9.2.4. Hosted runners have no real engines.",
-        "Current source binding rechecked on 1b4c411 in m3-1-local-correction."
+        "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
       ]
     },
     "REN-07": {
       "run": "m3-1-local-correction",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -2599,12 +2600,13 @@
       ],
       "limitations": [
         "Local Linux with Renode 1.17.1 and QEMU 9.2.4. Hosted runners have no real engines.",
-        "Current source binding rechecked on 1b4c411 in m3-1-local-correction."
+        "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
       ]
     },
     "ENG-01": {
       "run": "ci-49182398308",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at 4bfd6dc after M3.2 changed main_window, breakpoint_manager, debug_views and health_model (the M3.2 real Renode/QEMU debug session is local evidence in m3-2-local).",
       "sources": [
         "forgem/engines/session.py",
@@ -2663,7 +2665,8 @@
         "On this revision, discovery tests measure intervals with the high-resolution performance counter. The original Windows timing failure is retained in dev-01/.",
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
-        "Source binding rechecked on 4bfd6dc in ci-49182398308."
+        "Source binding rechecked on 4bfd6dc in ci-49182398308.",
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
       ]
     },
     "CMD-01": {

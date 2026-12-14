@@ -129,9 +129,9 @@ Quality, security, documentation and licensing apply in every phase.
 | AUD-02 | P1 | VERIFIED | Renode capability matrix | §7 | Verification STALE (audit-20261202); docs/capabilities/RENODE_CAPABILITY_MATRIX.md; official readthedocs URLs |
 | AUD-03 | P1 | VERIFIED | QEMU capability matrix | §8 | Verification STALE (audit-20261202); docs/capabilities/QEMU_CAPABILITY_MATRIX.md; all QEMU URLs HTTP 200; tests/test_real_simulation.py::test_live_memory_through_real_qemu_qmp |
 | CORE-02 | P1 | VERIFIED | Shared project/workspace and session-artifact services | Phase 01 vision/core | Verification STALE (ci-49182398308); docs/decisions/0009-workspace-state.md; forgem/core/workspace.py (Qt-free: WorkspaceState schema 1, load_session/save_session, find_project, missing_files, session_artifacts); forgem/core/builder.py (owned_artifacts reads the FND-07 ownership record; record rewrites are atomic); forgem/ui/main_window.py (_save_session/_restore_session delegate to forgem.core.workspace; diagnostics in Output); forgem/cli.py and forgem/core/commands.py (forgem session, cli.session; shared find_project); tests/test_workspace.py; tests/test_workspace_ui.py; .forgem/development/evidence/core-02/README.md; .forgem/development/evidence/ci-48896889658/README.md (hosted run on b89b7b2: all 7 jobs passed; two-criterion review holds; VERIFIED) |
-| ENG-01 | P1 | VERIFIED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | Verification CURRENT (ci-49182398308); forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle); forgem/ui/debug_session.py; tests/test_debug_lifecycle.py (lifecycle, cancellation, stale events, GUI responsiveness); .forgem/development/evidence/phase02a/gui-stall-before-after.txt; .forgem/development/evidence/ci-47068830505/ (hosted run on cf37235: all 7 jobs passed); docs/decisions/0006-granular-capabilities.md; forgem/engines/capabilities.py; forgem/engines/providers.py; forgem/engines/debugger.py; tests/test_capability_contracts.py (portable test-only firmware, physical, RTL, analog and waveform providers); tests/test_capability_ui_cli.py; .forgem/development/evidence/phase02b/README.md; .forgem/development/evidence/ci-47234565722/README.md (seven hosted jobs passed on implementation 5e0e7be); docs/decisions/0007-engine-health.md; forgem/core/health.py; forgem/core/probe.py; forgem/core/versions.py; forgem/engines/health_facts.py; forgem/ui/health_model.py; tests/test_health.py, tests/test_probe.py, tests/test_versions.py, tests/test_discovery_precedence.py, tests/test_health_integration.py; .forgem/development/evidence/phase02c/README.md (local Linux evidence); .forgem/development/evidence/debug-lifecycle-portability/README.md (per-case audit and scoped real-engine regression); .forgem/development/evidence/ci-48675407640/README.md (29 ported cases passed on every native test job); .forgem/development/evidence/ci-48685056768/README.md (sampler stop and owner-death supervision passed on every native test job); tests/test_external_attach.py (attach never starts, stops or signals the server; loopback-only; real QEMU attach); .forgem/development/evidence/ci-48695776940/README.md; tests/test_mi_catalog.py (request-time catalog checks, stale writes, refused MI never sent); .forgem/development/evidence/mi-catalog/README.md; .forgem/development/evidence/ci-48701688000/README.md (exact hosted implementation commit); tests/test_owner_death.py::test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree (guardian-owned POSIX probes); tests/test_tool_discovery_async.py (window, About and actions find tools off the GUI thread; stale answers dropped); tests/test_live.py::test_a_stop_between_traces_never_records_half_a_sample; .forgem/development/evidence/eng01-discovery-ownership/README.md (local Linux evidence); .forgem/development/evidence/ci-48764656408/README.md (hosted run on 7945fe5: all 7 jobs passed); .forgem/development/evidence/ci-48764656408/eng-01-review.md (all eleven criteria hold; VERIFIED) |
-| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | Verification CURRENT (m3-1-local-correction); forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
-| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | Verification CURRENT (m3-1-local-correction); tests/test_real_simulation.py (real GDB against Renode) |
+| ENG-01 | P1 | VERIFIED | Engine adapter framework (contracts, capabilities, registry, session state machine) | §6 | Verification STALE (ci-49182398308); forgem/engines/contracts.py; forgem/engines/session.py; forgem/engines/ports.py; forgem/engines/registry.py; tests/test_engines.py (contract per engine, real-process lifecycle); forgem/ui/debug_session.py; tests/test_debug_lifecycle.py (lifecycle, cancellation, stale events, GUI responsiveness); .forgem/development/evidence/phase02a/gui-stall-before-after.txt; .forgem/development/evidence/ci-47068830505/ (hosted run on cf37235: all 7 jobs passed); docs/decisions/0006-granular-capabilities.md; forgem/engines/capabilities.py; forgem/engines/providers.py; forgem/engines/debugger.py; tests/test_capability_contracts.py (portable test-only firmware, physical, RTL, analog and waveform providers); tests/test_capability_ui_cli.py; .forgem/development/evidence/phase02b/README.md; .forgem/development/evidence/ci-47234565722/README.md (seven hosted jobs passed on implementation 5e0e7be); docs/decisions/0007-engine-health.md; forgem/core/health.py; forgem/core/probe.py; forgem/core/versions.py; forgem/engines/health_facts.py; forgem/ui/health_model.py; tests/test_health.py, tests/test_probe.py, tests/test_versions.py, tests/test_discovery_precedence.py, tests/test_health_integration.py; .forgem/development/evidence/phase02c/README.md (local Linux evidence); .forgem/development/evidence/debug-lifecycle-portability/README.md (per-case audit and scoped real-engine regression); .forgem/development/evidence/ci-48675407640/README.md (29 ported cases passed on every native test job); .forgem/development/evidence/ci-48685056768/README.md (sampler stop and owner-death supervision passed on every native test job); tests/test_external_attach.py (attach never starts, stops or signals the server; loopback-only; real QEMU attach); .forgem/development/evidence/ci-48695776940/README.md; tests/test_mi_catalog.py (request-time catalog checks, stale writes, refused MI never sent); .forgem/development/evidence/mi-catalog/README.md; .forgem/development/evidence/ci-48701688000/README.md (exact hosted implementation commit); tests/test_owner_death.py::test_killing_owner_during_a_version_probe_removes_the_probed_tool_tree (guardian-owned POSIX probes); tests/test_tool_discovery_async.py (window, About and actions find tools off the GUI thread; stale answers dropped); tests/test_live.py::test_a_stop_between_traces_never_records_half_a_sample; .forgem/development/evidence/eng01-discovery-ownership/README.md (local Linux evidence); .forgem/development/evidence/ci-48764656408/README.md (hosted run on 7945fe5: all 7 jobs passed); .forgem/development/evidence/ci-48764656408/eng-01-review.md (all eleven criteria hold; VERIFIED) |
+| ENG-02 | P1 | VERIFIED | Renode and QEMU behind the adapter framework | §6-8 | Verification STALE (m3-1-local-correction); forgem/engines/qemu.py; forgem/engines/renode.py; plan_simulation delegates to the registry; checker runs SimulationSession; tests/test_real_simulation.py (13 real Renode/QEMU tests incl. engine override and cleanup) |
+| REN-07 | P1 | VERIFIED | Renode GDB debugging | §7.7 | Verification STALE (m3-1-local-correction); tests/test_real_simulation.py (real GDB against Renode) |
 | SEC-01 | P1 | VERIFIED | Threat model and workspace trust | §32 | Verification STALE (audit-20261202); docs/security/THREAT_MODEL.md; docs/decisions/0004-workspace-trust.md; tests/test_trust.py (31 cases: findings, trust rules, GUI gates, CLI/check warnings, raw optimization and separate linker-path regressions); docs/screenshots/tab-lifecycle-2026-12-02/trust-{dark,light}.png (rendered under Xvfb); tests/test_network_exposure.py (real Renode 1.17.1 and QEMU 9.2.4 listen addresses) |
 | UX-02 | P1 | VERIFIED | Start page as engineering workflow launcher reflecting installed capabilities | §28.5 | Verification STALE (audit-20261202); tests/test_workflows.py (readiness, icons, blocked-card click, shared columns); Offscreen renders dark/light/1000px and with GCC removed, 2026-12-02 |
 | CMD-01 | P2 | VERIFIED | Unified command registry shared by GUI, palette and CLI (doctor, tools, devices) | §29 | Verification CURRENT (ci-49175412566); docs/decisions/0008-command-catalog.md; forgem/core/commands.py; forgem/cli.py; forgem/ui/actions.py; scripts/gen_commands_doc.py; tests/test_commands.py; tests/test_health_integration.py (doctor agrees with toolchain on exit codes 0/3/4; redaction); .forgem/development/evidence/cmd-01/README.md; .forgem/development/evidence/ci-48873547777/README.md (hosted run on 80557e3: all 7 jobs passed; six-criterion review holds; VERIFIED); .forgem/development/evidence/ci-48867476560/README.md (first hosted run on 2c1792f failed on macOS; retained) |
@@ -294,17 +294,17 @@ Execution phase: 02
 
 ### ENG-01 — Engine adapter framework (contracts, capabilities, registry, session state machine)
 
-- [x] Typed SimulationEngine protocol and granular capability interfaces
-- [x] Session states CREATED..DISPOSED with tested transitions
-- [x] Registry, port allocation, timeouts, process cleanup
-- [x] Contract tests every adapter must pass
-- [x] IDE debug session runs on the shared session lifecycle with no blocking waits on the Qt GUI thread (ADR 0005)
-- [x] Asynchronous engine health checks and installed-version negotiation through the adapter contract
-- [x] Attach to an external GDB server that ForgeM never stops or signals (ADR 0005)
-- [x] Live sampler (Logic Analyzer, live graphs) stops without blocking the Qt GUI thread
-- [x] Engine process groups do not outlive an abruptly killed ForgeM on Linux and macOS (Windows: Job Object kill-on-close)
-- [x] All 29 formerly Windows-skipped debugger lifecycle cases pass natively on Windows Python 3.10 and 3.12
-- [x] Direct MI panel operations enforce the corresponding typed capability catalog checks
+- [ ] Typed SimulationEngine protocol and granular capability interfaces
+- [ ] Session states CREATED..DISPOSED with tested transitions
+- [ ] Registry, port allocation, timeouts, process cleanup
+- [ ] Contract tests every adapter must pass
+- [ ] IDE debug session runs on the shared session lifecycle with no blocking waits on the Qt GUI thread (ADR 0005)
+- [ ] Asynchronous engine health checks and installed-version negotiation through the adapter contract
+- [ ] Attach to an external GDB server that ForgeM never stops or signals (ADR 0005)
+- [ ] Live sampler (Logic Analyzer, live graphs) stops without blocking the Qt GUI thread
+- [ ] Engine process groups do not outlive an abruptly killed ForgeM on Linux and macOS (Windows: Job Object kill-on-close)
+- [ ] All 29 formerly Windows-skipped debugger lifecycle cases pass natively on Windows Python 3.10 and 3.12
+- [ ] Direct MI panel operations enforce the corresponding typed capability catalog checks
 
 Dependencies: FND-01, FND-02, FND-03, FND-07
 
@@ -312,8 +312,8 @@ Execution phase: 02
 
 ### ENG-02 — Renode and QEMU behind the adapter framework
 
-- [x] Existing simulator sessions run through adapters with no behaviour loss
-- [x] Real-engine integration tests still pass
+- [ ] Existing simulator sessions run through adapters with no behaviour loss
+- [ ] Real-engine integration tests still pass
 
 Execution phase: 02
 
@@ -375,9 +375,9 @@ Execution phase: 06
 
 ### REN-07 — Renode GDB debugging
 
-- [x] Implemented against official Renode documentation
-- [x] Real-engine integration test
-- [x] User guide page
+- [ ] Implemented against official Renode documentation
+- [ ] Real-engine integration test
+- [ ] User guide page
 
 Execution phase: 03
 
