@@ -1,0 +1,99 @@
+Ubuntu real engines (pinned)	Real engine regression tests	﻿2026-12-14T01:24:38.7993063Z ##[group]Run arm-none-eabi-gcc --version | head -1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7993431Z [36;1marm-none-eabi-gcc --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7993706Z [36;1marm-none-eabi-gdb --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7994115Z [36;1m"$FORGEM_TEST_RENODE" --version[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7994380Z [36;1m"$FORGEM_TEST_QEMU" --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7994655Z [36;1mpytest -q -rs -p no:cacheprovider \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7994916Z [36;1m  tests/test_real_toolchain.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7995167Z [36;1m  tests/test_real_simulation.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7995415Z [36;1m  tests/test_real_records.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7995668Z [36;1m  tests/test_breakpoints_real.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.7995922Z [36;1m  tests/test_external_attach.py[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8023677Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8023873Z env:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8024154Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8024302Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8024494Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8024731Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8024969Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8025187Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8025401Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8025616Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8025870Z   FORGEM_TEST_RENODE: /home/runner/work/_temp/forgem-ci-tools/renode-1.17.1/renode
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8026201Z   FORGEM_TEST_QEMU: /home/runner/work/_temp/forgem-ci-tools/xpack-qemu-arm-9.2.4-1/bin/qemu-system-arm
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8026620Z ##[endgroup]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8631160Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.8701206Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.9045126Z Renode v1.17.1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.9045434Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.9045612Z   build type: Release
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.9045752Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:24:38.9142228Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7747812Z ..............sssss.F....s.......................................        [100%]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7748188Z =================================== FAILURES ===================================
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7748545Z ____________________ test_gpio_blink_on_simulated_stm32f103 ____________________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7748773Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7748985Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_gpio_blink_on_simulated_s0')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7749253Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7749330Z     @needs_renode
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7749555Z     def test_gpio_blink_on_simulated_stm32f103(tmp_path):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7749953Z         """Read the simulated GPIOC output register twice: the program really toggles PC13."""
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7750356Z         from forgem.core.simulator import plan_simulation
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7750561Z         from forgem.debug.gdb_controller import GdbProcess
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7750809Z         import re
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7750997Z         import subprocess
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7751187Z     
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7751468Z         p = create_project(str(tmp_path / "p"), "blink", "STM32F103C8", with_release=False)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7751828Z         write_main(p, GPIO_BLINK)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7752059Z         tc = toolchain(qemu=False)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7752336Z         assert builder.build(p, tc, lambda k, t: None).success
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7752626Z         port = checker._free_port()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7752895Z         plan = plan_simulation(p, p.target(), tc, port)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7753377Z         proc = subprocess.Popen(plan.argv, cwd=plan.workdir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7753828Z         try:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7754563Z             deadline = time.monotonic() + 60
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7754727Z             for line in proc.stdout:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7754934Z                 if re.search(plan.ready_pattern, line) or time.monotonic() > deadline:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7755142Z                     break
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7755343Z             with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", p.elf_path()]) as g:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7755564Z                 g.ctl.setup()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7755764Z                 assert not g.call(f"-target-select remote 127.0.0.1:{port}", 30).is_error
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7755981Z                 seen = set()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756119Z                 toggles = []
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756260Z                 for _ in range(4):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756432Z                     g.ctl.exec_continue()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756590Z                     time.sleep(0.4)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756738Z                     g.ctl.exec_interrupt()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7756930Z                     g.wait_for_stop(20)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7757183Z                     odr = int(g.call('-data-evaluate-expression "*(unsigned int *)0x4001100C"').results["value"])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7757445Z                     seen.add(odr & (1 << 13))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7757694Z                     toggles.append(int(g.call('-data-evaluate-expression "g_toggles"').results["value"]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7758026Z                 assert toggles == sorted(toggles) and toggles[-1] > toggles[0] > 0
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7758322Z                 crh = int(g.call('-data-evaluate-expression "*(unsigned int *)0x40011004"').results["value"])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7758648Z                 assert (crh >> 20) & 0xF == 0x2      # the pin mode really landed in the GPIO model
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759014Z     
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759223Z                 # The Logic Analyzer path: sample the pin and the counter while the CPU keeps running.
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759482Z                 from forgem.core.elfinfo import read_elf
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759671Z                 from forgem.debug import live
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759835Z                 elf = read_elf(p.elf_path())
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7759994Z                 g.ctl.exec_continue()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7760193Z                 smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=400)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7760420Z                 smp.add(live.resolve_signal("0x4001100C.13", elf))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7760624Z                 smp.add(live.resolve_signal("g_toggles", elf))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7760797Z                 smp.start()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7760932Z                 time.sleep(1.5)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761069Z                 smp.stop()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761220Z                 assert not smp.error, smp.error
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761400Z                 _t, pin = smp.snapshot("0x4001100C.13")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761577Z                 _t, count = smp.snapshot("g_toggles")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761763Z >               assert len(pin) > 50 and set(pin) == {0.0, 1.0}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7761963Z E               assert (4 > 50)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7762141Z E                +  where 4 = len([1, 0, 1, 1])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7762262Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7762334Z tests/test_real_simulation.py:239: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7762532Z =========================== short test summary info ============================
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7762791Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7763088Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7763375Z SKIPPED [1] tests/test_real_simulation.py:368: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.7763614Z 1 failed, 58 passed, 6 skipped in 128.05s (0:02:08)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T01:26:47.8511381Z ##[error]Process completed with exit code 1.

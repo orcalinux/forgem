@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "phases": [
     {
       "id": "01",
@@ -2164,6 +2164,73 @@
         "Local Linux only. No physical hardware. No native Windows or macOS real-engine result.",
         "The full-suite run was performed with the in-progress M3.1 admission-control edits present in unrelated modules; the M3.2 source/test scope in this manifest matches the commit."
       ]
+    },
+    "ci-49195959181": {
+      "date": "2026-12-14",
+      "revision": "0aafbc218f19a0002f5eaa853a49f2e88382bcf5",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49195959181/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49195959181"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 49.15s",
+        "real-engines": "59 passed, 6 skipped in 139.91s (0:02:19)",
+        "ubuntu-py3.10": "1508 passed, 58 skipped in 844.74s (0:14:04)",
+        "ubuntu-py3.12": "1508 passed, 58 skipped in 758.23s (0:12:38)",
+        "macos-py3.10": "1500 passed, 66 skipped in 637.18s (0:10:37)",
+        "macos-py3.12": "1500 passed, 66 skipped in 435.83s (0:07:15)",
+        "windows-py3.10": "1418 passed, 148 skipped in 822.52s (0:13:42)",
+        "windows-py3.12": "1418 passed, 148 skipped in 697.70s (0:11:37)",
+        "failed-49187598821": "failure on 1de4a51: test_task_queue stale ci.yml binding on all six matrix jobs; real engines 8 failed, 51 passed, 6 skipped (ld RWX warning counted as a compiler warning)",
+        "failed-49191436261": "failure on 18c134b: real engines 1 failed, 58 passed, 6 skipped (GPIO Logic Analyzer sampling within a fixed 1.5 s)",
+        "superseded-49193861236": "success 8/8 on ec8e8cb; superseded because the cache held extracted binaries"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49195959181/README.md",
+        ".forgem/development/evidence/ci-49195959181/jobs.json",
+        ".forgem/development/evidence/ci-49195959181/docs.txt",
+        ".forgem/development/evidence/ci-49195959181/real-engines.txt",
+        ".forgem/development/evidence/ci-49195959181/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49195959181/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49195959181/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49195959181/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49195959181/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49195959181/windows-py3.12.txt",
+        ".forgem/development/evidence/ci-49195959181/failed-49187598821/jobs.json",
+        ".forgem/development/evidence/ci-49195959181/failed-49187598821/failed.txt",
+        ".forgem/development/evidence/ci-49195959181/failed-49191436261/jobs.json",
+        ".forgem/development/evidence/ci-49195959181/failed-49191436261/failed.txt",
+        ".forgem/development/evidence/ci-49195959181/superseded-49193861236/jobs.json",
+        ".forgem/development/evidence/ci-49195959181/superseded-49193861236/real-engines.txt"
+      ],
+      "limitations": [
+        "Hosted simulator evidence on Ubuntu only; no physical hardware and no native Windows/macOS engines.",
+        "Six FreeRTOS real-engine cases skip because the ARM.CMSIS-FreeRTOS pack is not installed on the runner.",
+        "The real-engine job installs Python test dependencies (PySide6, pytest) unpinned; only the engine and toolchain archives are pinned.",
+        "This run missed the archives-only cache; the cache-hit path runs first on the next push.",
+        "Recording fails closed on Windows; record writes exercised only on POSIX.",
+        "Matrix skip inventories match run 49182398308 once line numbers are removed."
+      ]
     }
   },
   "verifications": {
@@ -2203,8 +2270,8 @@
       ]
     },
     "CORE-02": {
-      "run": "ci-49182398308",
-      "state": "STALE",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
       "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
       "sources": [
         "forgem/core/workspace.py",
@@ -2230,7 +2297,8 @@
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
-        "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
       ]
     },
     "FND-03": {
@@ -2274,8 +2342,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49182398308",
-      "state": "STALE",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2346,12 +2414,13 @@
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
-        "Marked STALE after the M3.3a real-engine CI commit changed .github/workflows/ci.yml; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI commit changed .github/workflows/ci.yml; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
       ]
     },
     "FND-07": {
-      "run": "ci-49182398308",
-      "state": "STALE",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
       "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
       "sources": [
         "forgem/core/builder.py",
@@ -2370,7 +2439,8 @@
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
-        "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI commit changed bound source/test files; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
       ]
     },
     "FND-01": {
@@ -2565,8 +2635,8 @@
       ]
     },
     "ENG-02": {
-      "run": "m3-1-local-correction",
-      "state": "STALE",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2581,14 +2651,15 @@
         "tests/fixtures/fake_gdb.py"
       ],
       "limitations": [
-        "Local Linux with Renode 1.17.1 and QEMU 9.2.4. Hosted runners have no real engines.",
+        "Linux only: local Renode 1.17.1 and QEMU 9.2.4, and since ci-49195959181 the hosted Ubuntu real-engine job. No native Windows/macOS engines.",
         "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
-        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed)."
       ]
     },
     "REN-07": {
-      "run": "m3-1-local-correction",
-      "state": "STALE",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -2599,15 +2670,16 @@
         "tests/test_real_simulation.py"
       ],
       "limitations": [
-        "Local Linux with Renode 1.17.1 and QEMU 9.2.4. Hosted runners have no real engines.",
+        "Linux only: local Renode 1.17.1 and QEMU 9.2.4, and since ci-49195959181 the hosted Ubuntu real-engine job. No native Windows/macOS engines.",
         "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
-        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed)."
       ]
     },
     "ENG-01": {
-      "run": "ci-49182398308",
-      "state": "STALE",
-      "scope": "All eleven ENG-01 criteria on the hosted matrix at 4bfd6dc after M3.2 changed main_window, breakpoint_manager, debug_views and health_model (the M3.2 real Renode/QEMU debug session is local evidence in m3-2-local).",
+      "run": "ci-49195959181",
+      "state": "CURRENT",
+      "scope": "All eleven ENG-01 criteria on the hosted matrix at 0aafbc2, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run.",
       "sources": [
         "forgem/engines/session.py",
         "forgem/engines/guardian.py",
@@ -2666,7 +2738,8 @@
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
-        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision."
+        "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
       ]
     },
     "CMD-01": {
@@ -3403,7 +3476,7 @@
     {
       "id": "USER-02",
       "title": "Code folding in the source editor",
-      "section": "user 2026-12-01 / §18",
+      "section": "user 2026-12-01 / \u00a718",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "editor",
@@ -3425,7 +3498,7 @@
     {
       "id": "USER-03",
       "title": "Editor minimap",
-      "section": "user 2026-12-01 / §18",
+      "section": "user 2026-12-01 / \u00a718",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "editor",
@@ -3445,7 +3518,7 @@
     {
       "id": "USER-04",
       "title": "Multi-cursor editing",
-      "section": "user 2026-12-01 / §18",
+      "section": "user 2026-12-01 / \u00a718",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "editor",
@@ -3466,7 +3539,7 @@
     {
       "id": "USER-05",
       "title": "Disassembly view",
-      "section": "user 2026-12-01 / §17",
+      "section": "user 2026-12-01 / \u00a717",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "debugger",
@@ -3486,7 +3559,7 @@
     },
     {
       "id": "USER-06",
-      "title": "Closed editor tab leaves its × close button visible",
+      "title": "Closed editor tab leaves its \u00d7 close button visible",
       "section": "user 2026-12-02",
       "status": "VERIFIED",
       "priority": "P0",
@@ -3506,7 +3579,7 @@
     {
       "id": "ID-01",
       "title": "Product identity: Open Embedded Systems Engineering Platform",
-      "section": "§1",
+      "section": "\u00a71",
       "status": "IMPLEMENTED",
       "priority": "P0",
       "subsystem": "product",
@@ -3524,7 +3597,7 @@
     {
       "id": "AUD-01",
       "title": "Repository audit (docs/architecture/REPOSITORY_AUDIT.md)",
-      "section": "§3",
+      "section": "\u00a73",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "architecture",
@@ -3541,7 +3614,7 @@
     {
       "id": "AUD-02",
       "title": "Renode capability matrix",
-      "section": "§7",
+      "section": "\u00a77",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation",
@@ -3557,7 +3630,7 @@
     {
       "id": "AUD-03",
       "title": "QEMU capability matrix",
-      "section": "§8",
+      "section": "\u00a78",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation",
@@ -3574,7 +3647,7 @@
     {
       "id": "AUD-04",
       "title": "Open-source ecosystem evaluation registry",
-      "section": "§9, §37",
+      "section": "\u00a79, \u00a737",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "integrations",
@@ -3587,7 +3660,7 @@
     {
       "id": "TRK-01",
       "title": "Persistent task registry and roadmap",
-      "section": "§38, §44",
+      "section": "\u00a738, \u00a744",
       "status": "VERIFIED",
       "phase": "01",
       "priority": "P0",
@@ -3607,7 +3680,7 @@
     {
       "id": "ARCH-01",
       "title": "Modular platform architecture and decision records",
-      "section": "§4, §5",
+      "section": "\u00a74, \u00a75",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "architecture",
@@ -3626,7 +3699,7 @@
     {
       "id": "ENG-01",
       "title": "Engine adapter framework (contracts, capabilities, registry, session state machine)",
-      "section": "§6",
+      "section": "\u00a76",
       "status": "VERIFIED",
       "phase": "02",
       "dependencies": [
@@ -3731,7 +3804,7 @@
     {
       "id": "ENG-02",
       "title": "Renode and QEMU behind the adapter framework",
-      "section": "§6-8",
+      "section": "\u00a76-8",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation",
@@ -3751,7 +3824,7 @@
     {
       "id": "REN-01",
       "title": "Renode installation and lifecycle (discovery, versions, managed install, multi-instance, crash reporting)",
-      "section": "§7.1",
+      "section": "\u00a77.1",
       "status": "IMPLEMENTED",
       "priority": "P1",
       "subsystem": "simulation/renode",
@@ -3774,7 +3847,7 @@
     {
       "id": "REN-02",
       "title": "Renode platform management and graphical platform editor",
-      "section": "§7.2",
+      "section": "\u00a77.2",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3789,7 +3862,7 @@
     {
       "id": "REN-03",
       "title": "Renode machines and firmware (multi-machine, multi-image, symbols)",
-      "section": "§7.3",
+      "section": "\u00a77.3",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3804,7 +3877,7 @@
     {
       "id": "REN-04",
       "title": "Renode execution control, virtual time, snapshots",
-      "section": "§7.4",
+      "section": "\u00a77.4",
       "status": "DISCOVERED",
       "priority": "P1",
       "subsystem": "simulation/renode",
@@ -3819,7 +3892,7 @@
     {
       "id": "REN-05",
       "title": "Renode Monitor console and RESC/REPL editing",
-      "section": "§7.5",
+      "section": "\u00a77.5",
       "status": "DISCOVERED",
       "priority": "P1",
       "subsystem": "simulation/renode",
@@ -3834,7 +3907,7 @@
     {
       "id": "REN-06",
       "title": "Renode peripheral modelling workspace",
-      "section": "§7.6",
+      "section": "\u00a77.6",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3849,7 +3922,7 @@
     {
       "id": "REN-07",
       "title": "Renode GDB debugging",
-      "section": "§7.7",
+      "section": "\u00a77.7",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation/renode",
@@ -3866,7 +3939,7 @@
     {
       "id": "REN-08",
       "title": "Renode execution tracing, profiling and coverage",
-      "section": "§7.8",
+      "section": "\u00a77.8",
       "status": "DISCOVERED",
       "priority": "P1",
       "subsystem": "simulation/renode",
@@ -3881,7 +3954,7 @@
     {
       "id": "REN-09",
       "title": "Renode sensor data (RESD) and virtual environment",
-      "section": "§7.9",
+      "section": "\u00a77.9",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3896,7 +3969,7 @@
     {
       "id": "REN-10",
       "title": "Renode networking and communication",
-      "section": "§7.10",
+      "section": "\u00a77.10",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3911,7 +3984,7 @@
     {
       "id": "REN-11",
       "title": "Renode Robot Framework testing",
-      "section": "§7.11",
+      "section": "\u00a77.11",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3926,7 +3999,7 @@
     {
       "id": "REN-12",
       "title": "Renode HDL co-simulation with Verilator",
-      "section": "§7.12",
+      "section": "\u00a77.12",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3941,7 +4014,7 @@
     {
       "id": "REN-13",
       "title": "Renode external control interfaces",
-      "section": "§7.13",
+      "section": "\u00a77.13",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "simulation/renode",
@@ -3956,7 +4029,7 @@
     {
       "id": "QEMU-01",
       "title": "QEMU machine/CPU discovery, QMP client, monitor, tracing, snapshots",
-      "section": "§8",
+      "section": "\u00a78",
       "status": "DISCOVERED",
       "priority": "P1",
       "subsystem": "simulation/qemu",
@@ -3972,7 +4045,7 @@
     {
       "id": "PKG-01",
       "title": "Engine and package manager: manifests, checksums, multiple versions, pinning, repair",
-      "section": "§10",
+      "section": "\u00a710",
       "status": "IMPLEMENTING",
       "priority": "P1",
       "subsystem": "packages",
@@ -3981,7 +4054,7 @@
         "Multiple installed versions and project selection"
       ],
       "evidence": [
-        "forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree",
+        "forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776\u20268d9c): GitHub asset digest and an independent download hash agree",
         "tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded)",
         "2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1"
       ],
@@ -3990,7 +4063,7 @@
     {
       "id": "DEV-01",
       "title": "Device database and board packages with capability levels",
-      "section": "§11",
+      "section": "\u00a711",
       "status": "VERIFIED",
       "priority": "P2",
       "subsystem": "devices",
@@ -4016,12 +4089,12 @@
     {
       "id": "VHL-01",
       "title": "Virtual Hardware Lab (board canvas, components bound to real models)",
-      "section": "§12",
+      "section": "\u00a712",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "hardware",
       "acceptance": [
-        "See directive §12; acceptance refined when designed"
+        "See directive \u00a712; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4029,12 +4102,12 @@
     {
       "id": "LA-01",
       "title": "Logic Analyzer triggers, cursors, measurements and protocol decoders",
-      "section": "§13",
+      "section": "\u00a713",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "instruments",
       "acceptance": [
-        "See directive §13; acceptance refined when designed"
+        "See directive \u00a713; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4042,12 +4115,12 @@
     {
       "id": "WAVE-01",
       "title": "Waveform Studio (VCD/FST, streaming, level-of-detail)",
-      "section": "§14",
+      "section": "\u00a714",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "instruments",
       "acceptance": [
-        "See directive §14; acceptance refined when designed"
+        "See directive \u00a714; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4055,12 +4128,12 @@
     {
       "id": "INST-01",
       "title": "Virtual oscilloscope and instrument framework",
-      "section": "§15",
+      "section": "\u00a715",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "instruments",
       "acceptance": [
-        "See directive §15; acceptance refined when designed"
+        "See directive \u00a715; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4068,12 +4141,12 @@
     {
       "id": "RTOS-01",
       "title": "RTOS Trace Studio (event-based timeline, kernel objects, metrics)",
-      "section": "§16",
+      "section": "\u00a716",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "trace",
       "acceptance": [
-        "See directive §16; acceptance refined when designed"
+        "See directive \u00a716; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4081,12 +4154,12 @@
     {
       "id": "DBG-01",
       "title": "Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps",
-      "section": "§17",
+      "section": "\u00a717",
       "status": "IMPLEMENTING",
       "priority": "P1",
       "subsystem": "debugger",
       "acceptance": [
-        "See directive §17; acceptance refined when designed"
+        "See directive \u00a717; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4094,12 +4167,12 @@
     {
       "id": "EDIT-01",
       "title": "Language support: LSP (clangd), outline, rename, more languages",
-      "section": "§18",
+      "section": "\u00a718",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "editor",
       "acceptance": [
-        "See directive §18; acceptance refined when designed"
+        "See directive \u00a718; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4107,12 +4180,12 @@
     {
       "id": "BUILD-01",
       "title": "Build Studio: history, profiles, map/DWARF views, size diffs",
-      "section": "§19",
+      "section": "\u00a719",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "build",
       "acceptance": [
-        "See directive §19; acceptance refined when designed"
+        "See directive \u00a719; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4120,12 +4193,12 @@
     {
       "id": "VER-01",
       "title": "Verification Studio: test runners, coverage, scenarios, reports",
-      "section": "§20",
+      "section": "\u00a720",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "verification",
       "acceptance": [
-        "See directive §20; acceptance refined when designed"
+        "See directive \u00a720; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4133,12 +4206,12 @@
     {
       "id": "FI-01",
       "title": "Fault injection and resilience testing",
-      "section": "§21",
+      "section": "\u00a721",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "verification",
       "acceptance": [
-        "See directive §21; acceptance refined when designed"
+        "See directive \u00a721; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4146,12 +4219,12 @@
     {
       "id": "HW-01",
       "title": "Hardware/software co-design studio (HDL projects, Verilator)",
-      "section": "§22",
+      "section": "\u00a722",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "fpga",
       "acceptance": [
-        "See directive §22; acceptance refined when designed"
+        "See directive \u00a722; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4159,12 +4232,12 @@
     {
       "id": "EL-01",
       "title": "Electronics Lab with ngspice",
-      "section": "§23",
+      "section": "\u00a723",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "electronics",
       "acceptance": [
-        "See directive §23; acceptance refined when designed"
+        "See directive \u00a723; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4172,12 +4245,12 @@
     {
       "id": "NET-01",
       "title": "Network and multi-device simulation lab",
-      "section": "§24",
+      "section": "\u00a724",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "networking",
       "acceptance": [
-        "See directive §24; acceptance refined when designed"
+        "See directive \u00a724; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4185,12 +4258,12 @@
     {
       "id": "PHY-01",
       "title": "Physical Hardware Lab and HIL",
-      "section": "§25",
+      "section": "\u00a725",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "hardware",
       "acceptance": [
-        "See directive §25; acceptance refined when designed"
+        "See directive \u00a725; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4198,12 +4271,12 @@
     {
       "id": "PERF-01",
       "title": "Performance and profiling studio",
-      "section": "§26",
+      "section": "\u00a726",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "performance",
       "acceptance": [
-        "See directive §26; acceptance refined when designed"
+        "See directive \u00a726; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4211,12 +4284,12 @@
     {
       "id": "EVT-01",
       "title": "Unified event and trace infrastructure",
-      "section": "§27",
+      "section": "\u00a727",
       "status": "DISCOVERED",
       "priority": "P1",
       "subsystem": "core",
       "acceptance": [
-        "See directive §27; acceptance refined when designed"
+        "See directive \u00a727; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4224,12 +4297,12 @@
     {
       "id": "UX-01",
       "title": "Application shell: studio switcher, workspace presets, distraction-free mode",
-      "section": "§28.3-28.4",
+      "section": "\u00a728.3-28.4",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "ui",
       "acceptance": [
-        "See directive §28.3-28.4; acceptance refined when designed"
+        "See directive \u00a728.3-28.4; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4237,7 +4310,7 @@
     {
       "id": "UX-02",
       "title": "Start page as engineering workflow launcher reflecting installed capabilities",
-      "section": "§28.5",
+      "section": "\u00a728.5",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "ui",
@@ -4256,12 +4329,12 @@
     {
       "id": "UX-03",
       "title": "Settings Center: workspace/project scopes, import/export, more categories",
-      "section": "§28.8",
+      "section": "\u00a728.8",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "ui",
       "acceptance": [
-        "See directive §28.8; acceptance refined when designed"
+        "See directive \u00a728.8; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4269,7 +4342,7 @@
     {
       "id": "CMD-01",
       "title": "Unified command registry shared by GUI, palette and CLI (doctor, tools, devices)",
-      "section": "§29",
+      "section": "\u00a729",
       "status": "VERIFIED",
       "priority": "P2",
       "subsystem": "core",
@@ -4293,17 +4366,17 @@
         ".forgem/development/evidence/ci-48873547777/README.md (hosted run on 80557e3: all 7 jobs passed; six-criterion review holds; VERIFIED)",
         ".forgem/development/evidence/ci-48867476560/README.md (first hosted run on 2c1792f failed on macOS; retained)"
       ],
-      "notes": "Directive §29 is unavailable. Acceptance was derived from the task title, the PRODUCT_VISION.md packages/automation row and the existing code, and is not a reconstruction of §29. Executing commands by ID from scripts and extension-contributed commands belong to EXT-01/EXT-02."
+      "notes": "Directive \u00a729 is unavailable. Acceptance was derived from the task title, the PRODUCT_VISION.md packages/automation row and the existing code, and is not a reconstruction of \u00a729. Executing commands by ID from scripts and extension-contributed commands belong to EXT-01/EXT-02."
     },
     {
       "id": "EXT-01",
       "title": "Extension and plugin SDK",
-      "section": "§30",
+      "section": "\u00a730",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "extensions",
       "acceptance": [
-        "See directive §30; acceptance refined when designed"
+        "See directive \u00a730; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": "Can build on the stable command IDs and the command catalog from CMD-01 (ADR 0008) for executing commands by ID and for extension-contributed commands."
@@ -4311,12 +4384,12 @@
     {
       "id": "PERF-02",
       "title": "Performance budgets and benchmarks",
-      "section": "§31",
+      "section": "\u00a731",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "performance",
       "acceptance": [
-        "See directive §31; acceptance refined when designed"
+        "See directive \u00a731; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4324,7 +4397,7 @@
     {
       "id": "SEC-01",
       "title": "Threat model and workspace trust",
-      "section": "§32",
+      "section": "\u00a732",
       "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "security",
@@ -4346,7 +4419,7 @@
     {
       "id": "SEC-02",
       "title": "Renode GDB server and Monitor listen on all network interfaces",
-      "section": "§32",
+      "section": "\u00a732",
       "status": "VERIFIED",
       "priority": "P0",
       "subsystem": "security",
@@ -4367,12 +4440,12 @@
     {
       "id": "LIC-01",
       "title": "Dependency license inventory and SPDX SBOM",
-      "section": "§33",
+      "section": "\u00a733",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "licensing",
       "acceptance": [
-        "See directive §33; acceptance refined when designed"
+        "See directive \u00a733; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4380,12 +4453,12 @@
     {
       "id": "QA-01",
       "title": "Testing architecture and golden end-to-end workflows",
-      "section": "§34",
+      "section": "\u00a734",
       "status": "IMPLEMENTING",
       "priority": "P1",
       "subsystem": "qa",
       "acceptance": [
-        "See directive §34; acceptance refined when designed"
+        "See directive \u00a734; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4393,12 +4466,12 @@
     {
       "id": "REL-01",
       "title": "CI/CD: lint, types, security scan, AppImage/Flatpak evaluation",
-      "section": "§35",
+      "section": "\u00a735",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "release",
       "acceptance": [
-        "See directive §35; acceptance refined when designed"
+        "See directive \u00a735; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4406,12 +4479,12 @@
     {
       "id": "DOC-01",
       "title": "Documentation Center expansion (engine guides, tutorials, API)",
-      "section": "§36",
+      "section": "\u00a736",
       "status": "IMPLEMENTING",
       "priority": "P2",
       "subsystem": "documentation",
       "acceptance": [
-        "See directive §36; acceptance refined when designed"
+        "See directive \u00a736; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4423,8 +4496,8 @@
         "CORE-02",
         "REN-01"
       ],
-      "title": "Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts",
-      "section": "§41",
+      "title": "Vertical slice 1: project \u2192 build \u2192 Renode \u2192 UART \u2192 GDB \u2192 trace \u2192 assertion \u2192 artifacts",
+      "section": "\u00a741",
       "status": "IMPLEMENTING",
       "priority": "P1",
       "subsystem": "simulation",
@@ -4458,7 +4531,7 @@
         ".forgem/development/evidence/ci-49182398308/README.md",
         ".forgem/development/evidence/m3-2/README.md"
       ],
-      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete."
+      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive \u00a741; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete."
     },
     {
       "id": "VS-02",
@@ -4467,13 +4540,13 @@
         "RTOS-01",
         "TRACE-02"
       ],
-      "title": "Vertical slice 2: FreeRTOS event trace → timeline → validated metrics → export",
-      "section": "§42",
+      "title": "Vertical slice 2: FreeRTOS event trace \u2192 timeline \u2192 validated metrics \u2192 export",
+      "section": "\u00a742",
       "status": "DISCOVERED",
       "priority": "P2",
       "subsystem": "trace",
       "acceptance": [
-        "See directive §42; acceptance refined when designed"
+        "See directive \u00a742; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""
@@ -4486,12 +4559,12 @@
         "WAVE-01"
       ],
       "title": "Vertical slice 3: Verilator RTL peripheral co-simulated with Renode",
-      "section": "§43",
+      "section": "\u00a743",
       "status": "DISCOVERED",
       "priority": "P3",
       "subsystem": "fpga",
       "acceptance": [
-        "See directive §43; acceptance refined when designed"
+        "See directive \u00a743; acceptance refined when designed"
       ],
       "evidence": [],
       "notes": ""

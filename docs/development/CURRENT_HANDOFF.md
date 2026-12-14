@@ -1,8 +1,10 @@
 # Current engineering handoff
 
-Last updated: 13 December 2026 (UTC). **M3.2 is implemented and hosted-verified on
-`4bfd6dc` in run `49182398308` (7/7 jobs). M3.1 passed the hosted portable
-regression gate; acceptance remains open on the hard staging-file ceiling.**
+Last updated: 14 December 2026 (UTC). **M3.3a (hosted real-engine CI) passed all eight jobs
+on `0aafbc2` in run `49195959181`, including the new pinned Ubuntu real-engine job.
+M3.2 is implemented and hosted-verified on `4bfd6dc` in run `49182398308` (7/7 jobs). M3.1
+passed the hosted portable regression gate; acceptance remains open on the hard staging-file
+ceiling.**
 M3.0
 (design) was accepted by the owner and committed as a design checkpoint; Phase 03
 implementation (M3.1 to M3.6) is authorized.
@@ -17,6 +19,34 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Phase 03 M3.3a: hosted real-engine CI
+
+- **Scope (VS-01 AC12 infrastructure, REN-01 R3 on CI).** `.github/workflows/ci.yml` gains the
+  independent job *Ubuntu real engines (pinned)*. It downloads Arm GNU Toolchain 14.2.Rel1
+  (bundled GDB 15.2.90.20241130-git), Renode 1.17.1 and xPack QEMU 9.2.4-1. Each archive's
+  SHA-256 is pinned in the workflow and checked on every run before a fresh extraction. Only
+  archives are cached (`real-engine-archives-v2`). There is no unpinned fallback. The existing
+  seven jobs are unchanged.
+- **Result.** Run `49195959181` on `0aafbc2` passed 8/8. Real engines: 59 passed and 6
+  skipped (`ARM.CMSIS-FreeRTOS` pack not on the runner). Matrix counts and skip inventories
+  match M3.2. Evidence: `.forgem/development/evidence/ci-49195959181/`.
+- **Failures kept.** Run `49187598821` (`1de4a51`) failed: a stale USER-08 binding on all six
+  matrix jobs, and 8 real-engine failures from the Arm ld 2.43.1 RWX LOAD-segment warning.
+  Run `49191436261` (`18c134b`) failed one GPIO Logic Analyzer test (a fixed 1.5 s sampling
+  wait). Run `49193861236` (`ec8e8cb`) passed but was superseded, because its cache held
+  extracted binaries that a cache hit would have run without checking.
+- **Fixes.** `forgem/core/diagnostics.py` ignores only the generic ld RWX warning. The GPIO
+  test waits adaptively, and its assertions are unchanged. The cache holds archives only.
+- **Registry.** USER-08, CORE-02, FND-07 and ENG-01 are CURRENT on `ci-49195959181`. ENG-02
+  and REN-07 are CURRENT there through the hosted real-engine job.
+- **Open.** The real-engine job installs PySide6 and pytest unpinned. That is fixed in the next
+  workflow change (M3.3b). The cache-hit path first runs on the evidence commit's push. One
+  local intermittent: `test_external_attach` QEMU, `signal-received` instead of
+  `breakpoint-hit`, which passed 5/5 on rerun and in every hosted run. This is hosted simulator
+  evidence only: no physical hardware and no native Windows or macOS engines.
+- **Next.** M3.3b (shared Renode Monitor client), M3.3c (REN-01 R1 to R7), then the M3.1 hard
+  staging ceiling before M3.4.
 
 ## Phase 03 M3.1: session record and artifact persistence
 

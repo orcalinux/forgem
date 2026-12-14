@@ -1,0 +1,607 @@
+ubuntu-latest · Python 3.10	Set up job	﻿2026-12-14T02:05:00.3544349Z Current runner version: '2.338.2'
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3570413Z ##[group]Runner Image Provisioner
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3571306Z Hosted Compute Agent
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3571882Z Version: 20261111.635
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3572653Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3573422Z Build Date: 2026-11-11T01:49:01Z
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3574157Z Worker ID: {333746e7-8aec-48bc-a0ba-bc9ac3e288ee}
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3574870Z Region: westcentralus
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3575423Z Cloud: Azure
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3576011Z ##[endgroup]
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3577832Z ##[group]Operating System
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3578544Z Ubuntu
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3579082Z 26.04.1
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3579596Z LTS
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3580376Z ##[endgroup]
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3580942Z ##[group]Runner Image
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3581566Z Image: ubuntu-26.04
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3582145Z Version: 20261129.15.1
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3583184Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3585541Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3586562Z ##[endgroup]
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3587722Z ##[group]GITHUB_TOKEN Permissions
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3589990Z Contents: read
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3590992Z Metadata: read
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3591548Z Packages: read
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3592189Z ##[endgroup]
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3594382Z Secret source: Actions
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3595455Z Cache mode: write
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.3596382Z Prepare workflow directory
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.4013334Z Prepare all required actions
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.4084150Z Getting action download info
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.7834732Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:00.8757470Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+ubuntu-latest · Python 3.10	Set up job	2026-12-14T02:05:01.0426384Z Complete job name: ubuntu-latest · Python 3.10
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	﻿2026-12-14T02:05:01.1358108Z ##[group]Run actions/checkout@v4
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1359154Z with:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1359645Z   repository: orcalinux/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1364318Z   token: ***
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1364803Z   ssh-strict: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1365288Z   ssh-user: git
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1365772Z   persist-credentials: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1366306Z   clean: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1366810Z   sparse-checkout-cone-mode: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1367389Z   fetch-depth: 1
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1367869Z   fetch-tags: false
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1368359Z   show-progress: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1368858Z   lfs: false
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1369309Z   submodules: false
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1369793Z   set-safe-directory: true
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1370462Z   allow-unsafe-pr-checkout: false
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1371288Z env:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1371763Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1372309Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.1372774Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4097254Z Syncing repository: orcalinux/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4100689Z ##[group]Getting Git version info
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4101598Z Working directory is '/home/runner/work/forgem/forgem'
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4108164Z [command]/usr/bin/git version
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4171633Z git version 2.56.1
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4205657Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4226217Z Temporarily overriding HOME='/home/runner/work/_temp/db711c27-9782-498f-9190-55e6fe2ba83e' before making global git config changes
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4229379Z Adding repository directory to the temporary git global config as a safe directory
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4233693Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4315421Z Deleting the contents of '/home/runner/work/forgem/forgem'
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4322453Z ##[group]Initializing the repository
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4328185Z [command]/usr/bin/git init /home/runner/work/forgem/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4447888Z hint: Using 'master' as the name for the initial branch. This default branch name
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4451099Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4453419Z hint: to use in all of your new repositories, which will suppress this warning,
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4455192Z hint: call:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4456171Z hint:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4457290Z hint: 	git config --global init.defaultBranch <name>
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4458551Z hint:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4459948Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4462102Z hint: 'development'. The just-created branch can be renamed via this command:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4463626Z hint:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4464596Z hint: 	git branch -m <name>
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4465880Z hint:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4467292Z hint: Disable this message with "git config set advice.defaultBranchName false"
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4469347Z Initialized empty Git repository in /home/runner/work/forgem/forgem/.git/
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4477133Z [command]/usr/bin/git remote add origin https://github.com/orcalinux/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4583085Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4584937Z ##[group]Disabling automatic garbage collection
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4586906Z [command]/usr/bin/git config --local gc.auto 0
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4650655Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4662522Z ##[group]Setting up auth
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4664240Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.4704655Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5271421Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5321056Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5598778Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5638800Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5922580Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5964585Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5965757Z ##[group]Fetching the repository
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:01.5974516Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0aafbc218f19a0002f5eaa853a49f2e88382bcf5:refs/remotes/origin/main
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0225303Z From https://github.com/orcalinux/forgem
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0228609Z  * [new ref]         0aafbc218f19a0002f5eaa853a49f2e88382bcf5 -> origin/main
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0233895Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0236123Z ##[group]Determining the checkout info
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0238696Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0241537Z [command]/usr/bin/git sparse-checkout disable
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0298737Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0333310Z ##[group]Checking out the ref
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.0337246Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.1521803Z Switched to a new branch 'main'
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.1531815Z branch 'main' set up to track 'origin/main'.
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.1546818Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.1594929Z [command]/usr/bin/git log -1 --format=%H
+ubuntu-latest · Python 3.10	Run actions/checkout@v4	2026-12-14T02:05:03.1622532Z 0aafbc218f19a0002f5eaa853a49f2e88382bcf5
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	﻿2026-12-14T02:05:03.2034021Z ##[group]Run actions/setup-python@v5
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2035403Z with:
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2036317Z   python-version: 3.10
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2037366Z   cache: pip
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2038305Z   check-latest: false
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2049691Z   token: ***
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2051088Z   update-environment: true
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2052256Z   allow-prereleases: false
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2053371Z   freethreaded: false
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2054368Z env:
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2055271Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2056418Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.2057355Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.3508836Z ##[group]Installed versions
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.3629736Z Version 3.10 was not found in the local cache
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.3806883Z (node:2447) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:03.3808332Z (Use `node --trace-deprecation ...` to show where the warning was created)
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:04.7225802Z Version 3.10 is available for downloading
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:04.7226604Z Download from "https://github.com/actions/python-versions/releases/download/3.10.22-36876129702/python-3.10.22-linux-26.04-x64.tar.gz"
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:05.7601075Z Extract downloaded archive
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:05.7767527Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/cfcffe4b-c448-4b06-84cb-1cf2376605ab -f /home/runner/work/_temp/af263acf-35fc-47ce-83c1-16d614ae9c20
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:06.8067601Z Execute installation script
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:06.8287106Z Check if Python hostedtoolcache folder exist...
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:06.8287798Z Create Python 3.10.22 folder
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:06.8314887Z Copy Python binaries to hostedtoolcache folder
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:07.2887466Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:07.2994322Z Upgrading pip...
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.4821309Z Collecting pip
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.6003185Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.7003832Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 20.0 MB/s eta 0:00:00
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.7004457Z 
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.7610925Z Installing collected packages: pip
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.7611893Z Attempting uninstall: pip
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.7617520Z Found existing installation: pip 23.0.1
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.9424183Z Uninstalling pip-23.0.1:
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:09.9498425Z Successfully uninstalled pip-23.0.1
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:10.8509994Z Successfully installed pip-26.3.1
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:10.9076521Z Create complete file
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:10.9143380Z Successfully set up CPython (3.10.22)
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:10.9144853Z ##[endgroup]
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:11.0607250Z [command]/opt/hostedtoolcache/Python/3.10.22/x64/bin/pip cache dir
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:11.2009459Z /home/runner/.cache/pip
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:11.4070983Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.10.22-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:11.4187227Z (node:2447) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:12.6291156Z Received 58720256 of 257348521 (22.8%), 55.9 MBs/sec
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:13.6246209Z Received 230686720 of 257348521 (89.6%), 109.9 MBs/sec
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:14.0514497Z Received 257348521 of 257348521 (100.0%), 101.0 MBs/sec
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:14.0515379Z Cache Size: ~245 MB (257348521 B)
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:14.0553253Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a4eede65-3e9d-4bec-9d15-074bd542861b/cache.tzst -P -C /home/runner/work/forgem/forgem --use-compress-program unzstd
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:14.4686768Z Cache restored successfully
+ubuntu-latest · Python 3.10	Run actions/setup-python@v5	2026-12-14T02:05:14.4809699Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.10.22-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	﻿2026-12-14T02:05:14.5226879Z ##[group]Run sudo apt-get update
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5227278Z [36;1msudo apt-get update[0m
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5227630Z [36;1msudo apt-get install -y --no-install-recommends \[0m
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5228158Z [36;1m  libegl1 libgl1 libxkbcommon-x11-0 libxkbcommon0 libfontconfig1 libdbus-1-3[0m
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5272676Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5272961Z env:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5273182Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5273449Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5273740Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5274206Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5274837Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5275239Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5275634Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5276156Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.5276558Z ##[endgroup]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.9696753Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:14.9881895Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0206617Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0242910Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0375938Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0491653Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0674172Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0771162Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [198 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.0809754Z Get:9 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1093791Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1146132Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1191357Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1225688Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1251301Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1281157Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1282668Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1296732Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1311434Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1391533Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [857 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1899330Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [185 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1942230Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [613 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.1959921Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [122 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.2002076Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.2014890Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.2031544Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:15.2044031Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:21.7371118Z Fetched 6192 kB in 1s (10.3 MB/s)
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.4986355Z Reading package lists...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.5331916Z Reading package lists...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7157133Z Building dependency tree...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7165925Z Reading state information...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7537012Z libgl1 is already the newest version (1.7.0-3).
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7537625Z libgl1 set to manually installed.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7538130Z libxkbcommon0 is already the newest version (1.13.1-1).
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7538686Z libxkbcommon0 set to manually installed.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7539280Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.7539869Z libfontconfig1 set to manually installed.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.8179193Z Solving dependencies...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9045933Z The following additional packages will be installed:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9046825Z   dbus dbus-bin dbus-broker dbus-daemon dbus-session-bus-common
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9047660Z   dbus-system-bus-common libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9052122Z   libegl-mesa0 libgbm1 libgl1-mesa-dri libglx-mesa0 libxcb-xkb1
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9054314Z   mesa-libgallium
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9485932Z The following NEW packages will be installed:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9494598Z   dbus-broker libegl-mesa0 libegl1 libxcb-xkb1 libxkbcommon-x11-0
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9498258Z The following packages will be upgraded:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9499139Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9500037Z   libdbus-1-3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9505128Z   libgl1-mesa-dri libglx-mesa0 mesa-libgallium
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9715095Z 14 upgraded, 5 newly installed, 0 to remove and 192 not upgraded.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9715831Z Need to get 13.6 MB of archives.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9716314Z After this operation, 5486 kB of additional disk space will be used.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9716861Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9946051Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-session-bus-common all 1.16.2-2ubuntu4.1 [49.7 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:22.9977239Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-daemon amd64 1.16.2-2ubuntu4.1 [120 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0012065Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-bin amd64 1.16.2-2ubuntu4.1 [40.1 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0033108Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus-system-bus-common all 1.16.2-2ubuntu4.1 [51.1 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0055325Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 dbus amd64 1.16.2-2ubuntu4.1 [24.2 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0073026Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdbus-1-3 amd64 1.16.2-2ubuntu4.1 [181 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0110673Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0127294Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0147905Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 dbus-broker amd64 37-5 [155 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0186003Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0203668Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0229780Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0249143Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0286966Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.0314465Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.1092978Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.1116980Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.1132868Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:23.1624974Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.0224871Z Fetched 13.6 MB in 0s (66.8 MB/s)
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1167017Z (Reading database ... 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1167738Z (Reading database ... 5%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1168246Z (Reading database ... 10%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1168581Z (Reading database ... 15%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1168917Z (Reading database ... 20%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1169224Z (Reading database ... 25%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1169537Z (Reading database ... 30%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1169848Z (Reading database ... 35%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1170378Z (Reading database ... 40%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1170742Z (Reading database ... 45%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.1171053Z (Reading database ... 50%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.2722378Z (Reading database ... 55%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.4981459Z (Reading database ... 60%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.5989988Z (Reading database ... 65%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.7052283Z (Reading database ... 70%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:24.9395909Z (Reading database ... 75%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:25.5539658Z (Reading database ... 80%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:26.2609367Z (Reading database ... 85%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:26.9129675Z (Reading database ... 90%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5299068Z (Reading database ... 95%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5299816Z (Reading database ... 100%
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5300956Z (Reading database ... 214387 files and directories currently installed.)
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5342898Z Preparing to unpack .../00-dbus-session-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5385178Z Unpacking dbus-session-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5932296Z Preparing to unpack .../01-dbus-daemon_1.16.2-2ubuntu4.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.5955789Z Unpacking dbus-daemon (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.6756723Z Preparing to unpack .../02-dbus-bin_1.16.2-2ubuntu4.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.6779087Z Unpacking dbus-bin (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.7311353Z Preparing to unpack .../03-dbus-system-bus-common_1.16.2-2ubuntu4.1_all.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.7334511Z Unpacking dbus-system-bus-common (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.7771741Z Preparing to unpack .../04-dbus_1.16.2-2ubuntu4.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.7933841Z Unpacking dbus (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.8400750Z Preparing to unpack .../05-libdbus-1-3_1.16.2-2ubuntu4.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.8526096Z Unpacking libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) over (1.16.2-2ubuntu4) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.8932116Z Preparing to unpack .../06-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.8959664Z Unpacking libdrm-common (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.9452297Z Preparing to unpack .../07-libdrm2_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.9528534Z Unpacking libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.9784277Z Selecting previously unselected package dbus-broker.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.9929921Z Preparing to unpack .../08-dbus-broker_37-5_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:27.9937700Z Unpacking dbus-broker (37-5) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.0422203Z Preparing to unpack .../09-libdrm-amdgpu1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.0493767Z Unpacking libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.1012907Z Preparing to unpack .../10-libdrm-intel1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.1084057Z Unpacking libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.1517874Z Preparing to unpack .../11-libgl1-mesa-dri_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.1774537Z Unpacking libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.2625371Z Preparing to unpack .../12-libglx-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.2651612Z Unpacking libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.3061091Z Preparing to unpack .../13-libgbm1_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.3086658Z Unpacking libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.3494255Z Preparing to unpack .../14-mesa-libgallium_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.3520387Z Unpacking mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.5624168Z Selecting previously unselected package libegl-mesa0:amd64.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.5764559Z Preparing to unpack .../15-libegl-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.5772210Z Unpacking libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6023816Z Selecting previously unselected package libxcb-xkb1:amd64.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6163359Z Preparing to unpack .../16-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6172703Z Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6415259Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6552187Z Preparing to unpack .../17-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6561474Z Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6804176Z Selecting previously unselected package libegl1:amd64.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6946293Z Preparing to unpack .../18-libegl1_1.7.0-3_amd64v3.deb ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.6957615Z Unpacking libegl1:amd64 (1.7.0-3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7491502Z Setting up libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7526868Z Setting up libdbus-1-3:amd64 (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7549514Z Setting up libxkbcommon-x11-0:amd64 (1.13.1-1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7573245Z Setting up dbus-session-bus-common (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7594490Z Setting up dbus-system-bus-common (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7672292Z Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7697305Z Setting up dbus-bin (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7719609Z Setting up dbus-daemon (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.7825108Z Setting up dbus (1.16.2-2ubuntu4.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.8003637Z A reboot is required to replace the running dbus-daemon.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:28.8004346Z Please reboot the system when convenient.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.1627003Z Setting up libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.1650663Z Setting up dbus-broker (37-5) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.1721051Z Replacing the running dbus-daemon with dbus-broker requires a reboot:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.1731074Z please reboot the system when convenient.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.3191806Z Created symlink '/etc/systemd/user/dbus.service' → '/usr/lib/systemd/user/dbus-broker.service'.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.3192297Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4275807Z Created symlink '/etc/systemd/system/dbus.service' → '/usr/lib/systemd/system/dbus-broker.service'.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4276779Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4312322Z Setting up libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4336786Z Setting up libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4362333Z Setting up mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4387346Z Setting up libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4411442Z Setting up libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4518346Z Setting up libegl-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4556150Z Setting up libegl1:amd64 (1.7.0-3) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4582057Z Setting up libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4610937Z Processing triggers for systemd (259.9-0ubuntu0.1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4860361Z Processing triggers for man-db (2.13.1-1build1) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4929106Z Not building database; man-db/auto-update is not 'true'.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:29.4944569Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.6993068Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.6993679Z Running kernel seems to be up-to-date.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.6994139Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.6994274Z Restarting services...
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7246487Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7247187Z Service restarts being deferred:
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7251219Z  /etc/needrestart/restart.d/dbus.service
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7251883Z  systemctl restart hosted-compute-agent.service
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7252553Z  systemctl restart networkd-dispatcher.service
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7252947Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7253140Z No containers need to be restarted.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7253463Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7253685Z No user sessions are running outdated binaries.
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7254046Z 
+ubuntu-latest · Python 3.10	Qt runtime libraries (Linux)	2026-12-14T02:05:30.7254393Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ubuntu-latest · Python 3.10	Install ForgeM	﻿2026-12-14T02:05:31.7373144Z ##[group]Run python -m pip install --upgrade pip
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7373610Z [36;1mpython -m pip install --upgrade pip[0m
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7373931Z [36;1mpip install -e ".[test]"[0m
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7408214Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7408487Z env:
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7408706Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7408963Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7409260Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7409724Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7410374Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7410793Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7411196Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7411607Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:31.7411948Z ##[endgroup]
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:32.1388062Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages (26.3.1)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:32.6872167Z Obtaining file:///home/runner/work/forgem/forgem
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:32.6891715Z   Installing build dependencies: started
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.3435288Z   Installing build dependencies: finished with status 'done'
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.3443247Z   Checking if build backend supports build_editable: started
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.6315094Z   Checking if build backend supports build_editable: finished with status 'done'
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.6324883Z   Getting requirements to build editable: started
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.9550879Z   Getting requirements to build editable: finished with status 'done'
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:33.9559647Z   Preparing editable metadata (pyproject.toml): started
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.1527631Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.2710602Z Collecting PySide6<6.12,>=6.5 (from forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.2726104Z   Using cached pyside6-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (5.2 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.3223548Z Collecting pytest>=7 (from forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.3238952Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.3797646Z Collecting shiboken6==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.3814329Z   Using cached shiboken6-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.4 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.4222616Z Collecting PySide6_Essentials==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.4237247Z   Using cached pyside6_essentials-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.6 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.4636258Z Collecting PySide6_Addons==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.4650704Z   Using cached pyside6_addons-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (4.0 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5115357Z Collecting tomli>=2.0.1 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5129856Z   Using cached tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5429209Z Collecting exceptiongroup>=1 (from pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5443795Z   Using cached exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5699884Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.5714607Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6044435Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6059463Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6342554Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6357579Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6720814Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.6736063Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.7085176Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest>=7->forgem==0.4.0)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.7100384Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.7143372Z Using cached pyside6-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl (572 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.7159786Z Using cached pyside6_addons-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl (175.3 MB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.7814049Z Using cached pyside6_essentials-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl (80.3 MB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8126949Z Using cached shiboken6-6.11.3-cp310-abi3-manylinux_2_34_x86_64.whl (272 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8142965Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8158063Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8171874Z Using cached exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8185148Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8198145Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8211765Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8229253Z Using cached tomli-2.5.0-py3-none-any.whl (14 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:34.8242569Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.0520621Z Building wheels for collected packages: forgem
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.0529927Z   Building editable for forgem (pyproject.toml): started
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2966266Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2976873Z   /tmp/pip-build-env-g494tqpa/overlay/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2978327Z   !!
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2978715Z   
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2979244Z           ********************************************************************************
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2980558Z           Please be careful with folders in your working directory with the same
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2981809Z           name as your package as they may take precedence during imports.
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2982770Z           ********************************************************************************
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2983387Z   
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2983736Z   !!
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2984212Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2985784Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10873 sha256=27c01bd837cccc60813af19be70a3406007c4ad523939d9b506a1305ae8996ac
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.2988188Z   Stored in directory: /tmp/pip-ephem-wheel-cache-dknpqiur/wheels/92/f7/e1/1c89fa45679d2a24147f5a73cc8dfd4f17dca7d9274693fd33
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.3004515Z Successfully built forgem
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:35.3589114Z Installing collected packages: typing-extensions, tomli, shiboken6, pygments, pluggy, packaging, iniconfig, PySide6_Essentials, exceptiongroup, pytest, PySide6_Addons, PySide6, forgem
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:39.6686706Z 
+ubuntu-latest · Python 3.10	Install ForgeM	2026-12-14T02:05:39.6714781Z Successfully installed PySide6-6.11.3 PySide6_Addons-6.11.3 PySide6_Essentials-6.11.3 exceptiongroup-1.3.2 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.11.3 tomli-2.5.0 typing-extensions-4.16.0
+ubuntu-latest · Python 3.10	Command line works without a display	﻿2026-12-14T02:05:39.7637094Z ##[group]Run forgem --help
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7637455Z [36;1mforgem --help[0m
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7671763Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7672036Z env:
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7672253Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7672526Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7672817Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7673287Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7673741Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7674149Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7674545Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7674951Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.7675295Z ##[endgroup]
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8256468Z usage: forgem [-h] [--version] [--screenshot PNG]
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8257815Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8259025Z               ...
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8259251Z 
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8259581Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8260095Z 
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8260423Z positional arguments:
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8261404Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8262492Z     gui                 open the IDE
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8262957Z     build               build a project
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8263511Z     flash               download the built image to the board
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8264116Z     import              convert a .uvprojx project
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8264698Z     packs               list or install CMSIS packs
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8265144Z     check               build and verify projects (.forgem/.uvprojx files or
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8265544Z                         folders of them)
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8265958Z     new                 create a project from templates
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8266349Z     simulate            build a project and run it in the simulator
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8266800Z     engines             list simulation engines, their health, capabilities
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8267183Z                         and boards
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8267506Z     tools               list or install helper programs (simulators)
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8267915Z     devices             list known devices and their build, debug and
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8268267Z                         simulation support
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8268619Z     boards              list or install board packages (named boards and
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8268975Z                         custom devices)
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8269338Z     toolchain           show detected tools, their versions and compatibility
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8269802Z     doctor              check this installation: tools, engines and devices in
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8270388Z                         one report
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8270739Z     session             show a project's saved workspace state and missing
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8271094Z                         artifacts
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8271731Z     records             list, show, pin, delete, finalize or check a project's
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8272111Z                         session records
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8272287Z 
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8272377Z options:
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8272638Z   -h, --help            show this help message and exit
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8273018Z   --version             show program's version number and exit
+ubuntu-latest · Python 3.10	Command line works without a display	2026-12-14T02:05:39.8273465Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+ubuntu-latest · Python 3.10	Tests	﻿2026-12-14T02:05:39.8347843Z ##[group]Run pytest -q -rs -p no:cacheprovider
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8348275Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8382094Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8382362Z env:
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8382575Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8382835Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8383132Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8383590Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8384070Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8384472Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8384893Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8385307Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:39.8385645Z ##[endgroup]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:48.5982736Z ........................................................................ [  4%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:51.9457458Z ...............s........................................................ [  9%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:05:59.6309679Z ..................................................s..................... [ 13%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:06:48.1348706Z ........................................................................ [ 18%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:06:53.8281042Z ..........................................................s............. [ 22%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:06:58.3814666Z .............................................s....................ssss.. [ 27%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:07:19.4772156Z s....................................................................... [ 32%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:07:32.8993018Z ........................................................................ [ 36%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:07:40.6176298Z ..s..................................................................... [ 41%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:07:46.8636632Z ................................................................s....... [ 45%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:07:51.2394393Z ........................................................................ [ 50%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:08:11.3930561Z ...........................ssss......................................... [ 55%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:09:35.8802728Z .................s.sss.................................................. [ 59%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:09:43.3153020Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:09:48.7430940Z sssssss................................................................. [ 68%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:10:31.0964284Z .............ss........s................................................ [ 73%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:10:48.8423427Z ........................................................................ [ 78%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:11:42.4177104Z ........................................................................ [ 82%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:16:16.5985101Z ........................................................................ [ 87%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:16:48.1250858Z ........................................................................ [ 91%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:18:36.2112479Z ........................................................................ [ 96%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1586225Z ......................................................                   [100%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1587615Z =========================== short test summary info ============================
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1589093Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1593371Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1594407Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1595595Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1596753Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1597653Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1599332Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1600667Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1601548Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1602626Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1603645Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1604893Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1605712Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1606488Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1607250Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1608337Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1609689Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1610901Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1611582Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1612342Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1613128Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1613907Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1614671Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1615424Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1616201Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1617021Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1617852Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1618673Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1619488Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1620467Z SKIPPED [1] tests/test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1621266Z SKIPPED [1] tests/test_real_simulation.py:342: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1622060Z SKIPPED [1] tests/test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1622836Z SKIPPED [1] tests/test_real_simulation.py:364: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1623589Z SKIPPED [1] tests/test_real_simulation.py:374: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1624361Z SKIPPED [1] tests/test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1625177Z SKIPPED [1] tests/test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1625983Z SKIPPED [1] tests/test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1627047Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1627801Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1628555Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1629309Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1630062Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1631329Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1632088Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1632858Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1633616Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1634483Z SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1635364Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T02:19:45.1635981Z 1508 passed, 58 skipped in 844.74s (0:14:04)
+ubuntu-latest · Python 3.10	UI architecture contracts	﻿2026-12-14T02:19:45.5362926Z ##[group]Run python scripts/check_ui_contracts.py
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5363394Z [36;1mpython scripts/check_ui_contracts.py[0m
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5397479Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5397777Z env:
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5398002Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5398273Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5398624Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5399100Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5399574Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5399991Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5400658Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5401104Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:45.5401466Z ##[endgroup]
+ubuntu-latest · Python 3.10	UI architecture contracts	2026-12-14T02:19:46.0925716Z UI contracts: no unreviewed patterns; module inventory is complete.
+ubuntu-latest · Python 3.10	Post Run actions/setup-python@v5	﻿2026-12-14T02:19:46.1098604Z Post job cleanup.
+ubuntu-latest · Python 3.10	Post Run actions/setup-python@v5	2026-12-14T02:19:46.2424204Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.10.22-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955, not saving cache.
+ubuntu-latest · Python 3.10	Post Run actions/setup-python@v5	2026-12-14T02:19:46.2425953Z (node:5769) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+ubuntu-latest · Python 3.10	Post Run actions/setup-python@v5	2026-12-14T02:19:46.2427122Z (Use `node --trace-deprecation ...` to show where the warning was created)
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	﻿2026-12-14T02:19:46.2597591Z Post job cleanup.
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3563966Z [command]/usr/bin/git version
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3611290Z git version 2.56.1
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3652465Z Temporarily overriding HOME='/home/runner/work/_temp/aac9b074-3dda-4970-93c3-27dca6d0a32b' before making global git config changes
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3653902Z Adding repository directory to the temporary git global config as a safe directory
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3658010Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/forgem/forgem
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3715587Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.3777514Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4306729Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4354109Z http.https://github.com/.extraheader
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4408750Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4477794Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4936282Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+ubuntu-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:19:46.4984442Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+ubuntu-latest · Python 3.10	Complete job	﻿2026-12-14T02:19:46.5504235Z Cleaning up orphan processes
+ubuntu-latest · Python 3.10	Complete job	2026-12-14T02:19:46.6026096Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

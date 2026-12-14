@@ -1,0 +1,1071 @@
+macos-latest · Python 3.12	Tests	﻿2026-12-14T00:50:45.1932890Z ##[group]Run pytest -q -rs -p no:cacheprovider
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1933290Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1968220Z shell: /bin/bash -e {0}
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1968490Z env:
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1968800Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1969100Z   PYTHONUTF8: 1
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1969420Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1969970Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1970540Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1970980Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1971490Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:45.1971870Z ##[endgroup]
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:52.6922630Z ........................................................................ [  4%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:50:56.2062480Z ...............s........................................................ [  9%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:51:04.1763620Z ..................................................s..................... [ 13%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:51:48.4693230Z ........................................................................ [ 18%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:51:51.6161480Z ..........................................................s............. [ 22%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:51:54.9873260Z .............................................s....................ssss.. [ 27%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:08.7366630Z s....................................................................... [ 32%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:24.3214400Z ........................................................................ [ 36%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:28.7262260Z ..s..................................................................... [ 41%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:34.9152490Z .............................................................ssss....... [ 45%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:38.3651380Z ........................................................................ [ 50%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:52:57.6775620Z ...........................ssss......................................... [ 55%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:53:49.7134540Z .................sssss.................................................. [ 59%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:53:53.7562470Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:53:56.5173370Z sssssss............................................................s.... [ 68%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:54:23.0905030Z .............ss........s................................................ [ 73%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:54:40.0178050Z ...s.ss................................................F................ [ 78%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:55:20.9364310Z ........................................................................ [ 82%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:57:45.3592600Z ........................................................................ [ 87%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:58:02.0300440Z ........................................................................ [ 91%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:01.6235040Z ........................................................................ [ 96%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2550720Z ......................................................                   [100%]
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2552030Z =================================== FAILURES ===================================
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2552660Z ________________ test_registry_is_valid_and_roadmap_is_current _________________
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2552920Z 
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2553090Z     def test_registry_is_valid_and_roadmap_is_current():
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2553460Z         data = task_queue.load()
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2553780Z >       assert task_queue.problems(data) == []
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2554200Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2554620Z E         
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2555080Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2555780Z E         
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2562530Z E         Full diff: (-: missing in left side, +: extra in left side)
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2562870Z E         - []
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2563210Z E         + [
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2563500Z E         +     'USER-08: invalid verification metadata stale verification for '
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2563860Z E         +     '.github/workflows/ci.yml',
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2564190Z E         + ]
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2564350Z 
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2564490Z tests/test_task_queue.py:18: AssertionError
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2564860Z =========================== short test summary info ============================
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2565390Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2565980Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2566550Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2567320Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2568060Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2574340Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2574960Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2575500Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2576160Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2576750Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2577280Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2577930Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2578500Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2578960Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2579520Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2580010Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2580460Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2581000Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2581440Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2581970Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2582480Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2586740Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2587300Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2591330Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2594700Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2595290Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2595890Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2596450Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2596990Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2597610Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2598200Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2640810Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2641650Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2642350Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2642880Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2643400Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2644000Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2644610Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2645070Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2645560Z SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2646020Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2646430Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2647350Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2648010Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2648570Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2649210Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2649860Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2650530Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2651070Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2651580Z SKIPPED [1] tests/test_records.py:513: reads /proc/self/mountinfo
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2652170Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2655840Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2656360Z SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2656910Z SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2657490Z SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.2657960Z 1 failed, 1499 passed, 66 skipped in 531.37s (0:08:51)
+macos-latest · Python 3.12	Tests	2026-12-14T00:59:37.4584300Z ##[error]Process completed with exit code 1.
+ubuntu-latest · Python 3.12	Tests	﻿2026-12-14T00:50:49.1466279Z ##[group]Run pytest -q -rs -p no:cacheprovider
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1466518Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1491333Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1491489Z env:
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1491621Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1491898Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1492072Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1492334Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1492587Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1492912Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1493142Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1493373Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:49.1493570Z ##[endgroup]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:56.2042435Z ........................................................................ [  4%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:50:58.9763152Z ...............s........................................................ [  9%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:51:03.8296236Z ..................................................s..................... [ 13%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:51:35.0833656Z ........................................................................ [ 18%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:51:38.2010924Z ..........................................................s............. [ 22%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:51:41.1324979Z .............................................s....................ssss.. [ 27%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:51:52.2588777Z s....................................................................... [ 32%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:52:03.3545799Z ........................................................................ [ 36%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:52:07.3810292Z ..s..................................................................... [ 41%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:52:12.6393364Z ................................................................s....... [ 45%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:52:16.0279877Z ........................................................................ [ 50%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:52:32.7281664Z ...........................ssss......................................... [ 55%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:53:12.8643226Z .................s.sss.................................................. [ 59%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:53:16.8774671Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:53:19.8623346Z sssssss................................................................. [ 68%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:53:41.7061024Z .............ss........s................................................ [ 73%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:53:52.2952907Z .......................................................F................ [ 78%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:54:28.1192899Z ........................................................................ [ 82%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:56:31.4343465Z ........................................................................ [ 87%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:56:46.7547646Z ........................................................................ [ 91%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:57:37.9475972Z ........................................................................ [ 96%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7518765Z ......................................................                   [100%]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7519275Z =================================== FAILURES ===================================
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7519695Z ________________ test_registry_is_valid_and_roadmap_is_current _________________
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7519953Z 
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7520092Z     def test_registry_is_valid_and_roadmap_is_current():
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7520380Z         data = task_queue.load()
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7520633Z >       assert task_queue.problems(data) == []
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7520959Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7521269Z E         
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7521668Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7522902Z E         
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7523167Z E         Full diff: (-: missing in left side, +: extra in left side)
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7523476Z E         - []
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7523661Z E         + [
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7523925Z E         +     'USER-08: invalid verification metadata stale verification for '
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7524442Z E         +     '.github/workflows/ci.yml',
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7524682Z E         + ]
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7524778Z 
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7524892Z tests/test_task_queue.py:18: AssertionError
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7525207Z =========================== short test summary info ============================
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7525645Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7526085Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7526582Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7527200Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7527758Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7528249Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7528737Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7529228Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7529730Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7530211Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7530691Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7531163Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7531634Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7532063Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7532500Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7533228Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7533955Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7534511Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7534901Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7535327Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7535774Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7536221Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7536662Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7537113Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7537550Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7538014Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7538508Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7538986Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7539451Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7539917Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7540766Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7541213Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7541655Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7542189Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7542639Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7543216Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7543715Z SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7544173Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7544613Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7545047Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7545475Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7545914Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7546370Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7546803Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7547243Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7547695Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7548193Z SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7548806Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.7549222Z 1 failed, 1507 passed, 58 skipped in 439.93s (0:07:19)
+ubuntu-latest · Python 3.12	Tests	2026-12-14T00:58:09.9459894Z ##[error]Process completed with exit code 1.
+ubuntu-latest · Python 3.10	Tests	﻿2026-12-14T00:50:35.0606616Z ##[group]Run pytest -q -rs -p no:cacheprovider
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0606983Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0634426Z shell: /usr/bin/bash -e {0}
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0634598Z env:
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0634740Z   QT_QPA_PLATFORM: offscreen
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0634901Z   PYTHONUTF8: 1
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0635093Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0635370Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0635639Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0635885Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0636142Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0636391Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:35.0636598Z ##[endgroup]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:40.8732750Z ........................................................................ [  4%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:44.3790669Z ...............s........................................................ [  9%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:50:49.0967070Z ..................................................s..................... [ 13%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:21.1059342Z ........................................................................ [ 18%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:24.5175709Z ..........................................................s............. [ 22%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:27.4784610Z .............................................s....................ssss.. [ 27%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:39.4124576Z s....................................................................... [ 32%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:51.1787791Z ........................................................................ [ 36%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:51:56.0457542Z ..s..................................................................... [ 41%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:52:01.9410560Z ................................................................s....... [ 45%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:52:05.4357079Z ........................................................................ [ 50%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:52:22.6565872Z ...........................ssss......................................... [ 55%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:53:04.1942991Z .................s.sss.................................................. [ 59%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:53:08.7150937Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:53:12.5142940Z sssssss................................................................. [ 68%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:53:35.0101797Z .............ss........s................................................ [ 73%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:53:46.5049381Z .......................................................F................ [ 78%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:54:23.1697228Z ........................................................................ [ 82%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:56:31.5963506Z ........................................................................ [ 87%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:56:50.0724617Z ........................................................................ [ 91%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:57:45.1778203Z ........................................................................ [ 96%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5973986Z ......................................................                   [100%]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5974520Z =================================== FAILURES ===================================
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5977198Z ________________ test_registry_is_valid_and_roadmap_is_current _________________
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5977508Z 
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5977654Z     def test_registry_is_valid_and_roadmap_is_current():
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5977955Z         data = task_queue.load()
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5978711Z >       assert task_queue.problems(data) == []
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5979047Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5979369Z E         
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5979782Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5980543Z E         
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5980804Z E         Full diff: (-: missing in left side, +: extra in left side)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5981107Z E         - []
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5981280Z E         + [
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5981694Z E         +     'USER-08: invalid verification metadata stale verification for '
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5982027Z E         +     '.github/workflows/ci.yml',
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5982258Z E         + ]
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5982361Z 
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5982463Z tests/test_task_queue.py:18: AssertionError
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5982760Z =========================== short test summary info ============================
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5983174Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5983606Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5984110Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5984731Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5985274Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5985827Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5986312Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5986786Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5987291Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5987767Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5988225Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5988682Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5989125Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5989545Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5989974Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5990573Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5991306Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: the private network could not be set up (Permission denied)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5991984Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5992369Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5992792Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5993243Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5993686Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5994118Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5994556Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5994992Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5995452Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5995940Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5996749Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5997214Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5997679Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5998273Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5998723Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5999171Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.5999601Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6000057Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6000526Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6000983Z SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6001443Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6002007Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6002446Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6002890Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6003331Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6003764Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6004197Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6004633Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6005076Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6005581Z SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6006224Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.6006642Z 1 failed, 1507 passed, 58 skipped in 463.14s (0:07:43)
+ubuntu-latest · Python 3.10	Tests	2026-12-14T00:58:18.8429777Z ##[error]Process completed with exit code 1.
+macos-latest · Python 3.10	Tests	﻿2026-12-14T00:50:58.1989120Z ##[group]Run pytest -q -rs -p no:cacheprovider
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.1989430Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2019040Z shell: /bin/bash -e {0}
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2019210Z env:
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2019360Z   QT_QPA_PLATFORM: offscreen
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2019540Z   PYTHONUTF8: 1
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2019780Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2020190Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2020590Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2020960Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2021320Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+macos-latest · Python 3.10	Tests	2026-12-14T00:50:58.2021600Z ##[endgroup]
+macos-latest · Python 3.10	Tests	2026-12-14T00:51:04.8826370Z ........................................................................ [  4%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:51:07.9711820Z ...............s........................................................ [  9%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:51:14.4247050Z ..................................................s..................... [ 13%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:51:54.7397480Z ........................................................................ [ 18%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:51:58.1460290Z ..........................................................s............. [ 22%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:01.6576450Z .............................................s....................ssss.. [ 27%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:14.3702820Z s....................................................................... [ 32%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:28.8217320Z ........................................................................ [ 36%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:33.1987300Z ..s..................................................................... [ 41%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:38.7437340Z .............................................................ssss....... [ 45%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:52:42.3105490Z ........................................................................ [ 50%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:53:00.8360430Z ...........................ssss......................................... [ 55%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:53:48.9931230Z .................sssss.................................................. [ 59%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:53:52.9124300Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:53:55.6036450Z sssssss............................................................s.... [ 68%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:54:19.7997700Z .............ss........s................................................ [ 73%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:54:34.8847380Z ...s.ss................................................F................ [ 78%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:55:14.3109530Z ........................................................................ [ 82%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:57:27.8369640Z ........................................................................ [ 87%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:57:42.8561640Z ........................................................................ [ 91%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:58:36.8240170Z ........................................................................ [ 96%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8571970Z ......................................................                   [100%]
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8574150Z =================================== FAILURES ===================================
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8575520Z ________________ test_registry_is_valid_and_roadmap_is_current _________________
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8575890Z 
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8576100Z     def test_registry_is_valid_and_roadmap_is_current():
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8576630Z         data = task_queue.load()
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8577150Z >       assert task_queue.problems(data) == []
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8577590Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8577970Z E         
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8578440Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8579180Z E         
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8583290Z E         Full diff: (-: missing in left side, +: extra in left side)
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8583680Z E         - []
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8583930Z E         + [
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8584240Z E         +     'USER-08: invalid verification metadata stale verification for '
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8584730Z E         +     '.github/workflows/ci.yml',
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8585040Z E         + ]
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8585160Z 
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8585250Z tests/test_task_queue.py:18: AssertionError
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8585640Z =========================== short test summary info ============================
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8586150Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8586590Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8587160Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8587880Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8588520Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8589170Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8589690Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8590260Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8590840Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8591330Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8591850Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8592380Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8592910Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8593410Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8593890Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8594400Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8594880Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8595350Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8595860Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8596330Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8603910Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8604380Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8604850Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8605410Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8605970Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8606420Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8606950Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8607480Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8607990Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8608510Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8609030Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8609700Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8610200Z SKIPPED [1] tests/test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8610660Z SKIPPED [1] tests/test_real_simulation.py:336: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8611150Z SKIPPED [1] tests/test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8611700Z SKIPPED [1] tests/test_real_simulation.py:358: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8612160Z SKIPPED [1] tests/test_real_simulation.py:368: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8612680Z SKIPPED [1] tests/test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8613230Z SKIPPED [1] tests/test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8613750Z SKIPPED [1] tests/test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8614370Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8614960Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8615390Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8615880Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8616320Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8616790Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8617280Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8617810Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8618670Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8619120Z SKIPPED [1] tests/test_records.py:513: reads /proc/self/mountinfo
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8619810Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8620450Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8621040Z SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8621620Z SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8622270Z SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:08.8622800Z 1 failed, 1499 passed, 66 skipped in 490.21s (0:08:10)
+macos-latest · Python 3.10	Tests	2026-12-14T00:59:09.0395410Z ##[error]Process completed with exit code 1.
+windows-latest · Python 3.10	Tests	﻿2026-12-14T00:51:28.8613909Z ##[group]Run pytest -q -rs -p no:cacheprovider
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8614644Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8684539Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8684901Z env:
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8685118Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8685362Z   PYTHONUTF8: 1
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8685667Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8686139Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8686583Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8686990Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8687396Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:28.8687714Z ##[endgroup]
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:39.6584984Z ........................................................................ [  4%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:42.3778947Z ...............s.......sssss............................................ [  9%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:51:50.7994480Z ..............................sss.ss..sss.........s..................... [ 13%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:52:37.2618451Z ........................................................................ [ 18%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:52:42.5529209Z ..........................................................s............. [ 22%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:52:48.0863680Z .............................................s.....s..............ssss.. [ 27%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:53:14.0753646Z s....................................................................... [ 32%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:53:24.5118919Z .................ssssss...sssss......................................... [ 36%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:53:32.2465261Z ..s.......................................................s............. [ 41%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:53:35.1448413Z ..............................ss.....s.sss........sss..sss..ssss.s...... [ 45%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:53:39.5033123Z ........................................................................ [ 50%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:54:09.7845739Z ...........................ssss......................................... [ 55%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:55:48.0650720Z .................sssss.................................................. [ 59%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:55:57.4913633Z ....................................s......sssssssssssssssssssssssssssss [ 64%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:55:58.8112152Z sssssss.........ssssss........sss......ssssssssssssssssssssssssss.ss.... [ 68%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:56:41.2165171Z .........s...ss........s................................................ [ 73%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:56:54.3019063Z ...s.ss............ss..................................F................ [ 78%]
+windows-latest · Python 3.10	Tests	2026-12-14T00:57:46.6240193Z .................................s...................................... [ 82%]
+windows-latest · Python 3.10	Tests	2026-12-14T01:02:43.5975430Z ..........s.s........................................................... [ 87%]
+windows-latest · Python 3.10	Tests	2026-12-14T01:03:16.3251960Z ........................................................................ [ 91%]
+windows-latest · Python 3.10	Tests	2026-12-14T01:05:15.6551387Z ........................................................................ [ 96%]
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7701814Z ......................................................                   [100%]
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7703283Z ================================== FAILURES ===================================
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7704057Z ________________ test_registry_is_valid_and_roadmap_is_current ________________
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7705111Z 
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7705428Z     def test_registry_is_valid_and_roadmap_is_current():
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7706577Z         data = task_queue.load()
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7707838Z >       assert task_queue.problems(data) == []
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7708755Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7709483Z E         
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7710445Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7714208Z E         
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7715194Z E         Full diff: (-: missing in left side, +: extra in left side)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7715891Z E         - []
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7716305Z E         + [
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7716908Z E         +     'USER-08: invalid verification metadata stale verification for '
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7717785Z E         +     '.github/workflows/ci.yml',
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7718348Z E         + ]
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7718583Z 
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7718839Z tests\test_task_queue.py:18: AssertionError
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7719544Z =========================== short test summary info ===========================
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7720695Z SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7721775Z SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7722764Z SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7723737Z SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7724778Z SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7725761Z SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7726772Z SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7727803Z SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7728869Z SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7729883Z SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7730939Z SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7731987Z SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7732937Z SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7733897Z SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7734787Z SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7735984Z SKIPPED [1] tests\test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7737408Z SKIPPED [1] tests\test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7738954Z SKIPPED [1] tests\test_discovery_precedence.py:63: Windows has no executable permission bit; every file passes os.access(X_OK)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7740573Z SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7741737Z SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7742887Z SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7744048Z SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7745246Z SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7746205Z SKIPPED [1] tests\test_engines.py:221: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7746931Z SKIPPED [1] tests\test_engines.py:250: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7747658Z SKIPPED [1] tests\test_engines.py:261: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7748704Z SKIPPED [1] tests\test_engines.py:274: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7749421Z SKIPPED [1] tests\test_engines.py:284: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7750149Z SKIPPED [1] tests\test_engines.py:296: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7750875Z SKIPPED [1] tests\test_engines.py:334: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7751629Z SKIPPED [1] tests\test_engines.py:350: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7752350Z SKIPPED [1] tests\test_engines.py:359: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7753070Z SKIPPED [1] tests\test_engines.py:370: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7754580Z SKIPPED [1] tests\test_engines.py:378: process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7755515Z SKIPPED [1] tests\test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7756565Z SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7757649Z SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7758866Z SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7759991Z SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7761248Z SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7762402Z SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7763577Z SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7764716Z SKIPPED [1] tests\test_foundation_safety.py:364: delays the POSIX guardian with /bin/sh
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7765846Z SKIPPED [1] tests\test_foundation_safety.py:384: unreaped-leader ownership is POSIX
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7767198Z SKIPPED [1] tests\test_foundation_safety.py:432: wait statuses are POSIX
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7768374Z SKIPPED [1] tests\test_foundation_safety.py:459: process groups are POSIX
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7769359Z SKIPPED [2] tests\test_foundation_safety.py:504: emulates macOS killpg from /proc
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7770742Z SKIPPED [1] tests\test_foundation_safety.py:554: emulates macOS killpg from /proc
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7771648Z SKIPPED [1] tests\test_foundation_safety.py:612: checks real POSIX process groups
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7772528Z SKIPPED [1] tests\test_health_integration.py:580: arm-gcc is not installed here
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7773888Z SKIPPED [1] tests\test_health_integration.py:580: gdb is not installed here
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7776148Z SKIPPED [1] tests\test_health_integration.py:580: qemu is not installed here
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7777449Z SKIPPED [1] tests\test_health_integration.py:580: renode is not installed here
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7778706Z SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7779745Z SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7781093Z SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7782103Z SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7782980Z SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7784016Z SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7785114Z SKIPPED [1] tests\test_real_records.py:126: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7786125Z SKIPPED [1] tests\test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7787145Z SKIPPED [1] tests\test_real_records.py:138: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7788183Z SKIPPED [1] tests\test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7789200Z SKIPPED [1] tests\test_real_records.py:157: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7790216Z SKIPPED [2] tests\test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7792342Z SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7793503Z SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7794589Z SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7795660Z SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7796767Z SKIPPED [1] tests\test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7797930Z SKIPPED [1] tests\test_real_simulation.py:336: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7798966Z SKIPPED [1] tests\test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7800001Z SKIPPED [1] tests\test_real_simulation.py:358: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7801224Z SKIPPED [1] tests\test_real_simulation.py:368: no simulator, Arm GCC or GDB
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7802255Z SKIPPED [1] tests\test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7803321Z SKIPPED [1] tests\test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7804361Z SKIPPED [1] tests\test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7805437Z SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7806450Z SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7807474Z SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7808475Z SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7809502Z SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7810501Z SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7811495Z SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7812540Z SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7813532Z SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7814683Z SKIPPED [1] tests\test_recording_config.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7816035Z SKIPPED [1] tests\test_recording_config.py:86: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7817417Z SKIPPED [3] tests\test_recording_config.py:96: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7818830Z SKIPPED [1] tests\test_recording_config.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7820131Z SKIPPED [1] tests\test_recording_config.py:201: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7821786Z SKIPPED [1] tests\test_recording_config.py:234: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7823143Z SKIPPED [1] tests\test_recording_config.py:247: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7824432Z SKIPPED [1] tests\test_records.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7825649Z SKIPPED [1] tests\test_records.py:92: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7826927Z SKIPPED [1] tests\test_records.py:101: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7828146Z SKIPPED [1] tests\test_records.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7829373Z SKIPPED [4] tests\test_records.py:129: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7830630Z SKIPPED [1] tests\test_records.py:153: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7831867Z SKIPPED [1] tests\test_records.py:163: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7833323Z SKIPPED [1] tests\test_records.py:176: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7834537Z SKIPPED [1] tests\test_records.py:189: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7835811Z SKIPPED [1] tests\test_records.py:198: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7837030Z SKIPPED [1] tests\test_records.py:209: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7838381Z SKIPPED [1] tests\test_records.py:250: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7840594Z SKIPPED [1] tests\test_records.py:283: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7841823Z SKIPPED [1] tests\test_records.py:301: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7843040Z SKIPPED [1] tests\test_records.py:315: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7844270Z SKIPPED [1] tests\test_records.py:329: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7845530Z SKIPPED [1] tests\test_records.py:340: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7846758Z SKIPPED [1] tests\test_records.py:351: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7847985Z SKIPPED [1] tests\test_records.py:358: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7849238Z SKIPPED [2] tests\test_records.py:369: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7850484Z SKIPPED [1] tests\test_records.py:384: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7851699Z SKIPPED [1] tests\test_records.py:449: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7852923Z SKIPPED [1] tests\test_records.py:504: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7854015Z SKIPPED [1] tests\test_records.py:513: reads /proc/self/mountinfo
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7855024Z SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7856318Z SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7857493Z SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7858838Z SKIPPED [1] tests\test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7860055Z SKIPPED [1] tests\test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7861306Z SKIPPED [1] tests\test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7862486Z SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7863498Z SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7864547Z SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7865559Z SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7866530Z SKIPPED [1] tests\test_ui.py:102: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:29.7867365Z 1 failed, 1417 passed, 148 skipped in 899.93s (0:14:59)
+windows-latest · Python 3.10	Tests	2026-12-14T01:06:30.0872545Z ##[error]Process completed with exit code 1.
+windows-latest · Python 3.12	Tests	﻿2026-12-14T00:50:53.4797982Z ##[group]Run pytest -q -rs -p no:cacheprovider
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4798377Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4855836Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4856102Z env:
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4856263Z   QT_QPA_PLATFORM: offscreen
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4856438Z   PYTHONUTF8: 1
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4856663Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4857020Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4857373Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4857678Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4857983Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+windows-latest · Python 3.12	Tests	2026-12-14T00:50:53.4858220Z ##[endgroup]
+windows-latest · Python 3.12	Tests	2026-12-14T00:51:04.5046807Z ........................................................................ [  4%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:51:07.6918992Z ...............s.......sssss............................................ [  9%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:51:14.2961107Z ..............................sss.ss..sss.........s..................... [ 13%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:51:50.8500356Z ........................................................................ [ 18%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:51:55.5940291Z ..........................................................s............. [ 22%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:00.4952751Z .............................................s.....s..............ssss.. [ 27%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:20.2612516Z s....................................................................... [ 32%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:29.1232303Z .................ssssss...sssss......................................... [ 36%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:35.7423873Z ..s.......................................................s............. [ 41%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:39.0661614Z ..............................ss.....s.sss........sss..sss..ssss.s...... [ 45%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:52:43.2838316Z ........................................................................ [ 50%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:53:09.4328083Z ...........................ssss......................................... [ 55%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:54:22.7303146Z .................sssss.................................................. [ 59%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:54:30.3921631Z ....................................s......sssssssssssssssssssssssssssss [ 64%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:54:31.9838971Z sssssss.........ssssss........sss......ssssssssssssssssssssssssss.ss.... [ 68%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:55:05.8672161Z .........s...ss........s................................................ [ 73%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:55:18.2578694Z ...s.ss............ss..................................F................ [ 78%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:56:06.7886948Z .................................s...................................... [ 82%]
+windows-latest · Python 3.12	Tests	2026-12-14T00:59:54.0545680Z ..........s.s........................................................... [ 87%]
+windows-latest · Python 3.12	Tests	2026-12-14T01:00:22.3496370Z ........................................................................ [ 91%]
+windows-latest · Python 3.12	Tests	2026-12-14T01:01:56.1779232Z ........................................................................ [ 96%]
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9086932Z ......................................................                   [100%]
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9087676Z ================================== FAILURES ===================================
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9088295Z ________________ test_registry_is_valid_and_roadmap_is_current ________________
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9088707Z 
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9088894Z     def test_registry_is_valid_and_roadmap_is_current():
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9090520Z         data = task_queue.load()
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9091007Z >       assert task_queue.problems(data) == []
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9091522Z E       AssertionError: assert ['USER-08: in...flows/ci.yml'] == []
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9092018Z E         
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9093042Z E         Left contains one more item: 'USER-08: invalid verification metadata stale verification for .github/workflows/ci.yml'
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9096559Z E         
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9097256Z E         Full diff: (-: missing in left side, +: extra in left side)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9097726Z E         - []
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9097978Z E         + [
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9098400Z E         +     'USER-08: invalid verification metadata stale verification for '
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9098874Z E         +     '.github/workflows/ci.yml',
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9099210Z E         + ]
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9099378Z 
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9099519Z tests\test_task_queue.py:18: AssertionError
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9100002Z =========================== short test summary info ===========================
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9100609Z SKIPPED [1] tests\test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9101237Z SKIPPED [1] tests\test_build.py:109: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9101817Z SKIPPED [1] tests\test_build.py:124: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9102486Z SKIPPED [1] tests\test_build.py:148: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9103088Z SKIPPED [1] tests\test_build.py:163: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9103673Z SKIPPED [1] tests\test_build.py:175: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9104313Z SKIPPED [1] tests\test_checker.py:256: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9104954Z SKIPPED [1] tests\test_checker.py:268: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9105611Z SKIPPED [1] tests\test_checker.py:277: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9106585Z SKIPPED [1] tests\test_checker.py:303: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9107232Z SKIPPED [1] tests\test_checker.py:320: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9107846Z SKIPPED [1] tests\test_cli.py:20: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9108421Z SKIPPED [1] tests\test_cli.py:49: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9109001Z SKIPPED [1] tests\test_cli.py:58: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9109583Z SKIPPED [1] tests\test_code_intel.py:151: Arm GCC not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9110288Z SKIPPED [1] tests\test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9111152Z SKIPPED [1] tests\test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9112104Z SKIPPED [1] tests\test_discovery_precedence.py:63: Windows has no executable permission bit; every file passes os.access(X_OK)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9113234Z SKIPPED [1] tests\test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9113944Z SKIPPED [1] tests\test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9114634Z SKIPPED [1] tests\test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9115361Z SKIPPED [1] tests\test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9116110Z SKIPPED [1] tests\test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9116742Z SKIPPED [1] tests\test_engines.py:221: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9117197Z SKIPPED [1] tests\test_engines.py:250: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9117643Z SKIPPED [1] tests\test_engines.py:261: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9118086Z SKIPPED [1] tests\test_engines.py:274: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9118560Z SKIPPED [1] tests\test_engines.py:284: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9118992Z SKIPPED [1] tests\test_engines.py:296: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9119433Z SKIPPED [1] tests\test_engines.py:334: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9119869Z SKIPPED [1] tests\test_engines.py:350: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9120339Z SKIPPED [1] tests\test_engines.py:359: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9120776Z SKIPPED [1] tests\test_engines.py:370: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9121794Z SKIPPED [1] tests\test_engines.py:378: process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9122348Z SKIPPED [1] tests\test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9123032Z SKIPPED [1] tests\test_flasher.py:65: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9123718Z SKIPPED [2] tests\test_foundation_safety.py:147: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9124450Z SKIPPED [1] tests\test_foundation_safety.py:187: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9125176Z SKIPPED [3] tests\test_foundation_safety.py:224: checks real POSIX process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9126106Z SKIPPED [1] tests\test_foundation_safety.py:306: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9126803Z SKIPPED [1] tests\test_foundation_safety.py:315: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9127490Z SKIPPED [1] tests\test_foundation_safety.py:324: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9128209Z SKIPPED [1] tests\test_foundation_safety.py:364: delays the POSIX guardian with /bin/sh
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9128881Z SKIPPED [1] tests\test_foundation_safety.py:384: unreaped-leader ownership is POSIX
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9129506Z SKIPPED [1] tests\test_foundation_safety.py:432: wait statuses are POSIX
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9130075Z SKIPPED [1] tests\test_foundation_safety.py:459: process groups are POSIX
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9130707Z SKIPPED [2] tests\test_foundation_safety.py:504: emulates macOS killpg from /proc
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9131397Z SKIPPED [1] tests\test_foundation_safety.py:554: emulates macOS killpg from /proc
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9132104Z SKIPPED [1] tests\test_foundation_safety.py:612: checks real POSIX process groups
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9132763Z SKIPPED [1] tests\test_health_integration.py:580: arm-gcc is not installed here
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9133409Z SKIPPED [1] tests\test_health_integration.py:580: gdb is not installed here
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9134027Z SKIPPED [1] tests\test_health_integration.py:580: qemu is not installed here
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9134697Z SKIPPED [1] tests\test_health_integration.py:580: renode is not installed here
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9135344Z SKIPPED [1] tests\test_network_exposure.py:128: no private network here: not Linux
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9135940Z SKIPPED [1] tests\test_network_exposure.py:148: reads /proc/net/tcp
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9136608Z SKIPPED [1] tests\test_network_exposure.py:164: no private network here: not Linux
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9137426Z SKIPPED [1] tests\test_network_exposure.py:194: Renode not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9137976Z SKIPPED [1] tests\test_network_exposure.py:208: QEMU not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9138568Z SKIPPED [1] tests\test_project_search.py:211: needs POSIX permissions and a non-root user
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9139234Z SKIPPED [1] tests\test_real_records.py:126: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9139897Z SKIPPED [1] tests\test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9140531Z SKIPPED [1] tests\test_real_records.py:138: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9141140Z SKIPPED [1] tests\test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9141773Z SKIPPED [1] tests\test_real_records.py:157: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9142385Z SKIPPED [2] tests\test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9143041Z SKIPPED [3] tests\test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9143717Z SKIPPED [2] tests\test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9144401Z SKIPPED [1] tests\test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9145029Z SKIPPED [1] tests\test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9145656Z SKIPPED [1] tests\test_real_simulation.py:256: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9146583Z SKIPPED [1] tests\test_real_simulation.py:336: no simulator, Arm GCC or GDB
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9147219Z SKIPPED [1] tests\test_real_simulation.py:347: Renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9147823Z SKIPPED [1] tests\test_real_simulation.py:358: no simulator, Arm GCC or GDB
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9148408Z SKIPPED [1] tests\test_real_simulation.py:368: no simulator, Arm GCC or GDB
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9149053Z SKIPPED [1] tests\test_real_simulation.py:486: renode, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9149690Z SKIPPED [1] tests\test_real_simulation.py:486: qemu, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9150310Z SKIPPED [1] tests\test_real_simulation.py:619: QEMU, Arm GCC or GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9150928Z SKIPPED [6] tests\test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9151557Z SKIPPED [1] tests\test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9152154Z SKIPPED [1] tests\test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9152743Z SKIPPED [1] tests\test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9153325Z SKIPPED [1] tests\test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9153936Z SKIPPED [1] tests\test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9154521Z SKIPPED [1] tests\test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9155107Z SKIPPED [1] tests\test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9155706Z SKIPPED [1] tests\test_real_toolchain.py:133: Arm GCC and GDB not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9156447Z SKIPPED [1] tests\test_recording_config.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9157286Z SKIPPED [1] tests\test_recording_config.py:86: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9158126Z SKIPPED [3] tests\test_recording_config.py:96: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:55.9159016Z SKIPPED [1] tests\test_recording_config.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0641556Z SKIPPED [1] tests\test_recording_config.py:201: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0642241Z SKIPPED [1] tests\test_recording_config.py:234: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0643832Z SKIPPED [1] tests\test_recording_config.py:247: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0644362Z SKIPPED [1] tests\test_records.py:68: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0644853Z SKIPPED [1] tests\test_records.py:92: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0645377Z SKIPPED [1] tests\test_records.py:101: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0645885Z SKIPPED [1] tests\test_records.py:111: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0646382Z SKIPPED [4] tests\test_records.py:129: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0646872Z SKIPPED [1] tests\test_records.py:153: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0647391Z SKIPPED [1] tests\test_records.py:163: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0647876Z SKIPPED [1] tests\test_records.py:176: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0648355Z SKIPPED [1] tests\test_records.py:189: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0648897Z SKIPPED [1] tests\test_records.py:198: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0649380Z SKIPPED [1] tests\test_records.py:209: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0650043Z SKIPPED [1] tests\test_records.py:250: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0650524Z SKIPPED [1] tests\test_records.py:283: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0651367Z SKIPPED [1] tests\test_records.py:301: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0651863Z SKIPPED [1] tests\test_records.py:315: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0652366Z SKIPPED [1] tests\test_records.py:329: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0652886Z SKIPPED [1] tests\test_records.py:340: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0653372Z SKIPPED [1] tests\test_records.py:351: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0653850Z SKIPPED [1] tests\test_records.py:358: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0654335Z SKIPPED [2] tests\test_records.py:369: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0654842Z SKIPPED [1] tests\test_records.py:384: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0655329Z SKIPPED [1] tests\test_records.py:449: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0655805Z SKIPPED [1] tests\test_records.py:504: recording is disabled on Windows (ADR 0011, fails closed)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0656266Z SKIPPED [1] tests\test_records.py:513: reads /proc/self/mountinfo
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0656695Z SKIPPED [1] tests\test_render_stability.py:72: the slow fake tool is a POSIX shell script
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0657219Z SKIPPED [2] tests\test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0657715Z SKIPPED [1] tests\test_rte_packs.py:301: arm-none-eabi-gcc not installed
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0658196Z SKIPPED [1] tests\test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0658702Z SKIPPED [1] tests\test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0659185Z SKIPPED [1] tests\test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0659644Z SKIPPED [1] tests\test_stress.py:212: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0660085Z SKIPPED [1] tests\test_stress.py:223: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0660637Z SKIPPED [1] tests\test_tool_manager.py:142: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0661061Z SKIPPED [1] tests\test_ui.py:82: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0661478Z SKIPPED [1] tests\test_ui.py:102: the fake tools are POSIX shell wrappers
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.0661854Z 1 failed, 1417 passed, 148 skipped in 720.85s (0:12:00)
+windows-latest · Python 3.12	Tests	2026-12-14T01:02:56.5353793Z ##[error]Process completed with exit code 1.
+Ubuntu real engines (pinned)	Real engine regression tests	﻿2026-12-14T00:51:01.3256190Z ##[group]Run arm-none-eabi-gcc --version | head -1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3256603Z [36;1marm-none-eabi-gcc --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3256930Z [36;1marm-none-eabi-gdb --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3257244Z [36;1m"$FORGEM_TEST_RENODE" --version[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3257548Z [36;1m"$FORGEM_TEST_QEMU" --version | head -1[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3257871Z [36;1mpytest -q -rs -p no:cacheprovider \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3258181Z [36;1m  tests/test_real_toolchain.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3258478Z [36;1m  tests/test_real_simulation.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3258763Z [36;1m  tests/test_real_records.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3259069Z [36;1m  tests/test_breakpoints_real.py \[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3259686Z [36;1m  tests/test_external_attach.py[0m
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3279709Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3280048Z env:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3280264Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3280516Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3280843Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3281263Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3281685Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3282063Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3282437Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3282822Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3283275Z   FORGEM_TEST_RENODE: /home/runner/work/_temp/forgem-ci-tools/renode-1.17.1/renode
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3284018Z   FORGEM_TEST_QEMU: /home/runner/work/_temp/forgem-ci-tools/xpack-qemu-arm-9.2.4-1/bin/qemu-system-arm
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3284470Z ##[endgroup]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3350412Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3438337Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3940901Z Renode v1.17.1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3941378Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3941805Z   build type: Release
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.3942144Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:51:01.4043993Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1442850Z FFFFFFF....F..sssss......s.......................................        [100%]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1444580Z =================================== FAILURES ===================================
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1445582Z _____________ test_every_seed_device_builds_and_verifies[LPC1768] ______________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1446242Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1446768Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_0')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1447620Z device = 'LPC1768'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1447897Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1448080Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1448687Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1449774Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1450487Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1450968Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1451395Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1451750Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1452192Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1452581Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1453122Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1453730Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1454277Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1455337Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_0/p/fw.forgem  [for...bin file              580 bytes from 0x00000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1456574Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1456928Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1457337Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1457650Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1457921Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1458199Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1458371Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1458531Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1459021Z ______________ test_every_seed_device_builds_and_verifies[RP2040] ______________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1459687Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1460131Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_1')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1460905Z device = 'RP2040'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1461126Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1461276Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1461786Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1462643Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1463395Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1464187Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1464921Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1465508Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1466270Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1466953Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1468265Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1469613Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1470571Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1472470Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_1/p/fw.forgem  [for...bin file              568 bytes from 0x10000100, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1474067Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1474631Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1475340Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1475884Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1476319Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1476776Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1477064Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1477338Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1478272Z ___________ test_every_seed_device_builds_and_verifies[STM32F103C8] ____________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1478929Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1479585Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_2')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1480537Z device = 'STM32F103C8'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1480847Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1481101Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1481694Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1482330Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1482836Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1483318Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1483738Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1484086Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1484529Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1484917Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1485462Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1486056Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1486809Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1487874Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_2/p/fw.forgem  [for...bin file              680 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1488748Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1489281Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1489745Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1490067Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1490334Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1490626Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1490796Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1490954Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1491437Z ___________ test_every_seed_device_builds_and_verifies[STM32F401RE] ____________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1491781Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1492057Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_3')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1492556Z device = 'STM32F401RE'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1492729Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1492836Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1493179Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1493695Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1494174Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1494644Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1495048Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1495499Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1495922Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1496314Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1496840Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1497437Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1497975Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1499018Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_3/p/fw.forgem  [for...bin file              804 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1500101Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1500436Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1500842Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1501161Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1501416Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1501688Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1501850Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1502006Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1502492Z ___________ test_every_seed_device_builds_and_verifies[STM32F407VG] ____________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1502839Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1503119Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_4')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1503621Z device = 'STM32F407VG'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1503790Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1503888Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1504234Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1504738Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1505210Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1505648Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1505989Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1506272Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1506626Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1506941Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1507544Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1508052Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1508494Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1509498Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_4/p/fw.forgem  [for...bin file              792 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1510226Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1510499Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1510835Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1511087Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1511318Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1511540Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1511678Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1511813Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1512207Z _____________ test_every_seed_device_builds_and_verifies[nRF52832] _____________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1512482Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1512712Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_5')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1513113Z device = 'nRF52832'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1513243Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1513323Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1513602Z     @pytest.mark.parametrize("device", sorted(BUILTIN_DEVICES))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1514025Z     def test_every_seed_device_builds_and_verifies(tmp_path, device):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1514492Z         p = create_project(str(tmp_path / "p"), "fw", device)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1514870Z         rep = checker.check_project(p.path, TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1515211Z         st = statuses(rep)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1515494Z         failures = {k: v for k, v in st.items() if v == FAIL}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1515851Z         assert not failures, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1516174Z         for target in ("Debug", "Release"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1516687Z             for name in ("Build", "Compiler warnings", "ELF file", "Float ABI", "Fits in flash", "Fits in RAM",
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1517186Z                          "Vector table", "main()", ".hex file", ".bin file"):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1517619Z >               assert st[(target, name)] == PASS, (target, name, checker.render_text([rep]))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1750525Z E               AssertionError: ('Debug', 'Compiler warnings', "WARN  /tmp/pytest-of-runner/pytest-0/test_every_seed_device_builds_5/p/fw.forgem  [for...bin file              620 bytes from 0x00000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1751898Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1752405Z E                 1 project(s): 0 passed, 1 with warnings, 0 failed")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1752945Z E               assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1753404Z E                 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1753791Z E                 - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1754134Z E                 + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1754273Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1754404Z tests/test_real_toolchain.py:41: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1754812Z __________________ test_imported_keil_project_builds_with_gcc __________________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1755097Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1755339Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_imported_keil_project_bui0')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1755661Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1755751Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1756027Z     def test_imported_keil_project_builds_with_gcc(tmp_path):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1756576Z         shutil.copytree(os.path.join(FIXTURES, "keil_demo"), tmp_path / "keil")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1757131Z         rep = checker.check_project(str(tmp_path / "keil" / "Demo.uvprojx"), TC, str(tmp_path / "work"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1757619Z >       assert rep.status == PASS, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1758191Z E       AssertionError: WARN  /tmp/pytest-of-runner/pytest-0/test_imported_keil_project_bui0/keil/Demo.uvprojx  [uvprojx]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1758970Z E             WARN  target 'Demo Debug'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1759537Z E                 PASS  Project setup          3 file(s) to build
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1759894Z E                 PASS  Build                  6 step(s), 0.0 s
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1760666Z E                 WARN  Compiler warnings      1 warning(s), first: /tmp/pytest-of-runner/pytest-0/test_imported_keil_project_bui0/work/build/Demo_Debug/demo_fw.elf has a LOAD segment with RWX permissions
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1761459Z E                 PASS  ELF file               Arm ELF, entry 0x080001D1, 113 symbols
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1761846Z E                 PASS  Float ABI              soft-float
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1762207Z E                 PASS  Fits in flash          676 of 65536 bytes (1.0%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1762585Z E                 PASS  Fits in RAM            3104 of 20480 bytes (15.2%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1763004Z E                 PASS  Vector table           at 0x08000000: SP=0x20005000, reset=0x080001D1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1763404Z E                 PASS  main()                 at 0x080001BC
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1763792Z E                 PASS  .hex file              676 bytes, all checksums valid, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1764236Z E                 PASS  .bin file              676 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1764597Z E             WARN  target 'Demo Release'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1764908Z E                 PASS  Project setup          3 file(s) to build
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1765254Z E                 PASS  Build                  6 step(s), 0.0 s
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1766105Z E                 WARN  Compiler warnings      1 warning(s), first: /tmp/pytest-of-runner/pytest-0/test_imported_keil_project_bui0/work/build/Demo_Release/Demo.elf has a LOAD segment with RWX permissions
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1766886Z E                 PASS  ELF file               Arm ELF, entry 0x080001C5, 113 symbols
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1767259Z E                 PASS  Float ABI              soft-float
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1767602Z E                 PASS  Fits in flash          628 of 65536 bytes (1.0%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1767975Z E                 PASS  Fits in RAM            3104 of 20480 bytes (15.2%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1768402Z E                 PASS  Vector table           at 0x08000000: SP=0x20005000, reset=0x080001C5
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1768813Z E                 PASS  main()                 at 0x080001BC
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1769380Z E                 PASS  .hex file              628 bytes, all checksums valid, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1769839Z E                 PASS  .bin file              628 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1770262Z E               5 import warning(s) - see the project notes
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1770561Z E         
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1770815Z E         1 project(s): 0 passed, 1 with warnings, 0 failed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1771130Z E       assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1771373Z E         
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1771575Z E         - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1771793Z E         + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1771912Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1772047Z tests/test_real_toolchain.py:50: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1772433Z ________________________ test_cpp_and_assembler_sources ________________________
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1772696Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1772937Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_cpp_and_assembler_sources0')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1773265Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1773348Z     @needs_gcc
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1773601Z     def test_cpp_and_assembler_sources(tmp_path):
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1774025Z         p = create_project(str(tmp_path / "p"), "fw", "STM32F407VG", with_release=False)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1774423Z         src = tmp_path / "p" / "src"
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1774895Z         (src / "calc.cpp").write_text('extern "C" int calc(int x) { struct A { int v; }; A a{x}; return a.v * 2; }\n')
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1775545Z         (src / "util.S").write_text("    .syntax unified\n    .thumb\n    .global asm_add\n    .type asm_add, %function\n"
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1776201Z                                     "asm_add:\n#define REG r0\n    adds REG, r0, r1\n    bx lr\n")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1776644Z         (src / "main.c").write_text("int calc(int); int asm_add(int, int);\n"
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1777142Z                                     "int main(void) { volatile int r = calc(asm_add(1, 2)); (void)r; for (;;) {} }\n")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1777584Z         p.add_file("Source", "src/calc.cpp")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1777885Z         p.add_file("Source", "src/util.S")
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1778168Z         p.save()
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1778464Z         rep = checker.check_project(p.path, TC, str(tmp_path / "w"))
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1778872Z >       assert rep.status == PASS, checker.render_text([rep])
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1779495Z E       AssertionError: WARN  /tmp/pytest-of-runner/pytest-0/test_cpp_and_assembler_sources0/p/fw.forgem  [forgem]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1780012Z E             WARN  target 'Debug'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1780318Z E                 PASS  Project setup          4 file(s) to build
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1780669Z E                 PASS  Build                  7 step(s), 0.0 s
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1781391Z E                 WARN  Compiler warnings      1 warning(s), first: /tmp/pytest-of-runner/pytest-0/test_cpp_and_assembler_sources0/w/build/Debug/fw.elf has a LOAD segment with RWX permissions
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1782156Z E                 PASS  ELF file               Arm ELF, entry 0x08000235, 139 symbols
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1782531Z E                 PASS  Float ABI              hard-float
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1782961Z E                 PASS  Fits in flash          768 of 1048576 bytes (0.1%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1783336Z E                 PASS  Fits in RAM            3104 of 196608 bytes (1.6%)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1783752Z E                 PASS  Vector table           at 0x08000000: SP=0x20020000, reset=0x08000235
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1784158Z E                 PASS  main()                 at 0x0800027C
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1784557Z E                 PASS  .hex file              768 bytes, all checksums valid, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1785002Z E                 PASS  .bin file              768 bytes from 0x08000000, matches the ELF
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1785351Z E         
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1785597Z E         1 project(s): 0 passed, 1 with warnings, 0 failed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1785913Z E       assert 'warn' == 'pass'
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1786150Z E         
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1786347Z E         - pass
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1786554Z E         + warn
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1786680Z 
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1786801Z tests/test_real_toolchain.py:112: AssertionError
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1787160Z =========================== short test summary info ============================
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1787630Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1788166Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1788689Z SKIPPED [1] tests/test_real_simulation.py:368: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.1789186Z 8 failed, 51 passed, 6 skipped in 139.83s (0:02:19)
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T00:53:22.2451813Z ##[error]Process completed with exit code 1.
