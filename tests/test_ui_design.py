@@ -264,6 +264,7 @@ def test_debug_end_and_project_close_dismiss(app, tmp_path):
 
 # ---------------------------------------------------------------- components
 def test_empty_states(app, tmp_path):
+    from conftest import wait_for_gui
     from forgem.ui.debug_views import CallStackView, PeripheralView
     cs = CallStackView()
     cs.resize(400, 300)
@@ -280,12 +281,51 @@ def test_empty_states(app, tmp_path):
     from importlib import resources
     svd = str(resources.files("forgem.data") / "demo.svd")
     if os.path.exists(svd):
-        assert pv.load_svd(svd)
+        pv.load_svd(svd)
+        wait_for_gui(app, lambda: not pv.svd_loader.pending)
         assert not pv.empty.isVisible() and pv.tree.topLevelItemCount() > 0
     for wdg in (cs, pv):
         wdg.close()
         wdg.deleteLater()
     spin(app)
+
+
+def test_slow_svd_load_keeps_event_loop_running_and_clear_cancels(app, monkeypatch):
+    import threading
+    import time
+    from test_tool_discovery_async import Ticks, settle, spin as wait_until
+    from forgem.ui import debug_views
+
+    entered, release, done = threading.Event(), threading.Event(), threading.Event()
+
+    def slow_parse(_path):
+        entered.set()
+        try:
+            assert release.wait(10)
+            raise OSError("stale SVD")
+        finally:
+            done.set()
+
+    monkeypatch.setattr(debug_views, "parse_svd_file", slow_parse)
+    panel = debug_views.PeripheralView()
+    try:
+        requested = time.perf_counter()
+        panel.load_svd("old.svd")
+        assert time.perf_counter() - requested < 0.25
+        assert wait_until(app, entered.is_set)
+        timer = Ticks()
+        started = time.perf_counter()
+        settle(app, 0.8)
+        gap = timer.worst(started, time.perf_counter())
+        print(f"SVD parsing maximum Qt event-loop gap: {gap * 1000:.1f} ms")
+        assert gap < 0.25
+        panel.load_svd("")
+    finally:
+        release.set()
+    assert wait_until(app, done.is_set)
+    assert panel.device is None and panel.title.text() == "No SVD file loaded"
+    panel.svd_loader.close()
+    panel.deleteLater()
 
 
 def test_flat_tree_setup(app):

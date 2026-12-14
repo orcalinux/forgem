@@ -16,6 +16,7 @@ from forgem.core.devices import GCC_CPUS, all_devices, core_to_gcc_cpu, fpu_for_
 from forgem.core.project import Project, Target
 from forgem.core.settings import Settings
 from forgem.packs import cmsis_pack
+from forgem.ui.health_model import LatestLoad
 
 INTERFACES = ["interface/stlink.cfg", "interface/cmsis-dap.cfg", "interface/jlink.cfg",
               "interface/picoprobe.cfg", "interface/ftdi/olimex-arm-usb-ocd-h.cfg", "interface/raspberrypi-swd.cfg"]
@@ -71,6 +72,11 @@ def _from_lines(e: QPlainTextEdit) -> list[str]:
 
 
 # ------------------------------------------------------------ new project
+def _new_project_catalog(_request):
+    from forgem.core.boards import catalog
+    return all_devices(), catalog().boards
+
+
 class NewProjectDialog(QDialog):
     """Pick a name, folder, device and probe; files come from templates."""
 
@@ -82,23 +88,14 @@ class NewProjectDialog(QDialog):
         self.location = QLineEdit(os.path.join("~", "forgem-projects"))
         self.location.setToolTip("Parent folder for the new project. ~ is your home folder.")
         self.device = QComboBox()
-        self.devices = all_devices()
-        for n, d in self.devices.items():
-            self.device.addItem(f"{n}   —   {d.vendor}", n)
-        self.device.setCurrentIndex(max(0, self.device.findData("STM32F103C8")))
-        from forgem.core.boards import catalog
-        device_names = {name.lower(): name for name in reversed(self.devices)}
-        self.boards = catalog().boards
-        self._board_devices = {name: device_names[board.device.lower()] for name, board in self.boards.items()
-                               if board.device.lower() in device_names}
+        self.device.setEnabled(False)
+        self.devices, self.boards, self._board_devices = {}, {}, {}
         self.board = QComboBox()
         self.board.addItem("None (choose the device below)", "")
-        for name, device_name in self._board_devices.items():
-            self.board.addItem(f"{name}   —   {device_name}", name)
         self.board.setToolTip("Boards come from installed board packages ('forgem boards'). A board sets the "
                               "device and its debug wiring.")
         from forgem.ui.widgets import WrapLabel
-        self.info = WrapLabel()
+        self.info = WrapLabel("Loading devices and boards…")
         self.info.setTextFormat(Qt.RichText)
         self.support = WrapLabel()
         self.support.setTextFormat(Qt.RichText)
@@ -118,11 +115,11 @@ class NewProjectDialog(QDialog):
         self.device.currentIndexChanged.connect(self._update_info)
         self.board.currentIndexChanged.connect(self._board_changed)
         self.probe.currentIndexChanged.connect(lambda: self.interface.setEnabled(self.probe.currentData() == "openocd"))
-        form = QFormLayout()
+        self.form = form = QFormLayout()
         form.addRow("Project name:", self.name)
         form.addRow("Create in folder:", _path_row(self.location, "Parent folder", directory=True))
-        if self._board_devices:
-            form.addRow("Board:", self.board)
+        form.addRow("Board:", self.board)
+        form.setRowVisible(self.board, False)
         form.addRow("Device:", self.device)
         form.addRow("", self.info)
         support_label = QLabel("Support:")
@@ -138,7 +135,9 @@ class NewProjectDialog(QDialog):
         note.setWordWrap(True)
         note.setProperty("role", "muted")
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText("Create")
+        self.create_button = buttons.button(QDialogButtonBox.Ok)
+        self.create_button.setText("Create")
+        self.create_button.setEnabled(False)
         _help_button(buttons, self, "first-project")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -147,8 +146,37 @@ class NewProjectDialog(QDialog):
         lay.addWidget(note)
         lay.addStretch(1)
         lay.addWidget(buttons)
-        self._update_info()
         _attach_help(self)
+        self.catalog_loader = LatestLoad(self, _new_project_catalog, "forgem-project-catalog")
+        self.catalog_loader.found.connect(self._apply_catalog)
+        self.catalog_loader.failed.connect(self._catalog_failed)
+        self.finished.connect(self.catalog_loader.cancel)
+        self.catalog_loader.request(None)
+
+    def _apply_catalog(self, catalog) -> None:
+        self.info.setToolTip("")
+        self.devices, self.boards = catalog
+        device_names = {name.lower(): name for name in reversed(self.devices)}
+        self._board_devices = {name: device_names[board.device.lower()] for name, board in self.boards.items()
+                               if board.device.lower() in device_names}
+        self.device.blockSignals(True)
+        for name, device in self.devices.items():
+            self.device.addItem(f"{name}   —   {device.vendor}", name)
+        self.device.setCurrentIndex(max(0, self.device.findData("STM32F103C8")))
+        self.device.blockSignals(False)
+        for name, device_name in self._board_devices.items():
+            self.board.addItem(f"{name}   —   {device_name}", name)
+        self.form.setRowVisible(self.board, bool(self._board_devices))
+        self.device.setEnabled(bool(self.devices))
+        self.create_button.setEnabled(bool(self.devices))
+        if self.devices:
+            self._update_info()
+        else:
+            self.info.setText("No devices are available.")
+
+    def _catalog_failed(self, error: Exception) -> None:
+        self.info.setText("Could not load devices and boards.")
+        self.info.setToolTip(str(error))
 
     def _board_changed(self) -> None:
         board = self.boards.get(self.board.currentData())
@@ -209,6 +237,10 @@ class NewProjectDialog(QDialog):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        if not self.devices and not self.catalog_loader.pending:
+            self.info.setText("Loading devices and boards…")
+            self.info.setToolTip("")
+            self.catalog_loader.request(None)
         self._fit_height()
 
     @property
@@ -216,6 +248,8 @@ class NewProjectDialog(QDialog):
         return os.path.join(os.path.expanduser(self.location.text().strip()), self.name.text().strip())
 
     def accept(self) -> None:
+        if not self.create_button.isEnabled():
+            return
         name = self.name.text().strip()
         if not name or any(c in name for c in "/\\:*?\"<>|"):
             message.warning(self, "Choose another name", "A project name cannot be empty or contain / \\ : * ? \" < > |.",

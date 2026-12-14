@@ -41,10 +41,10 @@ from forgem.core.health import COMPAT_TEXT, STATE_TEXT, HealthState
 from forgem.core.toolchain import Toolchain, detect
 from forgem.ui import message, themes, transient
 from forgem.ui.debug_session import DebugSession
-from forgem.ui.health_model import HealthModel, ToolchainDiscovery
+from forgem.ui.health_model import HealthModel, LatestLoad, ToolchainDiscovery
 from forgem.ui.debug_views import CallStackView, MemoryView, PeripheralView, RegistersView, RtosView, WatchView
 from forgem.ui.dialogs import NewProjectDialog, PackManagerDialog, ProjectOptionsDialog
-from forgem.ui.editor import EditorTabs
+from forgem.ui.editor import EditorTabs, read_source_text
 from forgem.ui.icons import icon
 from forgem.ui.panels import BuildPanel, DebugConsole, OutputPanel
 from forgem.ui.project_tree import ProjectTree
@@ -115,6 +115,25 @@ LAYOUT_VERSION = 6
 CLOSE_DEBUG_TIMEOUT_MS = 20000
 
 
+def _load_workspace_session(request):
+    project, fallback = request
+    loaded = workspace.load_session(project)
+    state = loaded.state
+    notes = workspace.missing_files(project, state)
+    paths = [project.abspath(path) for path in state.open_files or fallback]
+    current = project.abspath(state.current) if state.current else ""
+    files = {}
+    for path in dict.fromkeys([*paths, current]):
+        if not path or not os.path.isfile(path):
+            continue
+        try:
+            files[path] = read_source_text(path)
+        except OSError as exc:
+            notes.append(workspace.Diagnostic("warning", project.relpath(path),
+                                              f"could not restore editor text ({exc.strerror or exc})"))
+    return loaded, notes, files, current
+
+
 class MainWindow(QMainWindow):
     def __init__(self, settings: Settings | None = None) -> None:
         super().__init__()
@@ -130,6 +149,10 @@ class MainWindow(QMainWindow):
         self.discovery.found.connect(self._tools_found)
         self._detect_tools()
         self.project: Project | None = None
+        self.session_loader = LatestLoad(self, _load_workspace_session, "forgem-workspace-load")
+        self.session_loader.found.connect(self._apply_session)
+        self.session_loader.failed.connect(self._session_failed)
+        self._debug_after_restore = False
         self.build_worker: BuildWorker | None = None
         self.check_worker: CheckWorker | None = None
         self.flash_proc: QProcess | None = None
@@ -1059,6 +1082,7 @@ class MainWindow(QMainWindow):
         self.watch.elf_provider = self.live_hub.elf
         self.console.commandEntered.connect(self._console_command)
         self.peripherals.svdLoaded.connect(self._svd_loaded)
+        self.peripherals.svd_loader.found.connect(self._retry_visualization)
 
     def _fill_recent_menu(self) -> None:
         self.recent_menu.clear()
@@ -1297,16 +1321,20 @@ class MainWindow(QMainWindow):
         self._run_new_project_dialog(NewProjectDialog(self.settings, self))
 
     def _run_new_project_dialog(self, dlg) -> None:
-        if dlg.exec() != NewProjectDialog.Accepted:
-            return
         try:
-            proj = create_project(dlg.project_dir, dlg.name.text().strip(), dlg.device.currentData(),
+            if dlg.exec() != NewProjectDialog.Accepted:
+                return
+            device = dlg.device.currentData()
+            proj = create_project(dlg.project_dir, dlg.name.text().strip(), device,
                                   probe=dlg.probe.currentData(), interface_cfg=dlg.interface.currentText(),
                                   with_release=dlg.release.isChecked(), example=dlg.example.currentData(),
-                                  board=dlg.selected_board)
+                                  board=dlg.selected_board, device_snapshot=dlg.devices[device])
         except (OSError, ValueError) as exc:
             message.error(self, "Could not create the project", str(exc), window_title="New project")
             return
+        finally:
+            dlg.catalog_loader.close()
+            dlg.deleteLater()
         self.open_project(proj.path)
         self.editors.open_file(proj.abspath("src/main.c"))
 
@@ -1328,8 +1356,8 @@ class MainWindow(QMainWindow):
             return False
         self.settings.add_recent(path)
         self.settings.save()
-        self._project_loaded_ui()
         self._restore_session()
+        self._project_loaded_ui()
         self.output.write(f"Opened project {path}", "info")
         for note in self.project.notes:
             if note.startswith("WARNING"):
@@ -1350,6 +1378,7 @@ class MainWindow(QMainWindow):
             self.peripherals.load_svd(p.abspath(svd) if svd else "")
         else:
             self.live_hub.set_context(None)
+            self.peripherals.load_svd("")
         self._update_actions()
 
     def _show_workspace(self, show: bool) -> None:
@@ -1408,6 +1437,8 @@ class MainWindow(QMainWindow):
         self._save_session()
         if not self.editors.close_all():
             return False
+        self.session_loader.cancel()
+        self._debug_after_restore = False
         if self.session:
             self.stop_debug()
         self.editors.clear_breakpoints()
@@ -1524,7 +1555,7 @@ class MainWindow(QMainWindow):
         return str(workspace.session_path(self.project)) if self.project else ""
 
     def _save_session(self) -> None:
-        if not self.project:
+        if not self.project or self.session_loader.pending:
             return
         loaded = getattr(self, "_session_load", None)
         if loaded is not None and not loaded.writable:
@@ -1548,32 +1579,56 @@ class MainWindow(QMainWindow):
                 self.statusBar().showMessage("Workspace state not saved; see Output", 8000)
 
     def _restore_session(self) -> None:
-        p = self.project
-        loaded = workspace.load_session(p)
-        self._session_load = loaded
+        self._session_load = None
         self._session_save_error = ""
+        p = self.project
+        fallback = [path for path in p.all_files() if path.endswith(("main.c", "main.cpp"))][:1]
+        self._session_initial_watch = list(self.watch.watches)
+        self._session_initial_memory = self.memory.addr_edit.text()
+        self._session_initial_profile = self.analyzer.profile()
+        self.session_loader.request((p, fallback))
+
+    def _session_failed(self, error: Exception) -> None:
+        self._session_load = workspace.SessionLoad(workspace.WorkspaceState(), "unreadable", self._session_path())
+        self.output.write(f"Workspace state could not be loaded: {error}", "warning")
+        self._session_restore_finished()
+
+    def _apply_session(self, result) -> None:
+        loaded, notes, files, current_path = result
+        p = self.project
+        self._session_load = loaded
         state = loaded.state
-        for note in [*loaded.diagnostics, *workspace.missing_files(p, state)]:
+        for note in [*loaded.diagnostics, *notes]:
             self.output.write(note.message if note.subject == "session" else f"{note.subject}: {note.message}",
                               "info" if note.level == "info" else "warning")
-        self.breakpoint_manager.restore(state.breakpoint_config, p.directory, state.breakpoints)
-        self.watch.set_watches(state.watches)
+        if not self.session:
+            self.breakpoint_manager.restore(state.breakpoint_config, p.directory, state.breakpoints, keep_current=True)
+        if self.watch.watches == self._session_initial_watch:
+            self.watch.set_watches(state.watches)
         self._pending_visualization = None
-        if state.visualization:
+        if state.visualization and self.analyzer.profile() == self._session_initial_profile:
             try:
                 self.analyzer.load_profile(state.visualization)
             except (ValueError, TypeError) as exc:
                 self._pending_visualization = state.visualization
                 self.output.write("Saved visualization is waiting for compatible symbols. "
                                   "Build the active target, then open Logic Analyzer. " + str(exc), "warning")
-        if state.memory_address:
+        if state.memory_address and self.memory.addr_edit.text() == self._session_initial_memory:
             self.memory.addr_edit.setText(state.memory_address)
-        files = state.open_files or [f for f in p.all_files() if f.endswith(("main.c", "main.cpp"))][:1]
-        for rel in files:
-            if os.path.isfile(p.abspath(rel)):
-                self.editors.open_file(p.abspath(rel))
-        if state.current and os.path.isfile(p.abspath(state.current)):
-            self.editors.open_file(p.abspath(state.current))
+        active = self.editors.current_editor()
+        for path, text in files.items():
+            self.editors.open_file(path, text=text)
+        if active is not None:
+            self.editors.tabs.setCurrentWidget(active)
+        elif current_path in files:
+            self.editors.open_file(current_path, text=files[current_path])
+        self._session_restore_finished()
+
+    def _session_restore_finished(self) -> None:
+        self._update_actions()
+        if self._debug_after_restore:
+            self._debug_after_restore = False
+            self._start_debug_now()
 
     # ================================================================ build
     @staticmethod
@@ -1806,6 +1861,10 @@ class MainWindow(QMainWindow):
     def _start_debug_now(self) -> None:
         if not self.project or self.session:
             return
+        if self.session_loader.pending:
+            self._debug_after_restore = True
+            self.statusBar().showMessage("Loading saved breakpoints before debugging…", 6000)
+            return
         target = self.project.target()
         if getattr(self, "_force_simulator", False):
             import copy
@@ -1876,13 +1935,17 @@ class MainWindow(QMainWindow):
         self.docks["analyzer"].show()
         self.docks["analyzer"].raise_()
         self.analyzer.entry.setFocus()
+        if not self._retry_visualization():
+            self.analyzer._say("Saved signals need compatible ELF/SVD symbols. Build first, then reopen this panel.")
+
+    def _retry_visualization(self) -> bool:
         if getattr(self, "_pending_visualization", None):
             try:
                 self.analyzer.load_profile(self._pending_visualization)
             except (ValueError, TypeError):
-                self.analyzer._say("Saved signals need compatible ELF/SVD symbols. Build first, then reopen this panel.")
-            else:
-                self._pending_visualization = None
+                return False
+            self._pending_visualization = None
+        return True
 
     def show_disassembly(self) -> None:
         self.docks["disassembly"].show()
@@ -2256,6 +2319,8 @@ class MainWindow(QMainWindow):
         self.intel.shutdown()
         self.live_hub.stop_all()
         self.discovery.close()
+        self.session_loader.close()
+        self.peripherals.svd_loader.close()
         self._tools_then = None
         self.health.close()
         if self.build_worker:

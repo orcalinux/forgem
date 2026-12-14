@@ -115,6 +115,7 @@ DOCKS = {
 FIELDS = {
     # New project
     "Project name:": "Used for the folder, the .forgem file and the program file (.elf).",
+    "Board:": "Use an installed board package to select the device and set up its debug wiring.",
     "Create in folder:": "The project gets its own folder inside this one.",
     "Device:": "The microcontroller. It decides the CPU flags, memory layout, startup code and simulator.",
     "Debug probe tool:": "How ForgeM talks to the board: OpenOCD or pyOCD with a debug probe, or the "

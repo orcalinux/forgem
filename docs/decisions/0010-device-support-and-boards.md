@@ -67,8 +67,8 @@ unavailable; the scope below follows the criteria and the existing code.
   would be exactly the unverified claim this record avoids.
 * Adding a Renode platform or QEMU machine to the simulator tables changes the computed
   simulation level of every matching part without editing device data.
-* The New Project dialog still reads the device and board files on the GUI thread when it
-  opens, as it read device files before; both are small local JSON files.
+* DEV-01 originally loaded the device and board files on the GUI thread. Phase 03 M3.2
+  loads the catalog on a worker and uses the selected snapshot when creating the project.
 
 ## How it is checked
 

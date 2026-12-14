@@ -23,8 +23,10 @@ import time
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtTest import QTest
 
 QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
+
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(APP_DIR, "tests", "fixtures")
@@ -35,6 +37,14 @@ from forgem.core.toolchain import Toolchain  # noqa: E402
 
 FAKE_TOOLS = ["arm-none-eabi-gcc", "arm-none-eabi-g++", "arm-none-eabi-objcopy",
               "arm-none-eabi-size", "openocd", "pyocd"]
+
+
+def wait_for_gui(app, condition, timeout=10):
+    deadline = time.perf_counter() + timeout
+    while not condition() and time.perf_counter() < deadline:
+        app.processEvents()
+        QTest.qWait(5)
+    assert condition(), "the GUI did not publish the expected result"
 
 
 @pytest.fixture(autouse=True)

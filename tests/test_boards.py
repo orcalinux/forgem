@@ -256,6 +256,7 @@ def test_cli_devices_reports_support_levels(isolated_config, capsys):
 
 
 def test_new_project_dialog_offers_installed_boards(isolated_config):
+    from conftest import wait_for_gui
     pytest.importorskip("PySide6")
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication, QFormLayout
@@ -264,9 +265,10 @@ def test_new_project_dialog_offers_installed_boards(isolated_config):
 
     QApplication.instance() or QApplication([])
     plain = NewProjectDialog(Settings())
+    wait_for_gui(QApplication.instance(), lambda: not plain.catalog_loader.pending)
     form = plain.findChild(QFormLayout)
     labels = [form.itemAt(r, QFormLayout.LabelRole) for r in range(form.rowCount())]
-    assert "Board:" not in [item.widget().text() for item in labels if item and item.widget()]
+    assert "Board:" not in [item.widget().text() for item in labels if item and not item.widget().isHidden()]
     assert "Simulation <b>peripherals</b>" in plain.support.text() and plain.selected_board is None
     assert "not verified it on hardware" in plain.support.toolTip()
     plain.device.setCurrentIndex(plain.device.findData("RP2040"))
@@ -282,6 +284,7 @@ def test_new_project_dialog_offers_installed_boards(isolated_config):
     installed(isolated_config, "a.json", package(devices=[dict(DEVICE, notes="<b>bold</b> & co")],
                                                  boards=[BOARD, dict(BOARD, name="Acme 100", device="acme100")]))
     dlg = NewProjectDialog(Settings())
+    wait_for_gui(QApplication.instance(), lambda: not dlg.catalog_loader.pending)
     dlg.board.setCurrentIndex(dlg.board.findData("Acme F4 Dev"))
     assert dlg.device.currentData() == "STM32F407VG" and not dlg.device.isEnabled()
     assert dlg.interface.currentText() == "interface/cmsis-dap.cfg"
@@ -294,3 +297,45 @@ def test_new_project_dialog_offers_installed_boards(isolated_config):
     dlg.board.setCurrentIndex(0)
     assert dlg.device.isEnabled() and dlg.selected_board is None
     dlg.deleteLater()
+
+
+def test_new_project_catalog_load_is_responsive_and_reject_cancels(isolated_config, monkeypatch):
+    import threading
+    import time
+    from test_tool_discovery_async import Ticks, settle, spin
+    from PySide6.QtWidgets import QApplication
+    from forgem.core.settings import Settings
+    from forgem.ui import dialogs
+
+    app = QApplication.instance() or QApplication([])
+    entered, release, done = threading.Event(), threading.Event(), threading.Event()
+    original = dialogs._new_project_catalog
+
+    def slow_catalog(request):
+        entered.set()
+        try:
+            assert release.wait(10)
+            return original(request)
+        finally:
+            done.set()
+
+    monkeypatch.setattr(dialogs, "_new_project_catalog", slow_catalog)
+    requested = time.perf_counter()
+    dialog = dialogs.NewProjectDialog(Settings())
+    try:
+        assert time.perf_counter() - requested < 0.5
+        dialog.show()
+        assert spin(app, entered.is_set)
+        timer = Ticks()
+        started = time.perf_counter()
+        settle(app, 0.8)
+        gap = timer.worst(started, time.perf_counter())
+        print(f"New Project catalog maximum Qt event-loop gap: {gap * 1000:.1f} ms")
+        assert gap < 0.25
+        assert not dialog.create_button.isEnabled()
+        dialog.reject()
+    finally:
+        release.set()
+    assert spin(app, done.is_set)
+    assert not dialog.catalog_loader.pending and not dialog.devices
+    dialog.deleteLater()

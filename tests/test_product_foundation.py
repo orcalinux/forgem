@@ -8,7 +8,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from conftest import checked_mi
+from conftest import checked_mi, wait_for_gui
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
@@ -462,12 +462,14 @@ def test_project_session_restores_visualization_and_close_clears_it(app, window,
     from forgem.core.templates import create_project
     project = create_project(str(tmp_path / "profile"), "profile", "STM32F103C8")
     window.open_project(project.path)
+    wait_for_gui(app, lambda: not window.session_loader.pending)
     window.analyzer.add_signal(Signal("0x20000000", 0x20000000, display_label="Counter"))
     window.analyzer.rate.setValue(100)
     window._save_session()
     assert window.close_project()
     assert not window.analyzer.signals
     assert window.open_project(project.path)
+    wait_for_gui(app, lambda: not window.session_loader.pending)
     assert len(window.analyzer.signals) == 1
     assert window.analyzer.signals[0].display_label == "Counter"
     assert window.analyzer.rate.value() == 100

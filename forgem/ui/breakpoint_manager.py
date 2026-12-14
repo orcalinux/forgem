@@ -108,7 +108,7 @@ class BreakpointManager(QObject):
         self.changed.emit()
         self.sync()
 
-    def restore(self, data, root: str, legacy=()) -> None:
+    def restore(self, data, root: str, legacy=(), *, keep_current: bool = False) -> None:
         self.detach()
         rows = deserialize(data, root)
         if not isinstance(data, dict):
@@ -119,7 +119,11 @@ class BreakpointManager(QObject):
                     rows.append(spec)
                 except (ValueError, TypeError):
                     continue
-        self.specs = {s.id: s for s in rows}
+        restored = {spec.id: spec for spec in rows if not (
+            keep_current and spec.kind == "line" and self.at(spec.file, spec.line))}
+        if keep_current:
+            restored.update(self.specs)
+        self.specs = restored
         self.changed.emit()
 
     def save(self, root: str) -> dict:

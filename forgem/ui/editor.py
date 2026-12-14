@@ -37,6 +37,12 @@ from forgem.ui.editor_folding import Folding
 from forgem.ui.minimap import Minimap, minimap_width
 from forgem.ui.multi_cursor import MultiCursor
 
+
+def read_source_text(path: str) -> str:
+    with open(path, "r", encoding="utf-8", errors="replace", newline="") as stream:
+        return stream.read()
+
+
 class EditorOptions:
     """Editing and display behaviour every open editor follows (Preferences > Editor).
 
@@ -284,8 +290,9 @@ class CodeEditor(QPlainTextEdit):
 
     # ------------------------------------------------------------ file I/O
     def load(self, path: str) -> None:
-        with open(path, "r", encoding="utf-8", errors="replace", newline="") as fh:
-            text = fh.read()
+        self.load_text(path, read_source_text(path))
+
+    def load_text(self, path: str, text: str) -> None:
         self.path = path
         self.line_ending = "\r\n" if "\r\n" in text else "\n"
         self.multi.clear()
@@ -2126,18 +2133,22 @@ class EditorTabs(QWidget):
                 return ed
         return None
 
-    def open_file(self, path: str, line: int = 0, column: int = 0) -> CodeEditor | None:
+    def open_file(self, path: str, line: int = 0, column: int = 0, *,
+                  text: str | None = None) -> CodeEditor | None:
         path = os.path.normpath(os.path.abspath(path))
         ed = self.editor_for(path)
         if ed is None:
-            if not os.path.isfile(path):
+            if text is None and not os.path.isfile(path):
                 message.warning(self, "File not found", "ForgeM could not open this file.", path,
                                 window_title="Open file")
                 return None
             ed = CodeEditor(path)
             ed.apply_settings(self.font_family, self.effective_font_size(), self.tab_width)
             try:
-                ed.load(path)
+                if text is None:
+                    ed.load(path)
+                else:
+                    ed.load_text(path, text)
             except OSError as exc:
                 message.error(self, f"Could not read “{os.path.basename(path)}”", str(exc.strerror or exc),
                               path, window_title="Open file")

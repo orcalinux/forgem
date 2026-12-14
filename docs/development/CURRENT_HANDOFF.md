@@ -1,7 +1,8 @@
 # Current engineering handoff
 
 Last updated: 13 December 2026 (UTC). **M3.1 passed the hosted portable regression gate.
-Acceptance is open on the hard staging-file ceiling.** M3.0
+Acceptance is open on the hard staging-file ceiling. M3.2 is implemented and locally verified;
+its hosted run is pending.** M3.0
 (design) was accepted by the owner and committed as a design checkpoint; Phase 03
 implementation (M3.1 to M3.6) is authorized.
 **DEV-01 is VERIFIED** on `60b3d1f`
@@ -70,6 +71,34 @@ implementation is authorized milestone by milestone.
   the engine when it observes the limit, and the recorder enforces the persisted artifact cap.
   The approved hard staging ceiling remains outstanding. M3.2 and M3.3a are independent
   under the specification; M3.4 and later milestones require M3.1 acceptance.
+
+## Phase 03 M3.2: asynchronous project and session loading
+
+- **Scope (VS-01 AC11, milestone M3.2).** `forgem/ui/health_model.py` gains a Qt-agnostic
+  `LatestLoad` worker on the same pattern as Phase 02 discovery (one worker per loader, newest
+  request wins, stale replies dropped, safe cancellation). `ToolchainDiscovery` is now a thin
+  wrapper over it. The main window loads `.forgem/session.json`, missing-file checks and restored
+  editor text through it; the Peripheral view parses SVD files through it; the New Project dialog
+  loads the device/board catalog through it and reuses the selected snapshot when creating the
+  project. The Tool Manager install-method discovery was already on a worker from CORE-02.
+- **Corrections while loading.** Restored editor text and the active tab are preserved even when
+  the user types while files load. The saved breakpoints, watch values, memory address and
+  visualization are applied only if the user did not change them, and current editor breakpoints
+  are merged with the restored set instead of being dropped. Starting a debug session while the
+  session is still loading defers the launch until saved breakpoints are applied.
+- **Measured responsiveness.** Under a deliberately slow loader the Qt event-loop gap stayed
+  below 250 ms: 22.5 ms (workspace restore), 12.0 ms (SVD parsing) and 14.4 ms (New Project
+  catalog). Render stability captured 1,226 dark and 1,225 light frames with no failures.
+- **Local verification.** Full suite 1,566 passed and one native Windows Job Object test skipped
+  in 12:51. The focused async/UI set passed 202 tests. Real Renode 1.17.1 and QEMU 9.2.4-1 GUI
+  debug sessions each started, hit the breakpoint, read variables, restarted and cleaned up.
+  Strict docs build and UI contracts passed. Logs are under
+  `.forgem/development/evidence/m3-2/` once the evidence checkpoint is committed.
+- **Open item.** Project-definition loading and project-tree tooltips still access files on the
+  GUI thread, and Qt populates the restored editors, SVD tree and catalog controls on its own
+  thread. Both are documented in `known-issues.md`; large-tree population is not yet measured.
+- **Registry.** DEV-01, CORE-02, USER-08, FND-07 and ENG-01 are STALE until the hosted run on
+  this revision binds the changed sources.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 

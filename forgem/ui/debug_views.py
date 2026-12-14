@@ -29,7 +29,8 @@ from forgem.debug.gdb_controller import (frames_from, memory_from, register_name
                                          variables_from)
 from forgem.debug.mi_parser import MiRecord
 from forgem.svd.parser import Device as SvdDevice
-from forgem.svd.parser import Peripheral, Register, SvdError, decode_fields, parse_svd_file, safe_register_read
+from forgem.svd.parser import Peripheral, Register, decode_fields, parse_svd_file, safe_register_read
+from forgem.ui.health_model import LatestLoad
 from forgem.ui import message, themes
 from forgem.ui.editor import editor_font
 from forgem.ui.design import SPACE
@@ -1296,6 +1297,9 @@ class PeripheralView(_DebugView):
         super().__init__(parent)
         self.device: SvdDevice | None = None
         self.svd_path = ""
+        self.svd_loader = LatestLoad(self, parse_svd_file, "forgem-svd-load")
+        self.svd_loader.found.connect(self._show_svd)
+        self.svd_loader.failed.connect(self._show_svd_error)
         self.title = ElidedLabel("No SVD file loaded")
         title_font = self.title.font()
         title_font.setWeight(QFont.DemiBold)
@@ -1353,34 +1357,36 @@ class PeripheralView(_DebugView):
         super().execution_state_changed(state)
         self._pending_reads.clear()
 
-    def load_svd(self, path: str) -> bool:
+    def load_svd(self, path: str) -> None:
+        self.svd_loader.cancel()
         self.tree.clear()
         self._values.clear()
         self.bits.hide()
         self._pending_reads.clear()
-        if not path:
-            self.device, self.svd_path = None, ""
-            self.title.setText("No SVD file loaded")
-            self.filter.setEnabled(False)
-            self.empty.set_message("No SVD file loaded", NO_SVD, "Load SVD…")
-            self.empty.show()
-            return False
-        try:
-            self.device = parse_svd_file(path)
-        except (OSError, SvdError) as exc:
-            self.device = None
-            self.title.setText("SVD error")
-            self.filter.setEnabled(False)
-            self.empty.set_message("This SVD file can't be read", str(exc), "Load another SVD…")
-            self.empty.show()
-            return False
-        self.empty.hide()
+        self.device = None
         self.svd_path = path
-        d = self.device
+        self.title.setToolTip("")
+        self.filter.setEnabled(False)
+        if path:
+            self.title.setText("Loading SVD…")
+            self.empty.set_message("Loading SVD…", os.path.basename(path), "Load another SVD…")
+            self.svd_loader.request(path)
+        else:
+            self.title.setText("No SVD file loaded")
+            self.empty.set_message("No SVD file loaded", NO_SVD, "Load SVD…")
+        self.empty.show()
+
+    def _show_svd_error(self, error: Exception) -> None:
+        self.title.setText("SVD error")
+        self.empty.set_message("This SVD file can't be read", str(error), "Load another SVD…")
+
+    def _show_svd(self, d: SvdDevice) -> None:
+        self.device = d
+        self.empty.hide()
         self.title.setText(f"{d.name} · {len(d.peripherals)} peripherals")
         self.filter.setEnabled(True)
         self.title.setToolTip(f"{d.name}: {len(d.peripherals)} peripherals" + (f", {d.cpu_name}" if d.cpu_name
-                                                                                   else "") + f"\n{path}")
+                                                                                 else "") + f"\n{self.svd_path}")
         for p in sorted(d.peripherals, key=lambda p: (p.group_name, p.name)):
             pi = QTreeWidgetItem([p.name, "", f"0x{p.base_address:08X}", "", p.description])
             _mono(pi, 2)
@@ -1411,7 +1417,8 @@ class PeripheralView(_DebugView):
                     ri.addChild(fi)
                 pi.addChild(ri)
             self.tree.addTopLevelItem(pi)
-        return True
+        if self.filter.text():
+            self._apply_filter(self.filter.text())
 
     def _apply_filter(self, text: str) -> None:
         text = text.strip().casefold()

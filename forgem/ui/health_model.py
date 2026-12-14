@@ -20,28 +20,29 @@ from forgem.core import health as hs
 from forgem.core.toolchain import Toolchain
 
 
-class ToolchainDiscovery(QObject):
-    """Find the tools on a worker thread and publish the newest answer through :attr:`found`.
+class LatestLoad(QObject):
+    """Run a loader off the GUI thread and deliver the newest result.
 
-    At most one search runs at a time, so a folder that never answers cannot pile up threads.
-    A request made during a search is remembered (only the newest one) and runs as soon as the
-    current search ends; the answer to any superseded request is dropped, never shown.  Each
-    request uses a copy of the settings taken when it was made."""
+    One worker per loader bounds thread use even when a filesystem call stalls.
+    Cancellation drops pending work and suppresses delivery from a running call.
+    Callers pass an input snapshot and keep the loader independent of widgets.
+    """
 
-    #: The newest requested discovery finished (:class:`~forgem.core.toolchain.Toolchain`).
     found = Signal(object)
+    failed = Signal(object)
     _arrived = Signal(object)
 
-    def __init__(self, parent=None, detector: Callable[[object], Toolchain] | None = None) -> None:
+    def __init__(self, parent, load: Callable[[object], object], name: str) -> None:
         super().__init__(parent)
-        self._detector = detector
+        self._load = load
+        self._name = name
         self._lock = threading.Lock()
         self._closed = False
         self._requested = 0
         self._answered = 0
         self._running = False
         self._queued: tuple[int, object] | None = None
-        self.searches = 0
+        self.jobs_started = 0
         self._arrived.connect(self._on_arrived, Qt.ConnectionType.QueuedConnection)
 
     @property
@@ -53,9 +54,7 @@ class ToolchainDiscovery(QObject):
     def closed(self) -> bool:
         return self._closed
 
-    def request(self, settings=None) -> None:
-        """Look for the tools again with ``settings`` (copied now); returns at once."""
-        snapshot = settings.copy() if settings is not None and hasattr(settings, "copy") else settings
+    def request(self, snapshot) -> None:
         with self._lock:
             if self._closed:
                 return
@@ -65,22 +64,17 @@ class ToolchainDiscovery(QObject):
                 self._queued = job
                 return
             self._running = True
-        threading.Thread(target=self._work, args=(job,), name="forgem-tool-discovery", daemon=True).start()
-
-    def _detect(self, settings) -> Toolchain:
-        if self._detector is not None:
-            return self._detector(settings)
-        from forgem.core.toolchain import detect
-        return detect(settings)
+        threading.Thread(target=self._work, args=(job,), name=self._name, daemon=True).start()
 
     def _work(self, job) -> None:
         while job is not None:
-            generation, settings = job
-            self.searches += 1
+            generation, snapshot = job
+            self.jobs_started += 1
+            result, error = None, None
             try:
-                tc = self._detect(settings)
-            except Exception as exc:          # never lose the answer: report why discovery failed
-                tc = Toolchain(problems=[f"Looking for the tools failed: {exc}"])
+                result = self._load(snapshot)
+            except Exception as exc:
+                error = exc
             with self._lock:
                 if self._closed:
                     self._running = False
@@ -88,24 +82,55 @@ class ToolchainDiscovery(QObject):
                 job, self._queued = self._queued, None
                 self._running = job is not None
                 try:
-                    self._arrived.emit((generation, tc))
+                    self._arrived.emit((generation, result, error))
                 except RuntimeError:          # the Qt object is gone
                     self._closed = True
                     self._running = False
                     return
 
     def _on_arrived(self, reply) -> None:
-        generation, tc = reply
+        generation, result, error = reply
         if self._closed or generation != self._requested:
             return
         self._answered = generation
-        self.found.emit(tc)
+        if error is None:
+            self.found.emit(result)
+        else:
+            self.failed.emit(error)
+
+    def cancel(self) -> None:
+        with self._lock:
+            self._requested += 1
+            self._answered = self._requested
+            self._queued = None
 
     def close(self) -> None:
-        """Idempotent: no answer is published after this returns (a running search is abandoned)."""
+        """Idempotent: no answer is published after this returns."""
         with self._lock:
             self._closed = True
             self._queued = None
+
+
+class ToolchainDiscovery(LatestLoad):
+    """Discover tool executables with a snapshot of the current settings."""
+
+    def __init__(self, parent=None, detector: Callable[[object], Toolchain] | None = None) -> None:
+        from forgem.core.toolchain import detect
+
+        def discover(settings):
+            try:
+                return (detector or detect)(settings)
+            except Exception as exc:
+                return Toolchain(problems=[f"Looking for the tools failed: {exc}"])
+
+        super().__init__(parent, discover, "forgem-tool-discovery")
+
+    @property
+    def searches(self) -> int:
+        return self.jobs_started
+
+    def request(self, settings=None) -> None:
+        super().request(settings.copy() if hasattr(settings, "copy") else settings)
 
 
 class HealthModel(QObject):

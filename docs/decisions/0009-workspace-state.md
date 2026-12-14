@@ -72,8 +72,9 @@ two acceptance criteria and the existing code.
   their records belong in this service.
 * Window layout and recent projects stay in user settings: they are about this computer,
   not the project.
-* Reading `session.json` and checking a handful of paths stays on the GUI thread when a
-  project opens, as it did before; parsing the SVD there is unchanged and outside CORE-02.
+* CORE-02 originally read `session.json` and checked paths on the GUI thread. Phase 03 M3.2
+  moves those reads, restored editor text and SVD parsing to a worker. The workspace file
+  format and the CLI remain compatible.
 
 ## How it is checked
 
