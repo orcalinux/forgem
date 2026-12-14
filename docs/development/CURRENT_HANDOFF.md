@@ -99,6 +99,8 @@ implementation is authorized milestone by milestone.
   (tree `16e01df`): docs 12, Ubuntu 1,508 passed/58 skipped, macOS 1,500/66,
   Windows 1,418/148 per interpreter. Skip inventories are unchanged in kind from
   `49175412566`. Evidence: `.forgem/development/evidence/ci-49182398308/`.
+- **Evidence checkpoint.** Commit `1c55e0a` records the M3.2 hosted/local evidence;
+  hosted run `49185162922` passed all seven jobs on that exact revision.
 - **Open item.** Project-definition loading and project-tree tooltips still access files on the
   GUI thread, and Qt populates the restored editors, SVD tree and catalog controls on its own
   thread. Both are documented in `known-issues.md`; large-tree population is not yet measured.
