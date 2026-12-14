@@ -11,6 +11,7 @@ the pinned engines, Arm GCC and GDB are installed (see :mod:`test_real_simulatio
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -21,7 +22,7 @@ from test_real_records import QEMU_NETDUINO2, RENODE_F103
 from test_real_simulation import RENODE, needs_qemu, needs_renode, toolchain, write_main
 
 from forgem import cli
-from forgem.core import assertions, checker, records
+from forgem.core import assertions, checker, records, redact
 from forgem.core.templates import create_project
 from forgem.core.workspace import RecordOverrides
 
@@ -98,6 +99,16 @@ def golden_run(tmp_path, engine, body, definitions, grants=(), trace=False, expr
         info = store.info(result.record_id)
         assert store.check(result.record_id).ok
     folder = Path(project.directory) / ".forgem" / "sessions" / result.record_id
+    built = sorted((tmp_path / "work").rglob("*.elf"))
+    assert built, "the check built no ELF"
+    ran = info.manifest["build"]["elf_sha256"]
+    assert ran in {hashlib.sha256(path.read_bytes()).hexdigest() for path in built}, "AC1/QAC2: ELF SHA-256 recorded"
+    launch = info.manifest["engine"]["launch"]
+    assert set(launch) <= set(redact.LAUNCH_KEYS), launch
+    assert launch["engine"] == engine
+    if engine == "qemu":
+        assert launch["board"] == "netduino2", launch
+    assert str(tmp_path) not in json.dumps(info.manifest), "no host path is stored"
     return project, result, info, folder, messages, report
 
 

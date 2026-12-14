@@ -1,27 +1,17 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.4 (Renode trace and peripheral capture) passed
-all eight hosted jobs on `91617c9` in run `49235000396`.** The first M3.4 run
-`49228423132` on `d204a15` failed four Windows tests in `tests/test_renode_capture.py`:
-the Renode configuration reader used `os.O_NONBLOCK`, which Windows lacks, and read in
-text mode, and one test fixture wrote in text mode. Those failed logs and the analysis
-stay in `.forgem/development/evidence/ci-49228423132/`. The correction `91617c9` makes
-the flag conditional, reads in binary mode and fixes the fixture with the assertion
-unchanged. Run `49235000396`: Ubuntu 1,573/66, macOS 1,561/78 and Windows 1,467/172
-passed/skipped per interpreter, docs 12 passed, pinned Ubuntu engines 91 passed with six
-FreeRTOS skips. Evidence: `.forgem/development/evidence/ci-49235000396/`. REN-01 and
-USER-08 are CURRENT on `91617c9`; the record commit `a0ba224` also passed all eight
-jobs in run `49238401515`.
-**M3.5 (assertions, golden workflows and the Session Records view) is implemented locally.**
-`forgem/core/assertions.py` extends the Checker (UART, trace and `fault.none` kinds, skip on
-missing or incomplete evidence, lower-bound counts), `recorder.offline_evaluation` re-evaluates
-stored definitions from the saved files for `forgem records check` and Tools › Session Records
-(`forgem/ui/records_view.py`), and `tests/test_real_golden.py` runs the Renode and QEMU golden
-workflows. The first local full run on tree `d4f397e` failed three tests (kept in
-`.forgem/development/evidence/m3-5/full-attempt1.txt`): a stale command count (two new
-commands), an M3.4 test that predated always-kept GDB stop locations, and the registry before
-the M3.5 STALE marks. DEV-01, CORE-02, USER-08, FND-07, ENG-01, CMD-01 and REN-01 are STALE
-until M3.5's hosted run. **Next: commit and verify M3.5 on the hosted matrix, then M3.6.**
+Last updated: 14 December 2026 (UTC). **M3.5 (assertions, golden workflows and the Session
+Records view) passed all eight hosted jobs on `d20f260` in run `49243788588`.** Ubuntu
+1,648/70, macOS 1,636/82 and Windows 1,510/208 passed/skipped per interpreter, docs 12 passed,
+and the pinned Ubuntu engine job passed 95 (the four `tests/test_real_golden.py` cases included)
+with six FreeRTOS skips. Evidence: `.forgem/development/evidence/ci-49243788588/` and the local
+record `.forgem/development/evidence/m3-5/`, which keeps the first failed full run on tree
+`d4f397e` (a stale command count, an M3.4 test that predated always-kept GDB stop locations,
+and the registry before STALE marks). DEV-01, CORE-02, USER-08, FND-07, ENG-01, CMD-01 and
+REN-01 are CURRENT on `d20f260`. The golden tests now also assert the recorded ELF SHA-256 and
+the allowlisted launch provenance (AC1, QAC2, QAC3). **Next: M3.6 final acceptance.**
+M3.4 passed all eight hosted jobs on `91617c9` in run `49235000396` after the failed run
+`49228423132` on `d204a15` (evidence kept); its record commit `a0ba224` passed run `49238401515`.
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux
 simulator scope.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
