@@ -2423,6 +2423,74 @@
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
+    },
+    "ci-49235000396": {
+      "date": "2026-12-14",
+      "revision": "91617c91665e4942310bb07e8cf164273e55c445",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49235000396/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49235000396"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)",
+        "pytest tests/test_real_renode_capture.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 54.27s",
+        "macos-py3.10": "1561 passed, 78 skipped in 508.59s (0:08:28)",
+        "macos-py3.12": "1561 passed, 78 skipped in 696.72s (0:11:36)",
+        "real-engines": "91 passed, 6 skipped in 278.86s (0:04:38)",
+        "ubuntu-py3.10": "1573 passed, 66 skipped in 499.18s (0:08:19)",
+        "ubuntu-py3.12": "1573 passed, 66 skipped in 534.18s (0:08:54)",
+        "windows-py3.10": "1467 passed, 172 skipped in 1092.05s (0:18:12)",
+        "windows-py3.12": "1467 passed, 172 skipped in 1032.79s (0:17:12)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49235000396/README.md",
+        ".forgem/development/evidence/ci-49235000396/docs.txt",
+        ".forgem/development/evidence/ci-49235000396/jobs.json",
+        ".forgem/development/evidence/ci-49235000396/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49235000396/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49235000396/real-engines.txt",
+        ".forgem/development/evidence/ci-49235000396/run.json",
+        ".forgem/development/evidence/ci-49235000396/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49235000396/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49235000396/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49235000396/windows-py3.12.txt",
+        ".forgem/development/evidence/m3-4/README.md",
+        ".forgem/development/evidence/m3-4/full-staged.txt",
+        ".forgem/development/evidence/m3-4/real-attempt1.txt",
+        ".forgem/development/evidence/m3-4/real-attempt2.txt",
+        ".forgem/development/evidence/m3-4/real-attempt3.txt",
+        ".forgem/development/evidence/m3-4/real-attempt4.txt",
+        ".forgem/development/evidence/m3-4/monitor-flush-probe.txt"
+      ],
+      "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
+      ]
     }
   },
   "verifications": {
@@ -2546,8 +2614,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49220944541",
-      "state": "STALE",
+      "run": "ci-49235000396",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2625,7 +2693,8 @@
         "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
         "M3.3c changed .github/workflows/ci.yml, forgem/cli.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
+        "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed."
       ]
     },
     "FND-07": {
@@ -3043,8 +3112,8 @@
       ]
     },
     "REN-01": {
-      "run": "ci-49220944541",
-      "state": "STALE",
+      "run": "ci-49235000396",
+      "state": "CURRENT",
       "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -3070,7 +3139,8 @@
         "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
         "Retained-archive recovery used a verified official Renode archive on local Debian. Hosted installer coverage uses controlled archives.",
-        "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder."
+        "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder.",
+        "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed."
       ]
     }
   },
@@ -4795,9 +4865,10 @@
       "evidence": [
         ".forgem/development/evidence/ci-49182398308/README.md",
         ".forgem/development/evidence/m3-2/README.md",
-        ".forgem/development/evidence/m3-1/ceiling/README.md"
+        ".forgem/development/evidence/m3-1/ceiling/README.md",
+        ".forgem/development/evidence/ci-49235000396/README.md"
       ],
-      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete. The M3.1 open item (hard staging ceiling) is implemented: recorded QEMU runs write UART and semihosting into ForgeM-created named pipes (mode 0600, read end opened O_NOFOLLOW and checked before the engine starts), so nothing is staged on disk and the ceiling is hard. Renode 1.17.1 cannot write into a pipe (UartFileBackend FileMode.CreateNew on a SequencedFilePath that moves an existing file aside; renode-infrastructure 137582ff), so Renode keeps a polled regular-file guard whose overshoot of at most one 20 ms poll is counted as dropped and never stored: a documented limitation, not a hard bound. Admission now checks the project disk against this and every active reservation (project_disk_bytes). M3.4 implements AC6 (opt-in raw Renode 1.17.1 PCAndOpcode trace with an instruction-order clock and incomplete-trace protection) and the AC3 configuration provenance path, plus named peripheral logs carrying renode-virtual and host-wallclock times. tests/test_renode_capture.py and tests/test_real_renode_capture.py cover consent, byte and clock preservation, overflow and crash finalization. Hosted acceptance is pending."
+      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete. The M3.1 open item (hard staging ceiling) is implemented: recorded QEMU runs write UART and semihosting into ForgeM-created named pipes (mode 0600, read end opened O_NOFOLLOW and checked before the engine starts), so nothing is staged on disk and the ceiling is hard. Renode 1.17.1 cannot write into a pipe (UartFileBackend FileMode.CreateNew on a SequencedFilePath that moves an existing file aside; renode-infrastructure 137582ff), so Renode keeps a polled regular-file guard whose overshoot of at most one 20 ms poll is counted as dropped and never stored: a documented limitation, not a hard bound. Admission now checks the project disk against this and every active reservation (project_disk_bytes). M3.4 implements AC6 (opt-in raw Renode 1.17.1 PCAndOpcode trace with an instruction-order clock and incomplete-trace protection) and the AC3 configuration provenance path, plus named peripheral logs carrying renode-virtual and host-wallclock times. tests/test_renode_capture.py and tests/test_real_renode_capture.py cover consent, byte and clock preservation, overflow and crash finalization. M3.4 hosted acceptance: run 49228423132 on d204a15 failed four Windows tests (os.O_NONBLOCK and text-mode reads; evidence kept in ci-49228423132); the correction 91617c9 passed all eight jobs in run 49235000396."
     },
     {
       "id": "VS-02",

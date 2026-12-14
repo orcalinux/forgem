@@ -1,0 +1,11 @@
+{
+  "conclusion": "success",
+  "createdAt": "2026-12-14T07:25:00Z",
+  "databaseId": 49235000396,
+  "event": "push",
+  "headSha": "91617c91665e4942310bb07e8cf164273e55c445",
+  "name": "CI",
+  "status": "completed",
+  "updatedAt": "2026-12-14T07:44:38Z",
+  "url": "https://github.com/orcalinux/forgem/actions/runs/49235000396"
+}

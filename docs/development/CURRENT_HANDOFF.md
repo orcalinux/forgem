@@ -1,20 +1,19 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.4 correction is in local validation.**
-Implementation `d204a15` is on `origin/main`. Its hosted run `49228423132` passed docs,
-the pinned real-engine job, Ubuntu and macOS, but **both Windows jobs failed four
-tests in `tests/test_renode_capture.py`**. The Renode configuration reader used
-`os.O_NONBLOCK`, which Windows lacks, and opened the file without `O_BINARY`. One test
-fixture also opened its fd in text mode. The failed logs and analysis are in
-`.forgem/development/evidence/ci-49228423132/`. The correction makes the flag
-conditional, reads in binary mode, fixes the fixture with the assertion unchanged,
-and adds a CRLF provenance-hash test. The full local suite is re-running before the
-correction is committed and pushed. Before that run, the M3.4 source passed 88 focused
-cases, the full suite (1,637 passed, one native Windows Job Objects skip), strict docs,
-UI contracts, the 82-task registry and all 404 rendered Help checks. The M3.3c evidence
-commit's own run `49223568812` finished all eight jobs successfully.
+Last updated: 14 December 2026 (UTC). **M3.4 (Renode trace and peripheral capture) passed
+all eight hosted jobs on `91617c9` in run `49235000396`.** The first M3.4 run
+`49228423132` on `d204a15` failed four Windows tests in `tests/test_renode_capture.py`:
+the Renode configuration reader used `os.O_NONBLOCK`, which Windows lacks, and read in
+text mode, and one test fixture wrote in text mode. Those failed logs and the analysis
+stay in `.forgem/development/evidence/ci-49228423132/`. The correction `91617c9` makes
+the flag conditional, reads in binary mode and fixes the fixture with the assertion
+unchanged. Run `49235000396`: Ubuntu 1,573/66, macOS 1,561/78 and Windows 1,467/172
+passed/skipped per interpreter, docs 12 passed, pinned Ubuntu engines 91 passed with six
+FreeRTOS skips. Evidence: `.forgem/development/evidence/ci-49235000396/`. REN-01 and
+USER-08 are CURRENT on `91617c9`. **Next: M3.5 (assertions, golden workflows and the
+Session Records view), then M3.6.**
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux
-simulator scope. Evidence for REN-01 and USER-08 is STALE on the M3.4 source.
+simulator scope.
 **Hosted run `49214437288` passed all eight jobs on `526cbe3`**, which holds the M3.1 QEMU
 staging ceiling (`ce34941`) and the M3.3b Monitor close fix. The evidence commit `131930d`
 also passed all eight jobs in run `49216655058`. M3.3c changes source bindings for
