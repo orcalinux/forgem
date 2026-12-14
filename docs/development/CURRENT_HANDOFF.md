@@ -2,8 +2,9 @@
 
 Last updated: 14 December 2026 (UTC). **The M3.1 hard staging ceiling is implemented and
 verified locally (section below); its hosted run is pending. ENG-01, FND-03 and ENG-02 are
-STALE until that run passes.** The M3.3b evidence commit `bd6c2ef` was pushed and has its own
-hosted run, `49208667047`.
+STALE until that run passes.** The M3.3b evidence commit `bd6c2ef` **failed 6/8** in hosted
+run `49208667047`: two intermittent tests, one fixed and one diagnosed (next section).
+USER-08 and DEV-01 are STALE until the next hosted run passes.
 **M3.3b (shared Renode Monitor client) passed all eight
 hosted jobs on `cdbce23` in run `49206151076` (section below).** Two earlier runs failed and
 are kept as evidence: `49198134722` on `239833e` (one macOS test) and `49204251224` on
@@ -27,6 +28,23 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Hosted run 49208667047: Monitor close fix and an open Windows stall
+
+- **macOS 3.12, `test_closing_from_another_thread_ends_a_waiting_command`.** A Monitor command
+  kept waiting after `close()` from another thread, because the blocked `recv()` was not woken
+  (inferred, not observed). `RenodeMonitor.execute()` now waits in slices of at most
+  `CLOSE_CHECK_S` (0.1 s) and checks for a close between slices (`forgem/debug/renode_monitor.py`).
+  The new test, with a socket that never wakes its reader, failed before the fix and passed
+  20 repeats after it.
+- **Windows 3.12, `test_starting_a_build_waits_for_the_tools_without_blocking`.** A 0.439 s
+  event-loop gap against a 0.25 s bound. No product cause was found: locally, `_tools_found`
+  took 8-11 ms and the longest garbage collection 35 ms. The bound is unchanged. The module's
+  stall assertions now report where the gap fell and which garbage collections overlapped it.
+  It stays an open intermittent stall.
+- **Evidence.** All eight job logs and a README are in
+  `.forgem/development/evidence/m3-3b/failed-49208667047/`; the before and after logs are in
+  `.forgem/development/evidence/m3-3b/monitor-close/`.
 
 ## Phase 03 M3.1: hard staging ceiling (closes the M3.1 open item)
 

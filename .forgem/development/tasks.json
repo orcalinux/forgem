@@ -2305,7 +2305,7 @@
   "verifications": {
     "DEV-01": {
       "run": "ci-49182398308",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2335,7 +2335,8 @@
         "Run 48904745194 completed all seven jobs on 60b3d1f; the CORE-02 skip inventories were unchanged.",
         "Run 48909220472 passed all seven jobs on 2ccdf34, a test-only correction of the health responsiveness fixture after run 48907182112 failed macOS 3.10; skip inventories match run 48904745194.",
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
-        "Source binding rechecked on 4bfd6dc in ci-49182398308."
+        "Source binding rechecked on 4bfd6dc in ci-49182398308.",
+        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run."
       ]
     },
     "CORE-02": {
@@ -2415,7 +2416,7 @@
     },
     "USER-08": {
       "run": "ci-49206151076",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2489,7 +2490,8 @@
         "Marked STALE after the M3.3a real-engine CI commit changed .github/workflows/ci.yml; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
         "STALE since M3.3b (2026-12-14): .github/workflows/ci.yml now installs the real-engine Python dependencies from requirements-real-engine.txt with --require-hashes; re-record on the M3.3b hosted run.",
-        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8)."
+        "Re-recorded CURRENT on cdbce23 in ci-49206151076 (M3.3b hosted run, 8/8).",
+        "STALE since 2026-12-14: tests/test_tool_discovery_async.py now reports where an event-loop stall fell and which garbage collections overlapped it (bound unchanged at 0.25 s) after hosted run 49208667047 (windows-latest, Python 3.12) measured a 0.439 s gap; re-record on the next hosted run."
       ]
     },
     "FND-07": {

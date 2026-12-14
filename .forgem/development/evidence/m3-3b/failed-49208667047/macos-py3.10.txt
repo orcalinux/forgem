@@ -1,0 +1,447 @@
+﻿2026-12-14T03:55:36.1439770Z Current runner version: '2.338.2'
+2026-12-14T03:55:36.1456540Z ##[group]Runner Image Provisioner
+2026-12-14T03:55:36.1457150Z Hosted Compute Agent
+2026-12-14T03:55:36.1457550Z Version: 20261111.635
+2026-12-14T03:55:36.1458040Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T03:55:36.1458600Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T03:55:36.1459030Z Worker ID: {1eea08fd-2128-4627-ac4b-3ef8d7997201}
+2026-12-14T03:55:36.1459480Z Region: westus
+2026-12-14T03:55:36.1459930Z Cloud: MacCloud
+2026-12-14T03:55:36.1460300Z ##[endgroup]
+2026-12-14T03:55:36.1461340Z ##[group]Operating System
+2026-12-14T03:55:36.1461730Z macOS
+2026-12-14T03:55:36.1462040Z 26.7.3
+2026-12-14T03:55:36.1462360Z 25G342
+2026-12-14T03:55:36.1462690Z ##[endgroup]
+2026-12-14T03:55:36.1463040Z ##[group]Runner Image
+2026-12-14T03:55:36.1463410Z Image: macos-26-arm64
+2026-12-14T03:55:36.1463810Z Version: 20261207.0551.1
+2026-12-14T03:55:36.1464680Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-14T03:55:36.1465780Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-14T03:55:36.1466450Z ##[endgroup]
+2026-12-14T03:55:36.1467520Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T03:55:36.1469530Z Contents: read
+2026-12-14T03:55:36.1469920Z Metadata: read
+2026-12-14T03:55:36.1470280Z Packages: read
+2026-12-14T03:55:36.1470660Z ##[endgroup]
+2026-12-14T03:55:36.1472390Z Secret source: Actions
+2026-12-14T03:55:36.1473030Z Cache mode: write
+2026-12-14T03:55:36.1473610Z Prepare workflow directory
+2026-12-14T03:55:36.2250970Z Prepare all required actions
+2026-12-14T03:55:36.2343270Z Getting action download info
+2026-12-14T03:55:36.7692050Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-14T03:55:38.2933630Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-14T03:55:38.6000960Z Complete job name: macos-latest · Python 3.10
+2026-12-14T03:55:38.7274540Z ##[group]Run actions/checkout@v4
+2026-12-14T03:55:38.7278700Z with:
+2026-12-14T03:55:38.7279220Z   repository: orcalinux/forgem
+2026-12-14T03:55:38.7282340Z   token: ***
+2026-12-14T03:55:38.7282700Z   ssh-strict: true
+2026-12-14T03:55:38.7283050Z   ssh-user: git
+2026-12-14T03:55:38.7283410Z   persist-credentials: true
+2026-12-14T03:55:38.7283790Z   clean: true
+2026-12-14T03:55:38.7284150Z   sparse-checkout-cone-mode: true
+2026-12-14T03:55:38.7284570Z   fetch-depth: 1
+2026-12-14T03:55:38.7284930Z   fetch-tags: false
+2026-12-14T03:55:38.7285290Z   show-progress: true
+2026-12-14T03:55:38.7285660Z   lfs: false
+2026-12-14T03:55:38.7286000Z   submodules: false
+2026-12-14T03:55:38.7286370Z   set-safe-directory: true
+2026-12-14T03:55:38.7286770Z   allow-unsafe-pr-checkout: false
+2026-12-14T03:55:38.7287450Z env:
+2026-12-14T03:55:38.7287810Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T03:55:38.7288200Z   PYTHONUTF8: 1
+2026-12-14T03:55:38.7288550Z ##[endgroup]
+2026-12-14T03:55:39.3961400Z Syncing repository: orcalinux/forgem
+2026-12-14T03:55:39.3965750Z ##[group]Getting Git version info
+2026-12-14T03:55:39.3966650Z Working directory is '/Users/runner/work/forgem/forgem'
+2026-12-14T03:55:39.3970750Z [command]/opt/homebrew/bin/git version
+2026-12-14T03:55:39.4529390Z git version 2.56.1
+2026-12-14T03:55:39.4532270Z ##[endgroup]
+2026-12-14T03:55:39.4546960Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/d084258d-6909-400e-a1e3-d9a994087c8c/.gitconfig'
+2026-12-14T03:55:39.4566670Z Temporarily overriding HOME='/Users/runner/work/_temp/d084258d-6909-400e-a1e3-d9a994087c8c' before making global git config changes
+2026-12-14T03:55:39.4571340Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T03:55:39.4578030Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/forgem/forgem
+2026-12-14T03:55:39.4872080Z Deleting the contents of '/Users/runner/work/forgem/forgem'
+2026-12-14T03:55:39.4874930Z ##[group]Initializing the repository
+2026-12-14T03:55:39.4875730Z [command]/opt/homebrew/bin/git init /Users/runner/work/forgem/forgem
+2026-12-14T03:55:39.5528500Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T03:55:39.5529730Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T03:55:39.5530620Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T03:55:39.5531430Z hint: call:
+2026-12-14T03:55:39.5531980Z hint:
+2026-12-14T03:55:39.5533510Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T03:55:39.5534330Z hint:
+2026-12-14T03:55:39.5534990Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T03:55:39.5536100Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T03:55:39.5537710Z hint:
+2026-12-14T03:55:39.5553260Z hint: 	git branch -m <name>
+2026-12-14T03:55:39.5569100Z hint:
+2026-12-14T03:55:39.5570080Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T03:55:39.5571240Z Initialized empty Git repository in /Users/runner/work/forgem/forgem/.git/
+2026-12-14T03:55:39.5573160Z [command]/opt/homebrew/bin/git remote add origin https://github.com/orcalinux/forgem
+2026-12-14T03:55:39.5749220Z ##[endgroup]
+2026-12-14T03:55:39.5750300Z ##[group]Disabling automatic garbage collection
+2026-12-14T03:55:39.5751040Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-14T03:55:39.5795280Z ##[endgroup]
+2026-12-14T03:55:39.5798630Z ##[group]Setting up auth
+2026-12-14T03:55:39.5800150Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T03:55:39.5984510Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T03:55:39.7721600Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T03:55:39.7878830Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T03:55:40.0086910Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T03:55:40.0222290Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T03:55:40.2151210Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T03:55:40.2289500Z ##[endgroup]
+2026-12-14T03:55:40.2292070Z ##[group]Fetching the repository
+2026-12-14T03:55:40.2296840Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bd6c2eff56cdfaec5a5db314225c47344f1b6166:refs/remotes/origin/main
+2026-12-14T03:55:41.5320070Z From https://github.com/orcalinux/forgem
+2026-12-14T03:55:41.5322070Z  * [new ref]         bd6c2eff56cdfaec5a5db314225c47344f1b6166 -> origin/main
+2026-12-14T03:55:41.5327510Z ##[endgroup]
+2026-12-14T03:55:41.5329040Z ##[group]Determining the checkout info
+2026-12-14T03:55:41.5330930Z ##[endgroup]
+2026-12-14T03:55:41.5343170Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-14T03:55:41.5465640Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T03:55:41.5587750Z ##[group]Checking out the ref
+2026-12-14T03:55:41.5598060Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T03:55:42.0295770Z Switched to a new branch 'main'
+2026-12-14T03:55:42.0298480Z branch 'main' set up to track 'origin/main'.
+2026-12-14T03:55:42.0320980Z ##[endgroup]
+2026-12-14T03:55:42.0525630Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-14T03:55:42.0654860Z bd6c2eff56cdfaec5a5db314225c47344f1b6166
+2026-12-14T03:55:42.1178160Z ##[group]Run actions/setup-python@v5
+2026-12-14T03:55:42.1178570Z with:
+2026-12-14T03:55:42.1178850Z   python-version: 3.10
+2026-12-14T03:55:42.1179070Z   cache: pip
+2026-12-14T03:55:42.1179360Z   check-latest: false
+2026-12-14T03:55:42.1181900Z   token: ***
+2026-12-14T03:55:42.1182220Z   update-environment: true
+2026-12-14T03:55:42.1182610Z   allow-prereleases: false
+2026-12-14T03:55:42.1182910Z   freethreaded: false
+2026-12-14T03:55:42.1183200Z env:
+2026-12-14T03:55:42.1183450Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T03:55:42.1183830Z   PYTHONUTF8: 1
+2026-12-14T03:55:42.1184070Z ##[endgroup]
+2026-12-14T03:55:42.4049790Z ##[group]Installed versions
+2026-12-14T03:55:42.4152560Z Version 3.10 was not found in the local cache
+2026-12-14T03:55:42.4446140Z (node:2074) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T03:55:42.4448980Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T03:55:44.1628010Z Version 3.10 is available for downloading
+2026-12-14T03:55:44.1629010Z Download from "https://github.com/actions/python-versions/releases/download/3.10.11-11114431484/python-3.10.11-darwin-arm64.tar.gz"
+2026-12-14T03:55:44.1630150Z Extract downloaded archive
+2026-12-14T03:55:44.1631020Z [command]/usr/bin/tar xz -C /Users/runner/work/_temp/9327aa88-2bc7-4feb-864e-21672d342e40 -f /Users/runner/work/_temp/7bec30cd-5da8-4c47-921d-5462b7104d7b
+2026-12-14T03:55:44.1631630Z Execute installation script
+2026-12-14T03:55:44.1631950Z Check if Python hostedtoolcache folder exist...
+2026-12-14T03:55:44.1632230Z Install Python binaries from prebuilt package
+2026-12-14T03:56:02.6625920Z installer: Package name is Python
+2026-12-14T03:56:02.6644080Z installer: Upgrading at base path /
+2026-12-14T03:56:02.6647690Z installer: The upgrade was successful.
+2026-12-14T03:56:02.6648520Z Create hostedtoolcach symlinks (Required for the backward compatibility)
+2026-12-14T03:56:02.6652580Z Create Python 3.10.11 folder
+2026-12-14T03:56:02.6824360Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-14T03:56:02.6999620Z Upgrading pip...
+2026-12-14T03:56:04.2906720Z Looking in links: /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmps6vdz4_y
+2026-12-14T03:56:04.2914430Z Requirement already satisfied: setuptools in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (65.5.0)
+2026-12-14T03:56:04.2916260Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (23.0.1)
+2026-12-14T03:56:04.9306030Z Collecting pip
+2026-12-14T03:56:04.9908490Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+2026-12-14T03:56:05.0733010Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 24.4 MB/s eta 0:00:00
+2026-12-14T03:56:05.0733750Z 
+2026-12-14T03:56:05.1077380Z Installing collected packages: pip
+2026-12-14T03:56:05.1078700Z Attempting uninstall: pip
+2026-12-14T03:56:05.1079530Z Found existing installation: pip 23.0.1
+2026-12-14T03:56:05.2106300Z Uninstalling pip-23.0.1:
+2026-12-14T03:56:05.4174940Z Successfully uninstalled pip-23.0.1
+2026-12-14T03:56:06.3012090Z Successfully installed pip-26.3.1
+2026-12-14T03:56:06.3853650Z Install OpenSSL certificates
+2026-12-14T03:56:07.0055960Z Collecting certifi
+2026-12-14T03:56:07.0162140Z Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-14T03:56:07.0165000Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-14T03:56:07.0664380Z Installing collected packages: certifi
+2026-12-14T03:56:07.0768560Z Successfully installed certifi-2026.11.20
+2026-12-14T03:56:07.1583770Z -- pip install --upgrade certifi
+2026-12-14T03:56:07.1596430Z  -- removing any existing file or link
+2026-12-14T03:56:07.1597660Z  -- creating symlink to certifi certificate bundle
+2026-12-14T03:56:07.1598550Z  -- setting permissions
+2026-12-14T03:56:07.1599580Z  -- update complete
+2026-12-14T03:56:07.1889970Z Create complete file
+2026-12-14T03:56:07.2085560Z Successfully set up CPython (3.10.11)
+2026-12-14T03:56:07.2089510Z ##[endgroup]
+2026-12-14T03:56:07.3321520Z [command]/Users/runner/hostedtoolcache/Python/3.10.11/arm64/bin/pip cache dir
+2026-12-14T03:56:07.4504690Z /Users/runner/Library/Caches/pip
+2026-12-14T03:56:07.7532960Z Cache hit for: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-14T03:56:07.7628090Z (node:2074) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-14T03:56:09.0432120Z Received 0 of 911097408 (0.0%), 0.0 MBs/sec
+2026-12-14T03:56:10.0486470Z Received 75497472 of 911097408 (8.3%), 35.9 MBs/sec
+2026-12-14T03:56:11.0457440Z Received 150994944 of 911097408 (16.6%), 47.9 MBs/sec
+2026-12-14T03:56:12.0487910Z Received 247463936 of 911097408 (27.2%), 58.9 MBs/sec
+2026-12-14T03:56:13.0492220Z Received 289406976 of 911097408 (31.8%), 55.1 MBs/sec
+2026-12-14T03:56:14.0534840Z Received 360710144 of 911097408 (39.6%), 57.3 MBs/sec
+2026-12-14T03:56:15.0531490Z Received 419430400 of 911097408 (46.0%), 57.1 MBs/sec
+2026-12-14T03:56:16.0539200Z Received 482344960 of 911097408 (52.9%), 57.4 MBs/sec
+2026-12-14T03:56:17.1069790Z Received 536870912 of 911097408 (58.9%), 56.5 MBs/sec
+2026-12-14T03:56:18.1038450Z Received 591396864 of 911097408 (64.9%), 56.1 MBs/sec
+2026-12-14T03:56:19.1051680Z Received 650117120 of 911097408 (71.4%), 56.0 MBs/sec
+2026-12-14T03:56:20.1117670Z Received 671088640 of 911097408 (73.7%), 53.0 MBs/sec
+2026-12-14T03:56:21.1095560Z Received 742391808 of 911097408 (81.5%), 54.2 MBs/sec
+2026-12-14T03:56:22.1376210Z Received 801112064 of 911097408 (87.9%), 54.2 MBs/sec
+2026-12-14T03:56:23.1379210Z Received 834666496 of 911097408 (91.6%), 52.7 MBs/sec
+2026-12-14T03:56:24.1394000Z Received 906903104 of 911097408 (99.5%), 53.7 MBs/sec
+2026-12-14T03:56:24.6747290Z Received 911097408 of 911097408 (100.0%), 52.2 MBs/sec
+2026-12-14T03:56:24.6783310Z Cache Size: ~869 MB (911097408 B)
+2026-12-14T03:56:24.7144250Z [command]/opt/homebrew/bin/gtar -xf /Users/runner/work/_temp/604706c9-0306-4d2a-be65-2afd9fca2e00/cache.tzst -P -C /Users/runner/work/forgem/forgem --delay-directory-restore --use-compress-program unzstd
+2026-12-14T03:56:27.8798930Z Cache restored successfully
+2026-12-14T03:56:27.9147710Z Cache restored from key: setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955
+2026-12-14T03:56:28.0213920Z ##[group]Run python -m pip install --upgrade pip
+2026-12-14T03:56:28.0214470Z [36;1mpython -m pip install --upgrade pip[0m
+2026-12-14T03:56:28.0214860Z [36;1mpip install -e ".[test]"[0m
+2026-12-14T03:56:28.0580600Z shell: /bin/bash -e {0}
+2026-12-14T03:56:28.0581050Z env:
+2026-12-14T03:56:28.0581710Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T03:56:28.0582570Z   PYTHONUTF8: 1
+2026-12-14T03:56:28.0583360Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:28.0584120Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-14T03:56:28.0584680Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:28.0585250Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:28.0585750Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:28.0586160Z ##[endgroup]
+2026-12-14T03:56:29.5899060Z Requirement already satisfied: pip in /Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages (26.3.1)
+2026-12-14T03:56:30.3355780Z Obtaining file:///Users/runner/work/forgem/forgem
+2026-12-14T03:56:30.3493670Z   Installing build dependencies: started
+2026-12-14T03:56:31.3878450Z   Installing build dependencies: finished with status 'done'
+2026-12-14T03:56:31.3889330Z   Checking if build backend supports build_editable: started
+2026-12-14T03:56:31.7937850Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-14T03:56:31.7950700Z   Getting requirements to build editable: started
+2026-12-14T03:56:32.1025080Z   Getting requirements to build editable: finished with status 'done'
+2026-12-14T03:56:32.1039380Z   Preparing editable metadata (pyproject.toml): started
+2026-12-14T03:56:32.3618740Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-14T03:56:32.4610700Z Collecting PySide6<6.12,>=6.5 (from forgem==0.4.0)
+2026-12-14T03:56:32.4649360Z   Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (5.2 kB)
+2026-12-14T03:56:32.4978280Z Collecting pytest>=7 (from forgem==0.4.0)
+2026-12-14T03:56:32.5011600Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-14T03:56:32.5413440Z Collecting shiboken6==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-14T03:56:32.5488060Z   Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (2.4 kB)
+2026-12-14T03:56:32.5849890Z Collecting PySide6_Essentials==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-14T03:56:32.5918580Z   Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (3.6 kB)
+2026-12-14T03:56:32.6291740Z Collecting PySide6_Addons==6.11.3 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-14T03:56:32.6322700Z   Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl.metadata (4.0 kB)
+2026-12-14T03:56:32.6631420Z Collecting tomli>=2.0.1 (from PySide6<6.12,>=6.5->forgem==0.4.0)
+2026-12-14T03:56:32.6679610Z   Using cached tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+2026-12-14T03:56:32.6887550Z Collecting exceptiongroup>=1 (from pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.6916390Z   Using cached exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+2026-12-14T03:56:32.7121930Z Collecting iniconfig>=2 (from pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.7184130Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-14T03:56:32.7589840Z Collecting packaging>=24 (from pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.7605000Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-14T03:56:32.7828450Z Collecting pluggy<2,>=1.6 (from pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.7888780Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-14T03:56:32.8165990Z Collecting pygments>=2.15 (from pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.8201870Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-14T03:56:32.8460830Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest>=7->forgem==0.4.0)
+2026-12-14T03:56:32.8503110Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-14T03:56:32.8553430Z Using cached pyside6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (571 kB)
+2026-12-14T03:56:32.8587290Z Using cached pyside6_addons-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (332.5 MB)
+2026-12-14T03:56:33.3814110Z Using cached pyside6_essentials-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (111.1 MB)
+2026-12-14T03:56:33.5030750Z Using cached shiboken6-6.11.3-cp310-abi3-macosx_13_0_universal2.whl (476 kB)
+2026-12-14T03:56:33.5065570Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-14T03:56:33.5096370Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-14T03:56:33.5129490Z Using cached exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+2026-12-14T03:56:33.5175650Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-14T03:56:33.5208410Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-14T03:56:33.5244150Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-14T03:56:33.5322640Z Using cached tomli-2.5.0-py3-none-any.whl (14 kB)
+2026-12-14T03:56:33.5355750Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-14T03:56:33.8497650Z Building wheels for collected packages: forgem
+2026-12-14T03:56:33.8506430Z   Building editable for forgem (pyproject.toml): started
+2026-12-14T03:56:34.0712220Z   Building editable for forgem (pyproject.toml): finished with status 'done'
+2026-12-14T03:56:34.0748510Z   /private/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/pip-build-env-q0mmlgdx/overlay/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+2026-12-14T03:56:34.0751640Z   Created wheel for forgem: filename=forgem-0.4.0-0.editable-py3-none-any.whl size=10876 sha256=bd3bb0fe879c1146afe9e3b88e611cc8f4d9e781f75d1c0b53aef19736d48e55
+2026-12-14T03:56:34.0753960Z   !!
+2026-12-14T03:56:34.0755720Z   Stored in directory: /private/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/pip-ephem-wheel-cache-jgogs1a9/wheels/c3/85/c0/6ec6510e29d500fe3e7c778e2bf9a507a2d7dcd39398ca0eb7
+2026-12-14T03:56:34.0759080Z   
+2026-12-14T03:56:34.0760090Z Successfully built forgem
+2026-12-14T03:56:34.0760930Z           ********************************************************************************
+2026-12-14T03:56:34.0761960Z           Please be careful with folders in your working directory with the same
+2026-12-14T03:56:34.0763160Z           name as your package as they may take precedence during imports.
+2026-12-14T03:56:34.0769470Z           ********************************************************************************
+2026-12-14T03:56:34.0775900Z   
+2026-12-14T03:56:34.0776680Z   !!
+2026-12-14T03:56:34.0777300Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+2026-12-14T03:56:34.1234410Z Installing collected packages: typing-extensions, tomli, shiboken6, pygments, pluggy, packaging, iniconfig, PySide6_Essentials, exceptiongroup, pytest, PySide6_Addons, PySide6, forgem
+2026-12-14T03:56:40.2705560Z 
+2026-12-14T03:56:40.2741150Z Successfully installed PySide6-6.11.3 PySide6_Addons-6.11.3 PySide6_Essentials-6.11.3 exceptiongroup-1.3.2 forgem-0.4.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 shiboken6-6.11.3 tomli-2.5.0 typing-extensions-4.16.0
+2026-12-14T03:56:40.6199440Z ##[group]Run forgem --help
+2026-12-14T03:56:40.6200750Z [36;1mforgem --help[0m
+2026-12-14T03:56:40.6263220Z shell: /bin/bash -e {0}
+2026-12-14T03:56:40.6263410Z env:
+2026-12-14T03:56:40.6263580Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T03:56:40.6263930Z   PYTHONUTF8: 1
+2026-12-14T03:56:40.6264390Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.6264910Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-14T03:56:40.6265390Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.6266060Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.6266490Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.6266930Z ##[endgroup]
+2026-12-14T03:56:40.7811130Z usage: forgem [-h] [--version] [--screenshot PNG]
+2026-12-14T03:56:40.7856860Z               {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+2026-12-14T03:56:40.7860390Z               ...
+2026-12-14T03:56:40.7862040Z 
+2026-12-14T03:56:40.7862290Z ForgeM - Open Embedded Systems Engineering Platform (Arm Cortex-M)
+2026-12-14T03:56:40.7862550Z 
+2026-12-14T03:56:40.7862630Z positional arguments:
+2026-12-14T03:56:40.7863250Z   {gui,build,flash,import,packs,check,new,simulate,engines,tools,devices,boards,toolchain,doctor,session,records}
+2026-12-14T03:56:40.7863780Z     gui                 open the IDE
+2026-12-14T03:56:40.7864010Z     build               build a project
+2026-12-14T03:56:40.7864410Z     flash               download the built image to the board
+2026-12-14T03:56:40.7864800Z     import              convert a .uvprojx project
+2026-12-14T03:56:40.7865200Z     packs               list or install CMSIS packs
+2026-12-14T03:56:40.7865710Z     check               build and verify projects (.forgem/.uvprojx files or
+2026-12-14T03:56:40.7866070Z                         folders of them)
+2026-12-14T03:56:40.7866540Z     new                 create a project from templates
+2026-12-14T03:56:40.7870770Z     simulate            build a project and run it in the simulator
+2026-12-14T03:56:40.7871230Z     engines             list simulation engines, their health, capabilities
+2026-12-14T03:56:40.7871670Z                         and boards
+2026-12-14T03:56:40.7872040Z     tools               list or install helper programs (simulators)
+2026-12-14T03:56:40.7872510Z     devices             list known devices and their build, debug and
+2026-12-14T03:56:40.7872870Z                         simulation support
+2026-12-14T03:56:40.7873150Z     boards              list or install board packages (named boards and
+2026-12-14T03:56:40.7873640Z                         custom devices)
+2026-12-14T03:56:40.7874110Z     toolchain           show detected tools, their versions and compatibility
+2026-12-14T03:56:40.7874520Z     doctor              check this installation: tools, engines and devices in
+2026-12-14T03:56:40.7874860Z                         one report
+2026-12-14T03:56:40.7875210Z     session             show a project's saved workspace state and missing
+2026-12-14T03:56:40.7875610Z                         artifacts
+2026-12-14T03:56:40.7876060Z     records             list, show, pin, delete, finalize or check a project's
+2026-12-14T03:56:40.7876410Z                         session records
+2026-12-14T03:56:40.7876640Z 
+2026-12-14T03:56:40.7876780Z options:
+2026-12-14T03:56:40.7877160Z   -h, --help            show this help message and exit
+2026-12-14T03:56:40.7877540Z   --version             show program's version number and exit
+2026-12-14T03:56:40.7878130Z   --screenshot PNG      open the IDE, save a picture of the window and exit
+2026-12-14T03:56:40.7944650Z ##[group]Run pytest -q -rs -p no:cacheprovider
+2026-12-14T03:56:40.7945850Z [36;1mpytest -q -rs -p no:cacheprovider[0m
+2026-12-14T03:56:40.8038630Z shell: /bin/bash -e {0}
+2026-12-14T03:56:40.8039030Z env:
+2026-12-14T03:56:40.8039300Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T03:56:40.8039690Z   PYTHONUTF8: 1
+2026-12-14T03:56:40.8040150Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.8040780Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-14T03:56:40.8041390Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.8041990Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.8042560Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T03:56:40.8042970Z ##[endgroup]
+2026-12-14T03:56:50.1508540Z ........................................................................ [  4%]
+2026-12-14T03:56:55.1493180Z ...............s........................................................ [  9%]
+2026-12-14T03:57:05.3787530Z ..................................................s..................... [ 13%]
+2026-12-14T03:57:56.9119970Z ........................................................................ [ 18%]
+2026-12-14T03:58:02.8172500Z ..........................................................s............. [ 22%]
+2026-12-14T03:58:06.4619100Z .............................................s....................ssss.. [ 27%]
+2026-12-14T03:58:27.1586630Z s....................................................................... [ 31%]
+2026-12-14T03:58:53.5894290Z ........................................................................ [ 36%]
+2026-12-14T03:58:59.5254940Z ...s.................................................................... [ 40%]
+2026-12-14T03:59:06.9193780Z ..............................................................ssss...... [ 45%]
+2026-12-14T03:59:12.0141660Z ........................................................................ [ 49%]
+2026-12-14T03:59:33.9333440Z ............................ssss........................................ [ 54%]
+2026-12-14T04:00:30.5790490Z ..................sssss................................................. [ 58%]
+2026-12-14T04:00:35.9169160Z ............................................ssssssssssssssssssssssssssss [ 63%]
+2026-12-14T04:00:39.8624580Z ssssssss............................................................s... [ 67%]
+2026-12-14T04:01:15.0606000Z ..............ss.......................s........s....................... [ 72%]
+2026-12-14T04:01:38.4559660Z ............................s.ss........................................ [ 76%]
+2026-12-14T04:02:13.9934830Z ........................................................................ [ 81%]
+2026-12-14T04:03:39.0511910Z ........................................................................ [ 85%]
+2026-12-14T04:05:38.1742610Z ........................................................................ [ 90%]
+2026-12-14T04:06:55.6806270Z ........................................................................ [ 95%]
+2026-12-14T04:07:19.5210310Z ........................................................................ [ 99%]
+2026-12-14T04:07:42.2210630Z .......                                                                  [100%]
+2026-12-14T04:07:42.2213310Z =========================== short test summary info ============================
+2026-12-14T04:07:42.2214320Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+2026-12-14T04:07:42.2215230Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+2026-12-14T04:07:42.2216120Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-14T04:07:42.2217400Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+2026-12-14T04:07:42.2226220Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+2026-12-14T04:07:42.2227530Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+2026-12-14T04:07:42.2229010Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+2026-12-14T04:07:42.2231360Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+2026-12-14T04:07:42.2232190Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+2026-12-14T04:07:42.2233010Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2234280Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+2026-12-14T04:07:42.2235480Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+2026-12-14T04:07:42.2236380Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+2026-12-14T04:07:42.2237300Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+2026-12-14T04:07:42.2238240Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+2026-12-14T04:07:42.2238860Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+2026-12-14T04:07:42.2239760Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+2026-12-14T04:07:42.2240730Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+2026-12-14T04:07:42.2241310Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+2026-12-14T04:07:42.2242090Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+2026-12-14T04:07:42.2242920Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+2026-12-14T04:07:42.2243780Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+2026-12-14T04:07:42.2244870Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2245620Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2246280Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2247830Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2248800Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2259670Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2260610Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-14T04:07:42.2261540Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-14T04:07:42.2263880Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2265350Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2265940Z SKIPPED [1] tests/test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2266560Z SKIPPED [1] tests/test_real_simulation.py:342: no simulator, Arm GCC or GDB
+2026-12-14T04:07:42.2267250Z SKIPPED [1] tests/test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2267940Z SKIPPED [1] tests/test_real_simulation.py:364: no simulator, Arm GCC or GDB
+2026-12-14T04:07:42.2268780Z SKIPPED [1] tests/test_real_simulation.py:374: no simulator, Arm GCC or GDB
+2026-12-14T04:07:42.2270020Z SKIPPED [1] tests/test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2271730Z SKIPPED [1] tests/test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2272660Z SKIPPED [1] tests/test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+2026-12-14T04:07:42.2273360Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2274050Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2275350Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2275870Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2276860Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2277640Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2278150Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2279110Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2280380Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+2026-12-14T04:07:42.2281340Z SKIPPED [1] tests/test_records.py:513: reads /proc/self/mountinfo
+2026-12-14T04:07:42.2282070Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+2026-12-14T04:07:42.2282870Z SKIPPED [1] tests/test_renode_monitor.py:315: Renode is not installed
+2026-12-14T04:07:42.2283450Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+2026-12-14T04:07:42.2381150Z SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+2026-12-14T04:07:42.2381940Z SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+2026-12-14T04:07:42.2382850Z SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+2026-12-14T04:07:42.2383430Z 1524 passed, 67 skipped in 660.58s (0:11:00)
+2026-12-14T04:07:42.5510030Z ##[group]Run python scripts/check_ui_contracts.py
+2026-12-14T04:07:42.5510800Z [36;1mpython scripts/check_ui_contracts.py[0m
+2026-12-14T04:07:42.5796330Z shell: /bin/bash -e {0}
+2026-12-14T04:07:42.5796630Z env:
+2026-12-14T04:07:42.5796840Z   QT_QPA_PLATFORM: offscreen
+2026-12-14T04:07:42.5797120Z   PYTHONUTF8: 1
+2026-12-14T04:07:42.5797410Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T04:07:42.5797890Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.10.11/arm64/lib/pkgconfig
+2026-12-14T04:07:42.5798370Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T04:07:42.5798830Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T04:07:42.5799660Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.10.11/arm64
+2026-12-14T04:07:42.5800040Z ##[endgroup]
+2026-12-14T04:07:43.0506120Z UI contracts: no unreviewed patterns; module inventory is complete.
+2026-12-14T04:07:43.0693960Z Post job cleanup.
+2026-12-14T04:07:43.8722350Z (node:20459) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T04:07:43.8725430Z Cache hit occurred on the primary key setup-python-macOS-arm64-python-3.10.11-pip-7c2806c6144d528134eef654a5da9e4cf81030722edd0b7f8c43a78ae73d9955, not saving cache.
+2026-12-14T04:07:43.8727450Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T04:07:43.8941600Z Post job cleanup.
+2026-12-14T04:07:44.0953260Z [command]/opt/homebrew/bin/git version
+2026-12-14T04:07:44.1395710Z git version 2.56.1
+2026-12-14T04:07:44.1477840Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/14c98f5f-82c6-4a19-993b-166a8c0cdc0a/.gitconfig'
+2026-12-14T04:07:44.1511110Z Temporarily overriding HOME='/Users/runner/work/_temp/14c98f5f-82c6-4a19-993b-166a8c0cdc0a' before making global git config changes
+2026-12-14T04:07:44.1522900Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T04:07:44.1523610Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/forgem/forgem
+2026-12-14T04:07:44.1681460Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T04:07:44.1759770Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T04:07:44.3389700Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T04:07:44.3418760Z http.https://github.com/.extraheader
+2026-12-14T04:07:44.3453570Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-14T04:07:44.3598930Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T04:07:44.5029910Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T04:07:44.5110310Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T04:07:44.6579960Z Cleaning up orphan processes
+2026-12-14T04:07:47.4525360Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

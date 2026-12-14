@@ -1,0 +1,38 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_close_ends_a_waiting_command_even_when_the_socket_does_not_wake_it ____
+
+fake = <function fake.<locals>.make at 0x7fb59c9abce0>
+
+    def test_close_ends_a_waiting_command_even_when_the_socket_does_not_wake_it(fake):
+        server = fake()
+        monitor = RenodeMonitor(server.port, settle=0.1, timeout=10)
+        real = monitor._sock
+        monitor._sock = _CloseDoesNotWake(real)
+        outcome = []
+    
+        def run():
+            try:
+                monitor.execute("pause")
+            except MonitorError as exc:
+                outcome.append(exc)
+    
+        thread = threading.Thread(target=run)
+        thread.start()
+        time.sleep(0.2)
+        start = time.monotonic()
+        monitor.close()
+        thread.join(5)
+        elapsed = time.monotonic() - start
+        real.close()
+>       assert not thread.is_alive() and outcome, "the waiting command did not notice the close"
+E       AssertionError: the waiting command did not notice the close
+E       assert (not True)
+E        +  where True = is_alive()
+E        +    where is_alive = <Thread(Thread-4 (run), started 140417991440064)>.is_alive
+
+tests/test_renode_monitor.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_renode_monitor.py::test_close_ends_a_waiting_command_even_when_the_socket_does_not_wake_it
+1 failed, 1 passed, 23 deselected in 7.69s
+EXIT=1

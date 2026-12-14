@@ -269,6 +269,54 @@ def test_closing_from_another_thread_ends_a_waiting_command(fake):
         monitor.execute("pause")
 
 
+class _CloseDoesNotWake:
+    """A Monitor socket whose ``shutdown``/``close`` do not wake a reader blocked in ``recv``,
+    as seen on a hosted macOS runner (run 49208667047): only the client's own check can end it."""
+
+    def __init__(self, real):
+        self.real = real
+
+    def sendall(self, data):
+        self.real.sendall(data)
+
+    def settimeout(self, value):
+        self.real.settimeout(value)
+
+    def recv(self, size):
+        return self.real.recv(size)
+
+    def shutdown(self, _how):
+        pass
+
+    def close(self):
+        pass
+
+
+def test_close_ends_a_waiting_command_even_when_the_socket_does_not_wake_it(fake):
+    server = fake()
+    monitor = RenodeMonitor(server.port, settle=0.1, timeout=10)
+    real = monitor._sock
+    monitor._sock = _CloseDoesNotWake(real)
+    outcome = []
+
+    def run():
+        try:
+            monitor.execute("pause")
+        except MonitorError as exc:
+            outcome.append(exc)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    time.sleep(0.2)
+    start = time.monotonic()
+    monitor.close()
+    thread.join(5)
+    elapsed = time.monotonic() - start
+    real.close()
+    assert not thread.is_alive() and outcome, "the waiting command did not notice the close"
+    assert "closed" in str(outcome[0]) and elapsed < 1.0, (outcome, elapsed)
+
+
 def test_the_live_sampler_reads_renode_through_the_shared_client(fake):
     server = fake(answers={"sysbus ReadDoubleWord 0x20000000": "0x44332211\r",
                            "sysbus ReadDoubleWord 0x20000004": "0x88776655\r"})

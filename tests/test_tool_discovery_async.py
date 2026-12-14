@@ -9,6 +9,7 @@ missing before the answer arrives, and that superseded or abandoned answers are 
 
 from __future__ import annotations
 
+import gc
 import threading
 import time
 
@@ -40,16 +41,41 @@ class Ticks:
 
     def __init__(self) -> None:
         self.stamps: list[float] = []
+        self.pauses: list[tuple[float, float, int]] = []
+        self._gc_began = 0.0
+        gc.callbacks.append(self._gc)
         self.timer = QTimer()
         self.timer.setInterval(10)
         self.timer.timeout.connect(lambda: self.stamps.append(time.perf_counter()))
         self.timer.start()
 
+    def _gc(self, phase: str, info: dict) -> None:
+        if phase == "start":
+            self._gc_began = time.perf_counter()
+        elif self._gc_began:
+            self.pauses.append((self._gc_began, time.perf_counter(), info.get("generation", -1)))
+
+    def _points(self, start: float | None, end: float | None) -> list[float]:
+        return ([start] if start is not None else []) + self.stamps + ([end] if end is not None else [])
+
     def worst(self, start: float | None = None, end: float | None = None) -> float:
         """Largest gap; ``start``/``end`` also count the gaps before the first and after the last tick."""
         self.timer.stop()
-        points = ([start] if start is not None else []) + self.stamps + ([end] if end is not None else [])
+        if self._gc in gc.callbacks:
+            gc.callbacks.remove(self._gc)
+        points = self._points(start, end)
         return max((b - a for a, b in zip(points, points[1:])), default=0.0)
+
+    def explain(self, start: float | None = None, end: float | None = None) -> str:
+        """Where the worst gap fell and which garbage collections overlapped it, for a failure message."""
+        points = self._points(start, end)
+        if len(points) < 2:
+            return "no ticks"
+        a, b = max(zip(points, points[1:]), key=lambda gap: gap[1] - gap[0])
+        origin = points[0]
+        overlapping = [f"gen{g} {e - s:.3f} s" for s, e, g in self.pauses if s < b and e > a]
+        return (f"worst gap {b - a:.3f} s from +{a - origin:.3f} s to +{b - origin:.3f} s, "
+                f"{len(self.stamps)} ticks, garbage collection in it: {', '.join(overlapping) or 'none'}")
 
 
 def spin(app, until, timeout=10.0) -> bool:
@@ -208,7 +234,7 @@ def test_the_main_window_opens_while_the_tools_are_still_being_found(app, slow_w
     answered = time.perf_counter()
     assert answered - released >= DELAY, "the answer arrived before the slow search could finish"
     worst = ticks.worst(start=released, end=answered)
-    assert worst < 0.25, f"event loop stalled {worst:.3f} s"
+    assert worst < 0.25, f"event loop stalled: {ticks.explain(start=released, end=answered)}"
     assert pills(window) == ["pillMissing"] * 4
     assert "Finding tools" not in window.st_tools.text()
     assert window.output.log.toPlainText().count("searched PATH") == 1   # problems are written once
@@ -291,7 +317,9 @@ def test_starting_a_build_waits_for_the_tools_without_blocking(app, slow_window,
     detector.gate.set()
     assert spin(app, lambda: began)
     assert began == [True]
-    assert ticks.worst(start=released, end=time.perf_counter()) < 0.25
+    answered = time.perf_counter()
+    worst = ticks.worst(start=released, end=answered)
+    assert worst < 0.25, f"event loop stalled: {ticks.explain(start=released, end=answered)}"
 
 
 # ------------------------------------------------------------------ About dialog
@@ -310,7 +338,9 @@ def test_the_standalone_about_dialog_opens_at_once_and_finds_the_tools_in_the_ba
         released = time.perf_counter()
         detector.gate.set()
         assert spin(app, lambda: diagnostics.pending() == 0)
-        assert ticks.worst(start=released, end=time.perf_counter()) < 0.25
+        answered = time.perf_counter()
+        worst = ticks.worst(start=released, end=answered)
+        assert worst < 0.25, f"event loop stalled: {ticks.explain(start=released, end=answered)}"
         assert set(diagnostics.versions.values()) == {"Unavailable (not detected)"}
     finally:
         dialog.diagnostics.stop()

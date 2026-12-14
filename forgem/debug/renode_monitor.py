@@ -22,6 +22,9 @@ import threading
 import time
 
 DEFAULT_HOST = "127.0.0.1"
+#: longest a waiting command goes without checking whether :meth:`RenodeMonitor.close` ran:
+#: closing a socket from another thread does not reliably wake a blocked reader on every system
+CLOSE_CHECK_S = 0.1
 
 _TELNET_NEGOTIATION = re.compile(rb"\xff[\xfb-\xfe].")
 _TELNET_COMMAND = re.compile(rb"\xff.")
@@ -107,14 +110,16 @@ class RenodeMonitor:
                 buf = b""
                 end = time.monotonic() + limit
                 while True:
+                    if self._sock is not sock:
+                        raise MonitorError("the Monitor connection is closed")
                     left = end - time.monotonic()
                     if left <= 0:
                         break
-                    sock.settimeout(left)
+                    sock.settimeout(min(left, CLOSE_CHECK_S))
                     try:
                         chunk = sock.recv(65536)
                     except socket.timeout:
-                        break
+                        continue
                     if not chunk:
                         raise MonitorError("Renode closed the Monitor connection")
                     buf += chunk
