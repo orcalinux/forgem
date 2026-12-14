@@ -220,6 +220,9 @@ def test_parse_gcc_and_ld_messages(tmp_path):
     assert (new_ld.severity, new_ld.file, new_ld.line) == ("error", os.path.normpath("/w/main.c"), 2)
     generic = parse_line("arm-none-eabi-ld: region `FLASH' overflowed by 120 bytes")
     assert generic is not None and generic.severity == "error"
+    rwx = parse_line("/tmp/arm-none-eabi/bin/ld: warning: /work/build/fw.elf has a LOAD segment with RWX permissions")
+    assert rwx is None
+    assert parse_line("main.c:7:9: warning: unused variable 'q' [-Wunused-variable]").severity == "warning"
     assert parse_line("Compiling main.c") is None
     assert parse_line("/w/main.c: In function 'main':") is None
     assert len(parse_output("a.c:1:1: error: x\nfoo\nb.c:2:2: warning: y\n")) == 2

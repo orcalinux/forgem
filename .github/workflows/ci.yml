@@ -104,7 +104,7 @@ jobs:
         id: real-engine-cache
         with:
           path: ${{ runner.temp }}/forgem-ci-tools
-          key: forgem-real-engine-tools-v1
+          key: real-engine-pinned-v1
 
       - name: Prepare pinned real engines
         shell: bash

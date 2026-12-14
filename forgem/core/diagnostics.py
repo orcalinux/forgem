@@ -25,6 +25,7 @@ _GENERIC_ERR_RE = re.compile(r"^(?P<tool>[^:\n]*(?:ld|collect2|as|gcc|g\+\+)[^:\
 #: (memory region overflow, missing library, missing input file...).
 _LD_FAILURE_RE = re.compile(r"error|overflowed|will not fit|cannot find|No such file|undefined reference",
                             re.IGNORECASE)
+_RWX_SEGMENT_RE = re.compile(r"\bLOAD segment with RWX permissions\b")
 _SIZE_RE =re.compile(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([0-9a-fA-F]+)\s+(.+)$")
 
 
@@ -59,7 +60,13 @@ def parse_line(text: str, cwd: str = "") -> Diagnostic | None:
     if m and (m.group("sev") or _LD_FAILURE_RE.search(text)) and "In function" not in text:
         sev = m.group("sev") or "error"
         sev = "error" if sev == "fatal error" else sev
-        return Diagnostic(sev, m.group("msg").strip())
+        msg = m.group("msg").strip()
+        # Newer GNU ld (for example Arm GNU Toolchain 14.2.Rel1) warns that a
+        # deeply embedded flash segment is RWX.  This is the normal layout for
+        # the generated Cortex-M linker scripts, not an actionable diagnostic.
+        if sev == "warning" and _RWX_SEGMENT_RE.search(msg):
+            return None
+        return Diagnostic(sev, msg)
     return None
 
 
