@@ -16,7 +16,7 @@ the decision is made but the code does not exist yet.
 | [0008 One command catalog for the GUI, the palette and the CLI](0008-command-catalog.md) | Accepted | `tests/test_commands.py`, `tests/test_health_integration.py` |
 | [0009 One shared owner for workspace state and session artifacts](0009-workspace-state.md) | Accepted | `tests/test_workspace.py`, `tests/test_workspace_ui.py` |
 | [0010 Per-device support levels and data-only board packages](0010-device-support-and-boards.md) | Accepted | `tests/test_boards.py`, `tests/test_device_support.py` |
-| [0011 Session records: opt-in, lossless, local engineering evidence](0011-session-records.md) | Proposed | not yet built (task VS-01, milestones M3.1 to M3.6) |
+| [0011 Session records: opt-in, lossless, local engineering evidence](0011-session-records.md) | Accepted | `tests/test_records.py`, `tests/test_recording_config.py`, `tests/test_assertions.py`, `tests/test_records_view.py`, `tests/test_real_records.py`, `tests/test_real_golden.py` |
 
 To add a record, copy the shape of an existing one: Context, Decision,
 Consequences, and how the decision is checked. Number records in order and never

@@ -1,0 +1,4 @@
+SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+SKIPPED [1] tests/test_real_simulation.py:374: ARM.CMSIS-FreeRTOS pack not installed
+95 passed, 6 skipped in 289.96s (0:04:49)

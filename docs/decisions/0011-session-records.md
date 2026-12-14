@@ -1,8 +1,8 @@
 # 0011 Session records: opt-in, lossless, local engineering evidence
 
-**Status:** Proposed (Phase 03, VS-01; design finalized and owner-approved in milestone M3.0 on
-2026-12-13, with the hybrid configuration decision; it becomes Accepted when the code follows it
-and the tests below pass)
+**Status:** Accepted (VS-01; verified on hosted run `49251023736` at `e193931`. The design was
+finalized and owner-approved in milestone M3.0 on 2026-12-13, with the hybrid configuration
+decision; the M3.6 acceptance review on 2026-12-14 confirmed that the code follows it)
 
 ## Context
 
@@ -174,6 +174,8 @@ Windows refusal (`test_records.py`, `test_recording_config.py`, `test_real_recor
 and M3.4 added the Renode lifecycle and capture tests. M3.5 added the assertion evaluator and
 truncation matrix (`test_assertions.py`), the golden Renode and QEMU runs (`test_real_golden.py`)
 and the Session Records view on real record folders (`test_records_view.py`). Evidence for each
-milestone is under `.forgem/development/evidence/`. The record stays Proposed until the M3.6
-acceptance review confirms that the code follows it and every listed test passes on the
-platforms it names.
+milestone is under `.forgem/development/evidence/`. The M3.6 acceptance review maps every VS-01,
+QEMU and REN-01 criterion to its evidence in `.forgem/development/evidence/m3-6/README.md`; the
+listed tests passed on hosted run `49251023736` at `e193931` on the platforms they name.
+Recording on Windows stays refused (fails closed), so the Windows confinement design is not
+verified; no native Windows or macOS engine run and no physical hardware is claimed.

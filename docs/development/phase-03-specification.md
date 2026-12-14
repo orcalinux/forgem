@@ -2,9 +2,11 @@
 
 **Status:** design recorded in milestone M3.0 (2026-12-13) and accepted by the owner with the
 hybrid configuration decision and the single finalization definition below. Implementation
-proceeds milestone by milestone from M3.1.
-**Decision record:** [ADR 0011](../decisions/0011-session-records.md) (Proposed).
-**Tasks:** VS-01 (DESIGNED), REN-01 (IMPLEMENTED, not VERIFIED). Both are in
+proceeds milestone by milestone from M3.1. Milestones M3.1 to M3.6 are complete; the M3.6
+acceptance map is `.forgem/development/evidence/m3-6/README.md`.
+**Decision record:** [ADR 0011](../decisions/0011-session-records.md) (Accepted at M3.6).
+**Tasks:** VS-01 and REN-01, both VERIFIED for the scopes in the registry (at M3.0 they were
+DESIGNED and IMPLEMENTED). Both are in
 `.forgem/development/tasks.json`; this page adds no task ID.
 
 ## Provenance

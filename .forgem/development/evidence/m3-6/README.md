@@ -28,6 +28,7 @@ deterministic firmware and evidence.
 | M3.4 | `91617c9` | `49235000396` (after failed `49228423132` on `d204a15`, kept) | 8/8 passed |
 | M3.5 | `d20f260` | `49243788588` | 8/8 passed |
 | M3.6 provenance assertions | `7a81332` | `49247372562` | 8/8 passed |
+| M3.6 CLI Q2 test and final acceptance run | `e193931` | `49251023736` | 8/8 passed |
 
 ## VS-01
 
@@ -41,7 +42,7 @@ deterministic firmware and evidence.
 | AC6 | `test_raw_trace_and_named_peripheral_log_keep_their_clocks` (read with the release's test-only reader), `test_native_trace_that_hits_the_staging_ceiling_is_incomplete`, `test_a_crash_finalizes_without_claiming_a_complete_trace`. | Met (Linux) |
 | AC7 | `test_assertions.py` (truncation matrix, lower-bound counts, missing evidence gives `skip`); golden Renode pass and fault runs reproduce offline through `forgem records check`. | Met |
 | AC8 | `test_a_finalized_record_round_trips_and_validates`, `test_complete_means_finalized_not_passed`, `test_records_are_listed_and_reopened_with_an_offline_verdict` (GUI), `test_records_commands_and_their_exit_codes` (CLI), `test_a_changed_artifact_fails_the_integrity_check`. | Met (POSIX) |
-| AC9 | `test_default_caps_and_staging_ceiling`, `test_concurrent_processes_share_one_budget`, `test_retention_deletes_the_oldest_unpinned_finalized_records`, `test_pinned_records_are_never_deleted`, `test_pinned_records_over_the_budget_refuse_and_are_kept`, `test_a_refused_recording_offers_run_without_recording` (GUI Q2), `test_pinned_records_over_the_budget_make_record_exit_2_and_no_record_runs` (CLI Q2: exit 2 with `--record`, no new record with `--no-record`). | Met (POSIX) |
+| AC9 | `test_default_caps_and_staging_ceiling`, `test_concurrent_processes_share_one_budget`, `test_retention_deletes_the_oldest_unpinned_finalized_records`, `test_pinned_records_are_never_deleted`, `test_pinned_records_over_the_budget_refuse_and_are_kept`, `test_a_refused_recording_offers_run_without_recording` (GUI Q2), `test_pinned_records_over_the_budget_make_record_exit_2_and_no_record_runs` (CLI Q2: exit 2 with `--record`, no new record with `--no-record`; hosted in `49251023736`). | Met (POSIX) |
 | AC10 | `test_a_killed_recorder_leaves_an_interrupted_record_that_recovery_closes`, `test_an_interrupted_record_is_finalized_only_after_confirmation`, `test_a_renode_killed_while_running_leaves_a_finalized_crash_record`. | Met (POSIX; Linux engine) |
 | AC11 | M3.2: measured event-loop gaps 20.2 ms (workspace restore), 12.0 ms (SVD) and 14.4 ms (New Project catalog) under slowed loaders, bound 250 ms (`../m3-2/README.md`); M3.5: `test_a_slow_review_never_stalls_the_window_and_stale_answers_are_dropped`. | Met (Linux measurement; portable tests on all three OSes) |
 | AC12 | The pinned Ubuntu engine job ran `test_real_golden.py` in `49243788588` and `49247372562` (95 passed each; the latter also asserts the recorded ELF SHA-256 and the launch allowlist). Hardware is not claimed. | Met |
@@ -101,3 +102,10 @@ re-checked CURRENT on `91617c9` (`49235000396`) and `d20f260` (`49243788588`).
 * QEMU real runs use netduino2 only; the other four machines are covered by selection tests.
 * ADR 0003 (cross-source event model) stays Proposed; Phase 03 keeps clock domains separate and
   converts nothing.
+
+## Outcome
+
+Every criterion above is met within the platform scope stated in its row. VS-01 is VERIFIED
+on hosted run `49251023736` at `e193931` for Linux engines and POSIX recording, and ADR 0011
+is Accepted. REN-01 and REN-07 stay VERIFIED. No criterion is claimed for native Windows or
+macOS engines or for physical hardware.

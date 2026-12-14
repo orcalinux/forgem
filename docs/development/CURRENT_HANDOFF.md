@@ -1,6 +1,16 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.5 (assertions, golden workflows and the Session
+Last updated: 14 December 2026 (UTC). **Phase 03 is complete (M3.6 final acceptance).
+VS-01 is VERIFIED** for Linux engines and POSIX recording: `e193931` passed all eight hosted
+jobs in run `49251023736` (evidence `.forgem/development/evidence/ci-49251023736/`), and every
+VS-01, QEMU and REN-01 criterion is mapped to its evidence in
+`.forgem/development/evidence/m3-6/README.md`. **ADR 0011 is Accepted**; ADR 0003 stays
+Proposed. Windows recording fails closed; native Windows and macOS engines and physical
+hardware are not verified. The GUI known issue "GUI runs do not record yet" is closed (M3.5
+added recording with consent). **Next: Phase 04 needs separate owner authorization; nothing in
+Phase 03 remains open.**
+
+**M3.5 (assertions, golden workflows and the Session
 Records view) passed all eight hosted jobs on `d20f260` in run `49243788588`.** Ubuntu
 1,648/70, macOS 1,636/82 and Windows 1,510/208 passed/skipped per interpreter, docs 12 passed,
 and the pinned Ubuntu engine job passed 95 (the four `tests/test_real_golden.py` cases included)

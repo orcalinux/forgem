@@ -2,6 +2,18 @@
 
 ## Unreleased — Cobalt identity and product refinement
 
+- Session records (VS-01, ADR 0011): a simulated run can now be kept as a local engineering
+  record in `<project>/.forgem/sessions/`. Recording is off until you turn it on for a project
+  on this computer (Tools › Session Records › Recording Settings) or pass `--record`. A record
+  keeps every UART byte exactly, and only when you allow it the GDB values, a raw Renode trace,
+  named peripheral logs or QEMU semihosting output, each labelled with its own clock. UART,
+  trace and `fault.none` assertions are evaluated during the run and again offline from the
+  saved files. `forgem records list|show|check|pin|unpin|delete|finalize` and Tools › Session
+  Records manage records. Records are size-limited, retained oldest-first (pinned records are
+  never deleted), ignored by Git through their own `.gitignore`, and confined to the project
+  folder. Recording is refused on Windows until its confinement can be verified; runs without
+  recording work as before.
+
 - Debugging (ENG-01): stopping a debug session or closing the window no longer freezes
   ForgeM. The session used to wait on the GUI thread for GDB and the GDB server to exit, up
   to 4.5 s, and starting it planned the simulator on the GUI thread too. Now the GDB server

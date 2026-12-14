@@ -2621,11 +2621,74 @@
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
+    },
+    "ci-49251023736": {
+      "date": "2026-12-14",
+      "revision": "e193931914e6d28119ac4434ab5dfc7930181812",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49251023736/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49251023736"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)",
+        "pytest tests/test_real_renode_capture.py (pinned Ubuntu job)",
+        "pytest tests/test_real_golden.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 52.71s",
+        "macos-py3.10": "1637 passed, 82 skipped in 602.45s (0:10:02)",
+        "macos-py3.12": "1637 passed, 82 skipped in 749.31s (0:12:29)",
+        "real-engines": "95 passed, 6 skipped in 289.96s (0:04:49)",
+        "ubuntu-py3.10": "1649 passed, 70 skipped in 898.49s (0:14:58)",
+        "ubuntu-py3.12": "1649 passed, 70 skipped in 730.51s (0:12:10)",
+        "windows-py3.10": "1510 passed, 209 skipped in 1037.17s (0:17:17)",
+        "windows-py3.12": "1510 passed, 209 skipped in 1001.13s (0:16:41)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49251023736/README.md",
+        ".forgem/development/evidence/ci-49251023736/docs.txt",
+        ".forgem/development/evidence/ci-49251023736/jobs.json",
+        ".forgem/development/evidence/ci-49251023736/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49251023736/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49251023736/real-engines.txt",
+        ".forgem/development/evidence/ci-49251023736/run.json",
+        ".forgem/development/evidence/ci-49251023736/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49251023736/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49251023736/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49251023736/windows-py3.12.txt",
+        ".forgem/development/evidence/m3-6/README.md"
+      ],
+      "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
+      ]
     }
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
@@ -2663,11 +2726,12 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "CORE-02": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
       "sources": [
@@ -2700,7 +2764,8 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "FND-03": {
@@ -2750,7 +2815,7 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
@@ -2833,11 +2898,12 @@
         "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed.",
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "FND-07": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
       "sources": [
@@ -2863,7 +2929,8 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "FND-01": {
@@ -3108,7 +3175,7 @@
       ]
     },
     "ENG-01": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
@@ -3182,11 +3249,12 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/core/project.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "CMD-01": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "Command catalog shared by the CLI parser, the GUI registry and palette, and the generated reference; forgem doctor and devices --json, on the hosted matrix at 1b4c411",
       "sources": [
@@ -3214,7 +3282,8 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
       ]
     },
     "UX-02": {
@@ -3260,7 +3329,7 @@
       ]
     },
     "REN-01": {
-      "run": "ci-49247372562",
+      "run": "ci-49251023736",
       "state": "CURRENT",
       "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
       "sources": [
@@ -3291,7 +3360,45 @@
         "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed.",
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/recorder.py, forgem/core/records.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
-        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+      ]
+    },
+    "VS-01": {
+      "run": "ci-49251023736",
+      "state": "CURRENT",
+      "scope": "VS-01 AC1-AC14 and the QEMU criteria QAC1-QAC9 on the hosted matrix and the pinned Ubuntu engine job (Renode 1.17.1, xPack QEMU 9.2.4-1, Arm GNU Toolchain 14.2.Rel1 with its GDB): session records, lossless UART, trace and peripheral capture, assertions with offline reproduction, the forgem records commands and the Session Records view. Recording is verified on POSIX; Windows refuses it.",
+      "sources": [
+        "forgem/core/records.py",
+        "forgem/core/recorder.py",
+        "forgem/core/assertions.py",
+        "forgem/core/workspace.py",
+        "forgem/core/checker.py",
+        "forgem/core/redact.py",
+        "forgem/core/fsafe.py",
+        "forgem/ui/records_view.py",
+        "forgem/cli.py"
+      ],
+      "tests": [
+        "tests/test_records.py",
+        "tests/test_recording_config.py",
+        "tests/test_assertions.py",
+        "tests/test_records_view.py",
+        "tests/test_real_records.py",
+        "tests/test_real_golden.py",
+        "tests/test_real_renode_capture.py",
+        "tests/test_renode_capture.py"
+      ],
+      "limitations": [
+        "Real engines ran on Linux only (pinned Ubuntu job, local Debian). Native Windows and macOS engines and physical hardware were not verified.",
+        "Recording fails closed on Windows: the handle-relative Windows backend is designed, not implemented or verified. Non-recorded runs are unaffected.",
+        "Renode capture files are guarded by polling, so a fast producer can exceed the staging ceiling between polls; the overshoot is counted as dropped and never stored. QEMU uses pipes with a hard ceiling.",
+        "The Renode execution-trace reader is used only in tests and is not shipped.",
+        "Real QEMU runs use netduino2 only; the other four machines are covered by selection tests.",
+        "The hosted engine job skips the FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder.",
+        "ADR 0003 (cross-source event model) stays Proposed; clock domains are kept separate and never converted.",
+        "Acceptance criteria are proposed, owner-approved and derived from PRODUCT_VISION.md; the original directive is unavailable."
       ]
     }
   },
@@ -4984,7 +5091,7 @@
       ],
       "title": "Vertical slice 1: project → build → Renode → UART → GDB → trace → assertion → artifacts",
       "section": "§41",
-      "status": "IMPLEMENTING",
+      "status": "VERIFIED",
       "priority": "P1",
       "subsystem": "simulation",
       "acceptance": [
@@ -5019,9 +5126,12 @@
         ".forgem/development/evidence/m3-1/ceiling/README.md",
         ".forgem/development/evidence/ci-49235000396/README.md",
         ".forgem/development/evidence/m3-5/README.md",
-        ".forgem/development/evidence/ci-49243788588/README.md"
+        ".forgem/development/evidence/ci-49243788588/README.md",
+        ".forgem/development/evidence/ci-49251023736/README.md",
+        ".forgem/development/evidence/ci-49247372562/README.md",
+        ".forgem/development/evidence/m3-6/README.md"
       ],
-      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete. The M3.1 open item (hard staging ceiling) is implemented: recorded QEMU runs write UART and semihosting into ForgeM-created named pipes (mode 0600, read end opened O_NOFOLLOW and checked before the engine starts), so nothing is staged on disk and the ceiling is hard. Renode 1.17.1 cannot write into a pipe (UartFileBackend FileMode.CreateNew on a SequencedFilePath that moves an existing file aside; renode-infrastructure 137582ff), so Renode keeps a polled regular-file guard whose overshoot of at most one 20 ms poll is counted as dropped and never stored: a documented limitation, not a hard bound. Admission now checks the project disk against this and every active reservation (project_disk_bytes). M3.4 implements AC6 (opt-in raw Renode 1.17.1 PCAndOpcode trace with an instruction-order clock and incomplete-trace protection) and the AC3 configuration provenance path, plus named peripheral logs carrying renode-virtual and host-wallclock times. tests/test_renode_capture.py and tests/test_real_renode_capture.py cover consent, byte and clock preservation, overflow and crash finalization. M3.4 hosted acceptance: run 49228423132 on d204a15 failed four Windows tests (os.O_NONBLOCK and text-mode reads; evidence kept in ci-49228423132); the correction 91617c9 passed all eight jobs in run 49235000396. M3.5 implements AC7 to AC10 and the GUI recording path: forgem/core/assertions.py extends the Checker with uart.contains, uart.absent, uart.count, trace.reaches, trace.absent and fault.none; missing or truncated evidence gives skip, never pass, and uart.count on an incomplete UART artifact reports a lower bound: `>=` passes only when the bound already meets it, `<=` and `==` fail only on excess, and anything else is skip. Resolved definitions and results are stored in the manifest before the commit point, and `forgem records check` and Tools › Session Records share recorder.offline_evaluation, which re-evaluates from the saved files only and reports reproduced. Tools › Session Records (forgem/ui/records_view.py) lists, reopens, pins, finalizes and deletes records with confirmation, and Recording Settings is the only GUI writer of local.json, gated by the privacy acknowledgement. tests/test_real_golden.py runs the Renode and QEMU golden workflows against real engines; tests/test_records_view.py uses real record folders. M3.5 passed all eight hosted jobs on d20f260 in run 49243788588; the pinned engine job ran the four golden tests (95 passed, six FreeRTOS skips)."
+      "notes": "Design recorded in milestone M3.0 (2026-12-13): docs/development/phase-03-specification.md and ADR 0011 (Proposed). The owner accepted M3.0 with the hybrid configuration decision (shared capture requests in the project file, local permissions in .forgem/sessions/local.json) and one finalization definition (in-place record folder, atomic manifest replacement as the commit point, no directory rename). REN-01 is added as a dependency because AC2 and AC3 need its remaining criteria R1 to R7. Milestones M3.0 to M3.6 order the work inside this task and are not task IDs; their dependency graph and exit criteria are in the specification. The original acceptance text was \"See directive §41; acceptance refined when designed\"; the directive is unavailable and PRODUCT_VISION.md is authoritative. Windows filesystem confinement is a design only and is not verified; no hardware, and no native Windows or macOS real-engine result, is claimed. M3.1 (session record and artifact persistence) is implemented: versioned manifests with the manifest replacement as commit point, interrupted-record detection and `forgem records finalize`, descriptor-relative O_NOFOLLOW confinement with a real link-swap adversary test, lossless UART bytes with a binary index, artifact/record/budget caps with cross-process reservations, retention, pinning, safe delete, local recording permissions in .forgem/sessions/local.json, the ForgeM-owned .gitignore, the pinned xPack QEMU SHA-256 and the `forgem records` command group. Real Renode 1.17.1 and QEMU 9.2.4-1 runs keep bytes 0x00-0xFF, invalid UTF-8, NUL and repeated patterns byte-exact, count dropped bytes beyond the cap, and keep QEMU semihosting in its own artifact. Windows recording is disabled (fails closed); the GUI does not record until the M3.5 Sessions view adds consent. GDB values, trace and peripheral logs are not captured yet. No VS-01 criterion is claimed complete by M3.1 alone. M3.2 is implemented and hosted-verified on 4bfd6dc in run 49182398308 (7/7 jobs). AC11 is satisfied by local responsiveness evidence (20.2/12.0/14.4 ms gaps) and real Renode/QEMU GUI debug; no other VS-01 criterion is complete. The M3.1 open item (hard staging ceiling) is implemented: recorded QEMU runs write UART and semihosting into ForgeM-created named pipes (mode 0600, read end opened O_NOFOLLOW and checked before the engine starts), so nothing is staged on disk and the ceiling is hard. Renode 1.17.1 cannot write into a pipe (UartFileBackend FileMode.CreateNew on a SequencedFilePath that moves an existing file aside; renode-infrastructure 137582ff), so Renode keeps a polled regular-file guard whose overshoot of at most one 20 ms poll is counted as dropped and never stored: a documented limitation, not a hard bound. Admission now checks the project disk against this and every active reservation (project_disk_bytes). M3.4 implements AC6 (opt-in raw Renode 1.17.1 PCAndOpcode trace with an instruction-order clock and incomplete-trace protection) and the AC3 configuration provenance path, plus named peripheral logs carrying renode-virtual and host-wallclock times. tests/test_renode_capture.py and tests/test_real_renode_capture.py cover consent, byte and clock preservation, overflow and crash finalization. M3.4 hosted acceptance: run 49228423132 on d204a15 failed four Windows tests (os.O_NONBLOCK and text-mode reads; evidence kept in ci-49228423132); the correction 91617c9 passed all eight jobs in run 49235000396. M3.5 implements AC7 to AC10 and the GUI recording path: forgem/core/assertions.py extends the Checker with uart.contains, uart.absent, uart.count, trace.reaches, trace.absent and fault.none; missing or truncated evidence gives skip, never pass, and uart.count on an incomplete UART artifact reports a lower bound: `>=` passes only when the bound already meets it, `<=` and `==` fail only on excess, and anything else is skip. Resolved definitions and results are stored in the manifest before the commit point, and `forgem records check` and Tools › Session Records share recorder.offline_evaluation, which re-evaluates from the saved files only and reports reproduced. Tools › Session Records (forgem/ui/records_view.py) lists, reopens, pins, finalizes and deletes records with confirmation, and Recording Settings is the only GUI writer of local.json, gated by the privacy acknowledgement. tests/test_real_golden.py runs the Renode and QEMU golden workflows against real engines; tests/test_records_view.py uses real record folders. M3.5 passed all eight hosted jobs on d20f260 in run 49243788588; the pinned engine job ran the four golden tests (95 passed, six FreeRTOS skips). M3.6 final acceptance: the record commit 7a81332 passed all eight hosted jobs in run 49247372562, and e193931 (which adds the CLI pinned-budget refusal test) passed all eight in run 49251023736. Every VS-01, QEMU and REN-01 criterion is mapped to its evidence in .forgem/development/evidence/m3-6/README.md. VS-01 is VERIFIED for Linux engines and POSIX recording; Windows recording fails closed; no native Windows or macOS engine run and no physical hardware is claimed. ADR 0011 is Accepted; ADR 0003 stays Proposed."
     },
     {
       "id": "VS-02",
