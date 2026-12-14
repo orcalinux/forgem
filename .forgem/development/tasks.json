@@ -2557,11 +2557,75 @@
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
+    },
+    "ci-49247372562": {
+      "date": "2026-12-14",
+      "revision": "7a81332f16d806866f29c738cfda28148a7ddf5d",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49247372562/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49247372562"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)",
+        "pytest tests/test_real_renode_capture.py (pinned Ubuntu job)",
+        "pytest tests/test_real_golden.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 46.79s",
+        "macos-py3.10": "1636 passed, 82 skipped in 525.27s (0:08:45)",
+        "macos-py3.12": "1636 passed, 82 skipped in 635.23s (0:10:35)",
+        "real-engines": "95 passed, 6 skipped in 299.92s (0:04:59)",
+        "ubuntu-py3.10": "1648 passed, 70 skipped in 887.75s (0:14:47)",
+        "ubuntu-py3.12": "1648 passed, 70 skipped in 539.47s (0:08:59)",
+        "windows-py3.10": "1510 passed, 208 skipped in 945.78s (0:15:45)",
+        "windows-py3.12": "1510 passed, 208 skipped in 741.52s (0:12:21)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49247372562/README.md",
+        ".forgem/development/evidence/ci-49247372562/docs.txt",
+        ".forgem/development/evidence/ci-49247372562/jobs.json",
+        ".forgem/development/evidence/ci-49247372562/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49247372562/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49247372562/real-engines.txt",
+        ".forgem/development/evidence/ci-49247372562/run.json",
+        ".forgem/development/evidence/ci-49247372562/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49247372562/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49247372562/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49247372562/windows-py3.12.txt",
+        ".forgem/development/evidence/m3-6/README.md",
+        ".forgem/development/evidence/m3-6/focused-7a81332.txt"
+      ],
+      "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
+      ]
     }
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
@@ -2598,11 +2662,12 @@
         "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "CORE-02": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
       "sources": [
@@ -2634,7 +2699,8 @@
         "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "FND-03": {
@@ -2684,7 +2750,7 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
@@ -2766,11 +2832,12 @@
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed.",
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "FND-07": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
       "sources": [
@@ -2795,7 +2862,8 @@
         "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "FND-01": {
@@ -3040,7 +3108,7 @@
       ]
     },
     "ENG-01": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
@@ -3113,11 +3181,12 @@
         "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/core/project.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "CMD-01": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "Command catalog shared by the CLI parser, the GUI registry and palette, and the generated reference; forgem doctor and devices --json, on the hosted matrix at 1b4c411",
       "sources": [
@@ -3144,7 +3213,8 @@
         "M3.3c changed forgem/cli.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
         "M3.5 changed forgem/cli.py, forgem/core/commands.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     },
     "UX-02": {
@@ -3190,7 +3260,7 @@
       ]
     },
     "REN-01": {
-      "run": "ci-49243788588",
+      "run": "ci-49247372562",
       "state": "CURRENT",
       "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
       "sources": [
@@ -3220,7 +3290,8 @@
         "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder.",
         "Source bindings rechecked on 91617c9 in ci-49235000396: all eight hosted jobs passed.",
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/recorder.py, forgem/core/records.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed."
+        "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
+        "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed."
       ]
     }
   },

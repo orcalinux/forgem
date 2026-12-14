@@ -9,7 +9,7 @@ record `.forgem/development/evidence/m3-5/`, which keeps the first failed full r
 `d4f397e` (a stale command count, an M3.4 test that predated always-kept GDB stop locations,
 and the registry before STALE marks). DEV-01, CORE-02, USER-08, FND-07, ENG-01, CMD-01 and
 REN-01 are CURRENT on `d20f260`. The golden tests now also assert the recorded ELF SHA-256 and
-the allowlisted launch provenance (AC1, QAC2, QAC3). **Next: M3.6 final acceptance.**
+the allowlisted launch provenance (AC1, QAC2, QAC3). That record commit `7a81332` passed all eight hosted jobs in run `49247372562` (evidence `.forgem/development/evidence/ci-49247372562/`). **M3.6 final acceptance is in progress:** the acceptance map is `.forgem/development/evidence/m3-6/README.md`, and a CLI test for the pinned-budget refusal (exit 2 with `--record`, no record with `--no-record`) awaits its hosted run.
 M3.4 passed all eight hosted jobs on `91617c9` in run `49235000396` after the failed run
 `49228423132` on `d204a15` (evidence kept); its record commit `a0ba224` passed run `49238401515`.
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux

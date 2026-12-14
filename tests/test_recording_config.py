@@ -274,6 +274,34 @@ def test_record_flags_are_checked_before_anything_runs(tmp_path, capsys, argv, w
     assert not os.path.exists(os.path.join(project.directory, ".forgem", "sessions"))
 
 
+@posix_only
+def test_pinned_records_over_the_budget_make_record_exit_2_and_no_record_runs(tmp_path, capsys, monkeypatch):
+    """Q2 in the CLI: --record refuses with exit 2 before anything runs; --no-record still runs, records nothing."""
+    from forgem.core.toolchain import Toolchain
+
+    project = project_at(tmp_path)
+    pinned = [_record_in(project, chunks=(bytes(range(256)) * 64,)) for _ in range(2)]
+    with RecordStore(project.directory) as store:
+        for record_id in pinned:
+            store.set_pinned(record_id, True)
+    save_recording_permissions(project, RecordingPermissions(
+        recording=True, caps={"project": 16384, "artifact": 4096, "record": 8192, "unpinned": 1}))
+    monkeypatch.setattr("forgem.core.toolchain.detect", lambda *_args, **_kwargs: Toolchain())
+    sessions = os.path.join(project.directory, ".forgem", "sessions")
+    before = sorted(os.listdir(sessions))
+    work = str(tmp_path / "w")
+    assert cli.main(["check", project.path, "--simulate", "--record", "--work", work]) == 2
+    output = capsys.readouterr()
+    assert "never deletes pinned records" in output.out + output.err
+    assert "--no-record" in output.out + output.err
+    assert sorted(os.listdir(sessions)) == before
+    assert cli.main(["check", project.path, "--simulate", "--no-record", "--work", work]) != 2
+    assert "toolchain was not found" in capsys.readouterr().out
+    assert sorted(os.listdir(sessions)) == before
+    with RecordStore(project.directory) as store:
+        assert all(store.info(record_id).pinned for record_id in pinned)
+
+
 def test_windows_refuses_a_requested_recording_before_running(tmp_path, monkeypatch):
     """On Windows --record refuses before anything runs; without it the check runs as before."""
     from forgem.core import checker
