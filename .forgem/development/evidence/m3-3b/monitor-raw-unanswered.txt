@@ -1,0 +1,6 @@
+
+=====CMD sysbus ReadDoubleWord 0x20000028
+b' sysbus ReadDoubleWord 0x20000028\n\r0x000001F2\r\r\n(forgem) '
+
+=====CMD sysbus ReadDoubleWord 0x20000134
+b' sysbus ReadDoubleWord 0x20000134\n\r0x20001218\r\r\n(forgem) '

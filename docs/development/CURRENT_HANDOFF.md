@@ -1,6 +1,9 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **M3.3a (hosted real-engine CI) passed all eight jobs
+Last updated: 14 December 2026 (UTC). **M3.3b (shared Renode Monitor client) is implemented
+and locally verified; its hosted run is pending (section below).** The M3.3a evidence commit's
+run `49198134722` on `239833e` failed one macOS test (kept as evidence; fixed in M3.3b).
+**M3.3a (hosted real-engine CI) passed all eight jobs
 on `0aafbc2` in run `49195959181`, including the new pinned Ubuntu real-engine job.
 M3.2 is implemented and hosted-verified on `4bfd6dc` in run `49182398308` (7/7 jobs). M3.1
 passed the hosted portable regression gate; acceptance remains open on the hard staging-file
@@ -19,6 +22,41 @@ in run `48877216567`. **ENG-01 is VERIFIED** (reviewed on `7945fe5`, run
 `48764656408`). Phase 02C was accepted on `5441643` (run `48669715436`).
 DEV-01 is the last Phase 02 implementation task. Phase 03 is designed (M3.0, below) and its
 implementation is authorized milestone by milestone.
+
+## Phase 03 M3.3b: shared Renode Monitor client
+
+- **Scope (REN-01 R6).** `forgem/debug/renode_monitor.py` (`RenodeMonitor`, `MonitorError`) is the
+  only handler of Renode's Monitor text protocol. It serializes commands behind a lock and
+  refuses multi-line, control-character and non-ASCII commands. Every wait is bounded. Start-up
+  is ready only once the output ends with a prompt and goes quiet, and `close()` wakes a reader
+  blocked on another thread. `forgem/debug/live.py` `RenodeMemory` now uses it, and its own
+  parser is gone. It lives in `forgem/debug` because `debug → engines` imports are forbidden.
+  Exit criterion: existing Renode and Logic Analyzer tests pass, and there is no second
+  text-protocol handler (`tests/test_renode_monitor.py::test_the_monitor_protocol_has_one_handler`).
+- **Pinned real-engine Python dependencies (closes the M3.3a open item).** The real-engine job
+  installs `requirements-real-engine.txt` with `pip install --require-hashes --only-binary=:all:`,
+  then installs ForgeM with `--no-deps`, then runs `pip check`. PySide6 6.12.1 and pytest 9.2.0
+  are pinned with all their wheels, and the unpinned `pip --upgrade` is gone. A tampered hash
+  fails the install. This was checked locally in a fresh Python 3.13 venv.
+- **Two defects found and fixed.** Both have regression tests that fail on the old code
+  (`.forgem/development/evidence/m3-3b/README.md`):
+  1. Monitor echo matching missed a command when the previous prompt's trailing space arrived in
+     a later packet. This was seen with real GDB-attached Renode: the GPIO and RTOS-view tests
+     failed, 86 passed and 2 failed. After the fix: 89 passed, 0 skipped, and the two tests passed
+     5/5 on repeat.
+  2. Hosted run `49198134722` (`239833e`, macOS Python 3.10) failed
+     `test_server_that_cannot_be_executed`. The failure showed only "openocd exited with code 127"
+     because the engine's last output had not been read when the failure was reported. A failed
+     start in `forgem/engines/session.py` now waits up to `EXIT_OUTPUT_GRACE_S` (2 s, previously
+     1 s) for that output. The exit watcher still reports at once. A first attempt that also
+     delayed the exit watcher broke two disposal tests; it was reverted and its log kept. The
+     hosted cause is inferred, not observed. The same run's real-engine job passed on the first
+     archive cache hit: no downloads, and SHA-256 checked again before extraction.
+- **Registry.** ENG-01, USER-08, FND-03 and ENG-02 are STALE until the M3.3b hosted run, because
+  their bound sources changed. ENG-01 now also binds the Monitor client and its tests. REN-01
+  stays IMPLEMENTED until M3.3c covers R1 to R7.
+- **Next.** Hosted verification of M3.3b. Then M3.3c (REN-01 R1 to R5 and R7), then the M3.1
+  hard staging ceiling before M3.4.
 
 ## Phase 03 M3.3a: hosted real-engine CI
 

@@ -282,6 +282,26 @@ def test_early_exit_is_reported_without_waiting_for_the_timeout(fake_plan):
 
 
 @posix_only
+def test_an_engine_that_cannot_be_executed_reports_why_even_when_its_output_lags(fake_plan, tmp_path):
+    """Hosted run 49198134722 (macOS, Python 3.10) reported only 'exited with code 127': the
+    guardian's 'could not start' line had not been read when the failure was recorded."""
+    plan = fake_plan()
+    plan.argv = [str(tmp_path / "no-such-engine")]
+    with SimulationSession("renode") as session:
+        drain = session._drain_output
+
+        def lagging_drain():
+            time.sleep(1.3)
+            drain()
+
+        session._drain_output = lagging_drain
+        session.use_plan(plan)
+        assert not session.start(ready_timeout=30)
+        assert session.state is S.FAILED
+        assert "could not start" in session.failure and "no-such-engine" in session.failure, session.failure
+
+
+@posix_only
 def test_exit_after_ready_moves_to_failed(fake_plan):
     with SimulationSession("renode") as session:
         session.use_plan(fake_plan("die-later"))

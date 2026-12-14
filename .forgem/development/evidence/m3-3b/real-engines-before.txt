@@ -1,0 +1,145 @@
+....................F....F.............................................. [ 81%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+____________________ test_gpio_blink_on_simulated_stm32f103 ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-mahmoud/pytest-400/test_gpio_blink_on_simulated_s0')
+
+    @needs_renode
+    def test_gpio_blink_on_simulated_stm32f103(tmp_path):
+        """Read the simulated GPIOC output register twice: the program really toggles PC13."""
+        from forgem.core.simulator import plan_simulation
+        from forgem.debug.gdb_controller import GdbProcess
+        import re
+        import subprocess
+    
+        p = create_project(str(tmp_path / "p"), "blink", "STM32F103C8", with_release=False)
+        write_main(p, GPIO_BLINK)
+        tc = toolchain(qemu=False)
+        assert builder.build(p, tc, lambda k, t: None).success
+        port = checker._free_port()
+        plan = plan_simulation(p, p.target(), tc, port)
+        proc = subprocess.Popen(plan.argv, cwd=plan.workdir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            deadline = time.monotonic() + 60
+            for line in proc.stdout:
+                if re.search(plan.ready_pattern, line) or time.monotonic() > deadline:
+                    break
+            with GdbProcess([tc.gdb, "--interpreter=mi2", "-nx", "-q", p.elf_path()]) as g:
+                g.ctl.setup()
+                assert not g.call(f"-target-select remote 127.0.0.1:{port}", 30).is_error
+                seen = set()
+                toggles = []
+                for _ in range(4):
+                    g.ctl.exec_continue()
+                    time.sleep(0.4)
+                    g.ctl.exec_interrupt()
+                    g.wait_for_stop(20)
+                    odr = int(g.call('-data-evaluate-expression "*(unsigned int *)0x4001100C"').results["value"])
+                    seen.add(odr & (1 << 13))
+                    toggles.append(int(g.call('-data-evaluate-expression "g_toggles"').results["value"]))
+                assert toggles == sorted(toggles) and toggles[-1] > toggles[0] > 0
+                crh = int(g.call('-data-evaluate-expression "*(unsigned int *)0x40011004"').results["value"])
+                assert (crh >> 20) & 0xF == 0x2      # the pin mode really landed in the GPIO model
+    
+                # The Logic Analyzer path: sample the pin and the counter while the CPU keeps running.
+                from forgem.core.elfinfo import read_elf
+                from forgem.debug import live
+                elf = read_elf(p.elf_path())
+                g.ctl.exec_continue()
+                smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=400)
+                smp.add(live.resolve_signal("0x4001100C.13", elf))
+                smp.add(live.resolve_signal("g_toggles", elf))
+                smp.start()
+                sample_deadline = time.monotonic() + 20
+                while time.monotonic() < sample_deadline:
+                    _t, pin = smp.snapshot("0x4001100C.13")
+                    _t, count = smp.snapshot("g_toggles")
+                    if len(pin) > 50 and count and count[-1] > count[0]:
+                        break
+                    time.sleep(0.25)
+                smp.stop()
+>               assert not smp.error, smp.error
+E               AssertionError: Renode did not answer 'sysbus ReadDoubleWord 0x4001100c'
+E               assert not "Renode did not answer 'sysbus ReadDoubleWord 0x4001100c'"
+E                +  where "Renode did not answer 'sysbus ReadDoubleWord 0x4001100c'" = <forgem.debug.live.Sampler object at 0x7f44d70d1550>.error
+
+tests/test_real_simulation.py:242: AssertionError
+______________ test_gui_debug_session_in_simulator_with_rtos_view ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-mahmoud/pytest-400/test_gui_debug_session_in_simu0')
+packs = PosixPath('/tmp/pytest-of-mahmoud/pytest-400/test_gui_debug_session_in_simu0/forgem-config')
+
+    @needs_rtos
+    @pytest.mark.skipif(not ((RENODE or QEMU) and HAS_GCC_GDB), reason="no simulator, Arm GCC or GDB")
+    def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
+        pytest.importorskip("PySide6")
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+    
+        from forgem.ui.debug_session import DebugSession
+        from forgem.ui.debug_views import RtosView
+    
+        app = QApplication.instance() or QApplication([])
+        p = create_project(str(tmp_path / "p"), "rtos", "STM32F103C8", example="freertos", with_release=False,
+                           probe="simulator")
+        tc = _sim_tc()
+        assert builder.build(p, tc, lambda k, t: None).success
+        s = DebugSession(p, p.target(), tc, Settings())
+        view = RtosView()
+        view.set_session(s)
+        stops, msgs = [], []
+        s.stopped.connect(stops.append)
+        s.message.connect(lambda t, k: msgs.append(t))
+    
+        def spin(cond, secs):
+            end = time.monotonic() + secs
+            while not cond() and time.monotonic() < end:
+                app.processEvents()
+                time.sleep(0.01)
+            return cond()
+    
+        try:
+            def at_main():
+                return any((st.get("frame") or {}).get("func") == "main" for st in stops)
+    
+            assert s.start([])
+            # (simulators also report a stop at the reset handler when GDB connects)
+            assert spin(at_main, 90), msgs
+            assert spin(lambda: s.state == "stopped", 10)
+            name_offsets = []
+            s.ctl.evaluate("(int)&((TCB_t *)0)->pcTaskName", name_offsets.append)
+            assert spin(lambda: bool(name_offsets), 10)
+            assert not name_offsets[0].is_error, name_offsets[0].results
+            name_offset = int(str(name_offsets[0].results["value"]).split()[0], 0)
+            assert 0 <= name_offset <= 65536
+            n = len(stops)
+            s.run()
+            assert spin(lambda: s.state == "running", 10)
+            # Live graphs while it runs: values and the running task are read without stopping the CPU.
+            from forgem.core.elfinfo import read_elf
+            from forgem.debug import live
+            elf = read_elf(p.elf_path())
+            chan = s.live_channel()
+            assert chan, "no live channel for the simulator"
+            smp = live.Sampler(lambda: live.connect(*chan), rate_hz=300)
+            smp.add(live.resolve_signal("g_consumed", elf))
+            rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value,
+                                  name_offset=name_offset)
+            smp.extra_reads.append(rt)
+            smp.start()
+            # CPU share is statistical (tasks run for microseconds): sample until a task other than
+            # IDLE has been caught running, rather than for a fixed time that a busy machine can miss.
+            spin(lambda: len(rt.cpu_share()) >= 2 and len(smp.snapshot("g_consumed")[1]) > 50, 8)
+            smp.stop()
+            assert not smp.error, smp.error
+            _t, consumed = smp.snapshot("g_consumed")
+            assert len(consumed) > 50 and consumed[-1] > consumed[0]
+            share = rt.cpu_share()
+>           assert "IDLE" in share and len(share) >= 2, share
+E           AssertionError: {'IDLE': 1.0}
+E           assert ('IDLE' in {'IDLE': 1.0} and 1 >= 2)
+E            +  where 1 = len({'IDLE': 1.0})
+
+tests/test_real_simulation.py:440: AssertionError
+2 failed, 86 passed in 188.40s (0:03:08)

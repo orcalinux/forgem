@@ -1,0 +1,118 @@
+macos-latest · Python 3.10	Tests	2026-12-14T02:25:41.3780890Z ........................................................................ [  4%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:25:47.3548400Z ...............s........................................................ [  9%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:26:02.0731820Z ..................................................s..................... [ 13%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:26:59.3394100Z ...........................................F............................ [ 18%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:27:05.6278620Z ..........................................................s............. [ 22%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:27:11.1922480Z .............................................s....................ssss.. [ 27%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:27:34.0068340Z s....................................................................... [ 32%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:27:50.8676520Z ........................................................................ [ 36%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:27:56.2457290Z ..s..................................................................... [ 41%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:28:03.6295920Z .............................................................ssss....... [ 45%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:28:09.0636130Z ........................................................................ [ 50%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:28:33.6698690Z ...........................ssss......................................... [ 55%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:29:56.5497030Z .................sssss.................................................. [ 59%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:30:02.0149560Z ...........................................sssssssssssssssssssssssssssss [ 64%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:30:05.8194660Z sssssss............................................................s.... [ 68%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:30:39.1286960Z .............ss........s................................................ [ 73%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:31:00.2847360Z ...s.ss................................................................. [ 78%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:31:46.9156390Z ........................................................................ [ 82%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:35:01.7551760Z ........................................................................ [ 87%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:35:30.2341670Z ........................................................................ [ 91%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:36:46.3944350Z ........................................................................ [ 96%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6527030Z ......................................................                   [100%]
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6534010Z =================================== FAILURES ===================================
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6534980Z _____________________ test_server_that_cannot_be_executed ______________________
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6535370Z 
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6535600Z app = <PySide6.QtWidgets.QApplication(0x600003cb4960) at 0x10851ae80>
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6536160Z rig = <test_debug_lifecycle.Rig object at 0x111c50580>
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6536410Z 
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6536570Z     def test_server_that_cannot_be_executed(app, rig):
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6536910Z         rig.server = str(rig.tmp / "no-such-server")
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6537280Z         s, rec = rig.session()
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6537600Z         assert s.start([])
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6537890Z         assert spin(app, lambda: s.state == "ended"), rec.messages
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6548380Z         assert any("GDB server did not start" in error for error in rec.errors()), rec.messages
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6549490Z         if os.name == "nt":
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6550290Z             assert "FileNotFoundError" in s.server.output(), s.server.output()
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6551250Z         else:
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6555720Z >           assert any("could not start" in error for error in rec.errors()), rec.messages
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6560400Z E           AssertionError: [('cmd', '$ /private/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/pytest-of-runner/pytest-0/test_server_that_cannot..._server_that_cannot_be_exe0/no-such-server'"), ('error', 'The GDB server did not start: openocd exited with code 127')]
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6564380Z E           assert False
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6567890Z E            +  where False = any(<generator object test_server_that_cannot_be_executed.<locals>.<genexpr> at 0x1119f9000>)
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6568330Z 
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6568570Z tests/test_debug_lifecycle.py:322: AssertionError
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6568970Z =========================== short test summary info ============================
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6569540Z SKIPPED [1] tests/test_breakpoints_real.py:43: Arm GCC, real GDB and QEMU are required
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6570120Z SKIPPED [1] tests/test_code_intel.py:151: Arm GCC not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6570650Z SKIPPED [1] tests/test_debugger_variables.py:698: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6571460Z SKIPPED [1] tests/test_disassembly.py:245: real Arm GCC, GDB and QEMU are needed for this end-to-end check
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6572690Z SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6573450Z SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6574750Z SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6578030Z SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6586570Z SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6587720Z SKIPPED [1] tests/test_external_attach.py:429: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6619400Z SKIPPED [2] tests/test_foundation_safety.py:504: emulates macOS killpg from /proc
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6620020Z SKIPPED [1] tests/test_foundation_safety.py:554: emulates macOS killpg from /proc
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6620600Z SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6621220Z SKIPPED [1] tests/test_health_integration.py:580: arm-gcc is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6621760Z SKIPPED [1] tests/test_health_integration.py:580: gdb is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6625470Z SKIPPED [1] tests/test_health_integration.py:580: qemu is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6628960Z SKIPPED [1] tests/test_health_integration.py:580: renode is not installed here
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6635300Z SKIPPED [1] tests/test_network_exposure.py:128: no private network here: not Linux
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6635940Z SKIPPED [1] tests/test_network_exposure.py:148: reads /proc/net/tcp
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6638800Z SKIPPED [1] tests/test_network_exposure.py:164: no private network here: not Linux
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6680690Z SKIPPED [1] tests/test_network_exposure.py:194: Renode not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6683720Z SKIPPED [1] tests/test_network_exposure.py:208: QEMU not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6684800Z SKIPPED [1] tests/test_real_records.py:126: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6687580Z SKIPPED [1] tests/test_real_records.py:132: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6695760Z SKIPPED [1] tests/test_real_records.py:138: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6696460Z SKIPPED [1] tests/test_real_records.py:138: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6699060Z SKIPPED [1] tests/test_real_records.py:157: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6707880Z SKIPPED [2] tests/test_real_records.py:187: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6709490Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6713820Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6715320Z SKIPPED [1] tests/test_real_simulation.py:177: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6718920Z SKIPPED [1] tests/test_real_simulation.py:188: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6725130Z SKIPPED [1] tests/test_real_simulation.py:262: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6725790Z SKIPPED [1] tests/test_real_simulation.py:342: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6726350Z SKIPPED [1] tests/test_real_simulation.py:353: Renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6726950Z SKIPPED [1] tests/test_real_simulation.py:364: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6727480Z SKIPPED [1] tests/test_real_simulation.py:374: no simulator, Arm GCC or GDB
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6728000Z SKIPPED [1] tests/test_real_simulation.py:492: renode, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6728570Z SKIPPED [1] tests/test_real_simulation.py:492: qemu, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6729060Z SKIPPED [1] tests/test_real_simulation.py:625: QEMU, Arm GCC or GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6729600Z SKIPPED [6] tests/test_real_toolchain.py:30: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6730120Z SKIPPED [1] tests/test_real_toolchain.py:46: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6730590Z SKIPPED [1] tests/test_real_toolchain.py:54: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6735140Z SKIPPED [1] tests/test_real_toolchain.py:68: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6739070Z SKIPPED [1] tests/test_real_toolchain.py:79: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6742600Z SKIPPED [1] tests/test_real_toolchain.py:89: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6743200Z SKIPPED [1] tests/test_real_toolchain.py:99: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6743710Z SKIPPED [1] tests/test_real_toolchain.py:115: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6744980Z SKIPPED [1] tests/test_real_toolchain.py:133: Arm GCC and GDB not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6745510Z SKIPPED [1] tests/test_records.py:513: reads /proc/self/mountinfo
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6746100Z SKIPPED [2] tests/test_render_stability.py:192: Xvfb is required for native intermediate-frame verification
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6746630Z SKIPPED [1] tests/test_rte_packs.py:301: arm-none-eabi-gcc not installed
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6747260Z SKIPPED [1] tests/test_simulator.py:203: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6747830Z SKIPPED [1] tests/test_simulator.py:241: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6748450Z SKIPPED [1] tests/test_simulator.py:276: the one-click simulator downloads are Linux x86-64 builds
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.6748960Z 1 failed, 1499 passed, 66 skipped in 727.16s (0:12:07)
+macos-latest · Python 3.10	Tests	2026-12-14T02:37:37.9843090Z ##[error]Process completed with exit code 1.
+macos-latest · Python 3.10	Post Run actions/checkout@v4	﻿2026-12-14T02:37:38.0141090Z Post job cleanup.
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4613770Z [command]/opt/homebrew/bin/git version
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4933900Z git version 2.56.1
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4968280Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/bd617f57-d505-4307-aa01-a20e26d39e85/.gitconfig'
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4976710Z Temporarily overriding HOME='/Users/runner/work/_temp/bd617f57-d505-4307-aa01-a20e26d39e85' before making global git config changes
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4977740Z Adding repository directory to the temporary git global config as a safe directory
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.4982360Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/forgem/forgem
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.5124590Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.5943120Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.9041600Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.9142410Z http.https://github.com/.extraheader
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.9145230Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:38.9245150Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:39.0633080Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+macos-latest · Python 3.10	Post Run actions/checkout@v4	2026-12-14T02:37:39.0772450Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+macos-latest · Python 3.10	Complete job	﻿2026-12-14T02:37:39.2319480Z Cleaning up orphan processes
+macos-latest · Python 3.10	Complete job	2026-12-14T02:37:42.2422150Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -2303,7 +2303,7 @@
     },
     "FND-03": {
       "run": "ci-49175412566",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Owned session and helper cleanup after leader exit, crash, cancellation, timeout and startup failure, port release and preservation of unrelated processes",
       "sources": [
         "forgem/engines/session.py",
@@ -2319,7 +2319,8 @@
         "Run 48764656408 passed all seven jobs on 7945fe5. Real-engine cases need installed tools.",
         "Linux and macOS ran the guardian-led process-group and owner-death tests natively, including the version-probe owner-death case; both Windows interpreters ran the owner-death tests through the kill-on-close Job Object and the Job Object helper test.",
         "Real-engine cleanup evidence for the same sources is local Linux (eng01-discovery-ownership).",
-        "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources."
+        "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
       ]
     },
     "FND-02": {
@@ -2343,7 +2344,7 @@
     },
     "USER-08": {
       "run": "ci-49195959181",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2415,7 +2416,8 @@
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "Marked STALE after the M3.3a real-engine CI commit changed .github/workflows/ci.yml; re-record on the verified M3.3a revision.",
-        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
+        "STALE since M3.3b (2026-12-14): .github/workflows/ci.yml now installs the real-engine Python dependencies from requirements-real-engine.txt with --require-hashes; re-record on the M3.3b hosted run."
       ]
     },
     "FND-07": {
@@ -2636,7 +2638,7 @@
     },
     "ENG-02": {
       "run": "ci-49195959181",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -2654,7 +2656,8 @@
         "Linux only: local Renode 1.17.1 and QEMU 9.2.4, and since ci-49195959181 the hosted Ubuntu real-engine job. No native Windows/macOS engines.",
         "Current source binding rechecked on 1b4c411 in m3-1-local-correction.",
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
-        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed)."
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
       ]
     },
     "REN-07": {
@@ -2678,7 +2681,7 @@
     },
     "ENG-01": {
       "run": "ci-49195959181",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at 0aafbc2, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run.",
       "sources": [
         "forgem/engines/session.py",
@@ -2703,7 +2706,8 @@
         "forgem/core/health.py",
         "forgem/engines/registry.py",
         "forgem/engines/ports.py",
-        "forgem/engines/capabilities.py"
+        "forgem/engines/capabilities.py",
+        "forgem/debug/renode_monitor.py"
       ],
       "tests": [
         "tests/conftest.py",
@@ -2727,7 +2731,8 @@
         "tests/test_product_foundation.py",
         "tests/test_real_simulation.py",
         "tests/test_tool_discovery_async.py",
-        "tests/test_versions.py"
+        "tests/test_versions.py",
+        "tests/test_renode_monitor.py"
       ],
       "limitations": [
         "Run 48896889658 passed all seven jobs on b89b7b2 (CORE-02). Skip inventories match run 48873547777 when line numbers are ignored. ENG-01 production sources are unchanged apart from CORE-02's main-window session delegation.",
@@ -2739,7 +2744,9 @@
         "Source binding rechecked on 1b4c411 in ci-49175412566. M3.2 changes bound sources.",
         "Source binding rechecked on 4bfd6dc in ci-49182398308.",
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
-        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8)."
+        "Re-recorded CURRENT on 0aafbc2 in ci-49195959181 (M3.3a hosted run, 8/8).",
+        "STALE since M3.3b (2026-12-14): forgem/debug/live.py now reads Renode through the shared Monitor client forgem/debug/renode_monitor.py (REN-01 R6); re-record on the M3.3b hosted run.",
+        "STALE since M3.3b (2026-12-14): a failed start in forgem/engines/session.py now waits up to EXIT_OUTPUT_GRACE_S (2 s, was 1 s) for the engine's last output before reporting why it ended (hosted run 49198134722, macOS Python 3.10, reported only 'exited with code 127'); re-record on the M3.3b hosted run."
       ]
     },
     "CMD-01": {

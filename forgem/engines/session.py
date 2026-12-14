@@ -160,6 +160,12 @@ TRANSITIONS: dict[SessionState, frozenset[SessionState]] = {
 #: States in which the engine process is expected to be alive.
 ACTIVE = frozenset({S.STARTING, S.PAUSED, S.RUNNING})
 
+#: how long a start that found its engine already ended waits for the last output lines (the
+#: reason it gives, such as the guardian's "could not start") before it reports the failure;
+#: bounded because a helper the engine started can keep the output pipe open.  The exit
+#: watcher does not wait: it moves the session to FAILED as soon as the engine ends.
+EXIT_OUTPUT_GRACE_S = 2.0
+
 
 class InvalidTransition(RuntimeError):
     pass
@@ -345,7 +351,7 @@ class SimulationSession:
                 if self._cancel.is_set():
                     break
                 if not self.alive():
-                    self._drain.join(1)          # the ready line may be among the last ones
+                    self._drain.join(EXIT_OUTPUT_GRACE_S)   # the ready line may be among the last ones
                     ready = self._ready_event.is_set()
                     break
             self.ready_seen = ready
@@ -362,6 +368,8 @@ class SimulationSession:
                 self._kill_group(grace=0)
             return False
         if not ready or not self.alive():
+            if not self.alive():
+                self._drain.join(EXIT_OUTPUT_GRACE_S)       # its last lines say why it ended
             tail = self.tail(5).strip()[:300]
             if self.state is S.STARTING:
                 if self.alive():

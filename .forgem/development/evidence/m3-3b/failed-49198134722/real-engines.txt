@@ -1,0 +1,61 @@
+Ubuntu real engines (pinned)	Set up job	2026-12-14T02:24:17.0295804Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Ubuntu real engines (pinned)	Run actions/cache@v4	﻿2026-12-14T02:25:05.2787919Z ##[group]Run actions/cache@v4
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2788141Z with:
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2788351Z   path: /home/runner/work/_temp/forgem-ci-tools/archives
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2788634Z   key: real-engine-archives-v2
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2788850Z   enableCrossOsArchive: false
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789044Z   fail-on-cache-miss: false
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789230Z   lookup-only: false
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789400Z   save-always: false
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789563Z env:
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789723Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2789914Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.2791966Z ##[endgroup]
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.3652625Z (node:2812) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.3653213Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.4424174Z Cache hit for: real-engine-archives-v2
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:05.4545200Z (node:2812) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:06.4623158Z Received 258987633 of 258987633 (100.0%), 253.1 MBs/sec
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:06.4626063Z Cache Size: ~247 MB (258987633 B)
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:06.4838625Z [command]/usr/bin/tar -xf /home/runner/work/_temp/eb96094f-3d1c-458b-888d-62ba8a68b245/cache.tzst -P -C /home/runner/work/forgem/forgem --use-compress-program unzstd
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:06.7746188Z Cache restored successfully
+Ubuntu real engines (pinned)	Run actions/cache@v4	2026-12-14T02:25:07.1332753Z Cache restored from key: real-engine-archives-v2
+Ubuntu real engines (pinned)	Prepare pinned real engines	﻿2026-12-14T02:25:07.1693310Z ##[group]Run set -euo pipefail
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:07.1741945Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:07.1742237Z env:
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:07.1742422Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:07.1742631Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:07.1744968Z ##[endgroup]
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.6459288Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.7588725Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.8045740Z Renode v1.17.1
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.8047136Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.8047531Z   build type: Release
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.8047739Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	Prepare pinned real engines	2026-12-14T02:25:14.8154485Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	Real engine regression tests	﻿2026-12-14T02:25:14.8218803Z ##[group]Run arm-none-eabi-gcc --version | head -1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8251711Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8252000Z env:
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8252257Z   QT_QPA_PLATFORM: offscreen
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8252474Z   PYTHONUTF8: 1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8255077Z   FORGEM_TEST_RENODE: /home/runner/work/_temp/forgem-ci-tools/renode-1.17.1/renode
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8255551Z   FORGEM_TEST_QEMU: /home/runner/work/_temp/forgem-ci-tools/xpack-qemu-arm-9.2.4-1/bin/qemu-system-arm
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8255913Z ##[endgroup]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8356489Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8441502Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8890669Z Renode v1.17.1
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8890978Z   build: 1.17.1+20261123gite91f8232b
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8891227Z   build type: Release
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8891411Z   runtime: .NET 10.0.15
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:25:14.8999423Z xPack QEMU emulator version 9.2.4
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1883232Z ..............sssss......s.......................................        [100%]
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1883830Z =========================== short test summary info ============================
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1884596Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1885195Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1885780Z SKIPPED [1] tests/test_real_simulation.py:374: ARM.CMSIS-FreeRTOS pack not installed
+Ubuntu real engines (pinned)	Real engine regression tests	2026-12-14T02:27:32.1886220Z 59 passed, 6 skipped in 135.96s (0:02:15)
+Ubuntu real engines (pinned)	Post Run actions/cache@v4	﻿2026-12-14T02:27:32.3150845Z Post job cleanup.
+Ubuntu real engines (pinned)	Post Run actions/cache@v4	2026-12-14T02:27:32.4106658Z Cache hit occurred on the primary key real-engine-archives-v2, not saving cache.
+Ubuntu real engines (pinned)	Post Run actions/cache@v4	2026-12-14T02:27:32.4108303Z (node:4454) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Ubuntu real engines (pinned)	Post Run actions/cache@v4	2026-12-14T02:27:32.4109119Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Ubuntu real engines (pinned)	Complete job	2026-12-14T02:27:32.7722053Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

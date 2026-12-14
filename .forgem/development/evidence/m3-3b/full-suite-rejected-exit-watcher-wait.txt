@@ -1,0 +1,115 @@
+=================================== FAILURES ===================================
+__________ test_disposal_kills_helpers_after_leader_exit[early-exit] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-mahmoud/pytest-416/test_disposal_kills_helpers_af0')
+mode = 'early-exit'
+
+    @pytest.mark.skipif(os.name != "posix", reason="checks real POSIX process groups")
+    @pytest.mark.parametrize("mode", ["early-exit", "crash", "cancel"])
+    def test_disposal_kills_helpers_after_leader_exit(tmp_path, mode):
+        pidfile = tmp_path / "helpers"
+        child_code = "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(60)"
+        script = tmp_path / "leader.py"
+        script.write_text(
+            "import subprocess,sys,time\n"
+            f"children=[subprocess.Popen([sys.executable,'-c',{child_code!r}]) for _ in range(2)]\n"
+            f"open({str(pidfile)!r},'w').write(','.join(str(child.pid) for child in children))\n"
+            "print('READY',flush=True)\n"
+            + ("time.sleep(60)\n" if mode == "cancel"
+               else f"time.sleep({0 if mode == 'early-exit' else 0.2})\nsys.exit(7)\n"))
+        unrelated = subprocess.Popen([sys.executable, "-c", "import time;time.sleep(60)"])
+        session = SimulationSession("test")
+        port = free_port()
+        session.use_plan(SimPlan([sys.executable, str(script)], "test", "test", "test", {}, "READY", "",
+                                gdb_port=port))
+        helpers = []
+        try:
+            session.start(ready_timeout=3)
+            helpers = [int(value) for value in pidfile.read_text().split(",")]
+            if mode != "cancel":
+                deadline = time.monotonic() + 3
+                while session.alive() and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                assert not session.alive()
+>           session.dispose()
+
+tests/test_foundation_safety.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/engines/session.py:565: in dispose
+    self.stop(grace)
+forgem/engines/session.py:554: in stop
+    self.machine.advance(S.STOPPED, f"exit code {self.exit_code if self._proc else '-'}")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <forgem.engines.session.SessionStateMachine object at 0x7fcbc0a69400>
+new = <SessionState.STOPPED: 'stopped'>, reason = 'exit code 7'
+
+    def advance(self, new: SessionState, reason: str = "") -> None:
+        with self._lock:
+            old = self._state
+            if new not in TRANSITIONS[old]:
+>               raise InvalidTransition(f"session cannot go from {old.value} to {new.value}")
+E               forgem.engines.session.InvalidTransition: session cannot go from failed to stopped
+
+forgem/engines/session.py:196: InvalidTransition
+_______ test_disposal_survives_macos_eperm_for_a_group_of_zombies[False] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-mahmoud/pytest-416/test_disposal_survives_macos_e0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fcbc0a68ad0>
+helper = False
+
+    @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="emulates macOS killpg from /proc")
+    @pytest.mark.parametrize("helper", [False, True])
+    def test_disposal_survives_macos_eperm_for_a_group_of_zombies(tmp_path, monkeypatch, helper):
+        pidfile = tmp_path / "helper"
+        code = ("import subprocess,sys,time\n"
+                + (f"child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'])\n"
+                   f"open({str(pidfile)!r},'w').write(str(child.pid))\n" if helper else "")
+                + "print('READY',flush=True)\n"
+                + ("time.sleep(60)\n" if helper else ""))
+        killpg, outcomes = xnu_killpg(os.killpg)
+        monkeypatch.setattr(os, "killpg", killpg)
+        session = SimulationSession("test")
+        session.use_plan(SimPlan([sys.executable, "-c", code], "test", "test", "test", {}, "READY", ""))
+        child = None
+        try:
+            assert session.start(ready_timeout=3), session.failure
+            if helper:
+                child = int(pidfile.read_text())
+            else:
+                deadline = time.monotonic() + 2
+                while session.alive() and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                assert not session.alive()
+                assert session.exit_code == 0
+>           session.dispose()
+
+tests/test_foundation_safety.py:528: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+forgem/engines/session.py:565: in dispose
+    self.stop(grace)
+forgem/engines/session.py:554: in stop
+    self.machine.advance(S.STOPPED, f"exit code {self.exit_code if self._proc else '-'}")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <forgem.engines.session.SessionStateMachine object at 0x7fcbc0a6a900>
+new = <SessionState.STOPPED: 'stopped'>, reason = 'exit code 0'
+
+    def advance(self, new: SessionState, reason: str = "") -> None:
+        with self._lock:
+            old = self._state
+            if new not in TRANSITIONS[old]:
+>               raise InvalidTransition(f"session cannot go from {old.value} to {new.value}")
+E               forgem.engines.session.InvalidTransition: session cannot go from failed to stopped
+
+forgem/engines/session.py:196: InvalidTransition
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+2 failed, 1581 passed, 8 skipped in 698.85s (0:11:38)
+EXIT 1

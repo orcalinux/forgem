@@ -1,0 +1,17 @@
+Local gates on the exact M3.3b file set (detached worktree at 239833e plus the committed files), Debian 13, Python 3.13
+Real engines on PATH: Arm GNU Toolchain 14.2.Rel1, Renode 1.17.1, xPack QEMU 9.2.4-1
+
+pytest -q -p no:cacheprovider -rs (full suite):
+SKIPPED [1] tests/test_docs_site.py:68: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:86: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:108: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:121: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_docs_site.py:157: Build the offline site with scripts/build-docs.sh
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+SKIPPED [2] tests/test_render_stability.py:195: Build the bundled documentation before rendering it
+1583 passed, 8 skipped in 693.58s (0:11:33)
+
+scripts/build-docs.sh -q: exit 0
+pytest tests/test_docs_site.py tests/test_docs_controls.py tests/test_render_stability.py: 20 passed in 94.16s
+python3 scripts/check_ui_contracts.py: UI contracts: no unreviewed patterns; module inventory is complete.
+python3 scripts/task_queue.py check: 82 tasks valid; roadmap current

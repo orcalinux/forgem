@@ -39,6 +39,8 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 
+from forgem.debug.renode_monitor import MonitorError, RenodeMonitor
+
 
 class LiveError(Exception):
     pass
@@ -122,65 +124,24 @@ class QmpMemory(LiveMemory):
 
 
 class RenodeMemory(LiveMemory):
-    """Renode's monitor (``renode --port PORT``), telnet-style text protocol."""
+    """Renode's Monitor (``renode --port PORT``) through the shared :class:`RenodeMonitor`."""
 
     name = "Renode monitor"
-    _PROMPT = re.compile(rb"\(([\w-]+)\)\s*$")
 
     def __init__(self, port: int, host: str = "127.0.0.1", timeout: float = 5.0) -> None:
-        self.sock = _connect(host, port, timeout)
-        # the monitor first replays the start-up script; wait until it goes quiet
-        self.sock.settimeout(0.4)
-        end = time.monotonic() + 10
-        while time.monotonic() < end:
-            try:
-                if not self.sock.recv(65536):
-                    raise LiveError("Renode closed the monitor connection")
-            except socket.timeout:
-                break
-        self.sock.settimeout(timeout)
-
-    @staticmethod
-    def _clean(b: bytes) -> bytes:
-        b = re.sub(rb"\xff[\xfb-\xfe].", b"", b)
-        b = re.sub(rb"\xff.", b"", b)
-        return re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", b)
-
-    def _answer(self, cmd: str) -> str:
-        """Send one command; return what it printed (up to the next prompt after the echo)."""
-        self.sock.sendall(cmd.encode() + b"\n")
-        buf = b""
-        end = time.monotonic() + 5
-        echo = cmd.encode()
-        while time.monotonic() < end:
-            try:
-                chunk = self.sock.recv(65536)
-            except socket.timeout:
-                break
-            if not chunk:
-                raise LiveError("Renode closed the monitor connection")
-            buf += chunk
-            text = self._clean(buf)
-            at = text.rfind(echo)
-            if at >= 0 and self._PROMPT.search(text[at + len(echo):]):
-                return text[at + len(echo):].decode("latin-1")
-        raise LiveError(f"Renode did not answer '{cmd}'")
+        try:
+            self._monitor = RenodeMonitor(port, host, timeout)
+        except MonitorError as exc:
+            raise LiveError(str(exc)) from None
 
     def _read_words(self, addr: int, count: int) -> list[int]:
-        words = []
-        for i in range(count):
-            out = self._answer(f"sysbus ReadDoubleWord {addr + 4 * i:#x}")
-            vals = re.findall(r"^\s*0x([0-9A-Fa-f]+)\s*$", out, re.M)
-            if not vals:
-                raise LiveError(f"Renode could not read {addr + 4 * i:#x}: {out.strip()[-80:]}")
-            words.append(int(vals[-1], 16))
-        return words
+        try:
+            return [self._monitor.read_double_word(addr + 4 * i) for i in range(count)]
+        except MonitorError as exc:
+            raise LiveError(str(exc)) from None
 
     def close(self) -> None:
-        try:
-            self.sock.close()
-        except OSError:
-            pass
+        self._monitor.close()
 
 
 class OpenOcdMemory(LiveMemory):

@@ -97,8 +97,9 @@ jobs:
 
       - name: Install ForgeM
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[test]"
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip check
 
       - uses: actions/cache@v4
         id: real-engine-cache
@@ -175,4 +176,5 @@ jobs:
             tests/test_real_simulation.py \
             tests/test_real_records.py \
             tests/test_breakpoints_real.py \
-            tests/test_external_attach.py
+            tests/test_external_attach.py \
+            tests/test_renode_monitor.py
