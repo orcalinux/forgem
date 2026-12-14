@@ -1,0 +1,32 @@
+{
+ "revision": "4bfd6dc7e171c9d3367fedb560db201688616328",
+ "identity": "Local M3.2 focused UI/async verification on working tree at 4bfd6dc (tree 16e01df).",
+ "files": {
+  "forgem/core/templates.py": "bb020bd337829bf91fe6f5face8e05ae48005d731773a2da8e8ab169eb6bb9e1",
+  "forgem/ui/breakpoint_manager.py": "2df2250ecd29da9e1cf1de81b8de5f335d420ec442c191fa1cc845a9651026f6",
+  "forgem/ui/debug_views.py": "11fad8f8774a9c4afa6bde3a08107f25812003e212384e18b34b861f4592e66d",
+  "forgem/ui/dialogs.py": "7dc3744f3247a841c6e893bd4cb4cbe8efe045f8d5948ad0d1a5f6f078f8be8b",
+  "forgem/ui/editor.py": "e59a00998a7e69b713e8409a2eeefa0df33fe47a8a2ddb21db42000e435d583b",
+  "forgem/ui/health_model.py": "9d1c22f4748920d41b9753265ae37ce42908e1e2d5ff71ab96bbf1a938fe713f",
+  "forgem/ui/main_window.py": "f7d52fd5f13e8e13b962508361f7447bc5cb6dfd3c32904a0042f5329563965f",
+  "forgem/ui/tips.py": "75114f510d67e4ba7a53e4f0b78eaf608b51d2e4d097b10d839b32ed1e832822",
+  "tests/conftest.py": "29f9b6f044dc1a3fe90f8337cbf995a9b4b70ccc397a5b321632f683978d5307",
+  "tests/test_boards.py": "be7c7554fc7d9a4514612f6c6f153980d7b31511713e48d3bca1ee1ead02b683",
+  "tests/test_product_foundation.py": "75e6174ef877df2418acb8962bf9fd5302c5cc340b6d11ed3161392d242f0bb2",
+  "tests/test_ui_design.py": "b0cf8db177b26a254d46da12a181faaede7a374ffa5bb41a5a5528c6c332d583",
+  "tests/test_workspace_ui.py": "6c508e54793b2d4aa570539776df2a6f4044156646c3ffeb3cbf2564372296a4"
+ },
+ "artifact_sha256": {
+  ".forgem/development/evidence/m3-2/docs-tests.txt": "ccc8a2c750349cebec2568c9ea911dd025e41a629200cc52e3352f23f4125159",
+  ".forgem/development/evidence/m3-2/focused.txt": "5c52a6818c32358190f3de755704d107ca32a4289b0c427e647175192dbfc7c0",
+  ".forgem/development/evidence/m3-2/full-suite.txt": "f70a822abcda5eb0fcc4ddf2751a7b4e94167556e01a3f7c1a3932341985e72e",
+  ".forgem/development/evidence/m3-2/mkdocs-strict.txt": "ada15e6f48b26f45c318f19cf8c0de3d0b48ad02b0bb05dcd41fa58038c92439",
+  ".forgem/development/evidence/m3-2/real-debug.txt": "03624e1435a5c6957cbc90779ee9c3209366ef5634f36ddba9104d1db5a89935",
+  ".forgem/development/evidence/m3-2/render-dark.json": "5ac0ffd81699b77fb634bfce890457b8cdb31b67ce0916f8f4f8fa59978b1cba",
+  ".forgem/development/evidence/m3-2/render-dark.log": "3de3683b9fa3c82a9ffbd5e21d016d8eb7bcc01c6403619ac5649f6495fd2cd9",
+  ".forgem/development/evidence/m3-2/render-light.json": "b8949c4fc7afc46065ef51fda27ca925300d3012fe3e7c3f42e25ba48b2c4745",
+  ".forgem/development/evidence/m3-2/render-light.log": "5c9f5aa5a224635406d097678ac812d17d189cc152f7a00b0092ad54bda5ebb2",
+  ".forgem/development/evidence/m3-2/task-queue.txt": "025e90361cef452b4bf1ed00401974d5b671a512f51d395425575e28d4b3c1c5",
+  ".forgem/development/evidence/m3-2/ui-contracts.txt": "1a271c10a93062a3e12df50cfdcfa2f2aed82bc0b5d0dc3611b5f99b9d43b703"
+ }
+}

@@ -1,8 +1,9 @@
 # Current engineering handoff
 
-Last updated: 13 December 2026 (UTC). **M3.1 passed the hosted portable regression gate.
-Acceptance is open on the hard staging-file ceiling. M3.2 is implemented and locally verified;
-its hosted run is pending.** M3.0
+Last updated: 13 December 2026 (UTC). **M3.2 is implemented and hosted-verified on
+`4bfd6dc` in run `49182398308` (7/7 jobs). M3.1 passed the hosted portable
+regression gate; acceptance remains open on the hard staging-file ceiling.**
+M3.0
 (design) was accepted by the owner and committed as a design checkpoint; Phase 03
 implementation (M3.1 to M3.6) is authorized.
 **DEV-01 is VERIFIED** on `60b3d1f`
@@ -92,13 +93,17 @@ implementation is authorized milestone by milestone.
 - **Local verification.** Full suite 1,566 passed and one native Windows Job Object test skipped
   in 12:51. The focused async/UI set passed 202 tests. Real Renode 1.17.1 and QEMU 9.2.4-1 GUI
   debug sessions each started, hit the breakpoint, read variables, restarted and cleaned up.
-  Strict docs build and UI contracts passed. Logs are under
-  `.forgem/development/evidence/m3-2/` once the evidence checkpoint is committed.
+  Strict docs build, UI contracts and the docs/task-registry tests passed. Logs:
+  `.forgem/development/evidence/m3-2/`.
+- **Hosted acceptance.** Run `49182398308` passed all seven jobs on `4bfd6dc`
+  (tree `16e01df`): docs 12, Ubuntu 1,508 passed/58 skipped, macOS 1,500/66,
+  Windows 1,418/148 per interpreter. Skip inventories are unchanged in kind from
+  `49175412566`. Evidence: `.forgem/development/evidence/ci-49182398308/`.
 - **Open item.** Project-definition loading and project-tree tooltips still access files on the
   GUI thread, and Qt populates the restored editors, SVD tree and catalog controls on its own
   thread. Both are documented in `known-issues.md`; large-tree population is not yet measured.
-- **Registry.** DEV-01, CORE-02, USER-08, FND-07 and ENG-01 are STALE until the hosted run on
-  this revision binds the changed sources.
+- **Registry.** DEV-01, CORE-02, USER-08, FND-07 and ENG-01 are CURRENT again on
+  hosted run `49182398308`. VS-01 remains IMPLEMENTING; M3.2 satisfies AC11 only.
 
 ## Phase 03 M3.0: design and repository record (design checkpoint)
 
