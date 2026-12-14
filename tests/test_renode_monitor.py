@@ -294,7 +294,7 @@ def test_the_monitor_protocol_has_one_handler():
     """REN-01 R6: only the shared client speaks the Monitor text protocol."""
     root = pathlib.Path(forgem.__file__).parent
     markers = re.compile(r"ReadDoubleWord \{|\\xff\[\\xfb-\\xfe\]|\\\(\(\[\\w-\]\+\)\\\)")
-    owners = sorted(str(path.relative_to(root.parent)) for path in root.rglob("*.py")
+    owners = sorted(path.relative_to(root.parent).as_posix() for path in root.rglob("*.py")
                     if markers.search(path.read_text(encoding="utf-8")))
     assert owners == ["forgem/debug/renode_monitor.py"], owners
 
