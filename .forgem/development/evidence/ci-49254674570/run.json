@@ -1,0 +1,29 @@
+{
+  "conclusion": "success",
+  "createdAt": "2026-12-14T09:29:16Z",
+  "databaseId": 49254674570,
+  "event": "push",
+  "headSha": "40b213a22b05e11e2e2ed7ad97e61d90a87b6543",
+  "name": "CI",
+  "status": "completed",
+  "updatedAt": "2026-12-14T10:02:49Z",
+  "url": "https://github.com/orcalinux/forgem/actions/runs/49254674570",
+  "attempts": [
+    {
+      "attempt": 1,
+      "conclusion": "failure",
+      "run_started_at": "2026-12-14T09:29:16Z",
+      "updated_at": "2026-12-14T09:49:02Z",
+      "not_successful": [
+        151533205801
+      ]
+    },
+    {
+      "attempt": 2,
+      "conclusion": "success",
+      "run_started_at": "2026-12-14T09:49:25Z",
+      "updated_at": "2026-12-14T10:02:49Z",
+      "rerun": "failed jobs only (gh run rerun --failed)"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Current engineering handoff
 
-Last updated: 14 December 2026 (UTC). **Phase 03 is complete (M3.6 final acceptance).
+Last updated: 29 December 2026 (UTC). **Phase 03 is complete (M3.6 final acceptance).
 VS-01 is VERIFIED** for Linux engines and POSIX recording: `e193931` passed all eight hosted
 jobs in run `49251023736` (evidence `.forgem/development/evidence/ci-49251023736/`), and every
 VS-01, QEMU and REN-01 criterion is mapped to its evidence in
@@ -9,6 +9,14 @@ Proposed. Windows recording fails closed; native Windows and macOS engines and p
 hardware are not verified. The GUI known issue "GUI runs do not record yet" is closed (M3.5
 added recording with consent). **Next: Phase 04 needs separate owner authorization; nothing in
 Phase 03 remains open.**
+
+**Phase 03 closure (29 December 2026).** The M3.6 record commit `40b213a` ran as hosted run
+`49254674570`. Attempt 1 failed: GitHub acquired no hosted runner for macOS Python 3.10, so the
+job was cancelled before any step ran, and no log exists. Attempt 2 re-ran only that job, and it
+passed. The evidence-only record is `.forgem/development/evidence/ci-49254674570/` (registry
+run `ci-49254674570`, with its own `POST_RECORD.md`). VS-01 and the other verifications stay
+CURRENT on the acceptance run `49251023736`. Open limitations remain in
+`docs/development/known-issues.md`.
 
 **M3.5 (assertions, golden workflows and the Session
 Records view) passed all eight hosted jobs on `d20f260` in run `49243788588`.** Ubuntu
@@ -19,7 +27,7 @@ record `.forgem/development/evidence/m3-5/`, which keeps the first failed full r
 `d4f397e` (a stale command count, an M3.4 test that predated always-kept GDB stop locations,
 and the registry before STALE marks). DEV-01, CORE-02, USER-08, FND-07, ENG-01, CMD-01 and
 REN-01 are CURRENT on `d20f260`. The golden tests now also assert the recorded ELF SHA-256 and
-the allowlisted launch provenance (AC1, QAC2, QAC3). That record commit `7a81332` passed all eight hosted jobs in run `49247372562` (evidence `.forgem/development/evidence/ci-49247372562/`). **M3.6 final acceptance is in progress:** the acceptance map is `.forgem/development/evidence/m3-6/README.md`, and a CLI test for the pinned-budget refusal (exit 2 with `--record`, no record with `--no-record`) awaits its hosted run.
+the allowlisted launch provenance (AC1, QAC2, QAC3). That record commit `7a81332` passed all eight hosted jobs in run `49247372562` (evidence `.forgem/development/evidence/ci-49247372562/`). M3.6 final acceptance followed: the acceptance map is `.forgem/development/evidence/m3-6/README.md`, and the CLI test for the pinned-budget refusal (exit 2 with `--record`, no record with `--no-record`) passed in hosted run `49251023736`.
 M3.4 passed all eight hosted jobs on `91617c9` in run `49235000396` after the failed run
 `49228423132` on `d204a15` (evidence kept); its record commit `a0ba224` passed run `49238401515`.
 M3.3c passed all eight hosted jobs on `03fbf82`. REN-01 is VERIFIED for its Linux

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-29",
   "phases": [
     {
       "id": "01",
@@ -2679,6 +2679,75 @@
         ".forgem/development/evidence/m3-6/README.md"
       ],
       "limitations": [
+        "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
+        "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
+      ]
+    },
+    "ci-49254674570": {
+      "date": "2026-12-14",
+      "revision": "40b213a22b05e11e2e2ed7ad97e61d90a87b6543",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-49254674570/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/49254674570"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)",
+        "pytest tests/test_real_renode_capture.py (pinned Ubuntu job)",
+        "pytest tests/test_real_golden.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 55.10s",
+        "macos-py3.10": "1637 passed, 82 skipped in 714.48s (0:11:54)",
+        "macos-py3.12": "1637 passed, 82 skipped in 690.88s (0:11:30)",
+        "real-engines": "95 passed, 6 skipped in 318.25s (0:05:18)",
+        "ubuntu-py3.10": "1649 passed, 70 skipped in 828.16s (0:13:48)",
+        "ubuntu-py3.12": "1649 passed, 70 skipped in 530.32s (0:08:50)",
+        "windows-py3.10": "1510 passed, 209 skipped in 1092.59s (0:18:12)",
+        "windows-py3.12": "1510 passed, 209 skipped in 654.08s (0:10:54)",
+        "attempt-1": "failure: macos-py3.10 (job 151533205801) cancelled, no hosted macOS runner acquired, no step ran; the other seven jobs passed",
+        "attempt-2": "success: gh run rerun --failed re-ran macos-py3.10 only (job 151545468188); seven results carried over"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-49254674570/README.md",
+        ".forgem/development/evidence/ci-49254674570/attempt1-jobs.json",
+        ".forgem/development/evidence/ci-49254674570/docs.txt",
+        ".forgem/development/evidence/ci-49254674570/jobs.json",
+        ".forgem/development/evidence/ci-49254674570/macos-py3.10-attempt1-not-started.txt",
+        ".forgem/development/evidence/ci-49254674570/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-49254674570/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-49254674570/real-engines.txt",
+        ".forgem/development/evidence/ci-49254674570/run.json",
+        ".forgem/development/evidence/ci-49254674570/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-49254674570/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-49254674570/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-49254674570/windows-py3.12.txt",
+        ".forgem/development/evidence/m3-6/README.md"
+      ],
+      "limitations": [
+        "Evidence-only record of the M3.6 final-acceptance commit; the acceptance run cited by VS-01 and ADR 0011 remains ci-49251023736.",
+        "Attempt 1 failed because GitHub acquired no hosted macOS runner; only attempt 2 is counted as passing.",
         "Pinned real engines ran on Ubuntu. Native Windows/macOS engines and physical hardware were not verified.",
         "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",

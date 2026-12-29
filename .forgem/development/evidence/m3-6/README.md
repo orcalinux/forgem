@@ -29,6 +29,7 @@ deterministic firmware and evidence.
 | M3.5 | `d20f260` | `49243788588` | 8/8 passed |
 | M3.6 provenance assertions | `7a81332` | `49247372562` | 8/8 passed |
 | M3.6 CLI Q2 test and final acceptance run | `e193931` | `49251023736` | 8/8 passed |
+| M3.6 final-acceptance record (evidence only) | `40b213a` | `49254674570`: attempt 1 failed (macOS Python 3.10 cancelled, no hosted runner acquired, no step ran); attempt 2 re-ran that job. Record in `../ci-49254674570/` | 8/8 passed on attempt 2 |
 
 ## VS-01
 
