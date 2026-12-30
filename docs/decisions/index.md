@@ -8,7 +8,7 @@ the decision is made but the code does not exist yet.
 |---|---|---|
 | [0001 Modular monolith with one-way layers](0001-modular-monolith.md) | Accepted | `tests/test_architecture.py` |
 | [0002 Simulation engines behind adapters](0002-engine-adapters.md) | Accepted | `tests/test_engines.py`, `tests/test_real_simulation.py` |
-| [0003 One event model for traces and instruments](0003-event-model.md) | Proposed (M4.1 implemented locally) | event-core tests; design in the [Phase 04 specification](../development/phase-04-specification.md) |
+| [0003 One event model for traces and instruments](0003-event-model.md) | Proposed (M4.1 hosted-accepted) | event-core tests and run `52757385220`; design in the [Phase 04 specification](../development/phase-04-specification.md) |
 | [0004 Workspace trust for project-supplied code](0004-workspace-trust.md) | Accepted | `tests/test_trust.py` |
 | [0005 The IDE debug session runs on the shared session lifecycle](0005-debug-session-lifecycle.md) | Accepted | `tests/test_debug_lifecycle.py`, `tests/test_engines.py` |
 | [0006 Independent capability contracts and contextual availability](0006-granular-capabilities.md) | Accepted | `tests/test_capability_contracts.py`, `tests/test_capability_ui_cli.py`, `tests/test_real_simulation.py` |

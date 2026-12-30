@@ -1,16 +1,15 @@
 # M4.1 evidence: EVT-01 in-memory event core (local, Linux)
 
-**Scope.** This is local evidence only until the hosted section below is completed. The owner
-authorized the M4.0/M4.1 commit and push on 30 December 2026. The M4.1 exit criterion (the six
-portable hosted jobs passing on the tested commit) is still open. No EVT-01 criterion is met,
-nothing is VERIFIED, and ADR 0003 stays Proposed.
+**Scope.** M4.1 passed hosted acceptance on `c9b9971` in run `52757385220`: all six portable
+jobs, offline documentation and the pinned Ubuntu real-engine regression passed. EVT-01 remains
+IMPLEMENTING because M4.2 through M4.5 remain, and ADR 0003 stays Proposed.
 
 **Data.** All data is test-authored and deterministic. No user-project data was used.
 
 **Host.** Linux 6.12 (Debian 13), x86-64 with 20 logical CPUs, Python 3.13.5 (CPython). Paths
 are masked as `$APP`, `$HOME` and `$TMP`.
 
-**Base.** `main` at `3d5b742`, with the uncommitted M4.0 and M4.1 working-tree changes.
+**Implementation.** Commit `c9b99717b9fef6743083ff88c3068e1d01492a08`, based on `3d5b742`.
 
 | File | What it shows |
 |---|---|
@@ -22,6 +21,23 @@ are masked as `$APP`, `$HOME` and `$TMP`.
 | `task_queue.txt` | `scripts/task_queue.py check`: 82 tasks valid, roadmap current |
 | `py310-smoke.txt` | Python 3.10 import and round-trip smoke check (see below) |
 | `bench-event-core.json` | Preliminary in-memory measurements, written by `scripts/bench_event_core.py`. This is **not** the M4.3 storage benchmark |
+
+## Hosted acceptance
+
+See `../ci-52757385220/README.md` for the complete run record and sanitized job results.
+
+| Job family | Result |
+|---|---|
+| Ubuntu Python 3.10 and 3.12 | 1765 passed, 70 skipped on each |
+| macOS Python 3.10 and 3.12 | 1753 passed, 82 skipped on each |
+| Windows Python 3.10 and 3.12 | 1626 passed, 209 skipped on each |
+| Offline documentation | 12 passed |
+| Pinned Ubuntu real engines | 95 passed, 6 skipped |
+
+The M4.1 exit criterion is met on the exact implementation commit. The portable jobs are native
+Python test runs on their named operating systems, but they are not native Windows or macOS
+engine verification. The real-engine job is Ubuntu only and tests the existing engines, not an
+event-core integration.
 
 ## Engineering acceptance checks
 
@@ -55,11 +71,11 @@ engine uses yet (EVT-AC10 and EVT-AC30 are for M4.2 and M4.5).
 `py310-smoke.txt`: under CPython 3.10.22 (`-I`, without pytest), the whole public API imported.
 A lossless session round trip of 100 events delivered 100 items and one `StreamEnd`, and the
 stream counters balanced with `persisted` set to `None`. The event-core test files run under
-Python 3.10 only in the hosted matrix.
+Python 3.10 in the hosted matrix as well.
 
 ## Not claimed
 
-- Windows or macOS results
+- Native Windows or macOS engine results (the portable Python jobs did pass on both systems)
 - Hardware
 - Persistence, importers, queries or GUI consumers
 - That the preliminary numbers meet or replace the provisional M4.3 targets

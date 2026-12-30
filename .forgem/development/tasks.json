@@ -2622,6 +2622,69 @@
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
     },
+    "ci-52757385220": {
+      "date": "2026-12-30",
+      "revision": "c9b99717b9fef6743083ff88c3068e1d01492a08",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-52757385220/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; archives pinned by SHA-256; real-engine Python dependencies installed with pip --require-hashes from requirements-real-engine.txt",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/52757385220"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pip install --require-hashes --only-binary=:all: -r requirements-real-engine.txt && pip install --no-deps -e . && pip check",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py",
+        "pytest tests/test_real_renode_lifecycle.py (pinned Ubuntu job)",
+        "pytest tests/test_real_renode_capture.py (pinned Ubuntu job)",
+        "pytest tests/test_real_golden.py (pinned Ubuntu job)"
+      ],
+      "results": {
+        "conclusion": "success",
+        "docs": "12 passed in 54.91s",
+        "macos-py3.10": "1753 passed, 82 skipped in 664.67s (0:11:04)",
+        "macos-py3.12": "1753 passed, 82 skipped in 666.45s (0:11:06)",
+        "real-engines": "95 passed, 6 skipped in 292.96s (0:04:52)",
+        "ubuntu-py3.10": "1765 passed, 70 skipped in 939.19s (0:15:39)",
+        "ubuntu-py3.12": "1765 passed, 70 skipped in 537.94s (0:08:57)",
+        "windows-py3.10": "1626 passed, 209 skipped in 848.11s (0:14:08)",
+        "windows-py3.12": "1626 passed, 209 skipped in 886.52s (0:14:46)"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-52757385220/README.md",
+        ".forgem/development/evidence/ci-52757385220/docs.txt",
+        ".forgem/development/evidence/ci-52757385220/jobs.json",
+        ".forgem/development/evidence/ci-52757385220/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-52757385220/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-52757385220/real-engines.txt",
+        ".forgem/development/evidence/ci-52757385220/run.json",
+        ".forgem/development/evidence/ci-52757385220/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-52757385220/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-52757385220/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-52757385220/windows-py3.12.txt",
+        ".forgem/development/evidence/m4-1/README.md"
+      ],
+      "limitations": [
+        "M4.1 is in-memory only. Producers, persistence, queries and GUI consumers remain for M4.2-M4.5; EVT-01 stays IMPLEMENTING and ADR 0003 stays Proposed.",
+        "Pinned real engines ran on Ubuntu for regression only; no engine uses the event core yet. Native Windows/macOS engines and physical hardware were not verified.",
+        "The hosted engine job skips FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
+        "Recording fails closed on Windows. The intermittent Windows event-loop stall and Node.js 20 action-runtime maintenance remain open under QA-01 and REL-01."
+      ]
+    },
     "ci-49251023736": {
       "date": "2026-12-14",
       "revision": "e193931914e6d28119ac4434ab5dfc7930181812",
@@ -2757,8 +2820,8 @@
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-49251023736",
-      "state": "STALE",
+      "run": "ci-52757385220",
+      "state": "CURRENT",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2797,7 +2860,8 @@
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
         "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
-        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source.",
+        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8)."
       ]
     },
     "CORE-02": {
@@ -2885,8 +2949,8 @@
       ]
     },
     "USER-08": {
-      "run": "ci-49251023736",
-      "state": "STALE",
+      "run": "ci-52757385220",
+      "state": "CURRENT",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2970,7 +3034,8 @@
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
         "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
-        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source.",
+        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8)."
       ]
     },
     "FND-07": {
@@ -3325,8 +3390,8 @@
       ]
     },
     "CMD-01": {
-      "run": "ci-49251023736",
-      "state": "STALE",
+      "run": "ci-52757385220",
+      "state": "CURRENT",
       "scope": "Command catalog shared by the CLI parser, the GUI registry and palette, and the generated reference; forgem doctor and devices --json, on the hosted matrix at 1b4c411",
       "sources": [
         "forgem/core/commands.py",
@@ -3355,7 +3420,8 @@
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
         "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
-        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source.",
+        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8)."
       ]
     },
     "UX-02": {
@@ -4992,7 +5058,7 @@
       "evidence": [
         ".forgem/development/evidence/m4-1/README.md"
       ],
-      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): the Qt-free, filesystem-free in-memory core is implemented in forgem/core/events/ (model.py, clocks.py, streams.py), with tests in tests/test_events_model.py, tests/test_events_clocks.py, tests/test_events_streams.py, tests/test_events_resources.py and tests/test_events_architecture.py, and preliminary in-memory measurements in .forgem/development/evidence/m4-1/bench-event-core.json. Owner approval of R1-R10 and deferral of R11 to M4.3 are recorded. Buffer ownership, memory accounting and shutdown have focused acceptance tests. Local Linux validation: 1832 passed and three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry checks passed. AC1, AC3-AC7, AC9 and AC13 have local Linux evidence only; the in-memory parts of AC2, AC8, AC10, AC11 and AC12 are covered, and their persistence, producer, GUI and real-process parts remain for M4.2-M4.5. No criterion counts as met until the six portable hosted jobs pass on the tested commit. Commit and push are authorized; hosted acceptance is pending. The samplers, records, CLI and GUI are unchanged, and nothing is VERIFIED."
+      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): the Qt-free, filesystem-free in-memory core is implemented in forgem/core/events/ (model.py, clocks.py, streams.py), with tests in tests/test_events_model.py, tests/test_events_clocks.py, tests/test_events_streams.py, tests/test_events_resources.py and tests/test_events_architecture.py, and preliminary in-memory measurements in .forgem/development/evidence/m4-1/bench-event-core.json. Owner approval of R1-R10 and deferral of R11 to M4.3 are recorded. Buffer ownership, memory accounting and shutdown have focused acceptance tests. Local Linux validation: 1832 passed and three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry checks passed. M4.1 hosted acceptance passed on c9b9971 in run 52757385220: all eight jobs succeeded, including all six portable jobs, offline docs and the pinned Ubuntu real-engine regression. AC1, AC3-AC7, AC9 and AC13 have M4.1-scope evidence; the in-memory parts of AC2, AC8, AC10, AC11 and AC12 are covered, and their persistence, producer, GUI and real-process parts remain for M4.2-M4.5. EVT-01 stays IMPLEMENTING, not VERIFIED; ADR 0003 stays Proposed. The samplers, records, CLI and GUI are unchanged. USER-08, DEV-01 and CMD-01 were restored to CURRENT on this run because their bound sources and tests are covered by its manifest."
     },
     {
       "id": "UX-01",

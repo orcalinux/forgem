@@ -3,8 +3,8 @@
 **Status:** M4.0 design recorded on 29 December 2026. The owner approved the architecture and
 criteria coverage in principle on 30 December 2026 (decision D2). The final criterion-by-criterion
 review found no material gap. The owner approved R1–R10 on 30 December 2026; R11 is deferred to
-M4.3. M4.1 (the in-memory core) is implemented locally; commit and push are authorized, and
-hosted acceptance is pending. M4.2 has not started.
+M4.3. M4.1 (the in-memory core) passed hosted acceptance on `c9b9971` in run `52757385220`
+(all eight jobs). M4.2 has not started and is not authorized.
 **Decision record:** [ADR 0003](../decisions/0003-event-model.md) (revised, still Proposed).
 **Task:** EVT-01 in `.forgem/development/tasks.json`. This page adds no task ID.
 **Base:** `main` at `3d5b742`, which passed all eight jobs in hosted run `52614001023` (attempt 2,
@@ -698,8 +698,9 @@ and shutdown, in addition to the model, clock, stream and architecture suites:
 | EVT-AC32 | All (documentation) | M4.5 | documentation | Developer reference started |
 | EVT-AC33 | All (stated limitations) | M4.5 | documentation | Not started |
 
-"Local evidence" means that M4.1 tests pass on this Linux host. A criterion counts as met only
-when the six portable hosted jobs pass on the tested commit (§13 exit criteria).
+The M4.1 tests passed on this Linux host and then on all six portable hosted jobs on `c9b9971`
+(run `52757385220`). Multi-milestone criteria still require their later persistence, producer,
+GUI and real-process evidence; this hosted result does not complete them or make EVT-01 VERIFIED.
 
 **Future domains:** the closed clock domains (`rtos-tick`, `hdl-sim`, `sample-index`,
 `device-local` and `target-cycle`), the series and bulk shapes, and R5 keep RTOS traces, digital

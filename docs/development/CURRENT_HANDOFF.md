@@ -1,8 +1,8 @@
 # Current engineering handoff
 
 Last updated: 30 December 2026 (UTC). **Phase 04 / M4.1 (EVT-01 in-memory event core) is
-implemented locally. The owner authorized the M4.0/M4.1 commit and push; hosted acceptance is
-pending. M4.2 is not authorized.**
+implemented and hosted-accepted. Commit `c9b9971` passed all eight jobs in run `52757385220`.
+M4.2 is not authorized.**
 
 - **M4.0 gate:** the owner approved the architecture and criteria coverage in principle (D2,
   30 December 2026). The criterion-by-criterion review of EVT-AC1 to EVT-AC33 found no material
@@ -30,16 +30,19 @@ pending. M4.2 is not authorized.**
   event tests passed in 20 consecutive repetitions, the Python 3.10 smoke passed, and UI
   contracts, strict MkDocs, registry validation and `git diff --check` are clean. The full suite
   includes the existing real GCC/GDB, Renode and QEMU regressions on Linux.
-- **Registry:** EVT-01 is **IMPLEMENTING**. No task was added (82 tasks), and nothing is VERIFIED.
-  ADR 0003 stays **Proposed**. USER-08, DEV-01 and CMD-01 stay **STALE** (the M4.0 `PAGE_ICONS`
-  entries in `forgem/docs_site.py`) until a hosted run records them.
+- **Registry:** EVT-01 is **IMPLEMENTING**. No task was added (82 tasks), and EVT-01 is not
+  VERIFIED. ADR 0003 stays **Proposed**. USER-08, DEV-01 and CMD-01 are **CURRENT** again on
+  `ci-52757385220`; the run's source manifest covers their bound files and tests.
 - **Unchanged:** samplers, session records, the CLI, the GUI, CI and dependencies. The sampler
   findings stay open in [known issues](known-issues.md).
 - **Base:** `3d5b742` passed all eight jobs in hosted run `52614001023`. Attempt 2 re-ran only
   the macOS Python 3.12 job after a runner-capacity cancellation. By owner decision there is no
   evidence-only commit for that run.
-- **M4.1 exit (remaining):** the six portable hosted jobs (Ubuntu, macOS and Windows with Python
-  3.10 and 3.12) must pass on the committed revision. Commit and push are authorized; M4.2 is not.
+- **M4.1 hosted acceptance:** run `52757385220` on `c9b9971` passed all eight jobs on attempt 1.
+  Ubuntu passed 1,765/70 per interpreter, macOS 1,753/82 and Windows 1,626/209 (passed/skipped);
+  docs passed 12 and the pinned Ubuntu engine job passed 95 with six FreeRTOS skips. Evidence is
+  `.forgem/development/evidence/ci-52757385220/`. The six portable jobs each added the 116 event
+  tests with unchanged skip totals. This is M4.1 acceptance only, not EVT-01 completion.
 
 **Exact M4.2 requirements (not started):**
 
