@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "phases": [
     {
       "id": "01",
@@ -2758,7 +2758,7 @@
   "verifications": {
     "DEV-01": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2796,7 +2796,8 @@
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
       ]
     },
     "CORE-02": {
@@ -2885,7 +2886,7 @@
     },
     "USER-08": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -2968,7 +2969,8 @@
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
       ]
     },
     "FND-07": {
@@ -3324,7 +3326,7 @@
     },
     "CMD-01": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Command catalog shared by the CLI parser, the GUI registry and palette, and the generated reference; forgem doctor and devices --json, on the hosted matrix at 1b4c411",
       "sources": [
         "forgem/core/commands.py",
@@ -3352,7 +3354,8 @@
         "M3.5 changed forgem/cli.py, forgem/core/commands.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source."
       ]
     },
     "UX-02": {
@@ -4947,14 +4950,49 @@
       "id": "EVT-01",
       "title": "Unified event and trace infrastructure",
       "section": "§27",
-      "status": "DISCOVERED",
+      "status": "IMPLEMENTING",
       "priority": "P1",
       "subsystem": "core",
       "acceptance": [
-        "See directive §27; acceptance refined when designed"
+        "Provenance: proposed at M4.0 (2026-12-29); architecture and criteria coverage approved in principle by the owner on 2026-12-30 (decision D2); the M4.0 final review found no material gap; R1-R10 were owner-approved and R11 was deferred to M4.3 on 2026-12-30 (Phase 04 specification, section 12); performance targets stay provisional until the M4.3 benchmark. Derived from PRODUCT_VISION.md and the owner's recovered requirements supplement, which is not verbatim directive text (directive §27 is unavailable). Design: docs/development/phase-04-specification.md; ADR 0003 (Proposed)",
+        "EVT-AC1 (M4.1) Typed shapes (event, span, sampled-series, transition-series, bulk-block) and stream descriptors in a Qt-free package",
+        "EVT-AC2 (M4.1, M4.3) Every descriptor and persisted item carries evt_schema; newer opens read-only with an explanation; older is read by adapters and never rewritten",
+        "EVT-AC3 (M4.1) Invalid descriptors are refused, invalid items are rejected and counted by reason; seeded fuzz tests raise no undefined exception",
+        "EVT-AC4 (M4.1) Each stream names one clock (domain, scope, epoch, unit, resolution) or unknown; integer, optional timestamps; cross-clock comparison or merge without a mapping is refused",
+        "EVT-AC5 (M4.1) Wraparound is unwrapped only when provably unambiguous; otherwise a discontinuity is recorded and the epoch increments",
+        "EVT-AC6 (M4.1) Alignment mappings record model, anchors, uncertainty, method and validity; original timestamps are kept; no production mapping is fabricated",
+        "EVT-AC7 (M4.1) seq strictly increasing per stream with gaps reported; cross-stream merge only on one shared time-ordered clock with ties unordered; ingest order labelled arrival order",
+        "EVT-AC8 (M4.1, M4.2, M4.4) Closed provenance vocabulary; derived streams list inputs and assumptions; sampled RTOS data never typed as scheduler events; sample share never called CPU utilization",
+        "EVT-AC9 (M4.1) Configurable per-stream, per-consumer and per-session memory bounds hold under a flood test",
+        "EVT-AC10 (M4.1, M4.2) Pausable producers block, live producers never block the engine or raw writer; a slow consumer never causes loss in a saved artifact or another consumer",
+        "EVT-AC11 (M4.1, M4.2) Captured/accepted/rejected/persisted/dropped/evicted/truncated/late/seq-gap counters with tested invariants; unmeasurable source loss is stated, never reported as zero",
+        "EVT-AC12 (M4.1, M4.5) Cancellation within the proposed 0.5 s, shutdown drain at most 2 s, threads and descriptors return to baseline, ENG-01 ownership tests stay green",
+        "EVT-AC13 (M4.1) Documented in-process producer and consumer registration; third-party producers treated as untrusted; no plugin loading",
+        "EVT-AC14 (M4.2) Importers for UART, semihosting, ReTrace v5, the Renode 1.17.1 peripheral log and GDB observations format 1 round-trip test-authored fixtures exactly",
+        "EVT-AC15 (M4.2) Live samplers publish through the model with counted, visible eviction and round read windows; the existing CSV stays byte-compatible",
+        "EVT-AC16 (M4.2) RTOS sample, tick and derived change-observed streams keep their semantics; the counts/timeline window mismatch is fixed or disclosed",
+        "EVT-AC17 (M4.2, M4.3) Schema-1 records stay byte-identical after import and indexing; Checker results and forgem records check are unchanged",
+        "EVT-AC18 (M4.3) The storage benchmark runs on the planned workloads and platforms; results and the storage decision are recorded in ADR 0003",
+        "EVT-AC19 (M4.3) Persistence follows ADR 0011 (consent, categories, caps and budget including indexes, pinning, retention, removal with the record); Windows writes stay refused",
+        "EVT-AC20 (M4.3) Derived indexes are rebuildable and never authoritative; rebuild gives identical results; stale or corrupted indexes are never trusted",
+        "EVT-AC21 (M4.3) kill -9 during ingest or indexing leaves a consistent, reopenable state with no false completeness",
+        "EVT-AC22 (M4.3) Query API with stream enumeration, type/source/clock-valid time/seq filters, bounded pages, cursors, cancellation, and completeness, loss and provenance per page; performance targets met or measured values owner-reviewed",
+        "EVT-AC23 (M4.3, M4.4) Observation replay reproduces the stored sequence exactly; docs and UI distinguish it from re-execution and simulator replay",
+        "EVT-AC24 (M4.4) Session Records shows streams with clock, provenance, completeness and loss, loaded off the GUI thread",
+        "EVT-AC25 (M4.4) Offline timeline with lanes per clock, zoom, pan, cursor with original timestamp, loss and truncation markers, alignment status, and stale-query cancellation",
+        "EVT-AC26 (M4.4) GUI event-loop gap at most 0.25 s while querying the benchmark workloads; decimation labelled and keeps extremes",
+        "EVT-AC27 (M4.4) Cobalt components and tokens, UI contracts pass, dark and light screenshots",
+        "EVT-AC28 (M4.2, M4.3) Importers enforce caps and confinement, execute no code and fail closed; fuzz corpora kept",
+        "EVT-AC29 (M4.3, M4.5) Event persistence respects consent and categories; CI uploads only test-authored, deterministic evidence",
+        "EVT-AC30 (M4.5) The pinned hosted Ubuntu engine job records Renode and QEMU runs and reads them through the event layer; Linux only claimed",
+        "EVT-AC31 (M4.5) Portable suite passes on Ubuntu, macOS and Windows with Python 3.10 and 3.12; Windows recording still refused",
+        "EVT-AC32 (M4.5) User guide, schema reference, known issues, capability matrix and threat-model row updated; ADR 0003 Accepted with measurements",
+        "EVT-AC33 (M4.5) Limitations stated: no hardware, no native Windows or macOS engines, no Windows recording, no production clock mapping"
       ],
-      "evidence": [],
-      "notes": ""
+      "evidence": [
+        ".forgem/development/evidence/m4-1/README.md"
+      ],
+      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): the Qt-free, filesystem-free in-memory core is implemented in forgem/core/events/ (model.py, clocks.py, streams.py), with tests in tests/test_events_model.py, tests/test_events_clocks.py, tests/test_events_streams.py, tests/test_events_resources.py and tests/test_events_architecture.py, and preliminary in-memory measurements in .forgem/development/evidence/m4-1/bench-event-core.json. Owner approval of R1-R10 and deferral of R11 to M4.3 are recorded. Buffer ownership, memory accounting and shutdown have focused acceptance tests. Local Linux validation: 1832 passed and three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry checks passed. AC1, AC3-AC7, AC9 and AC13 have local Linux evidence only; the in-memory parts of AC2, AC8, AC10, AC11 and AC12 are covered, and their persistence, producer, GUI and real-process parts remain for M4.2-M4.5. No criterion counts as met until the six portable hosted jobs pass on the tested commit. Commit and push are authorized; hosted acceptance is pending. The samplers, records, CLI and GUI are unchanged, and nothing is VERIFIED."
     },
     {
       "id": "UX-01",

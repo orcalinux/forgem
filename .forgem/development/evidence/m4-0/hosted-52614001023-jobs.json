@@ -1,0 +1,175 @@
+{
+  "run_id": 52614001023,
+  "workflow": "CI",
+  "event": "push",
+  "head_sha": "3d5b742b1ec659f95d5c221c2301e882f69742a3",
+  "final_attempt": 2,
+  "final_conclusion": "success",
+  "source": "GitHub REST API (actions/runs/.../attempts/N/jobs and check-runs/ID/annotations), read 2026-12-29",
+  "sanitization": "Only job id, name, attempt, status, conclusion and annotation level/message are kept. No logs, runner names, paths or tokens.",
+  "attempts": [
+    {
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 162811216169,
+          "name": "Offline documentation and rendering",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": [
+            {
+              "level": "warning",
+              "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+            }
+          ]
+        },
+        {
+          "id": 162811215611,
+          "name": "Ubuntu real engines (pinned)",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": [
+            {
+              "level": "warning",
+              "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+            }
+          ]
+        },
+        {
+          "id": 162811216329,
+          "name": "macos-latest \u00b7 Python 3.10",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162811216055,
+          "name": "macos-latest \u00b7 Python 3.12",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "annotations": [
+            {
+              "level": "failure",
+              "message": "The job was not acquired by Runner of type hosted even after multiple attempts"
+            },
+            {
+              "level": "notice",
+              "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+            }
+          ]
+        },
+        {
+          "id": 162811216142,
+          "name": "ubuntu-latest \u00b7 Python 3.10",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162811216140,
+          "name": "ubuntu-latest \u00b7 Python 3.12",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162811216097,
+          "name": "windows-latest \u00b7 Python 3.10",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162811215943,
+          "name": "windows-latest \u00b7 Python 3.12",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": [
+            {
+              "level": "warning",
+              "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "jobs": [
+        {
+          "id": 162823202517,
+          "name": "Offline documentation and rendering",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": []
+        },
+        {
+          "id": 162823214290,
+          "name": "Ubuntu real engines (pinned)",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": []
+        },
+        {
+          "id": 162823209031,
+          "name": "macos-latest \u00b7 Python 3.10",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162823146103,
+          "name": "macos-latest \u00b7 Python 3.12",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success",
+          "annotations": [
+            {
+              "level": "warning",
+              "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+            },
+            {
+              "level": "notice",
+              "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+            }
+          ]
+        },
+        {
+          "id": 162823148480,
+          "name": "ubuntu-latest \u00b7 Python 3.10",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162823147681,
+          "name": "ubuntu-latest \u00b7 Python 3.12",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162823208247,
+          "name": "windows-latest \u00b7 Python 3.10",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 162823148430,
+          "name": "windows-latest \u00b7 Python 3.12",
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "note": "Attempt 2 re-executed only the cancelled macOS Python 3.12 job (started 21:32:35Z). GitHub lists the other seven jobs under attempt 2 with new job IDs but the same start and completion times as attempt 1, so they were carried over, not re-run. Annotations were read for the jobs that carry an 'annotations' key only."
+}

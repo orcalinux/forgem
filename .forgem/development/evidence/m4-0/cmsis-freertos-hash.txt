@@ -1,0 +1,7 @@
+# M4.0 QA-01 planning check: hashing only. Nothing was extracted, executed or installed.
+# Each file was downloaded into its own fresh mktemp directory (shown as $TMP).
+# Expected (GitHub release metadata): sha256 edba5e0d13aa3bd2550a739d90fa9ddfe15128c05a98b45545f95466c6a58d7b, 6308618 bytes
+edba5e0d13aa3bd2550a739d90fa9ddfe15128c05a98b45545f95466c6a58d7b  $TMP/gh.pack    (GitHub release asset ARM.CMSIS-FreeRTOS.11.3.3.pack)
+6308618
+edba5e0d13aa3bd2550a739d90fa9ddfe15128c05a98b45545f95466c6a58d7b  $TMP/keil.pack  (https://www.keil.com/pack/ARM.CMSIS-FreeRTOS.11.3.3.pack)
+6308618

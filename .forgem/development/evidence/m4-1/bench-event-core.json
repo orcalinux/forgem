@@ -1,0 +1,74 @@
+{
+  "kind": "preliminary-in-memory (M4.1); not the M4.3 storage benchmark",
+  "data": "test-authored, deterministic",
+  "environment": {
+    "python": "3.13.5",
+    "implementation": "CPython",
+    "os": "Linux 6.12.116+deb13-amd64",
+    "machine": "x86_64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "logical_cpus": 20
+  },
+  "discrete_events": {
+    "items": 200000,
+    "seconds": 1.0048,
+    "items_per_s": 199050,
+    "delivered": 200000,
+    "peak_pending_items": 2482,
+    "peak_pending_bytes": 1399848,
+    "balanced": true
+  },
+  "bulk_sample_blocks": {
+    "blocks": 200,
+    "samples_per_block": 10000,
+    "channels": 4,
+    "construct_seconds": 0.1111,
+    "route_seconds": 0.002,
+    "samples_per_s": 1015051178,
+    "blocks_per_s": 101505,
+    "item_accounted_bytes": 121242,
+    "accepted_units": 2000000,
+    "peak_pending_bytes": 7759488,
+    "balanced": true
+  },
+  "concurrent_producers": {
+    "producers": 4,
+    "items": 200000,
+    "seconds": 1.7846,
+    "items_per_s": 112072,
+    "delivered_lossless": 200000,
+    "gui_dropped": 199744,
+    "session_peak_pending_items": 4352,
+    "session_peak_pending_bytes": 2454528,
+    "balanced": true
+  },
+  "sustained_overflow": {
+    "items": 200000,
+    "capacity_items": 1000,
+    "seconds_traced": 5.4943,
+    "worst_single_write_ms": 0.29,
+    "dropped": 199000,
+    "peak_pending_items": 1000,
+    "peak_pending_accounted_bytes": 564000,
+    "tracemalloc_peak_bytes_during_writes": 198412,
+    "balanced": true
+  },
+  "cancel_under_load": {
+    "rounds": 20,
+    "producers": 4,
+    "median_ms": 0.286,
+    "max_ms": 0.539,
+    "proposed_bound_ms": 500
+  },
+  "shutdown": {
+    "pending_items": 10000,
+    "active_consumer_close_ms": 1.187,
+    "drained": true,
+    "idle_consumer_close_ms": 2000.258,
+    "idle_abandoned": 1,
+    "proposed_drain_bound_ms": 2000,
+    "threads_after": 1
+  },
+  "threads_before": 1,
+  "threads_after": 1
+}

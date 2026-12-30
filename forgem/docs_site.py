@@ -79,6 +79,8 @@ PAGE_ICONS = {
     "development/release-readiness": "circle-check", "development/MASTER_ROADMAP": "history",
     "development/PRODUCT_VISION": "lightbulb", "development/CURRENT_HANDOFF": "clipboard",
     "development/phase-03-specification": "clipboard",
+    "development/phase-04-specification": "clipboard",
+    "development/phase-04-maintenance": "wrench",
     "architecture/REPOSITORY_AUDIT": "search",
     "capabilities/RENODE_CAPABILITY_MATRIX": "monitor-play",
     "capabilities/QEMU_CAPABILITY_MATRIX": "cpu",

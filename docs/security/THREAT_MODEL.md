@@ -69,6 +69,13 @@ Decision record: [0004 Workspace trust](../decisions/0004-workspace-trust.md).
 
 ## Not covered yet
 
+* **EVT-01 event ingestion and import (Phase 04).** Threats include malformed or oversized
+  imported traces, untrusted extension producers, index tampering and unbounded queues. The M4.1
+  in-memory core now has fail-closed validation, immutable payload ownership and bounded queues.
+  Importers, persistence and indexes do not exist yet. The remaining planned controls are in
+  [Phase 04 specification §11](../development/phase-04-specification.md): confinement, bounded
+  indexes, and derived indexes that never replace raw artifacts. A row will be added to the table
+  above when those controls are implemented and tested.
 * **SEC-02 remainder:** on systems that forbid unprivileged user namespaces (for example
   Ubuntu's AppArmor restriction), Renode still listens on all interfaces and ForgeM only warns.
   A bind-address option in Renode itself (to propose upstream) would close this everywhere.

@@ -1,6 +1,74 @@
 # Current engineering handoff
 
-Last updated: 29 December 2026 (UTC). **Phase 03 is complete (M3.6 final acceptance).
+Last updated: 30 December 2026 (UTC). **Phase 04 / M4.1 (EVT-01 in-memory event core) is
+implemented locally. The owner authorized the M4.0/M4.1 commit and push; hosted acceptance is
+pending. M4.2 is not authorized.**
+
+- **M4.0 gate:** the owner approved the architecture and criteria coverage in principle (D2,
+  30 December 2026). The criterion-by-criterion review of EVT-AC1 to EVT-AC33 found no material
+  gap. Its clarifications R1–R11 and the per-criterion traceability table are in
+  [specification §12](phase-04-specification.md#m40-final-review-m41-gate-30-december-2026).
+  R1–R10 are owner-approved (30 December 2026), including the exact R2 thread-safety wording;
+  R11 (the W1 index-ratio denominator) is deferred to M4.3. Performance targets stay provisional
+  until the M4.3 benchmark.
+- **M4.1 code:** `forgem/core/events/` (`model.py`, `clocks.py`, `streams.py`) is Qt-free and
+  filesystem-free. It provides five shapes, descriptors, provenance with `represents`, clocks,
+  epochs, wraparound, mappings without extrapolation, the ordered merge, session-scoped bounded
+  streams, the producer and consumer policies, loss counters and cancellation. The developer
+  reference is the "Event model" section of [architecture](architecture.md#event-model).
+- **Tests:** `tests/test_events_model.py`, `test_events_clocks.py`, `test_events_streams.py`,
+  `test_events_resources.py` and `test_events_architecture.py`, with fixtures in
+  `tests/event_fixtures.py`. The resource tests cover buffer ownership, conservative memory
+  accounting, memory release, concurrent close, blocked-thread wake-up and re-entrant cancellation.
+  The architecture
+  checks are in their own file, so CORE-02's CURRENT verification, which pins
+  `tests/test_architecture.py`, is untouched.
+- **Evidence:** test logs and preliminary in-memory measurements are in
+  `.forgem/development/evidence/m4-1/`. These measurements are not the M4.3 storage benchmark.
+- **Local validation:** 1,832 passed and three environment skips in 16 min 43 s; the three skips
+  are native Windows Job Objects and two absent Renode trace-reader test dependencies. All 116
+  event tests passed in 20 consecutive repetitions, the Python 3.10 smoke passed, and UI
+  contracts, strict MkDocs, registry validation and `git diff --check` are clean. The full suite
+  includes the existing real GCC/GDB, Renode and QEMU regressions on Linux.
+- **Registry:** EVT-01 is **IMPLEMENTING**. No task was added (82 tasks), and nothing is VERIFIED.
+  ADR 0003 stays **Proposed**. USER-08, DEV-01 and CMD-01 stay **STALE** (the M4.0 `PAGE_ICONS`
+  entries in `forgem/docs_site.py`) until a hosted run records them.
+- **Unchanged:** samplers, session records, the CLI, the GUI, CI and dependencies. The sampler
+  findings stay open in [known issues](known-issues.md).
+- **Base:** `3d5b742` passed all eight jobs in hosted run `52614001023`. Attempt 2 re-ran only
+  the macOS Python 3.12 job after a runner-capacity cancellation. By owner decision there is no
+  evidence-only commit for that run.
+- **M4.1 exit (remaining):** the six portable hosted jobs (Ubuntu, macOS and Windows with Python
+  3.10 and 3.12) must pass on the committed revision. Commit and push are authorized; M4.2 is not.
+
+**Exact M4.2 requirements (not started):**
+
+1. **Live sampler (`forgem/debug/live.py`):**
+   - Count eviction from the 200,000-sample `Trace` ring per signal.
+   - Record each round's read window: host-monotonic start and end as integer nanoseconds,
+     replacing the single float stamp taken before the sequential reads.
+   - Publish through `EventSession` as `sampled` streams with descriptors.
+   - Show the eviction count and the retained window in the Logic Analyzer.
+2. **RTOS (`RtosSampler`):** give `counts` and `cpu_share()` the same window as the 100,000-entry
+   `timeline` ring, or disclose the difference in the UI and docs. Keep the "sampled share" and
+   "observed changes" wording, and never use the `rtos.task-switch*` or `rtos.scheduler.*` types
+   for sampled data.
+3. **Export:** keep the existing CSV byte-compatible, and add a versioned export that carries the
+   clock, provenance, observation and retained windows, sample counts and loss.
+4. **Importers (read-only, schema-1 records unchanged):**
+   - UART bytes and index.
+   - Semihosting.
+   - ReTrace v5. Item counts must equal `scan_trace`.
+   - The Renode 1.17.1 peripheral log, with unparseable lines counted.
+   - GDB observations format 1.
+   Each importer has caps, confinement, fail-closed handling and kept fuzz corpora (EVT-AC14,
+   AC17 and AC28).
+5. **Live adapters:** live producers must never block the engine or the raw writer. Their
+   source-loss state is `unknown` unless measurable (EVT-AC10 and AC11).
+6. **Out of scope for M4.2:** persistence, indexes, queries, CLI commands, the GUI timeline and
+   schema 2.
+
+**Phase 03 is complete (M3.6 final acceptance).
 VS-01 is VERIFIED** for Linux engines and POSIX recording: `e193931` passed all eight hosted
 jobs in run `49251023736` (evidence `.forgem/development/evidence/ci-49251023736/`), and every
 VS-01, QEMU and REN-01 criterion is mapped to its evidence in

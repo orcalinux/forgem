@@ -10,6 +10,8 @@ in the [User guide](../user-guide/index.md); internal contracts belong here.
 - [Repository audit](../architecture/REPOSITORY_AUDIT.md): every subsystem classified with code and test evidence, technical debt.
 - [Master roadmap and task queue](MASTER_ROADMAP.md): every task from the product direction, with status and evidence.
 - [Phase 03 specification](phase-03-specification.md): the approved design for session records and the first vertical slice (VS-01), milestones M3.0 to M3.6.
+- [Phase 04 specification](phase-04-specification.md): the design and acceptance criteria for the unified event and trace infrastructure (EVT-01), milestones M4.0 to M4.5; R1–R10 are owner-approved and R11 is deferred to M4.3.
+- [Phase 04 maintenance proposal](phase-04-maintenance.md): planning-only proposals for GitHub Actions runtimes (REL-01), FreeRTOS in the real-engine job and the Windows event-loop stall (QA-01).
 - [Release readiness](release-readiness.md): the checks to run before tagging a release.
 - [Architecture](architecture.md): application layers, commands and visualization.
 - [UI quality standard](ui-quality-standard.md): component acceptance contracts.
