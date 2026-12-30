@@ -16,9 +16,14 @@ M4.2 is not authorized.**
   the deterministic regression failed both cases on the old implementation.
   Full corrected suite: 1834 passed, three environmental skips. Original
   failure, MI transcripts and investigation:
-  `.forgem/development/evidence/m4-1/attach-regression/`. ENG-01, ENG-02, REN-07
-  and USER-08 source bindings are STALE until full hosted revalidation of this
-  correction; the event core is unchanged.
+  `.forgem/development/evidence/m4-1/attach-regression/`. The corrected
+  revision `38f7e94` passed all eight jobs in run `52772176040` after a
+  macOS Python 3.12 runner-capacity retry. Ubuntu 1767/70, macOS 1755/82,
+  Windows 1628/209 per interpreter (passed/skipped), docs 12 passed,
+  pinned Ubuntu engines 97/6. Evidence: `.forgem/development/evidence/ci-52772176040/`.
+  ENG-01, ENG-02, REN-07 and USER-08 source bindings are CURRENT again.
+  The event core is unchanged; the M4.1 owner acceptance stands, and M4.2
+  is not authorized.
 - **M4.0 gate:** the owner approved the architecture and criteria coverage in principle (D2,
   30 December 2026). The criterion-by-criterion review of EVT-AC1 to EVT-AC33 found no material
   gap. Its clarifications R1–R11 and the per-criterion traceability table are in

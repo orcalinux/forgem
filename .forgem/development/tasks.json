@@ -2622,6 +2622,69 @@
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
     },
+    "ci-52772176040": {
+      "date": "2026-12-30",
+      "revision": "38f7e94796581d67f66178bcc4a9e179175c82bf",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-52772176040/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; same pinned workflow and dependencies as ci-52757385220",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/52772176040"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py tests/test_real_renode_lifecycle.py tests/test_real_renode_capture.py tests/test_real_golden.py"
+      ],
+      "results": {
+        "conclusion": "success (attempt 2)",
+        "docs": "12 passed in 57.18s",
+        "macos-py3.10": "1755 passed, 82 skipped in 653.75s (0:10:53)",
+        "macos-py3.12": "1755 passed, 82 skipped in 698.49s (0:11:38)",
+        "real-engines": "97 passed, 6 skipped in 316.01s (0:05:16)",
+        "ubuntu-py3.10": "1767 passed, 70 skipped in 547.37s (0:09:07)",
+        "ubuntu-py3.12": "1767 passed, 70 skipped in 555.74s (0:09:15)",
+        "windows-py3.10": "1628 passed, 209 skipped in 1176.44s (0:19:36)",
+        "windows-py3.12": "1628 passed, 209 skipped in 530.70s (0:08:50)",
+        "attempt-1": "seven jobs passed; macOS Python 3.12 cancelled before acquiring a runner (job 163339490960)",
+        "attempt-2": "only macOS Python 3.12 reran (job 163352416926); all eight jobs passed"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-52772176040/README.md",
+        ".forgem/development/evidence/ci-52772176040/attempt1-jobs.json",
+        ".forgem/development/evidence/ci-52772176040/macos-py3.12-attempt1-cancellation.json",
+        ".forgem/development/evidence/ci-52772176040/docs.txt",
+        ".forgem/development/evidence/ci-52772176040/jobs.json",
+        ".forgem/development/evidence/ci-52772176040/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-52772176040/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-52772176040/real-engines.txt",
+        ".forgem/development/evidence/ci-52772176040/run.json",
+        ".forgem/development/evidence/ci-52772176040/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-52772176040/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-52772176040/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-52772176040/windows-py3.12.txt",
+        ".forgem/development/evidence/m4-1/attach-regression/README.md",
+        ".forgem/development/evidence/m4-1/attach-regression/hosted-original-failure.txt"
+      ],
+      "limitations": [
+        "The owner accepted M4.1 on c9b9971. This run verifies a narrow external attach synchronization correction; original failure run 52761580185 is retained.",
+        "No-load attach is corrected; native Windows/macOS engines and physical hardware remain unverified. The six FreeRTOS cases were genuinely skipped.",
+        "EVT-01 stays IMPLEMENTING, ADR 0003 Proposed, R11 deferred to M4.3. Event producers and later milestones remain unimplemented. Windows recording fails closed."
+      ]
+    },
     "ci-52757385220": {
       "date": "2026-12-30",
       "revision": "c9b99717b9fef6743083ff88c3068e1d01492a08",
@@ -2949,9 +3012,9 @@
       ]
     },
     "USER-08": {
-      "run": "ci-52757385220",
-      "state": "STALE",
-      "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
+      "run": "ci-52772176040",
+      "state": "CURRENT",
+      "scope": "Full hosted matrix on 38f7e94, all eight jobs passed after the macOS runner-capacity retry; external attach startup synchronization correction.",
       "sources": [
         ".github/workflows/ci.yml",
         "forgem/cli.py",
@@ -3261,8 +3324,8 @@
       ]
     },
     "ENG-02": {
-      "run": "ci-49220944541",
-      "state": "STALE",
+      "run": "ci-52772176040",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -3290,8 +3353,8 @@
       ]
     },
     "REN-07": {
-      "run": "ci-49220944541",
-      "state": "STALE",
+      "run": "ci-52772176040",
+      "state": "CURRENT",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -3311,9 +3374,9 @@
       ]
     },
     "ENG-01": {
-      "run": "ci-49251023736",
-      "state": "STALE",
-      "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
+      "run": "ci-52772176040",
+      "state": "CURRENT",
+      "scope": "All eleven ENG-01 criteria, rechecked on 38f7e94 in the full hosted matrix and pinned Ubuntu real-engine job; external QEMU attach startup synchronization regression corrected.",
       "sources": [
         "forgem/engines/session.py",
         "forgem/engines/guardian.py",

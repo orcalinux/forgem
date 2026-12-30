@@ -102,7 +102,11 @@ documentation build, registry render/check (82 tasks) and diff checks also
 passed. No responsiveness thresholds or engine assertions were weakened.
 
 The original acceptance of M4.1 is unchanged. This correction concerns ENG-01,
-ENG-02, REN-07 and USER-08 source freshness; these bindings await the full
-hosted verification of the corrected revision. EVT-01 stays IMPLEMENTING,
+ENG-02, REN-07 and USER-08 source freshness. The corrected revision
+`38f7e94796581d67f66178bcc4a9e179175c82bf` passed all eight hosted jobs in run
+`52772176040`, attempt 2, after retrying only the macOS Python 3.12
+runner-capacity cancellation. The real-engine job passed 97 tests with six
+FreeRTOS skips. The full hosted record is `../../ci-52772176040/README.md`;
+all four affected source bindings are CURRENT again. EVT-01 stays IMPLEMENTING,
 ADR 0003 stays Proposed, R11 remains deferred to M4.3, and M4.2 is not started.
 Native Windows/macOS engines and physical hardware remain unverified.

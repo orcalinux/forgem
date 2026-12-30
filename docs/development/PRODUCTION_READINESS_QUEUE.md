@@ -21,8 +21,9 @@ are separate.
 M4.1 accepted on `c9b9971` (run `52757385220`, 8/8). Evidence commit run
 `52761580185` (7/8) revealed a real attach synchronization defect; the
 investigation and correction evidence is in
-`.forgem/development/evidence/m4-1/attach-regression/`. The relevant freshness
-bindings remain STALE until full hosted revalidation.
+`.forgem/development/evidence/m4-1/attach-regression/`. Correction `38f7e94`
+passed all eight jobs in run `52772176040` after a macOS runner-capacity retry.
+The affected ENG-01, ENG-02, REN-07 and USER-08 bindings are CURRENT again.
 
 Last reviewed: **2026-12-03**. Older acceptance rows retain their original dates.
 This queue is an acceptance register, not a
