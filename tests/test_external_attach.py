@@ -175,6 +175,48 @@ def errors(record) -> list[str]:
     return [text for kind, text in record["messages"] if kind == "error"]
 
 
+@pytest.mark.parametrize("frame_error", [False, True])
+def test_attach_waits_for_connection_breakpoints_and_frames(app, rig, monkeypatch, frame_error):
+    project = configure(rig, 3333)
+    s, record = session(project)
+    path = project.abspath("src/main.c")
+    monkeypatch.setattr(s, "_start_gdb", lambda: s.ctl.connect_remote(
+        "127.0.0.1", 3333, s._connected, extended=False))
+    try:
+        assert s.start([(path, 12)])
+        assert spin(app, lambda: bool(s.ctl.sent))
+        s.ctl.feed('*stopped,frame={func="Reset_Handler"},thread-id="1",stopped-threads="all"')
+        assert s.lifecycle is S.STARTING and not record["stops"]
+        s.run()
+        assert sent(s) == ["target-select remote 127.0.0.1:3333"]
+        s.ctl.feed("1^connected")
+        assert sent(s)[-1] == "stack-list-frames"
+        s.ctl.feed('2^done,bkpt={number="1",line="12"}')
+        s.run()
+        assert s.lifecycle is S.STARTING and not record["stops"]
+        assert sent(s)[-1] == "stack-list-frames"
+        if frame_error:
+            s.ctl.feed('3^error,msg="Selected thread is running."')
+            assert spin(app, lambda: s.state == "ended")
+            assert not record["stops"]
+            assert any("Selected thread is running." in text for text in errors(record))
+        else:
+            s.ctl.feed('3^done,stack=[frame={func="Reset_Handler"}]')
+            assert s.lifecycle is S.PAUSED
+            assert s.bp_numbers[(os.path.normpath(path), 12)] == "1"
+            assert record["stops"] == [{"reason": "attached", "frame": {"func": "Reset_Handler"},
+                                        "thread-id": "1", "stopped-threads": "all"}]
+            s.run()
+            assert sent(s)[-1] == "exec-continue"
+            s.ctl.feed("4^running")
+            s.ctl.feed('*stopped,reason="signal-received",signal-name="SIGINT",frame={func="main"}')
+            assert record["stops"][-1]["reason"] == "signal-received"
+            assert record["stops"][-1]["signal-name"] == "SIGINT"
+    finally:
+        s.stop()
+        assert spin(app, lambda: s.state == "ended")
+
+
 def assert_ended_and_server_untouched(app, s, record, server: External, connects: int) -> None:
     assert spin(app, lambda: s.state == "ended"), (s.lifecycle, record["messages"])
     assert record["ended"] == 1 and s.lifecycle is S.DISPOSED
@@ -463,10 +505,13 @@ def test_real_gdb_attaches_to_an_external_qemu_and_leaves_it_running(app, tmp_pa
                 assert s.start([(main_c, loop_line)])
                 assert spin(app, lambda: s.state == "stopped", 60), messages
                 assert s.server is None and not ports.is_reserved(plan.gdb_port)
+                assert len(stops) == 1 and stops[0]["frame"], stops
+                assert (os.path.normpath(main_c), loop_line) in s.bp_numbers
                 n = len(stops)
                 s.run()
                 assert spin(app, lambda: len(stops) > n and s.state == "stopped", 30), messages
                 assert stops[-1].get("reason") == "breakpoint-hit", stops[-1]
+                assert stops[-1]["bkptno"] == s.bp_numbers[(os.path.normpath(main_c), loop_line)]
                 assert int(stops[-1]["frame"]["line"]) == loop_line
                 got = []
                 s.debugger_capabilities().require(Capability.VARIABLES, VariableInspection).evaluate(
@@ -475,7 +520,7 @@ def test_real_gdb_attaches_to_an_external_qemu_and_leaves_it_running(app, tmp_pa
                 values.append(int(got[0].results["value"]))
             finally:
                 s.stop()
-            assert spin(app, lambda: s.state == "ended", 30), (s.lifecycle, messages)
+                assert spin(app, lambda: s.state == "ended", 30), (s.lifecycle, messages)
             assert s.lifecycle is S.DISPOSED and s.gdb.state() == s.gdb.ProcessState.NotRunning
             time.sleep(0.3)
             assert qemu.poll() is None, "detaching must leave the external QEMU running"

@@ -4,6 +4,21 @@ Last updated: 30 December 2026 (UTC). **Phase 04 / M4.1 (EVT-01 in-memory event 
 implemented and hosted-accepted. Commit `c9b9971` passed all eight jobs in run `52757385220`.
 M4.2 is not authorized.**
 
+- **M4.1 regression follow-up:** evidence revision `07d7a33`, run `52761580185`,
+  finished 7/8 after the macOS runner-capacity retry. The real-engine external
+  QEMU attach test's `signal-received` was reproduced twice in 20 local runs:
+  a GDB stop before connection acknowledgement exposed PAUSED too early,
+  permitting Continue before breakpoint installation and frame retrieval.
+  The no-load attach startup now waits for those acknowledgements and reports
+  frame-query errors without manufacturing a stop. The same local batch passed
+  20/20 after the fix. The complete verified Arm archive was then extracted
+  privately; exact bundled GCC/GDB batches passed 20/20 before and after, and
+  the deterministic regression failed both cases on the old implementation.
+  Full corrected suite: 1834 passed, three environmental skips. Original
+  failure, MI transcripts and investigation:
+  `.forgem/development/evidence/m4-1/attach-regression/`. ENG-01, ENG-02, REN-07
+  and USER-08 source bindings are STALE until full hosted revalidation of this
+  correction; the event core is unchanged.
 - **M4.0 gate:** the owner approved the architecture and criteria coverage in principle (D2,
   30 December 2026). The criterion-by-criterion review of EVT-AC1 to EVT-AC33 found no material
   gap. Its clarifications R1–R11 and the per-criterion traceability table are in

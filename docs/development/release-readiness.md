@@ -3,6 +3,14 @@
 Run every row before tagging a release, from `app/`, and record the date and result here. A row is only
 green when its command passed on the commit being released.
 
+M4.1 was accepted on `c9b9971`, run `52757385220` (8/8). The evidence revision
+`07d7a33` failed the external QEMU attach test in run `52761580185` (7/8 after
+a runner-capacity retry). The regression investigation reproduced a premature
+attach pause and corrected the synchronization; full hosted verification of the
+correction is required before declaring the follow-up green. The original
+failure and local before/after MI evidence are retained under
+`.forgem/development/evidence/m4-1/attach-regression/`.
+
 Phase 02C correction `5441643` passed all seven hosted jobs in run
 `48669715436`. The portable fixture revision `349fb47` passed all seven jobs in
 run `48675407640`, including all 29 lifecycle cases on Linux, macOS and both

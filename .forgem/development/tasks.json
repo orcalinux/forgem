@@ -2950,7 +2950,7 @@
     },
     "USER-08": {
       "run": "ci-52757385220",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Full hosted matrix on 4bfd6dc; every job passed, including Windows and macOS Python 3.10/3.12.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -3262,7 +3262,7 @@
     },
     "ENG-02": {
       "run": "ci-49220944541",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -3291,7 +3291,7 @@
     },
     "REN-07": {
       "run": "ci-49220944541",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -3312,7 +3312,7 @@
     },
     "ENG-01": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "All eleven ENG-01 criteria on the hosted matrix at cdbce23, plus the hosted pinned real-engine job (real GCC, GDB, Renode and QEMU on Ubuntu) in the same run, including the shared Renode Monitor client (tests/test_renode_monitor.py).",
       "sources": [
         "forgem/engines/session.py",

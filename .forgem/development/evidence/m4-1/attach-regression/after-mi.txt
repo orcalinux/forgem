@@ -1,0 +1,2520 @@
+
+--- after-01.txt ---
+181.343 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+182.019 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+182.127 LIFECYCLE CONFIGURING->READY external GDB server
+182.184 LIFECYCLE READY->STARTING connecting to the external GDB server
+183.171 MI -> 1-gdb-set mi-async on
+184.246 MI -> 2-gdb-set confirm off
+184.302 MI -> 3-gdb-set pagination off
+184.322 MI -> 4-gdb-set print pretty off
+184.348 MI -> 5-target-select remote 127.0.0.1:3333
+199.848 MI <- =thread-group-added,id="i1"
+199.931 MI <- ~"Reading symbols from $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+205.157 MI <- (gdb) 
+205.292 MI <- 1^done
+205.321 MI <- (gdb) 
+205.334 MI <- 2^done
+205.349 MI <- (gdb) 
+205.358 MI <- 3^done
+205.368 MI <- (gdb) 
+205.376 MI <- 4^done
+205.385 MI <- (gdb) 
+205.394 MI <- =thread-group-started,id="i1",pid="1"
+205.433 MI <- =thread-created,id="1",group-id="i1"
+205.462 MI <- ~"Reset_Handler () at $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+205.543 MI <- ~"195\t{\n"
+205.564 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+205.696 MI <- 5^connected
+205.737 MI -> 6-break-insert "$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+205.780 MI -> 7-stack-list-frames
+205.796 MI <- (gdb) 
+216.103 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+216.380 MI <- (gdb) 
+216.410 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+216.567 LIFECYCLE STARTING->PAUSED attached
+216.652 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+216.677 MI <- (gdb) 
+222.154 MI -> 8-exec-continue
+227.410 MI <- 8^running
+227.517 LIFECYCLE PAUSED->RUNNING target running
+227.535 MI <- *running,thread-id="all"
+227.571 MI <- (gdb) 
+227.593 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+227.744 MI <- ~"\n"
+227.772 MI <- ~"Breakpoint 1, main () at $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+227.814 MI <- ~"12\t        pause_a_little();\n"
+227.838 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+227.976 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+228.056 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+233.439 MI -> 9-data-evaluate-expression "g_count"
+238.690 MI <- 9^done,value="1"
+238.755 MI <- (gdb) 
+243.979 LIFECYCLE PAUSED->STOPPING stop requested
+244.052 MI -> 10-target-disconnect
+244.096 MI -> 11-gdb-exit
+249.540 MI <- =thread-exited,id="1",group-id="i1"
+249.635 MI <- =thread-group-exited,id="i1"
+249.671 MI <- 10^done
+249.697 MI <- (gdb) 
+249.714 MI <- 11^exit
+250.335 GDB EXIT 0 ExitStatus.NormalExit
+255.673 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+255.713 LIFECYCLE STOPPED->DISPOSED resources released
+561.418 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+561.686 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+561.751 LIFECYCLE CONFIGURING->READY external GDB server
+561.763 LIFECYCLE READY->STARTING connecting to the external GDB server
+562.503 MI -> 1-gdb-set mi-async on
+562.592 MI -> 2-gdb-set confirm off
+562.612 MI -> 3-gdb-set pagination off
+562.624 MI -> 4-gdb-set print pretty off
+562.645 MI -> 5-target-select remote 127.0.0.1:3333
+583.197 MI <- =thread-group-added,id="i1"
+583.265 MI <- ~"Reading symbols from $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+583.325 MI <- (gdb) 
+583.335 MI <- 1^done
+583.350 MI <- (gdb) 
+583.356 MI <- 2^done
+583.365 MI <- (gdb) 
+583.371 MI <- 3^done
+583.378 MI <- (gdb) 
+583.384 MI <- 4^done
+583.390 MI <- (gdb) 
+588.588 MI <- =thread-group-started,id="i1",pid="1"
+588.646 MI <- =thread-created,id="1",group-id="i1"
+588.672 MI <- ~"main () at $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+588.722 MI <- ~"12\t        pause_a_little();\n"
+588.744 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+588.843 MI <- 5^connected
+588.896 MI -> 6-break-insert "$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+588.939 MI -> 7-stack-list-frames
+588.953 MI <- (gdb) 
+599.273 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+599.576 MI <- (gdb) 
+599.605 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+599.788 LIFECYCLE STARTING->PAUSED attached
+599.893 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+599.928 MI <- (gdb) 
+605.477 MI -> 8-exec-continue
+610.716 MI <- 8^running
+610.791 LIFECYCLE PAUSED->RUNNING target running
+610.812 MI <- *running,thread-id="all"
+610.863 MI <- (gdb) 
+610.889 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+611.112 MI <- ~"\n"
+611.151 MI <- ~"Breakpoint 1, main () at $TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+611.226 MI <- ~"12\t        pause_a_little();\n"
+611.263 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+611.484 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+611.583 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-103/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+617.237 MI -> 9-data-evaluate-expression "g_count"
+622.553 MI <- 9^done,value="2"
+622.643 MI <- (gdb) 
+627.869 LIFECYCLE PAUSED->STOPPING stop requested
+627.946 MI -> 10-target-disconnect
+627.992 MI -> 11-gdb-exit
+633.456 MI <- =thread-exited,id="1",group-id="i1"
+633.552 MI <- =thread-group-exited,id="i1"
+633.588 MI <- 10^done
+633.614 MI <- (gdb) 
+633.631 MI <- 11^exit
+634.111 GDB EXIT 0 ExitStatus.NormalExit
+639.404 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+639.513 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 695927 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-02.txt ---
+175.816 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+176.258 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+176.322 LIFECYCLE CONFIGURING->READY external GDB server
+176.330 LIFECYCLE READY->STARTING connecting to the external GDB server
+176.999 MI -> 1-gdb-set mi-async on
+177.397 MI -> 2-gdb-set confirm off
+177.414 MI -> 3-gdb-set pagination off
+177.422 MI -> 4-gdb-set print pretty off
+177.435 MI -> 5-target-select remote 127.0.0.1:3333
+187.739 MI <- =thread-group-added,id="i1"
+187.801 MI <- ~"Reading symbols from $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+187.844 MI <- (gdb) 
+187.852 MI <- 1^done
+187.863 MI <- (gdb) 
+187.868 MI <- 2^done
+187.875 MI <- (gdb) 
+187.880 MI <- 3^done
+187.885 MI <- (gdb) 
+187.889 MI <- 4^done
+187.902 MI <- (gdb) 
+187.906 MI <- =thread-group-started,id="i1",pid="1"
+187.922 MI <- =thread-created,id="1",group-id="i1"
+187.934 MI <- ~"Reset_Handler () at $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+187.957 MI <- ~"195\t{\n"
+187.966 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+188.031 MI <- 5^connected
+188.057 MI -> 6-break-insert "$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+188.085 MI -> 7-stack-list-frames
+188.093 MI <- (gdb) 
+198.316 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+198.501 MI <- (gdb) 
+198.523 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+198.640 LIFECYCLE STARTING->PAUSED attached
+198.708 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+198.732 MI <- (gdb) 
+204.251 MI -> 8-exec-continue
+209.448 MI <- 8^running
+209.490 LIFECYCLE PAUSED->RUNNING target running
+209.498 MI <- *running,thread-id="all"
+209.515 MI <- (gdb) 
+209.525 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+209.591 MI <- ~"\n"
+209.603 MI <- ~"Breakpoint 1, main () at $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+209.622 MI <- ~"12\t        pause_a_little();\n"
+209.632 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+209.694 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+209.734 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+215.045 MI -> 9-data-evaluate-expression "g_count"
+220.251 MI <- 9^done,value="1"
+220.295 MI <- (gdb) 
+225.474 LIFECYCLE PAUSED->STOPPING stop requested
+225.511 MI -> 10-target-disconnect
+225.531 MI -> 11-gdb-exit
+230.828 MI <- =thread-exited,id="1",group-id="i1"
+230.868 MI <- =thread-group-exited,id="i1"
+230.879 MI <- 10^done
+230.887 MI <- (gdb) 
+230.893 MI <- 11^exit
+231.223 GDB EXIT 0 ExitStatus.NormalExit
+236.413 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+236.429 LIFECYCLE STOPPED->DISPOSED resources released
+542.577 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+543.012 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+543.116 LIFECYCLE CONFIGURING->READY external GDB server
+543.135 LIFECYCLE READY->STARTING connecting to the external GDB server
+544.256 MI -> 1-gdb-set mi-async on
+544.332 MI -> 2-gdb-set confirm off
+544.354 MI -> 3-gdb-set pagination off
+544.368 MI -> 4-gdb-set print pretty off
+544.392 MI -> 5-target-select remote 127.0.0.1:3333
+564.825 MI <- =thread-group-added,id="i1"
+564.873 MI <- ~"Reading symbols from $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+570.040 MI <- (gdb) 
+570.059 MI <- 1^done
+570.072 MI <- (gdb) 
+570.077 MI <- 2^done
+570.083 MI <- (gdb) 
+570.088 MI <- 3^done
+570.092 MI <- (gdb) 
+570.097 MI <- 4^done
+570.101 MI <- (gdb) 
+570.106 MI <- =thread-group-started,id="i1",pid="1"
+570.125 MI <- =thread-created,id="1",group-id="i1"
+570.139 MI <- ~"main () at $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+570.168 MI <- ~"12\t        pause_a_little();\n"
+570.186 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+570.251 MI <- 5^connected
+570.279 MI -> 6-break-insert "$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+570.305 MI -> 7-stack-list-frames
+570.315 MI <- (gdb) 
+580.592 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+580.842 MI <- (gdb) 
+580.878 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+581.042 LIFECYCLE STARTING->PAUSED attached
+581.146 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+581.177 MI <- (gdb) 
+586.710 MI -> 8-exec-continue
+591.992 MI <- 8^running
+592.052 LIFECYCLE PAUSED->RUNNING target running
+592.068 MI <- *running,thread-id="all"
+592.099 MI <- (gdb) 
+592.117 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+592.259 MI <- ~"\n"
+592.286 MI <- ~"Breakpoint 1, main () at $TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+592.340 MI <- ~"12\t        pause_a_little();\n"
+592.365 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+592.503 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+592.575 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-104/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+598.109 MI -> 9-data-evaluate-expression "g_count"
+603.529 MI <- 9^done,value="2"
+603.629 MI <- (gdb) 
+608.854 LIFECYCLE PAUSED->STOPPING stop requested
+608.932 MI -> 10-target-disconnect
+608.978 MI -> 11-gdb-exit
+614.500 MI <- =thread-exited,id="1",group-id="i1"
+614.584 MI <- =thread-group-exited,id="i1"
+614.616 MI <- 10^done
+614.638 MI <- (gdb) 
+614.653 MI <- 11^exit
+615.227 GDB EXIT 0 ExitStatus.NormalExit
+620.547 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+620.600 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696003 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s
+
+--- after-03.txt ---
+177.760 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+178.300 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+178.405 LIFECYCLE CONFIGURING->READY external GDB server
+178.425 LIFECYCLE READY->STARTING connecting to the external GDB server
+179.314 MI -> 1-gdb-set mi-async on
+180.207 MI -> 2-gdb-set confirm off
+180.253 MI -> 3-gdb-set pagination off
+180.273 MI -> 4-gdb-set print pretty off
+180.301 MI -> 5-target-select remote 127.0.0.1:3333
+200.854 MI <- =thread-group-added,id="i1"
+200.984 MI <- ~"Reading symbols from $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+201.084 MI <- (gdb) 
+201.104 MI <- 1^done
+201.130 MI <- (gdb) 
+201.142 MI <- 2^done
+201.160 MI <- (gdb) 
+201.172 MI <- 3^done
+201.185 MI <- (gdb) 
+201.195 MI <- 4^done
+201.205 MI <- (gdb) 
+206.332 MI <- =thread-group-started,id="i1",pid="1"
+206.399 MI <- =thread-created,id="1",group-id="i1"
+206.433 MI <- ~"Reset_Handler () at $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+206.494 MI <- ~"195\t{\n"
+206.517 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+206.655 MI <- 5^connected
+206.707 MI -> 6-break-insert "$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+206.756 MI -> 7-stack-list-frames
+206.775 MI <- (gdb) 
+217.091 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+217.218 MI <- (gdb) 
+217.231 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+217.312 LIFECYCLE STARTING->PAUSED attached
+217.358 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+217.369 MI <- (gdb) 
+222.756 MI -> 8-exec-continue
+228.017 MI <- 8^running
+228.076 LIFECYCLE PAUSED->RUNNING target running
+228.085 MI <- *running,thread-id="all"
+228.104 MI <- (gdb) 
+228.115 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+228.186 MI <- ~"\n"
+228.200 MI <- ~"Breakpoint 1, main () at $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+228.220 MI <- ~"12\t        pause_a_little();\n"
+228.232 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+228.298 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+228.342 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+233.694 MI -> 9-data-evaluate-expression "g_count"
+238.867 MI <- 9^done,value="1"
+238.911 MI <- (gdb) 
+244.077 LIFECYCLE PAUSED->STOPPING stop requested
+244.127 MI -> 10-target-disconnect
+244.161 MI -> 11-gdb-exit
+249.519 MI <- =thread-exited,id="1",group-id="i1"
+249.597 MI <- =thread-group-exited,id="i1"
+249.626 MI <- 10^done
+249.650 MI <- (gdb) 
+249.666 MI <- 11^exit
+250.268 GDB EXIT 0 ExitStatus.NormalExit
+255.581 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+255.627 LIFECYCLE STOPPED->DISPOSED resources released
+561.431 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+561.723 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+561.785 LIFECYCLE CONFIGURING->READY external GDB server
+561.796 LIFECYCLE READY->STARTING connecting to the external GDB server
+562.464 MI -> 1-gdb-set mi-async on
+562.516 MI -> 2-gdb-set confirm off
+562.532 MI -> 3-gdb-set pagination off
+562.542 MI -> 4-gdb-set print pretty off
+562.559 MI -> 5-target-select remote 127.0.0.1:3333
+577.899 MI <- =thread-group-added,id="i1"
+577.942 MI <- ~"Reading symbols from $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+583.122 MI <- (gdb) 
+583.140 MI <- 1^done
+583.152 MI <- (gdb) 
+583.157 MI <- 2^done
+583.163 MI <- (gdb) 
+583.167 MI <- 3^done
+583.171 MI <- (gdb) 
+583.175 MI <- 4^done
+583.179 MI <- (gdb) 
+583.183 MI <- =thread-group-started,id="i1",pid="1"
+583.200 MI <- =thread-created,id="1",group-id="i1"
+583.213 MI <- ~"main () at $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+583.239 MI <- ~"12\t        pause_a_little();\n"
+583.251 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+583.305 MI <- 5^connected
+583.331 MI -> 6-break-insert "$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+583.358 MI -> 7-stack-list-frames
+583.366 MI <- (gdb) 
+593.719 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+593.850 MI <- (gdb) 
+593.863 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+593.941 LIFECYCLE STARTING->PAUSED attached
+593.991 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+594.004 MI <- (gdb) 
+599.420 MI -> 8-exec-continue
+604.741 MI <- 8^running
+604.822 LIFECYCLE PAUSED->RUNNING target running
+604.839 MI <- *running,thread-id="all"
+604.875 MI <- (gdb) 
+604.896 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+605.050 MI <- ~"\n"
+605.078 MI <- ~"Breakpoint 1, main () at $TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+605.148 MI <- ~"12\t        pause_a_little();\n"
+605.174 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+605.315 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+605.394 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-105/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+610.929 MI -> 9-data-evaluate-expression "g_count"
+616.222 MI <- 9^done,value="2"
+616.298 MI <- (gdb) 
+621.578 LIFECYCLE PAUSED->STOPPING stop requested
+621.655 MI -> 10-target-disconnect
+621.698 MI -> 11-gdb-exit
+627.121 MI <- =thread-exited,id="1",group-id="i1"
+627.200 MI <- =thread-group-exited,id="i1"
+627.228 MI <- 10^done
+627.248 MI <- (gdb) 
+627.262 MI <- 11^exit
+627.828 GDB EXIT 0 ExitStatus.NormalExit
+633.286 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+633.330 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696093 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-04.txt ---
+174.364 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+174.648 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+174.693 LIFECYCLE CONFIGURING->READY external GDB server
+174.701 LIFECYCLE READY->STARTING connecting to the external GDB server
+175.371 MI -> 1-gdb-set mi-async on
+175.789 MI -> 2-gdb-set confirm off
+175.806 MI -> 3-gdb-set pagination off
+175.814 MI -> 4-gdb-set print pretty off
+175.826 MI -> 5-target-select remote 127.0.0.1:3333
+191.334 MI <- =thread-group-added,id="i1"
+191.386 MI <- ~"Reading symbols from $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+191.426 MI <- (gdb) 
+191.434 MI <- 1^done
+191.445 MI <- (gdb) 
+191.450 MI <- 2^done
+191.457 MI <- (gdb) 
+191.462 MI <- 3^done
+191.467 MI <- (gdb) 
+191.471 MI <- 4^done
+191.474 MI <- (gdb) 
+191.478 MI <- =thread-group-started,id="i1",pid="1"
+191.495 MI <- =thread-created,id="1",group-id="i1"
+191.508 MI <- ~"Reset_Handler () at $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+191.530 MI <- ~"195\t{\n"
+191.540 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+191.605 MI <- 5^connected
+191.629 MI -> 6-break-insert "$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+191.652 MI -> 7-stack-list-frames
+191.661 MI <- (gdb) 
+201.894 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+202.009 MI <- (gdb) 
+202.020 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+202.093 LIFECYCLE STARTING->PAUSED attached
+202.135 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+202.147 MI <- (gdb) 
+207.646 MI -> 8-exec-continue
+213.014 MI <- 8^running
+213.113 LIFECYCLE PAUSED->RUNNING target running
+213.131 MI <- *running,thread-id="all"
+213.170 MI <- (gdb) 
+213.195 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+213.348 MI <- ~"\n"
+213.377 MI <- ~"Breakpoint 1, main () at $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+213.420 MI <- ~"12\t        pause_a_little();\n"
+213.446 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+213.584 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+213.671 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+219.155 MI -> 9-data-evaluate-expression "g_count"
+224.397 MI <- 9^done,value="1"
+224.451 MI <- (gdb) 
+229.597 LIFECYCLE PAUSED->STOPPING stop requested
+229.630 MI -> 10-target-disconnect
+229.655 MI -> 11-gdb-exit
+234.958 MI <- =thread-exited,id="1",group-id="i1"
+235.019 MI <- =thread-group-exited,id="i1"
+235.041 MI <- 10^done
+235.056 MI <- (gdb) 
+235.067 MI <- 11^exit
+235.380 GDB EXIT 0 ExitStatus.NormalExit
+240.565 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+240.581 LIFECYCLE STOPPED->DISPOSED resources released
+546.722 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+547.148 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+547.251 LIFECYCLE CONFIGURING->READY external GDB server
+547.271 LIFECYCLE READY->STARTING connecting to the external GDB server
+548.513 MI -> 1-gdb-set mi-async on
+548.603 MI -> 2-gdb-set confirm off
+548.626 MI -> 3-gdb-set pagination off
+548.642 MI -> 4-gdb-set print pretty off
+548.670 MI -> 5-target-select remote 127.0.0.1:3333
+569.227 MI <- =thread-group-added,id="i1"
+569.297 MI <- ~"Reading symbols from $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+569.371 MI <- (gdb) 
+569.385 MI <- 1^done
+569.402 MI <- (gdb) 
+569.411 MI <- 2^done
+569.421 MI <- (gdb) 
+569.428 MI <- 3^done
+569.437 MI <- (gdb) 
+569.443 MI <- 4^done
+569.451 MI <- (gdb) 
+569.458 MI <- =thread-group-started,id="i1",pid="1"
+569.481 MI <- =thread-created,id="1",group-id="i1"
+569.503 MI <- ~"main () at $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+569.539 MI <- ~"12\t        pause_a_little();\n"
+569.561 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+569.671 MI <- 5^connected
+569.721 MI -> 6-break-insert "$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+569.761 MI -> 7-stack-list-frames
+569.776 MI <- (gdb) 
+580.121 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+580.439 MI <- (gdb) 
+580.475 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+580.651 LIFECYCLE STARTING->PAUSED attached
+580.753 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+580.791 MI <- (gdb) 
+586.302 MI -> 8-exec-continue
+591.582 MI <- 8^running
+591.664 LIFECYCLE PAUSED->RUNNING target running
+591.683 MI <- *running,thread-id="all"
+591.718 MI <- (gdb) 
+591.746 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+591.923 MI <- ~"\n"
+591.953 MI <- ~"Breakpoint 1, main () at $TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+592.033 MI <- ~"12\t        pause_a_little();\n"
+592.075 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+592.236 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+592.322 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-106/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+597.782 MI -> 9-data-evaluate-expression "g_count"
+603.071 MI <- 9^done,value="2"
+603.154 MI <- (gdb) 
+608.343 LIFECYCLE PAUSED->STOPPING stop requested
+608.397 MI -> 10-target-disconnect
+608.430 MI -> 11-gdb-exit
+613.776 MI <- =thread-exited,id="1",group-id="i1"
+613.844 MI <- =thread-group-exited,id="i1"
+613.870 MI <- 10^done
+613.889 MI <- (gdb) 
+613.902 MI <- 11^exit
+614.268 GDB EXIT 0 ExitStatus.NormalExit
+619.459 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+619.495 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696249 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.00s
+
+--- after-05.txt ---
+171.935 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+172.420 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+172.513 LIFECYCLE CONFIGURING->READY external GDB server
+172.531 LIFECYCLE READY->STARTING connecting to the external GDB server
+173.448 MI -> 1-gdb-set mi-async on
+174.326 MI -> 2-gdb-set confirm off
+174.366 MI -> 3-gdb-set pagination off
+174.385 MI -> 4-gdb-set print pretty off
+174.413 MI -> 5-target-select remote 127.0.0.1:3333
+189.812 MI <- =thread-group-added,id="i1"
+189.898 MI <- ~"Reading symbols from $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+195.231 MI <- (gdb) 
+195.270 MI <- 1^done
+195.298 MI <- (gdb) 
+195.309 MI <- 2^done
+195.326 MI <- (gdb) 
+195.336 MI <- 3^done
+195.347 MI <- (gdb) 
+195.355 MI <- 4^done
+195.364 MI <- (gdb) 
+195.373 MI <- =thread-group-started,id="i1",pid="1"
+195.413 MI <- =thread-created,id="1",group-id="i1"
+195.442 MI <- ~"Reset_Handler () at $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+195.500 MI <- ~"195\t{\n"
+195.523 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+195.668 MI <- 5^connected
+195.715 MI -> 6-break-insert "$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+195.767 MI -> 7-stack-list-frames
+195.786 MI <- (gdb) 
+206.331 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+206.655 MI <- (gdb) 
+206.685 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+206.884 LIFECYCLE STARTING->PAUSED attached
+206.983 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+207.015 MI <- (gdb) 
+212.729 MI -> 8-exec-continue
+218.133 MI <- 8^running
+218.220 LIFECYCLE PAUSED->RUNNING target running
+218.240 MI <- *running,thread-id="all"
+218.280 MI <- (gdb) 
+218.304 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+218.485 MI <- ~"\n"
+218.519 MI <- ~"Breakpoint 1, main () at $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+218.569 MI <- ~"12\t        pause_a_little();\n"
+218.599 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+218.762 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+218.844 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+224.405 MI -> 9-data-evaluate-expression "g_count"
+229.815 MI <- 9^done,value="1"
+229.900 MI <- (gdb) 
+235.204 LIFECYCLE PAUSED->STOPPING stop requested
+235.280 MI -> 10-target-disconnect
+235.324 MI -> 11-gdb-exit
+240.832 MI <- =thread-exited,id="1",group-id="i1"
+240.917 MI <- =thread-group-exited,id="i1"
+240.948 MI <- 10^done
+240.968 MI <- (gdb) 
+240.983 MI <- 11^exit
+241.545 GDB EXIT 0 ExitStatus.NormalExit
+246.920 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+246.970 LIFECYCLE STOPPED->DISPOSED resources released
+552.903 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+553.239 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+553.312 LIFECYCLE CONFIGURING->READY external GDB server
+553.327 LIFECYCLE READY->STARTING connecting to the external GDB server
+554.110 MI -> 1-gdb-set mi-async on
+554.184 MI -> 2-gdb-set confirm off
+554.210 MI -> 3-gdb-set pagination off
+554.228 MI -> 4-gdb-set print pretty off
+554.253 MI -> 5-target-select remote 127.0.0.1:3333
+574.884 MI <- =thread-group-added,id="i1"
+574.969 MI <- ~"Reading symbols from $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+575.068 MI <- (gdb) 
+575.083 MI <- 1^done
+575.102 MI <- (gdb) 
+575.111 MI <- 2^done
+575.122 MI <- (gdb) 
+575.131 MI <- 3^done
+575.140 MI <- (gdb) 
+575.148 MI <- 4^done
+575.158 MI <- (gdb) 
+580.434 MI <- =thread-group-started,id="i1",pid="1"
+580.508 MI <- =thread-created,id="1",group-id="i1"
+580.544 MI <- ~"main () at $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+580.604 MI <- ~"12\t        pause_a_little();\n"
+580.634 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+580.765 MI <- 5^connected
+580.825 MI -> 6-break-insert "$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+580.880 MI -> 7-stack-list-frames
+580.898 MI <- (gdb) 
+591.382 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+591.686 MI <- (gdb) 
+591.726 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+591.921 LIFECYCLE STARTING->PAUSED attached
+592.028 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+592.061 MI <- (gdb) 
+597.569 MI -> 8-exec-continue
+602.865 MI <- 8^running
+602.946 LIFECYCLE PAUSED->RUNNING target running
+602.965 MI <- *running,thread-id="all"
+603.002 MI <- (gdb) 
+603.041 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+603.237 MI <- ~"\n"
+603.272 MI <- ~"Breakpoint 1, main () at $TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+603.329 MI <- ~"12\t        pause_a_little();\n"
+603.359 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+603.528 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+603.618 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-107/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+609.119 MI -> 9-data-evaluate-expression "g_count"
+614.381 MI <- 9^done,value="2"
+614.453 MI <- (gdb) 
+619.670 LIFECYCLE PAUSED->STOPPING stop requested
+619.744 MI -> 10-target-disconnect
+619.788 MI -> 11-gdb-exit
+625.152 MI <- =thread-exited,id="1",group-id="i1"
+625.215 MI <- =thread-group-exited,id="i1"
+625.239 MI <- 10^done
+625.266 MI <- (gdb) 
+625.280 MI <- 11^exit
+625.772 GDB EXIT 0 ExitStatus.NormalExit
+630.938 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+630.963 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696360 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-06.txt ---
+180.435 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+181.006 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+181.132 LIFECYCLE CONFIGURING->READY external GDB server
+181.156 LIFECYCLE READY->STARTING connecting to the external GDB server
+182.364 MI -> 1-gdb-set mi-async on
+183.385 MI -> 2-gdb-set confirm off
+183.433 MI -> 3-gdb-set pagination off
+183.454 MI -> 4-gdb-set print pretty off
+183.481 MI -> 5-target-select remote 127.0.0.1:3333
+204.166 MI <- =thread-group-added,id="i1"
+204.274 MI <- ~"Reading symbols from $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+204.364 MI <- (gdb) 
+204.383 MI <- 1^done
+204.407 MI <- (gdb) 
+204.418 MI <- 2^done
+204.435 MI <- (gdb) 
+204.445 MI <- 3^done
+204.457 MI <- (gdb) 
+204.465 MI <- 4^done
+204.475 MI <- (gdb) 
+204.484 MI <- =thread-group-started,id="i1",pid="1"
+204.521 MI <- =thread-created,id="1",group-id="i1"
+204.549 MI <- ~"Reset_Handler () at $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+204.602 MI <- ~"195\t{\n"
+204.625 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+204.776 MI <- 5^connected
+204.826 MI -> 6-break-insert "$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+204.879 MI -> 7-stack-list-frames
+204.898 MI <- (gdb) 
+215.213 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+215.467 MI <- (gdb) 
+215.490 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+215.660 LIFECYCLE STARTING->PAUSED attached
+215.749 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+215.776 MI <- (gdb) 
+221.271 MI -> 8-exec-continue
+226.544 MI <- 8^running
+226.622 LIFECYCLE PAUSED->RUNNING target running
+226.640 MI <- *running,thread-id="all"
+226.676 MI <- (gdb) 
+226.697 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+226.849 MI <- ~"\n"
+226.877 MI <- ~"Breakpoint 1, main () at $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+226.918 MI <- ~"12\t        pause_a_little();\n"
+226.942 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+227.080 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+227.154 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+232.582 MI -> 9-data-evaluate-expression "g_count"
+237.838 MI <- 9^done,value="1"
+237.897 MI <- (gdb) 
+243.037 LIFECYCLE PAUSED->STOPPING stop requested
+243.067 MI -> 10-target-disconnect
+243.083 MI -> 11-gdb-exit
+248.355 MI <- =thread-exited,id="1",group-id="i1"
+248.412 MI <- =thread-group-exited,id="i1"
+248.431 MI <- 10^done
+248.445 MI <- (gdb) 
+248.455 MI <- 11^exit
+248.815 GDB EXIT 0 ExitStatus.NormalExit
+253.933 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+253.950 LIFECYCLE STOPPED->DISPOSED resources released
+559.944 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+560.322 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+560.406 LIFECYCLE CONFIGURING->READY external GDB server
+560.421 LIFECYCLE READY->STARTING connecting to the external GDB server
+561.409 MI -> 1-gdb-set mi-async on
+561.512 MI -> 2-gdb-set confirm off
+561.536 MI -> 3-gdb-set pagination off
+561.551 MI -> 4-gdb-set print pretty off
+561.583 MI -> 5-target-select remote 127.0.0.1:3333
+576.988 MI <- =thread-group-added,id="i1"
+577.049 MI <- ~"Reading symbols from $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+577.109 MI <- (gdb) 
+577.119 MI <- 1^done
+577.133 MI <- (gdb) 
+577.140 MI <- 2^done
+577.148 MI <- (gdb) 
+577.154 MI <- 3^done
+577.162 MI <- (gdb) 
+577.167 MI <- 4^done
+577.174 MI <- (gdb) 
+582.305 MI <- =thread-group-started,id="i1",pid="1"
+582.347 MI <- =thread-created,id="1",group-id="i1"
+582.375 MI <- ~"main () at $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+582.427 MI <- ~"12\t        pause_a_little();\n"
+582.455 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+582.585 MI <- 5^connected
+582.638 MI -> 6-break-insert "$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+582.690 MI -> 7-stack-list-frames
+582.709 MI <- (gdb) 
+593.229 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+593.468 MI <- (gdb) 
+593.494 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+593.644 LIFECYCLE STARTING->PAUSED attached
+593.739 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+593.767 MI <- (gdb) 
+599.323 MI -> 8-exec-continue
+604.709 MI <- 8^running
+604.807 LIFECYCLE PAUSED->RUNNING target running
+604.827 MI <- *running,thread-id="all"
+604.867 MI <- (gdb) 
+604.892 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+605.064 MI <- ~"\n"
+605.096 MI <- ~"Breakpoint 1, main () at $TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+605.156 MI <- ~"12\t        pause_a_little();\n"
+605.184 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+605.335 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+605.429 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-108/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+611.027 MI -> 9-data-evaluate-expression "g_count"
+616.432 MI <- 9^done,value="2"
+616.518 MI <- (gdb) 
+621.812 LIFECYCLE PAUSED->STOPPING stop requested
+621.891 MI -> 10-target-disconnect
+621.937 MI -> 11-gdb-exit
+627.505 MI <- =thread-exited,id="1",group-id="i1"
+627.601 MI <- =thread-group-exited,id="i1"
+627.632 MI <- 10^done
+627.654 MI <- (gdb) 
+627.670 MI <- 11^exit
+628.255 GDB EXIT 0 ExitStatus.NormalExit
+633.592 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+633.640 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696405 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-07.txt ---
+180.140 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+180.768 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+180.899 LIFECYCLE CONFIGURING->READY external GDB server
+180.934 LIFECYCLE READY->STARTING connecting to the external GDB server
+181.912 MI -> 1-gdb-set mi-async on
+183.130 MI -> 2-gdb-set confirm off
+183.199 MI -> 3-gdb-set pagination off
+183.244 MI -> 4-gdb-set print pretty off
+183.294 MI -> 5-target-select remote 127.0.0.1:3333
+198.863 MI <- =thread-group-added,id="i1"
+198.998 MI <- ~"Reading symbols from $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+199.123 MI <- (gdb) 
+199.154 MI <- 1^done
+199.194 MI <- (gdb) 
+199.219 MI <- 2^done
+199.249 MI <- (gdb) 
+199.272 MI <- 3^done
+199.298 MI <- (gdb) 
+199.319 MI <- 4^done
+199.342 MI <- (gdb) 
+204.536 MI <- =thread-group-started,id="i1",pid="1"
+204.619 MI <- =thread-created,id="1",group-id="i1"
+204.671 MI <- ~"Reset_Handler () at $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+204.759 MI <- ~"195\t{\n"
+204.802 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+204.995 MI <- 5^connected
+205.065 MI -> 6-break-insert "$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+205.132 MI -> 7-stack-list-frames
+205.167 MI <- (gdb) 
+215.458 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+215.586 MI <- (gdb) 
+215.598 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+215.678 LIFECYCLE STARTING->PAUSED attached
+215.725 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+215.738 MI <- (gdb) 
+221.116 MI -> 8-exec-continue
+226.322 MI <- 8^running
+226.373 LIFECYCLE PAUSED->RUNNING target running
+226.382 MI <- *running,thread-id="all"
+226.400 MI <- (gdb) 
+226.411 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+226.483 MI <- ~"\n"
+226.497 MI <- ~"Breakpoint 1, main () at $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+226.518 MI <- ~"12\t        pause_a_little();\n"
+226.530 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+226.597 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+226.641 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+231.920 MI -> 9-data-evaluate-expression "g_count"
+237.114 MI <- 9^done,value="1"
+237.160 MI <- (gdb) 
+242.317 LIFECYCLE PAUSED->STOPPING stop requested
+242.366 MI -> 10-target-disconnect
+242.394 MI -> 11-gdb-exit
+247.864 MI <- =thread-exited,id="1",group-id="i1"
+247.955 MI <- =thread-group-exited,id="i1"
+247.985 MI <- 10^done
+248.008 MI <- (gdb) 
+248.023 MI <- 11^exit
+248.569 GDB EXIT 0 ExitStatus.NormalExit
+253.871 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+253.930 LIFECYCLE STOPPED->DISPOSED resources released
+559.857 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+560.140 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+560.196 LIFECYCLE CONFIGURING->READY external GDB server
+560.207 LIFECYCLE READY->STARTING connecting to the external GDB server
+560.975 MI -> 1-gdb-set mi-async on
+561.038 MI -> 2-gdb-set confirm off
+561.051 MI -> 3-gdb-set pagination off
+561.059 MI -> 4-gdb-set print pretty off
+561.075 MI -> 5-target-select remote 127.0.0.1:3333
+576.701 MI <- =thread-group-added,id="i1"
+576.760 MI <- ~"Reading symbols from $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+576.809 MI <- (gdb) 
+576.818 MI <- 1^done
+576.831 MI <- (gdb) 
+576.837 MI <- 2^done
+576.844 MI <- (gdb) 
+576.849 MI <- 3^done
+576.854 MI <- (gdb) 
+576.859 MI <- 4^done
+576.865 MI <- (gdb) 
+582.109 MI <- =thread-group-started,id="i1",pid="1"
+582.155 MI <- =thread-created,id="1",group-id="i1"
+582.177 MI <- ~"main () at $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+582.215 MI <- ~"12\t        pause_a_little();\n"
+582.233 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+582.315 MI <- 5^connected
+582.357 MI -> 6-break-insert "$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+582.390 MI -> 7-stack-list-frames
+582.402 MI <- (gdb) 
+592.843 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+593.137 MI <- (gdb) 
+593.168 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+593.380 LIFECYCLE STARTING->PAUSED attached
+593.488 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+593.522 MI <- (gdb) 
+599.216 MI -> 8-exec-continue
+604.640 MI <- 8^running
+604.728 LIFECYCLE PAUSED->RUNNING target running
+604.747 MI <- *running,thread-id="all"
+604.787 MI <- (gdb) 
+604.810 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+604.982 MI <- ~"\n"
+605.012 MI <- ~"Breakpoint 1, main () at $TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+605.069 MI <- ~"12\t        pause_a_little();\n"
+605.097 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+605.263 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+605.342 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-109/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+610.917 MI -> 9-data-evaluate-expression "g_count"
+616.250 MI <- 9^done,value="2"
+616.320 MI <- (gdb) 
+621.459 LIFECYCLE PAUSED->STOPPING stop requested
+621.499 MI -> 10-target-disconnect
+621.526 MI -> 11-gdb-exit
+626.904 MI <- =thread-exited,id="1",group-id="i1"
+626.962 MI <- =thread-group-exited,id="i1"
+626.983 MI <- 10^done
+627.000 MI <- (gdb) 
+627.012 MI <- 11^exit
+627.344 GDB EXIT 0 ExitStatus.NormalExit
+632.538 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+632.574 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696510 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.03s
+
+--- after-08.txt ---
+178.698 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+179.259 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+179.374 LIFECYCLE CONFIGURING->READY external GDB server
+179.396 LIFECYCLE READY->STARTING connecting to the external GDB server
+180.585 MI -> 1-gdb-set mi-async on
+181.660 MI -> 2-gdb-set confirm off
+181.708 MI -> 3-gdb-set pagination off
+181.728 MI -> 4-gdb-set print pretty off
+181.756 MI -> 5-target-select remote 127.0.0.1:3333
+197.360 MI <- =thread-group-added,id="i1"
+197.453 MI <- ~"Reading symbols from $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+197.530 MI <- (gdb) 
+197.546 MI <- 1^done
+197.567 MI <- (gdb) 
+197.577 MI <- 2^done
+197.591 MI <- (gdb) 
+197.600 MI <- 3^done
+197.610 MI <- (gdb) 
+197.617 MI <- 4^done
+197.626 MI <- (gdb) 
+202.855 MI <- =thread-group-started,id="i1",pid="1"
+202.929 MI <- =thread-created,id="1",group-id="i1"
+202.963 MI <- ~"Reset_Handler () at $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+203.027 MI <- ~"195\t{\n"
+203.052 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+203.217 MI <- 5^connected
+203.268 MI -> 6-break-insert "$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+203.313 MI -> 7-stack-list-frames
+203.330 MI <- (gdb) 
+213.619 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+213.830 MI <- (gdb) 
+213.852 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+213.995 LIFECYCLE STARTING->PAUSED attached
+214.070 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+214.094 MI <- (gdb) 
+219.626 MI -> 8-exec-continue
+224.886 MI <- 8^running
+224.973 LIFECYCLE PAUSED->RUNNING target running
+224.998 MI <- *running,thread-id="all"
+225.037 MI <- (gdb) 
+225.059 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+225.225 MI <- ~"\n"
+225.254 MI <- ~"Breakpoint 1, main () at $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+225.299 MI <- ~"12\t        pause_a_little();\n"
+225.324 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+225.473 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+225.551 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+231.020 MI -> 9-data-evaluate-expression "g_count"
+236.277 MI <- 9^done,value="1"
+236.356 MI <- (gdb) 
+241.534 LIFECYCLE PAUSED->STOPPING stop requested
+241.588 MI -> 10-target-disconnect
+241.630 MI -> 11-gdb-exit
+246.971 MI <- =thread-exited,id="1",group-id="i1"
+247.051 MI <- =thread-group-exited,id="i1"
+247.079 MI <- 10^done
+247.100 MI <- (gdb) 
+247.116 MI <- 11^exit
+247.560 GDB EXIT 0 ExitStatus.NormalExit
+252.738 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+252.766 LIFECYCLE STOPPED->DISPOSED resources released
+558.968 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+559.358 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+559.442 LIFECYCLE CONFIGURING->READY external GDB server
+559.460 LIFECYCLE READY->STARTING connecting to the external GDB server
+560.556 MI -> 1-gdb-set mi-async on
+560.667 MI -> 2-gdb-set confirm off
+560.691 MI -> 3-gdb-set pagination off
+560.706 MI -> 4-gdb-set print pretty off
+560.731 MI -> 5-target-select remote 127.0.0.1:3333
+581.339 MI <- =thread-group-added,id="i1"
+581.390 MI <- ~"Reading symbols from $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+581.436 MI <- (gdb) 
+581.445 MI <- 1^done
+581.457 MI <- (gdb) 
+581.463 MI <- 2^done
+581.470 MI <- (gdb) 
+581.475 MI <- 3^done
+581.481 MI <- (gdb) 
+581.486 MI <- 4^done
+581.491 MI <- (gdb) 
+586.772 MI <- =thread-group-started,id="i1",pid="1"
+586.813 MI <- =thread-created,id="1",group-id="i1"
+586.833 MI <- ~"main () at $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+586.866 MI <- ~"12\t        pause_a_little();\n"
+586.883 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+586.956 MI <- 5^connected
+586.990 MI -> 6-break-insert "$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+587.026 MI -> 7-stack-list-frames
+587.037 MI <- (gdb) 
+597.334 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+597.526 MI <- (gdb) 
+597.546 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+597.661 LIFECYCLE STARTING->PAUSED attached
+597.732 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+597.752 MI <- (gdb) 
+603.367 MI -> 8-exec-continue
+608.646 MI <- 8^running
+608.721 LIFECYCLE PAUSED->RUNNING target running
+608.746 MI <- *running,thread-id="all"
+608.780 MI <- (gdb) 
+608.803 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+608.956 MI <- ~"\n"
+608.982 MI <- ~"Breakpoint 1, main () at $TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+609.034 MI <- ~"12\t        pause_a_little();\n"
+609.062 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+609.208 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+609.284 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-110/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+614.750 MI -> 9-data-evaluate-expression "g_count"
+619.989 MI <- 9^done,value="2"
+620.051 MI <- (gdb) 
+625.205 LIFECYCLE PAUSED->STOPPING stop requested
+625.254 MI -> 10-target-disconnect
+625.288 MI -> 11-gdb-exit
+630.655 MI <- =thread-exited,id="1",group-id="i1"
+630.717 MI <- =thread-group-exited,id="i1"
+630.739 MI <- 10^done
+630.756 MI <- (gdb) 
+630.768 MI <- 11^exit
+631.234 GDB EXIT 0 ExitStatus.NormalExit
+636.488 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+636.537 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696666 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.04s
+
+--- after-09.txt ---
+169.594 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+170.168 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+170.302 LIFECYCLE CONFIGURING->READY external GDB server
+170.325 LIFECYCLE READY->STARTING connecting to the external GDB server
+171.364 MI -> 1-gdb-set mi-async on
+172.401 MI -> 2-gdb-set confirm off
+172.451 MI -> 3-gdb-set pagination off
+172.472 MI -> 4-gdb-set print pretty off
+172.498 MI -> 5-target-select remote 127.0.0.1:3333
+188.121 MI <- =thread-group-added,id="i1"
+188.206 MI <- ~"Reading symbols from $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+188.278 MI <- (gdb) 
+188.293 MI <- 1^done
+188.313 MI <- (gdb) 
+188.322 MI <- 2^done
+188.336 MI <- (gdb) 
+188.344 MI <- 3^done
+188.354 MI <- (gdb) 
+188.362 MI <- 4^done
+188.370 MI <- (gdb) 
+193.630 MI <- =thread-group-started,id="i1",pid="1"
+193.711 MI <- =thread-created,id="1",group-id="i1"
+193.748 MI <- ~"Reset_Handler () at $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+193.824 MI <- ~"195\t{\n"
+193.850 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+194.005 MI <- 5^connected
+194.057 MI -> 6-break-insert "$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+194.104 MI -> 7-stack-list-frames
+194.123 MI <- (gdb) 
+204.672 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+204.948 MI <- (gdb) 
+204.976 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+205.164 LIFECYCLE STARTING->PAUSED attached
+205.262 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+205.290 MI <- (gdb) 
+210.915 MI -> 8-exec-continue
+216.208 MI <- 8^running
+216.287 LIFECYCLE PAUSED->RUNNING target running
+216.304 MI <- *running,thread-id="all"
+216.339 MI <- (gdb) 
+216.361 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+216.510 MI <- ~"\n"
+216.538 MI <- ~"Breakpoint 1, main () at $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+216.580 MI <- ~"12\t        pause_a_little();\n"
+216.604 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+216.742 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+216.814 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+222.220 MI -> 9-data-evaluate-expression "g_count"
+227.405 MI <- 9^done,value="1"
+227.454 MI <- (gdb) 
+232.599 LIFECYCLE PAUSED->STOPPING stop requested
+232.646 MI -> 10-target-disconnect
+232.675 MI -> 11-gdb-exit
+238.023 MI <- =thread-exited,id="1",group-id="i1"
+238.091 MI <- =thread-group-exited,id="i1"
+238.125 MI <- 10^done
+238.147 MI <- (gdb) 
+238.162 MI <- 11^exit
+238.646 GDB EXIT 0 ExitStatus.NormalExit
+243.816 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+243.846 LIFECYCLE STOPPED->DISPOSED resources released
+549.919 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+550.338 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+550.439 LIFECYCLE CONFIGURING->READY external GDB server
+550.460 LIFECYCLE READY->STARTING connecting to the external GDB server
+551.578 MI -> 1-gdb-set mi-async on
+551.698 MI -> 2-gdb-set confirm off
+551.725 MI -> 3-gdb-set pagination off
+551.741 MI -> 4-gdb-set print pretty off
+551.769 MI -> 5-target-select remote 127.0.0.1:3333
+572.449 MI <- =thread-group-added,id="i1"
+572.519 MI <- ~"Reading symbols from $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+572.583 MI <- (gdb) 
+572.595 MI <- 1^done
+572.611 MI <- (gdb) 
+572.619 MI <- 2^done
+572.628 MI <- (gdb) 
+572.635 MI <- 3^done
+572.644 MI <- (gdb) 
+572.651 MI <- 4^done
+572.659 MI <- (gdb) 
+572.667 MI <- =thread-group-started,id="i1",pid="1"
+572.690 MI <- =thread-created,id="1",group-id="i1"
+577.992 MI <- ~"main () at $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+578.098 MI <- ~"12\t        pause_a_little();\n"
+578.137 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+578.281 MI <- 5^connected
+578.340 MI -> 6-break-insert "$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+578.399 MI -> 7-stack-list-frames
+578.418 MI <- (gdb) 
+588.871 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+589.101 MI <- (gdb) 
+589.125 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+589.268 LIFECYCLE STARTING->PAUSED attached
+589.355 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+589.381 MI <- (gdb) 
+594.914 MI -> 8-exec-continue
+600.219 MI <- 8^running
+600.300 LIFECYCLE PAUSED->RUNNING target running
+600.318 MI <- *running,thread-id="all"
+600.354 MI <- (gdb) 
+600.376 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+600.531 MI <- ~"\n"
+600.558 MI <- ~"Breakpoint 1, main () at $TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+600.613 MI <- ~"12\t        pause_a_little();\n"
+600.639 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+600.780 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+600.861 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-111/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+606.292 MI -> 9-data-evaluate-expression "g_count"
+611.580 MI <- 9^done,value="2"
+611.658 MI <- (gdb) 
+616.928 LIFECYCLE PAUSED->STOPPING stop requested
+617.004 MI -> 10-target-disconnect
+617.050 MI -> 11-gdb-exit
+622.576 MI <- =thread-exited,id="1",group-id="i1"
+622.662 MI <- =thread-group-exited,id="i1"
+622.694 MI <- 10^done
+622.718 MI <- (gdb) 
+622.732 MI <- 11^exit
+623.306 GDB EXIT 0 ExitStatus.NormalExit
+628.660 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+628.709 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696728 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s
+
+--- after-10.txt ---
+184.323 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+184.675 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+184.744 LIFECYCLE CONFIGURING->READY external GDB server
+184.758 LIFECYCLE READY->STARTING connecting to the external GDB server
+185.511 MI -> 1-gdb-set mi-async on
+186.125 MI -> 2-gdb-set confirm off
+186.151 MI -> 3-gdb-set pagination off
+186.165 MI -> 4-gdb-set print pretty off
+186.182 MI -> 5-target-select remote 127.0.0.1:3333
+196.461 MI <- =thread-group-added,id="i1"
+196.504 MI <- ~"Reading symbols from $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+201.721 MI <- (gdb) 
+201.738 MI <- 1^done
+201.751 MI <- (gdb) 
+201.757 MI <- 2^done
+201.764 MI <- (gdb) 
+201.768 MI <- 3^done
+201.773 MI <- (gdb) 
+201.777 MI <- 4^done
+201.781 MI <- (gdb) 
+201.785 MI <- =thread-group-started,id="i1",pid="1"
+201.804 MI <- =thread-created,id="1",group-id="i1"
+201.817 MI <- ~"Reset_Handler () at $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+201.843 MI <- ~"195\t{\n"
+201.853 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+201.919 MI <- 5^connected
+201.940 MI -> 6-break-insert "$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+201.960 MI -> 7-stack-list-frames
+201.968 MI <- (gdb) 
+212.318 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+212.439 MI <- (gdb) 
+212.451 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+212.530 LIFECYCLE STARTING->PAUSED attached
+212.574 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+212.585 MI <- (gdb) 
+217.934 MI -> 8-exec-continue
+223.120 MI <- 8^running
+223.169 LIFECYCLE PAUSED->RUNNING target running
+223.181 MI <- *running,thread-id="all"
+223.213 MI <- (gdb) 
+223.228 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+223.344 MI <- ~"\n"
+223.377 MI <- ~"Breakpoint 1, main () at $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+223.411 MI <- ~"12\t        pause_a_little();\n"
+223.431 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+223.542 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+223.603 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+228.943 MI -> 9-data-evaluate-expression "g_count"
+234.154 MI <- 9^done,value="1"
+234.211 MI <- (gdb) 
+239.393 LIFECYCLE PAUSED->STOPPING stop requested
+239.439 MI -> 10-target-disconnect
+239.473 MI -> 11-gdb-exit
+244.855 MI <- =thread-exited,id="1",group-id="i1"
+244.934 MI <- =thread-group-exited,id="i1"
+244.964 MI <- 10^done
+244.985 MI <- (gdb) 
+245.001 MI <- 11^exit
+245.529 GDB EXIT 0 ExitStatus.NormalExit
+250.687 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+250.711 LIFECYCLE STOPPED->DISPOSED resources released
+556.471 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+556.750 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+556.813 LIFECYCLE CONFIGURING->READY external GDB server
+556.828 LIFECYCLE READY->STARTING connecting to the external GDB server
+557.492 MI -> 1-gdb-set mi-async on
+557.537 MI -> 2-gdb-set confirm off
+557.549 MI -> 3-gdb-set pagination off
+557.558 MI -> 4-gdb-set print pretty off
+557.573 MI -> 5-target-select remote 127.0.0.1:3333
+573.037 MI <- =thread-group-added,id="i1"
+573.114 MI <- ~"Reading symbols from $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+573.201 MI <- (gdb) 
+573.215 MI <- 1^done
+573.234 MI <- (gdb) 
+573.242 MI <- 2^done
+573.253 MI <- (gdb) 
+573.261 MI <- 3^done
+573.271 MI <- (gdb) 
+573.278 MI <- 4^done
+573.287 MI <- (gdb) 
+573.296 MI <- =thread-group-started,id="i1",pid="1"
+573.322 MI <- =thread-created,id="1",group-id="i1"
+573.345 MI <- ~"main () at $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+573.387 MI <- ~"12\t        pause_a_little();\n"
+573.413 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+573.536 MI <- 5^connected
+573.587 MI -> 6-break-insert "$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+573.637 MI -> 7-stack-list-frames
+573.653 MI <- (gdb) 
+583.923 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+584.183 MI <- (gdb) 
+584.210 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+584.387 LIFECYCLE STARTING->PAUSED attached
+584.498 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+584.530 MI <- (gdb) 
+590.063 MI -> 8-exec-continue
+595.416 MI <- 8^running
+595.513 LIFECYCLE PAUSED->RUNNING target running
+595.534 MI <- *running,thread-id="all"
+595.578 MI <- (gdb) 
+595.604 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+595.792 MI <- ~"\n"
+595.824 MI <- ~"Breakpoint 1, main () at $TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+595.889 MI <- ~"12\t        pause_a_little();\n"
+595.927 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+596.104 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+596.192 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-112/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+601.655 MI -> 9-data-evaluate-expression "g_count"
+606.975 MI <- 9^done,value="2"
+607.056 MI <- (gdb) 
+612.193 LIFECYCLE PAUSED->STOPPING stop requested
+612.239 MI -> 10-target-disconnect
+612.273 MI -> 11-gdb-exit
+617.653 MI <- =thread-exited,id="1",group-id="i1"
+617.716 MI <- =thread-group-exited,id="i1"
+617.736 MI <- 10^done
+617.752 MI <- (gdb) 
+617.763 MI <- 11^exit
+618.239 GDB EXIT 0 ExitStatus.NormalExit
+623.515 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+623.561 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696772 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.00s
+
+--- after-11.txt ---
+172.271 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+172.506 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+172.551 LIFECYCLE CONFIGURING->READY external GDB server
+172.559 LIFECYCLE READY->STARTING connecting to the external GDB server
+173.059 MI -> 1-gdb-set mi-async on
+173.482 MI -> 2-gdb-set confirm off
+173.501 MI -> 3-gdb-set pagination off
+173.510 MI -> 4-gdb-set print pretty off
+173.521 MI -> 5-target-select remote 127.0.0.1:3333
+188.891 MI <- =thread-group-added,id="i1"
+188.949 MI <- ~"Reading symbols from $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+189.011 MI <- (gdb) 
+189.019 MI <- 1^done
+189.031 MI <- (gdb) 
+189.036 MI <- 2^done
+189.043 MI <- (gdb) 
+189.048 MI <- 3^done
+189.054 MI <- (gdb) 
+189.057 MI <- 4^done
+189.062 MI <- (gdb) 
+189.066 MI <- =thread-group-started,id="i1",pid="1"
+189.082 MI <- =thread-created,id="1",group-id="i1"
+189.095 MI <- ~"Reset_Handler () at $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+189.119 MI <- ~"195\t{\n"
+189.130 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+189.200 MI <- 5^connected
+189.226 MI -> 6-break-insert "$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+189.253 MI -> 7-stack-list-frames
+189.262 MI <- (gdb) 
+199.662 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+199.778 MI <- (gdb) 
+199.789 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+199.865 LIFECYCLE STARTING->PAUSED attached
+199.910 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+199.922 MI <- (gdb) 
+205.260 MI -> 8-exec-continue
+210.521 MI <- 8^running
+210.588 LIFECYCLE PAUSED->RUNNING target running
+210.604 MI <- *running,thread-id="all"
+210.629 MI <- (gdb) 
+210.644 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+210.753 MI <- ~"\n"
+210.773 MI <- ~"Breakpoint 1, main () at $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+210.803 MI <- ~"12\t        pause_a_little();\n"
+210.820 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+210.953 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+211.005 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+216.499 MI -> 9-data-evaluate-expression "g_count"
+221.757 MI <- 9^done,value="1"
+221.806 MI <- (gdb) 
+226.939 LIFECYCLE PAUSED->STOPPING stop requested
+226.963 MI -> 10-target-disconnect
+226.981 MI -> 11-gdb-exit
+232.227 MI <- =thread-exited,id="1",group-id="i1"
+232.279 MI <- =thread-group-exited,id="i1"
+232.289 MI <- 10^done
+232.297 MI <- (gdb) 
+232.302 MI <- 11^exit
+232.610 GDB EXIT 0 ExitStatus.NormalExit
+237.775 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+237.786 LIFECYCLE STOPPED->DISPOSED resources released
+543.940 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+544.426 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+544.531 LIFECYCLE CONFIGURING->READY external GDB server
+544.553 LIFECYCLE READY->STARTING connecting to the external GDB server
+545.973 MI -> 1-gdb-set mi-async on
+546.120 MI -> 2-gdb-set confirm off
+546.151 MI -> 3-gdb-set pagination off
+546.175 MI -> 4-gdb-set print pretty off
+546.214 MI -> 5-target-select remote 127.0.0.1:3333
+561.643 MI <- =thread-group-added,id="i1"
+566.791 MI <- ~"Reading symbols from $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+566.888 MI <- (gdb) 
+566.903 MI <- 1^done
+566.922 MI <- (gdb) 
+566.932 MI <- 2^done
+566.942 MI <- (gdb) 
+566.950 MI <- 3^done
+566.960 MI <- (gdb) 
+566.967 MI <- 4^done
+566.975 MI <- (gdb) 
+566.983 MI <- =thread-group-started,id="i1",pid="1"
+567.011 MI <- =thread-created,id="1",group-id="i1"
+567.034 MI <- ~"main () at $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+567.072 MI <- ~"12\t        pause_a_little();\n"
+567.096 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+567.209 MI <- 5^connected
+567.257 MI -> 6-break-insert "$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+567.303 MI -> 7-stack-list-frames
+567.320 MI <- (gdb) 
+577.562 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+577.827 MI <- (gdb) 
+577.852 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+578.024 LIFECYCLE STARTING->PAUSED attached
+578.127 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+578.157 MI <- (gdb) 
+583.653 MI -> 8-exec-continue
+588.868 MI <- 8^running
+588.918 LIFECYCLE PAUSED->RUNNING target running
+588.932 MI <- *running,thread-id="all"
+588.960 MI <- (gdb) 
+588.977 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+589.117 MI <- ~"\n"
+589.141 MI <- ~"Breakpoint 1, main () at $TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+589.190 MI <- ~"12\t        pause_a_little();\n"
+589.214 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+589.344 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+589.412 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-113/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+594.859 MI -> 9-data-evaluate-expression "g_count"
+600.080 MI <- 9^done,value="2"
+600.125 MI <- (gdb) 
+605.304 LIFECYCLE PAUSED->STOPPING stop requested
+605.358 MI -> 10-target-disconnect
+605.391 MI -> 11-gdb-exit
+610.692 MI <- =thread-exited,id="1",group-id="i1"
+610.782 MI <- =thread-group-exited,id="i1"
+610.811 MI <- 10^done
+610.831 MI <- (gdb) 
+610.847 MI <- 11^exit
+611.734 GDB EXIT 0 ExitStatus.NormalExit
+616.996 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+617.043 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 696914 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.00s
+
+--- after-12.txt ---
+178.124 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+178.643 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+178.746 LIFECYCLE CONFIGURING->READY external GDB server
+178.764 LIFECYCLE READY->STARTING connecting to the external GDB server
+179.721 MI -> 1-gdb-set mi-async on
+180.650 MI -> 2-gdb-set confirm off
+180.694 MI -> 3-gdb-set pagination off
+180.714 MI -> 4-gdb-set print pretty off
+180.737 MI -> 5-target-select remote 127.0.0.1:3333
+196.169 MI <- =thread-group-added,id="i1"
+196.256 MI <- ~"Reading symbols from $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+201.487 MI <- (gdb) 
+201.528 MI <- 1^done
+201.557 MI <- (gdb) 
+201.569 MI <- 2^done
+201.586 MI <- (gdb) 
+201.596 MI <- 3^done
+201.607 MI <- (gdb) 
+201.615 MI <- 4^done
+201.624 MI <- (gdb) 
+201.633 MI <- =thread-group-started,id="i1",pid="1"
+201.675 MI <- =thread-created,id="1",group-id="i1"
+201.703 MI <- ~"Reset_Handler () at $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+201.767 MI <- ~"195\t{\n"
+201.789 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+201.934 MI <- 5^connected
+201.982 MI -> 6-break-insert "$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+202.026 MI -> 7-stack-list-frames
+202.044 MI <- (gdb) 
+212.369 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+212.633 MI <- (gdb) 
+212.660 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+212.837 LIFECYCLE STARTING->PAUSED attached
+212.934 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+212.965 MI <- (gdb) 
+218.649 MI -> 8-exec-continue
+223.994 MI <- 8^running
+224.085 LIFECYCLE PAUSED->RUNNING target running
+224.105 MI <- *running,thread-id="all"
+224.146 MI <- (gdb) 
+224.171 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+224.341 MI <- ~"\n"
+224.377 MI <- ~"Breakpoint 1, main () at $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+224.427 MI <- ~"12\t        pause_a_little();\n"
+224.453 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+224.607 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+224.693 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+230.071 MI -> 9-data-evaluate-expression "g_count"
+235.338 MI <- 9^done,value="1"
+235.404 MI <- (gdb) 
+240.574 LIFECYCLE PAUSED->STOPPING stop requested
+240.604 MI -> 10-target-disconnect
+240.628 MI -> 11-gdb-exit
+245.968 MI <- =thread-exited,id="1",group-id="i1"
+246.030 MI <- =thread-group-exited,id="i1"
+246.052 MI <- 10^done
+246.069 MI <- (gdb) 
+246.081 MI <- 11^exit
+246.493 GDB EXIT 0 ExitStatus.NormalExit
+251.720 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+251.751 LIFECYCLE STOPPED->DISPOSED resources released
+557.747 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+558.106 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+558.181 LIFECYCLE CONFIGURING->READY external GDB server
+558.202 LIFECYCLE READY->STARTING connecting to the external GDB server
+559.157 MI -> 1-gdb-set mi-async on
+559.254 MI -> 2-gdb-set confirm off
+559.276 MI -> 3-gdb-set pagination off
+559.289 MI -> 4-gdb-set print pretty off
+559.311 MI -> 5-target-select remote 127.0.0.1:3333
+574.772 MI <- =thread-group-added,id="i1"
+574.833 MI <- ~"Reading symbols from $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+580.040 MI <- (gdb) 
+580.063 MI <- 1^done
+580.082 MI <- (gdb) 
+580.091 MI <- 2^done
+580.101 MI <- (gdb) 
+580.109 MI <- 3^done
+580.119 MI <- (gdb) 
+580.125 MI <- 4^done
+580.134 MI <- (gdb) 
+580.142 MI <- =thread-group-started,id="i1",pid="1"
+580.170 MI <- =thread-created,id="1",group-id="i1"
+580.192 MI <- ~"main () at $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+580.235 MI <- ~"12\t        pause_a_little();\n"
+580.258 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+580.368 MI <- 5^connected
+580.415 MI -> 6-break-insert "$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+580.464 MI -> 7-stack-list-frames
+580.481 MI <- (gdb) 
+590.756 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+590.992 MI <- (gdb) 
+591.014 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+591.165 LIFECYCLE STARTING->PAUSED attached
+591.261 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+591.290 MI <- (gdb) 
+596.890 MI -> 8-exec-continue
+602.218 MI <- 8^running
+602.307 LIFECYCLE PAUSED->RUNNING target running
+602.327 MI <- *running,thread-id="all"
+602.367 MI <- (gdb) 
+602.394 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+602.571 MI <- ~"\n"
+602.602 MI <- ~"Breakpoint 1, main () at $TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+602.664 MI <- ~"12\t        pause_a_little();\n"
+602.694 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+602.857 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+602.946 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-114/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+608.417 MI -> 9-data-evaluate-expression "g_count"
+613.640 MI <- 9^done,value="2"
+613.702 MI <- (gdb) 
+618.830 LIFECYCLE PAUSED->STOPPING stop requested
+618.869 MI -> 10-target-disconnect
+618.899 MI -> 11-gdb-exit
+624.240 MI <- =thread-exited,id="1",group-id="i1"
+624.300 MI <- =thread-group-exited,id="i1"
+624.325 MI <- 10^done
+624.344 MI <- (gdb) 
+624.364 MI <- 11^exit
+624.858 GDB EXIT 0 ExitStatus.NormalExit
+629.997 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+630.017 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697091 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s
+
+--- after-13.txt ---
+170.557 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+170.860 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+170.918 LIFECYCLE CONFIGURING->READY external GDB server
+170.933 LIFECYCLE READY->STARTING connecting to the external GDB server
+171.506 MI -> 1-gdb-set mi-async on
+172.082 MI -> 2-gdb-set confirm off
+172.114 MI -> 3-gdb-set pagination off
+172.134 MI -> 4-gdb-set print pretty off
+172.157 MI -> 5-target-select remote 127.0.0.1:3333
+182.653 MI <- =thread-group-added,id="i1"
+182.735 MI <- ~"Reading symbols from $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+182.802 MI <- (gdb) 
+182.817 MI <- 1^done
+182.837 MI <- (gdb) 
+182.849 MI <- 2^done
+182.864 MI <- (gdb) 
+182.876 MI <- 3^done
+182.887 MI <- (gdb) 
+182.897 MI <- 4^done
+182.908 MI <- (gdb) 
+188.056 MI <- =thread-group-started,id="i1",pid="1"
+188.103 MI <- =thread-created,id="1",group-id="i1"
+188.130 MI <- ~"Reset_Handler () at $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+188.178 MI <- ~"195\t{\n"
+188.203 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+188.312 MI <- 5^connected
+188.356 MI -> 6-break-insert "$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+188.401 MI -> 7-stack-list-frames
+188.421 MI <- (gdb) 
+198.805 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+198.978 MI <- (gdb) 
+198.999 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+199.115 LIFECYCLE STARTING->PAUSED attached
+199.183 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+199.204 MI <- (gdb) 
+204.967 MI -> 8-exec-continue
+210.391 MI <- 8^running
+210.464 LIFECYCLE PAUSED->RUNNING target running
+210.478 MI <- *running,thread-id="all"
+210.507 MI <- (gdb) 
+210.525 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+210.627 MI <- ~"\n"
+210.651 MI <- ~"Breakpoint 1, main () at $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+210.686 MI <- ~"12\t        pause_a_little();\n"
+210.710 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+210.807 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+210.871 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+216.293 MI -> 9-data-evaluate-expression "g_count"
+221.700 MI <- 9^done,value="1"
+221.760 MI <- (gdb) 
+227.022 LIFECYCLE PAUSED->STOPPING stop requested
+227.085 MI -> 10-target-disconnect
+227.122 MI -> 11-gdb-exit
+232.511 MI <- =thread-exited,id="1",group-id="i1"
+232.575 MI <- =thread-group-exited,id="i1"
+232.596 MI <- 10^done
+232.612 MI <- (gdb) 
+232.624 MI <- 11^exit
+232.941 GDB EXIT 0 ExitStatus.NormalExit
+238.109 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+238.137 LIFECYCLE STOPPED->DISPOSED resources released
+544.444 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+544.704 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+544.763 LIFECYCLE CONFIGURING->READY external GDB server
+544.778 LIFECYCLE READY->STARTING connecting to the external GDB server
+545.347 MI -> 1-gdb-set mi-async on
+545.408 MI -> 2-gdb-set confirm off
+545.428 MI -> 3-gdb-set pagination off
+545.445 MI -> 4-gdb-set print pretty off
+545.468 MI -> 5-target-select remote 127.0.0.1:3333
+561.044 MI <- =thread-group-added,id="i1"
+561.105 MI <- ~"Reading symbols from $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+561.167 MI <- (gdb) 
+561.180 MI <- 1^done
+561.197 MI <- (gdb) 
+561.207 MI <- 2^done
+561.219 MI <- (gdb) 
+561.228 MI <- 3^done
+561.239 MI <- (gdb) 
+561.248 MI <- 4^done
+561.258 MI <- (gdb) 
+561.268 MI <- =thread-group-started,id="i1",pid="1"
+561.287 MI <- =thread-created,id="1",group-id="i1"
+561.308 MI <- ~"main () at $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+561.340 MI <- ~"12\t        pause_a_little();\n"
+561.364 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+561.447 MI <- 5^connected
+561.490 MI -> 6-break-insert "$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+561.534 MI -> 7-stack-list-frames
+561.553 MI <- (gdb) 
+571.955 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+572.089 MI <- (gdb) 
+572.107 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+572.197 LIFECYCLE STARTING->PAUSED attached
+572.261 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+572.281 MI <- (gdb) 
+577.700 MI -> 8-exec-continue
+582.946 MI <- 8^running
+583.012 LIFECYCLE PAUSED->RUNNING target running
+583.027 MI <- *running,thread-id="all"
+583.056 MI <- (gdb) 
+583.074 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+583.177 MI <- ~"\n"
+583.202 MI <- ~"Breakpoint 1, main () at $TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+583.247 MI <- ~"12\t        pause_a_little();\n"
+583.274 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+583.376 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+583.445 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-115/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+588.933 MI -> 9-data-evaluate-expression "g_count"
+594.266 MI <- 9^done,value="2"
+594.310 MI <- (gdb) 
+599.564 LIFECYCLE PAUSED->STOPPING stop requested
+599.625 MI -> 10-target-disconnect
+599.661 MI -> 11-gdb-exit
+605.098 MI <- =thread-exited,id="1",group-id="i1"
+605.167 MI <- =thread-group-exited,id="i1"
+605.192 MI <- 10^done
+605.211 MI <- (gdb) 
+605.225 MI <- 11^exit
+605.799 GDB EXIT 0 ExitStatus.NormalExit
+611.069 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+611.106 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697157 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.00s
+
+--- after-14.txt ---
+184.705 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+185.212 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+185.315 LIFECYCLE CONFIGURING->READY external GDB server
+185.336 LIFECYCLE READY->STARTING connecting to the external GDB server
+186.388 MI -> 1-gdb-set mi-async on
+187.393 MI -> 2-gdb-set confirm off
+187.441 MI -> 3-gdb-set pagination off
+187.461 MI -> 4-gdb-set print pretty off
+187.492 MI -> 5-target-select remote 127.0.0.1:3333
+203.067 MI <- =thread-group-added,id="i1"
+208.404 MI <- ~"Reading symbols from $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+208.467 MI <- (gdb) 
+208.478 MI <- 1^done
+208.493 MI <- (gdb) 
+208.500 MI <- 2^done
+208.509 MI <- (gdb) 
+208.514 MI <- 3^done
+208.520 MI <- (gdb) 
+208.524 MI <- 4^done
+208.529 MI <- (gdb) 
+208.534 MI <- =thread-group-started,id="i1",pid="1"
+208.555 MI <- =thread-created,id="1",group-id="i1"
+208.570 MI <- ~"Reset_Handler () at $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+208.598 MI <- ~"195\t{\n"
+208.610 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+208.687 MI <- 5^connected
+208.714 MI -> 6-break-insert "$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+208.742 MI -> 7-stack-list-frames
+208.752 MI <- (gdb) 
+219.173 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+219.460 MI <- (gdb) 
+219.489 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+219.681 LIFECYCLE STARTING->PAUSED attached
+219.779 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+219.809 MI <- (gdb) 
+225.545 MI -> 8-exec-continue
+230.940 MI <- 8^running
+231.008 LIFECYCLE PAUSED->RUNNING target running
+231.024 MI <- *running,thread-id="all"
+231.055 MI <- (gdb) 
+231.073 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+231.206 MI <- ~"\n"
+231.231 MI <- ~"Breakpoint 1, main () at $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+231.269 MI <- ~"12\t        pause_a_little();\n"
+231.293 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+231.422 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+231.488 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+237.069 MI -> 9-data-evaluate-expression "g_count"
+242.454 MI <- 9^done,value="1"
+242.539 MI <- (gdb) 
+247.752 LIFECYCLE PAUSED->STOPPING stop requested
+247.828 MI -> 10-target-disconnect
+247.880 MI -> 11-gdb-exit
+253.377 MI <- =thread-exited,id="1",group-id="i1"
+253.463 MI <- =thread-group-exited,id="i1"
+253.494 MI <- 10^done
+253.515 MI <- (gdb) 
+253.530 MI <- 11^exit
+254.117 GDB EXIT 0 ExitStatus.NormalExit
+259.383 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+259.430 LIFECYCLE STOPPED->DISPOSED resources released
+565.719 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+566.137 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+566.227 LIFECYCLE CONFIGURING->READY external GDB server
+566.247 LIFECYCLE READY->STARTING connecting to the external GDB server
+567.414 MI -> 1-gdb-set mi-async on
+567.544 MI -> 2-gdb-set confirm off
+567.571 MI -> 3-gdb-set pagination off
+567.588 MI -> 4-gdb-set print pretty off
+567.617 MI -> 5-target-select remote 127.0.0.1:3333
+583.248 MI <- =thread-group-added,id="i1"
+588.574 MI <- ~"Reading symbols from $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+588.665 MI <- (gdb) 
+588.681 MI <- 1^done
+588.699 MI <- (gdb) 
+588.707 MI <- 2^done
+588.717 MI <- (gdb) 
+588.724 MI <- 3^done
+588.732 MI <- (gdb) 
+588.739 MI <- 4^done
+588.747 MI <- (gdb) 
+588.755 MI <- =thread-group-started,id="i1",pid="1"
+588.782 MI <- =thread-created,id="1",group-id="i1"
+588.804 MI <- ~"main () at $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+588.839 MI <- ~"12\t        pause_a_little();\n"
+588.861 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+588.966 MI <- 5^connected
+589.011 MI -> 6-break-insert "$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+589.053 MI -> 7-stack-list-frames
+589.068 MI <- (gdb) 
+599.522 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+599.818 MI <- (gdb) 
+599.850 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+600.034 LIFECYCLE STARTING->PAUSED attached
+600.141 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+600.175 MI <- (gdb) 
+605.755 MI -> 8-exec-continue
+611.004 MI <- 8^running
+611.073 LIFECYCLE PAUSED->RUNNING target running
+611.090 MI <- *running,thread-id="all"
+611.123 MI <- (gdb) 
+611.144 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+611.292 MI <- ~"\n"
+611.318 MI <- ~"Breakpoint 1, main () at $TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+611.372 MI <- ~"12\t        pause_a_little();\n"
+611.398 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+611.531 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+611.610 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-116/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+617.087 MI -> 9-data-evaluate-expression "g_count"
+622.408 MI <- 9^done,value="2"
+622.468 MI <- (gdb) 
+627.662 LIFECYCLE PAUSED->STOPPING stop requested
+627.723 MI -> 10-target-disconnect
+627.757 MI -> 11-gdb-exit
+633.199 MI <- =thread-exited,id="1",group-id="i1"
+633.275 MI <- =thread-group-exited,id="i1"
+633.302 MI <- 10^done
+633.322 MI <- (gdb) 
+633.336 MI <- 11^exit
+633.917 GDB EXIT 0 ExitStatus.NormalExit
+639.157 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+639.195 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697234 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-15.txt ---
+172.799 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+173.336 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+173.447 LIFECYCLE CONFIGURING->READY external GDB server
+173.470 LIFECYCLE READY->STARTING connecting to the external GDB server
+174.572 MI -> 1-gdb-set mi-async on
+175.630 MI -> 2-gdb-set confirm off
+175.679 MI -> 3-gdb-set pagination off
+175.701 MI -> 4-gdb-set print pretty off
+175.731 MI -> 5-target-select remote 127.0.0.1:3333
+191.282 MI <- =thread-group-added,id="i1"
+191.386 MI <- ~"Reading symbols from $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+191.461 MI <- (gdb) 
+191.476 MI <- 1^done
+191.495 MI <- (gdb) 
+191.507 MI <- 2^done
+191.520 MI <- (gdb) 
+191.528 MI <- 3^done
+191.538 MI <- (gdb) 
+191.564 MI <- 4^done
+191.572 MI <- (gdb) 
+196.756 MI <- =thread-group-started,id="i1",pid="1"
+196.839 MI <- =thread-created,id="1",group-id="i1"
+196.887 MI <- ~"Reset_Handler () at $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+196.966 MI <- ~"195\t{\n"
+196.998 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+197.173 MI <- 5^connected
+197.234 MI -> 6-break-insert "$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+197.291 MI -> 7-stack-list-frames
+197.314 MI <- (gdb) 
+207.656 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+207.933 MI <- (gdb) 
+207.962 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+208.160 LIFECYCLE STARTING->PAUSED attached
+208.263 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+208.294 MI <- (gdb) 
+213.889 MI -> 8-exec-continue
+219.260 MI <- 8^running
+219.344 LIFECYCLE PAUSED->RUNNING target running
+219.362 MI <- *running,thread-id="all"
+219.399 MI <- (gdb) 
+219.421 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+219.599 MI <- ~"\n"
+219.628 MI <- ~"Breakpoint 1, main () at $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+219.670 MI <- ~"12\t        pause_a_little();\n"
+219.701 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+219.843 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+219.917 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+225.333 MI -> 9-data-evaluate-expression "g_count"
+230.532 MI <- 9^done,value="1"
+230.587 MI <- (gdb) 
+235.755 LIFECYCLE PAUSED->STOPPING stop requested
+235.810 MI -> 10-target-disconnect
+235.845 MI -> 11-gdb-exit
+241.231 MI <- =thread-exited,id="1",group-id="i1"
+241.316 MI <- =thread-group-exited,id="i1"
+241.348 MI <- 10^done
+241.375 MI <- (gdb) 
+241.391 MI <- 11^exit
+241.936 GDB EXIT 0 ExitStatus.NormalExit
+247.114 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+247.141 LIFECYCLE STOPPED->DISPOSED resources released
+553.087 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+553.409 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+553.476 LIFECYCLE CONFIGURING->READY external GDB server
+553.492 LIFECYCLE READY->STARTING connecting to the external GDB server
+554.439 MI -> 1-gdb-set mi-async on
+554.541 MI -> 2-gdb-set confirm off
+554.564 MI -> 3-gdb-set pagination off
+554.578 MI -> 4-gdb-set print pretty off
+554.602 MI -> 5-target-select remote 127.0.0.1:3333
+575.194 MI <- =thread-group-added,id="i1"
+575.233 MI <- ~"Reading symbols from $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+575.275 MI <- (gdb) 
+575.283 MI <- 1^done
+575.293 MI <- (gdb) 
+575.298 MI <- 2^done
+575.304 MI <- (gdb) 
+575.308 MI <- 3^done
+575.313 MI <- (gdb) 
+575.317 MI <- 4^done
+575.322 MI <- (gdb) 
+575.326 MI <- =thread-group-started,id="i1",pid="1"
+575.340 MI <- =thread-created,id="1",group-id="i1"
+575.352 MI <- ~"main () at $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+575.373 MI <- ~"12\t        pause_a_little();\n"
+575.386 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+575.449 MI <- 5^connected
+575.475 MI -> 6-break-insert "$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+575.500 MI -> 7-stack-list-frames
+575.510 MI <- (gdb) 
+585.790 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+585.999 MI <- (gdb) 
+586.022 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+586.149 LIFECYCLE STARTING->PAUSED attached
+586.233 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+586.259 MI <- (gdb) 
+591.776 MI -> 8-exec-continue
+597.026 MI <- 8^running
+597.101 LIFECYCLE PAUSED->RUNNING target running
+597.119 MI <- *running,thread-id="all"
+597.157 MI <- (gdb) 
+597.180 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+597.342 MI <- ~"\n"
+597.370 MI <- ~"Breakpoint 1, main () at $TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+597.425 MI <- ~"12\t        pause_a_little();\n"
+597.452 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+597.603 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+597.681 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-117/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+603.155 MI -> 9-data-evaluate-expression "g_count"
+608.402 MI <- 9^done,value="2"
+608.468 MI <- (gdb) 
+613.622 LIFECYCLE PAUSED->STOPPING stop requested
+613.670 MI -> 10-target-disconnect
+613.703 MI -> 11-gdb-exit
+619.059 MI <- =thread-exited,id="1",group-id="i1"
+619.123 MI <- =thread-group-exited,id="i1"
+619.146 MI <- 10^done
+619.165 MI <- (gdb) 
+619.177 MI <- 11^exit
+619.585 GDB EXIT 0 ExitStatus.NormalExit
+624.778 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+624.822 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697345 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.00s
+
+--- after-16.txt ---
+177.569 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+178.122 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+178.237 LIFECYCLE CONFIGURING->READY external GDB server
+178.260 LIFECYCLE READY->STARTING connecting to the external GDB server
+179.417 MI -> 1-gdb-set mi-async on
+180.458 MI -> 2-gdb-set confirm off
+180.509 MI -> 3-gdb-set pagination off
+180.530 MI -> 4-gdb-set print pretty off
+180.559 MI -> 5-target-select remote 127.0.0.1:3333
+196.136 MI <- =thread-group-added,id="i1"
+196.236 MI <- ~"Reading symbols from $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+196.320 MI <- (gdb) 
+196.338 MI <- 1^done
+196.362 MI <- (gdb) 
+196.373 MI <- 2^done
+196.389 MI <- (gdb) 
+196.398 MI <- 3^done
+196.409 MI <- (gdb) 
+196.417 MI <- 4^done
+196.426 MI <- (gdb) 
+201.618 MI <- =thread-group-started,id="i1",pid="1"
+201.683 MI <- =thread-created,id="1",group-id="i1"
+201.718 MI <- ~"Reset_Handler () at $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+201.782 MI <- ~"195\t{\n"
+201.810 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+201.976 MI <- 5^connected
+202.035 MI -> 6-break-insert "$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+202.092 MI -> 7-stack-list-frames
+202.112 MI <- (gdb) 
+212.357 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+212.567 MI <- (gdb) 
+212.587 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+212.728 LIFECYCLE STARTING->PAUSED attached
+212.813 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+212.836 MI <- (gdb) 
+218.432 MI -> 8-exec-continue
+223.716 MI <- 8^running
+223.808 LIFECYCLE PAUSED->RUNNING target running
+223.829 MI <- *running,thread-id="all"
+223.872 MI <- (gdb) 
+223.898 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+224.081 MI <- ~"\n"
+224.120 MI <- ~"Breakpoint 1, main () at $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+224.172 MI <- ~"12\t        pause_a_little();\n"
+224.201 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+224.369 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+224.478 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+229.995 MI -> 9-data-evaluate-expression "g_count"
+235.286 MI <- 9^done,value="1"
+235.358 MI <- (gdb) 
+240.559 LIFECYCLE PAUSED->STOPPING stop requested
+240.607 MI -> 10-target-disconnect
+240.643 MI -> 11-gdb-exit
+246.023 MI <- =thread-exited,id="1",group-id="i1"
+246.094 MI <- =thread-group-exited,id="i1"
+246.225 MI <- 10^done
+246.249 MI <- (gdb) 
+246.264 MI <- 11^exit
+246.791 GDB EXIT 0 ExitStatus.NormalExit
+252.016 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+252.055 LIFECYCLE STOPPED->DISPOSED resources released
+558.246 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+558.700 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+558.790 LIFECYCLE CONFIGURING->READY external GDB server
+558.811 LIFECYCLE READY->STARTING connecting to the external GDB server
+559.854 MI -> 1-gdb-set mi-async on
+559.956 MI -> 2-gdb-set confirm off
+559.978 MI -> 3-gdb-set pagination off
+559.991 MI -> 4-gdb-set print pretty off
+560.015 MI -> 5-target-select remote 127.0.0.1:3333
+580.557 MI <- =thread-group-added,id="i1"
+580.615 MI <- ~"Reading symbols from $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+580.668 MI <- (gdb) 
+580.678 MI <- 1^done
+580.691 MI <- (gdb) 
+580.697 MI <- 2^done
+580.704 MI <- (gdb) 
+580.710 MI <- 3^done
+580.716 MI <- (gdb) 
+585.860 MI <- 4^done
+585.887 MI <- (gdb) 
+585.906 MI <- =thread-group-started,id="i1",pid="1"
+585.956 MI <- =thread-created,id="1",group-id="i1"
+585.968 MI <- ~"main () at $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+585.991 MI <- ~"12\t        pause_a_little();\n"
+586.003 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+586.065 MI <- 5^connected
+586.093 MI -> 6-break-insert "$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+586.119 MI -> 7-stack-list-frames
+586.128 MI <- (gdb) 
+596.560 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+596.827 MI <- (gdb) 
+596.854 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+597.017 LIFECYCLE STARTING->PAUSED attached
+597.111 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+597.140 MI <- (gdb) 
+602.875 MI -> 8-exec-continue
+608.212 MI <- 8^running
+608.291 LIFECYCLE PAUSED->RUNNING target running
+608.310 MI <- *running,thread-id="all"
+608.345 MI <- (gdb) 
+608.375 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+608.550 MI <- ~"\n"
+608.580 MI <- ~"Breakpoint 1, main () at $TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+608.636 MI <- ~"12\t        pause_a_little();\n"
+608.662 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+608.804 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+608.882 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-118/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+614.309 MI -> 9-data-evaluate-expression "g_count"
+619.652 MI <- 9^done,value="2"
+619.710 MI <- (gdb) 
+624.894 LIFECYCLE PAUSED->STOPPING stop requested
+624.953 MI -> 10-target-disconnect
+624.987 MI -> 11-gdb-exit
+630.401 MI <- =thread-exited,id="1",group-id="i1"
+630.473 MI <- =thread-group-exited,id="i1"
+630.498 MI <- 10^done
+630.515 MI <- (gdb) 
+630.526 MI <- 11^exit
+631.064 GDB EXIT 0 ExitStatus.NormalExit
+636.392 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+636.451 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697524 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s
+
+--- after-17.txt ---
+181.651 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+181.929 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+181.981 LIFECYCLE CONFIGURING->READY external GDB server
+181.992 LIFECYCLE READY->STARTING connecting to the external GDB server
+182.717 MI -> 1-gdb-set mi-async on
+183.268 MI -> 2-gdb-set confirm off
+183.294 MI -> 3-gdb-set pagination off
+183.307 MI -> 4-gdb-set print pretty off
+183.327 MI -> 5-target-select remote 127.0.0.1:3333
+198.913 MI <- =thread-group-added,id="i1"
+199.011 MI <- ~"Reading symbols from $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+199.102 MI <- (gdb) 
+199.119 MI <- 1^done
+199.143 MI <- (gdb) 
+199.155 MI <- 2^done
+199.171 MI <- (gdb) 
+199.181 MI <- 3^done
+199.193 MI <- (gdb) 
+199.201 MI <- 4^done
+199.211 MI <- (gdb) 
+199.220 MI <- =thread-group-started,id="i1",pid="1"
+199.257 MI <- =thread-created,id="1",group-id="i1"
+204.437 MI <- ~"Reset_Handler () at $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+204.527 MI <- ~"195\t{\n"
+204.573 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+204.768 MI <- 5^connected
+204.834 MI -> 6-break-insert "$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+204.899 MI -> 7-stack-list-frames
+204.922 MI <- (gdb) 
+215.507 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+215.817 MI <- (gdb) 
+215.847 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+216.045 LIFECYCLE STARTING->PAUSED attached
+216.145 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+216.175 MI <- (gdb) 
+221.847 MI -> 8-exec-continue
+227.245 MI <- 8^running
+227.323 LIFECYCLE PAUSED->RUNNING target running
+227.341 MI <- *running,thread-id="all"
+227.376 MI <- (gdb) 
+227.398 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+227.556 MI <- ~"\n"
+227.584 MI <- ~"Breakpoint 1, main () at $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+227.627 MI <- ~"12\t        pause_a_little();\n"
+227.658 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+227.803 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+227.877 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+233.479 MI -> 9-data-evaluate-expression "g_count"
+238.804 MI <- 9^done,value="1"
+238.871 MI <- (gdb) 
+244.030 LIFECYCLE PAUSED->STOPPING stop requested
+244.071 MI -> 10-target-disconnect
+244.104 MI -> 11-gdb-exit
+249.526 MI <- =thread-exited,id="1",group-id="i1"
+249.608 MI <- =thread-group-exited,id="i1"
+249.635 MI <- 10^done
+249.656 MI <- (gdb) 
+249.669 MI <- 11^exit
+250.283 GDB EXIT 0 ExitStatus.NormalExit
+255.522 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+255.563 LIFECYCLE STOPPED->DISPOSED resources released
+561.571 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+561.915 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+561.993 LIFECYCLE CONFIGURING->READY external GDB server
+562.010 LIFECYCLE READY->STARTING connecting to the external GDB server
+563.001 MI -> 1-gdb-set mi-async on
+563.107 MI -> 2-gdb-set confirm off
+563.129 MI -> 3-gdb-set pagination off
+563.143 MI -> 4-gdb-set print pretty off
+563.167 MI -> 5-target-select remote 127.0.0.1:3333
+578.824 MI <- =thread-group-added,id="i1"
+578.885 MI <- ~"Reading symbols from $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+578.942 MI <- (gdb) 
+578.953 MI <- 1^done
+578.967 MI <- (gdb) 
+578.974 MI <- 2^done
+578.983 MI <- (gdb) 
+578.989 MI <- 3^done
+578.998 MI <- (gdb) 
+579.004 MI <- 4^done
+579.011 MI <- (gdb) 
+584.276 MI <- =thread-group-started,id="i1",pid="1"
+584.340 MI <- =thread-created,id="1",group-id="i1"
+584.373 MI <- ~"main () at $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+584.427 MI <- ~"12\t        pause_a_little();\n"
+584.454 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+584.586 MI <- 5^connected
+584.637 MI -> 6-break-insert "$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+584.679 MI -> 7-stack-list-frames
+584.696 MI <- (gdb) 
+595.154 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+595.393 MI <- (gdb) 
+595.419 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+595.580 LIFECYCLE STARTING->PAUSED attached
+595.676 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+595.705 MI <- (gdb) 
+601.105 MI -> 8-exec-continue
+606.420 MI <- 8^running
+606.502 LIFECYCLE PAUSED->RUNNING target running
+606.521 MI <- *running,thread-id="all"
+606.557 MI <- (gdb) 
+606.579 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+606.733 MI <- ~"\n"
+606.761 MI <- ~"Breakpoint 1, main () at $TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+606.815 MI <- ~"12\t        pause_a_little();\n"
+606.840 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+606.981 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+607.061 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-119/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+612.509 MI -> 9-data-evaluate-expression "g_count"
+617.769 MI <- 9^done,value="2"
+617.842 MI <- (gdb) 
+623.045 LIFECYCLE PAUSED->STOPPING stop requested
+623.119 MI -> 10-target-disconnect
+623.164 MI -> 11-gdb-exit
+628.674 MI <- =thread-exited,id="1",group-id="i1"
+628.749 MI <- =thread-group-exited,id="i1"
+628.777 MI <- 10^done
+628.797 MI <- (gdb) 
+628.810 MI <- 11^exit
+629.428 GDB EXIT 0 ExitStatus.NormalExit
+634.768 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+634.815 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697611 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-18.txt ---
+169.220 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+169.720 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+169.824 LIFECYCLE CONFIGURING->READY external GDB server
+169.845 LIFECYCLE READY->STARTING connecting to the external GDB server
+170.833 MI -> 1-gdb-set mi-async on
+171.844 MI -> 2-gdb-set confirm off
+171.893 MI -> 3-gdb-set pagination off
+171.915 MI -> 4-gdb-set print pretty off
+171.941 MI -> 5-target-select remote 127.0.0.1:3333
+187.546 MI <- =thread-group-added,id="i1"
+187.625 MI <- ~"Reading symbols from $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+187.694 MI <- (gdb) 
+187.708 MI <- 1^done
+187.726 MI <- (gdb) 
+187.735 MI <- 2^done
+187.747 MI <- (gdb) 
+187.755 MI <- 3^done
+187.765 MI <- (gdb) 
+187.771 MI <- 4^done
+187.779 MI <- (gdb) 
+187.787 MI <- =thread-group-started,id="i1",pid="1"
+187.815 MI <- =thread-created,id="1",group-id="i1"
+193.124 MI <- ~"Reset_Handler () at $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+193.227 MI <- ~"195\t{\n"
+193.258 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+193.418 MI <- 5^connected
+193.470 MI -> 6-break-insert "$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+193.517 MI -> 7-stack-list-frames
+193.536 MI <- (gdb) 
+203.943 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+204.185 MI <- (gdb) 
+204.211 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+204.366 LIFECYCLE STARTING->PAUSED attached
+204.448 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+204.473 MI <- (gdb) 
+210.164 MI -> 8-exec-continue
+215.501 MI <- 8^running
+215.584 LIFECYCLE PAUSED->RUNNING target running
+215.602 MI <- *running,thread-id="all"
+215.641 MI <- (gdb) 
+215.663 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+215.824 MI <- ~"\n"
+215.853 MI <- ~"Breakpoint 1, main () at $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+215.901 MI <- ~"12\t        pause_a_little();\n"
+215.933 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+216.078 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+216.152 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+221.738 MI -> 9-data-evaluate-expression "g_count"
+227.172 MI <- 9^done,value="1"
+227.248 MI <- (gdb) 
+232.524 LIFECYCLE PAUSED->STOPPING stop requested
+232.595 MI -> 10-target-disconnect
+232.635 MI -> 11-gdb-exit
+238.130 MI <- =thread-exited,id="1",group-id="i1"
+238.215 MI <- =thread-group-exited,id="i1"
+238.247 MI <- 10^done
+238.268 MI <- (gdb) 
+238.284 MI <- 11^exit
+238.840 GDB EXIT 0 ExitStatus.NormalExit
+244.135 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+244.192 LIFECYCLE STOPPED->DISPOSED resources released
+550.392 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+550.788 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+550.873 LIFECYCLE CONFIGURING->READY external GDB server
+550.890 LIFECYCLE READY->STARTING connecting to the external GDB server
+552.107 MI -> 1-gdb-set mi-async on
+552.206 MI -> 2-gdb-set confirm off
+552.230 MI -> 3-gdb-set pagination off
+552.246 MI -> 4-gdb-set print pretty off
+552.275 MI -> 5-target-select remote 127.0.0.1:3333
+567.762 MI <- =thread-group-added,id="i1"
+567.840 MI <- ~"Reading symbols from $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+567.910 MI <- (gdb) 
+567.916 MI <- 1^done
+567.924 MI <- (gdb) 
+567.928 MI <- 2^done
+567.932 MI <- (gdb) 
+567.936 MI <- 3^done
+567.939 MI <- (gdb) 
+567.943 MI <- 4^done
+567.947 MI <- (gdb) 
+573.139 MI <- =thread-group-started,id="i1",pid="1"
+573.211 MI <- =thread-created,id="1",group-id="i1"
+573.241 MI <- ~"main () at $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+573.292 MI <- ~"12\t        pause_a_little();\n"
+573.317 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+573.428 MI <- 5^connected
+573.477 MI -> 6-break-insert "$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+573.523 MI -> 7-stack-list-frames
+573.538 MI <- (gdb) 
+583.794 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+583.944 MI <- (gdb) 
+583.959 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+584.052 LIFECYCLE STARTING->PAUSED attached
+584.115 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+584.132 MI <- (gdb) 
+589.410 MI -> 8-exec-continue
+594.571 MI <- 8^running
+594.626 LIFECYCLE PAUSED->RUNNING target running
+594.638 MI <- *running,thread-id="all"
+594.661 MI <- (gdb) 
+594.676 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+594.787 MI <- ~"\n"
+594.805 MI <- ~"Breakpoint 1, main () at $TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+594.842 MI <- ~"12\t        pause_a_little();\n"
+594.860 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+594.958 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+595.018 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-120/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+600.308 MI -> 9-data-evaluate-expression "g_count"
+605.538 MI <- 9^done,value="2"
+605.592 MI <- (gdb) 
+610.737 LIFECYCLE PAUSED->STOPPING stop requested
+610.786 MI -> 10-target-disconnect
+610.823 MI -> 11-gdb-exit
+616.548 MI <- =thread-exited,id="1",group-id="i1"
+616.652 MI <- =thread-group-exited,id="i1"
+616.700 MI <- 10^done
+616.736 MI <- (gdb) 
+616.763 MI <- 11^exit
+617.484 GDB EXIT 0 ExitStatus.NormalExit
+622.870 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+622.928 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697655 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s
+
+--- after-19.txt ---
+186.948 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+187.489 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+187.596 LIFECYCLE CONFIGURING->READY external GDB server
+187.618 LIFECYCLE READY->STARTING connecting to the external GDB server
+188.532 MI -> 1-gdb-set mi-async on
+189.486 MI -> 2-gdb-set confirm off
+189.533 MI -> 3-gdb-set pagination off
+189.552 MI -> 4-gdb-set print pretty off
+189.603 MI -> 5-target-select remote 127.0.0.1:3333
+205.039 MI <- =thread-group-added,id="i1"
+205.145 MI <- ~"Reading symbols from $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+205.242 MI <- (gdb) 
+205.266 MI <- 1^done
+205.294 MI <- (gdb) 
+205.309 MI <- 2^done
+205.329 MI <- (gdb) 
+205.340 MI <- 3^done
+205.355 MI <- (gdb) 
+205.366 MI <- 4^done
+205.378 MI <- (gdb) 
+210.552 MI <- =thread-group-started,id="i1",pid="1"
+210.627 MI <- =thread-created,id="1",group-id="i1"
+210.671 MI <- ~"Reset_Handler () at $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+210.736 MI <- ~"195\t{\n"
+210.762 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+210.910 MI <- 5^connected
+210.961 MI -> 6-break-insert "$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+211.008 MI -> 7-stack-list-frames
+211.027 MI <- (gdb) 
+221.342 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+221.685 MI <- (gdb) 
+221.817 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+222.133 LIFECYCLE STARTING->PAUSED attached
+222.253 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+222.296 MI <- (gdb) 
+227.975 MI -> 8-exec-continue
+233.338 MI <- 8^running
+233.423 LIFECYCLE PAUSED->RUNNING target running
+233.442 MI <- *running,thread-id="all"
+233.481 MI <- (gdb) 
+233.503 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+233.699 MI <- ~"\n"
+233.732 MI <- ~"Breakpoint 1, main () at $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+233.777 MI <- ~"12\t        pause_a_little();\n"
+233.810 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+233.966 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+234.045 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+239.695 MI -> 9-data-evaluate-expression "g_count"
+245.159 MI <- 9^done,value="1"
+245.220 MI <- (gdb) 
+250.503 LIFECYCLE PAUSED->STOPPING stop requested
+250.579 MI -> 10-target-disconnect
+250.623 MI -> 11-gdb-exit
+256.161 MI <- =thread-exited,id="1",group-id="i1"
+256.243 MI <- =thread-group-exited,id="i1"
+256.272 MI <- 10^done
+256.291 MI <- (gdb) 
+256.305 MI <- 11^exit
+256.836 GDB EXIT 0 ExitStatus.NormalExit
+262.059 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+262.096 LIFECYCLE STOPPED->DISPOSED resources released
+568.145 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+568.527 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+568.610 LIFECYCLE CONFIGURING->READY external GDB server
+568.632 LIFECYCLE READY->STARTING connecting to the external GDB server
+569.653 MI -> 1-gdb-set mi-async on
+569.773 MI -> 2-gdb-set confirm off
+569.788 MI -> 3-gdb-set pagination off
+569.797 MI -> 4-gdb-set print pretty off
+569.816 MI -> 5-target-select remote 127.0.0.1:3333
+585.257 MI <- =thread-group-added,id="i1"
+585.338 MI <- ~"Reading symbols from $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+585.433 MI <- (gdb) 
+585.447 MI <- 1^done
+585.467 MI <- (gdb) 
+585.476 MI <- 2^done
+585.486 MI <- (gdb) 
+585.495 MI <- 3^done
+585.504 MI <- (gdb) 
+585.511 MI <- 4^done
+585.520 MI <- (gdb) 
+585.529 MI <- =thread-group-started,id="i1",pid="1"
+585.555 MI <- =thread-created,id="1",group-id="i1"
+585.592 MI <- ~"main () at $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+585.636 MI <- ~"12\t        pause_a_little();\n"
+585.663 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+585.787 MI <- 5^connected
+585.841 MI -> 6-break-insert "$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+585.889 MI -> 7-stack-list-frames
+585.905 MI <- (gdb) 
+596.221 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+596.448 MI <- (gdb) 
+596.472 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+596.622 LIFECYCLE STARTING->PAUSED attached
+596.715 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+596.742 MI <- (gdb) 
+602.384 MI -> 8-exec-continue
+607.700 MI <- 8^running
+607.774 LIFECYCLE PAUSED->RUNNING target running
+607.792 MI <- *running,thread-id="all"
+607.828 MI <- (gdb) 
+607.848 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+608.006 MI <- ~"\n"
+608.033 MI <- ~"Breakpoint 1, main () at $TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+608.086 MI <- ~"12\t        pause_a_little();\n"
+608.111 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+608.254 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+608.329 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-121/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+613.791 MI -> 9-data-evaluate-expression "g_count"
+619.180 MI <- 9^done,value="2"
+619.272 MI <- (gdb) 
+624.544 LIFECYCLE PAUSED->STOPPING stop requested
+624.613 MI -> 10-target-disconnect
+624.653 MI -> 11-gdb-exit
+630.057 MI <- =thread-exited,id="1",group-id="i1"
+630.136 MI <- =thread-group-exited,id="i1"
+630.166 MI <- 10^done
+630.193 MI <- (gdb) 
+630.211 MI <- 11^exit
+630.748 GDB EXIT 0 ExitStatus.NormalExit
+635.985 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+636.031 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697858 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.02s
+
+--- after-20.txt ---
+167.040 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+167.614 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+167.726 LIFECYCLE CONFIGURING->READY external GDB server
+167.750 LIFECYCLE READY->STARTING connecting to the external GDB server
+168.879 MI -> 1-gdb-set mi-async on
+169.892 MI -> 2-gdb-set confirm off
+169.941 MI -> 3-gdb-set pagination off
+169.964 MI -> 4-gdb-set print pretty off
+169.993 MI -> 5-target-select remote 127.0.0.1:3333
+185.654 MI <- =thread-group-added,id="i1"
+185.748 MI <- ~"Reading symbols from $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+185.825 MI <- (gdb) 
+185.842 MI <- 1^done
+185.863 MI <- (gdb) 
+185.872 MI <- 2^done
+185.886 MI <- (gdb) 
+185.896 MI <- 3^done
+185.906 MI <- (gdb) 
+185.913 MI <- 4^done
+185.922 MI <- (gdb) 
+191.085 MI <- =thread-group-started,id="i1",pid="1"
+191.152 MI <- =thread-created,id="1",group-id="i1"
+191.187 MI <- ~"Reset_Handler () at $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c:195\n"
+191.246 MI <- ~"195\t{\n"
+191.269 MI <- *stopped,frame={addr="0x0800020c",func="Reset_Handler",args=[],file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"},thread-id="1",stopped-threads="all"
+191.408 MI <- 5^connected
+191.454 MI -> 6-break-insert "$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+191.504 MI -> 7-stack-list-frames
+191.522 MI <- (gdb) 
+201.974 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+202.293 MI <- (gdb) 
+202.327 MI <- 7^done,stack=[frame={level="0",addr="0x0800020c",func="Reset_Handler",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c",line="195",arch="armv7"}]
+202.523 LIFECYCLE STARTING->PAUSED attached
+202.625 PUBLISHED STOP {'frame': {'addr': '0x0800020c', 'arch': 'armv7', 'file': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'fullname': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/startup/startup_stm32f103c8.c', 'func': 'Reset_Handler', 'level': '0', 'line': '195'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+202.654 MI <- (gdb) 
+208.197 MI -> 8-exec-continue
+213.480 MI <- 8^running
+213.561 LIFECYCLE PAUSED->RUNNING target running
+213.579 MI <- *running,thread-id="all"
+213.616 MI <- (gdb) 
+213.636 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+213.791 MI <- ~"\n"
+213.820 MI <- ~"Breakpoint 1, main () at $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+213.865 MI <- ~"12\t        pause_a_little();\n"
+213.897 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+214.040 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+214.121 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+219.601 MI -> 9-data-evaluate-expression "g_count"
+224.979 MI <- 9^done,value="1"
+225.067 MI <- (gdb) 
+230.339 LIFECYCLE PAUSED->STOPPING stop requested
+230.417 MI -> 10-target-disconnect
+230.463 MI -> 11-gdb-exit
+235.923 MI <- =thread-exited,id="1",group-id="i1"
+236.002 MI <- =thread-group-exited,id="i1"
+236.028 MI <- 10^done
+236.046 MI <- (gdb) 
+236.059 MI <- 11^exit
+236.591 GDB EXIT 0 ExitStatus.NormalExit
+241.911 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+241.954 LIFECYCLE STOPPED->DISPOSED resources released
+547.811 TOOLS GCC=/usr/bin/arm-none-eabi-gcc GDB=$HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb QEMU=$HOME/.config/forgem/tools/qemu-arm/9.2.4-1/bin/qemu-system-arm
+548.089 LIFECYCLE CREATED->CONFIGURING attaching to an external GDB server
+548.160 LIFECYCLE CONFIGURING->READY external GDB server
+548.174 LIFECYCLE READY->STARTING connecting to the external GDB server
+548.899 MI -> 1-gdb-set mi-async on
+548.982 MI -> 2-gdb-set confirm off
+549.001 MI -> 3-gdb-set pagination off
+549.012 MI -> 4-gdb-set print pretty off
+549.032 MI -> 5-target-select remote 127.0.0.1:3333
+564.601 MI <- =thread-group-added,id="i1"
+569.790 MI <- ~"Reading symbols from $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/build/Debug/attach.elf...\n"
+569.863 MI <- (gdb) 
+569.874 MI <- 1^done
+569.889 MI <- (gdb) 
+569.896 MI <- 2^done
+569.904 MI <- (gdb) 
+569.910 MI <- 3^done
+569.916 MI <- (gdb) 
+569.922 MI <- 4^done
+569.927 MI <- (gdb) 
+569.933 MI <- =thread-group-started,id="i1",pid="1"
+569.955 MI <- =thread-created,id="1",group-id="i1"
+569.972 MI <- ~"main () at $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+570.001 MI <- ~"12\t        pause_a_little();\n"
+570.018 MI <- *stopped,frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+570.103 MI <- 5^connected
+570.145 MI -> 6-break-insert "$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"
+570.181 MI -> 7-stack-list-frames
+570.193 MI <- (gdb) 
+580.458 MI <- 6^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="0",original-location="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+580.713 MI <- (gdb) 
+580.737 MI <- 7^done,stack=[frame={level="0",addr="0x0800027a",func="main",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"}]
+580.918 LIFECYCLE STARTING->PAUSED attached
+581.029 PUBLISHED STOP {'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'file': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'level': '0', 'line': '12'}, 'reason': 'attached', 'stopped-threads': 'all', 'thread-id': '1'}
+581.248 MI <- (gdb) 
+586.772 MI -> 8-exec-continue
+592.039 MI <- 8^running
+592.109 LIFECYCLE PAUSED->RUNNING target running
+592.125 MI <- *running,thread-id="all"
+592.155 MI <- (gdb) 
+592.174 MI <- =breakpoint-modified,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="0x0800027a",func="main",file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",thread-groups=["i1"],times="1",original-location="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12"}
+592.314 MI <- ~"\n"
+592.339 MI <- ~"Breakpoint 1, main () at $TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c:12\n"
+592.393 MI <- ~"12\t        pause_a_little();\n"
+592.416 MI <- *stopped,reason="breakpoint-hit",disp="keep",bkptno="1",frame={addr="0x0800027a",func="main",args=[],file="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",fullname="$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c",line="12",arch="armv7"},thread-id="1",stopped-threads="all"
+592.545 LIFECYCLE RUNNING->PAUSED breakpoint-hit
+592.612 PUBLISHED STOP {'bkptno': '1', 'disp': 'keep', 'frame': {'addr': '0x0800027a', 'arch': 'armv7', 'args': [], 'file': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'fullname': '$TMP/pytest-122/test_real_gdb_attaches_to_an_e0/p/src/main.c', 'func': 'main', 'line': '12'}, 'reason': 'breakpoint-hit', 'stopped-threads': 'all', 'thread-id': '1'}
+598.052 MI -> 9-data-evaluate-expression "g_count"
+603.283 MI <- 9^done,value="2"
+603.337 MI <- (gdb) 
+608.526 LIFECYCLE PAUSED->STOPPING stop requested
+608.575 MI -> 10-target-disconnect
+608.605 MI -> 11-gdb-exit
+613.904 MI <- =thread-exited,id="1",group-id="i1"
+613.955 MI <- =thread-group-exited,id="i1"
+613.974 MI <- 10^done
+613.990 MI <- (gdb) 
+614.001 MI <- 11^exit
+614.383 GDB EXIT 0 ExitStatus.NormalExit
+619.656 LIFECYCLE STOPPING->STOPPED GDB and the GDB server are gone
+619.689 LIFECYCLE STOPPED->DISPOSED resources released
+external QEMU pid 697904 on 127.0.0.1:3333 survived 2 attach sessions; GDB $HOME/.cache/forgem-spec-verify/arm/x/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+1 passed in 1.01s

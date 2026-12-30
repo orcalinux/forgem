@@ -1,0 +1,54 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_attach_waits_for_connection_breakpoints_and_frames[False] ________
+
+app = <PySide6.QtWidgets.QApplication(0x1f003750) at 0x7fa10f08de40>
+rig = Project(name='attach', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', fi...arget='Debug', path='$TMP/test_attach_waits_for_connecti0/attach/attach.forgem', notes=[])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa10f1f10f0>
+frame_error = False
+
+    @pytest.mark.parametrize("frame_error", [False, True])
+    def test_attach_waits_for_connection_breakpoints_and_frames(app, rig, monkeypatch, frame_error):
+        project = configure(rig, 3333)
+        s, record = session(project)
+        path = project.abspath("src/main.c")
+        monkeypatch.setattr(s, "_start_gdb", lambda: s.ctl.connect_remote(
+            "127.0.0.1", 3333, s._connected, extended=False))
+        try:
+            assert s.start([(path, 12)])
+            assert spin(app, lambda: bool(s.ctl.sent))
+            s.ctl.feed('*stopped,frame={func="Reset_Handler"},thread-id="1",stopped-threads="all"')
+>           assert s.lifecycle is S.STARTING and not record["stops"]
+E           AssertionError: assert (<SessionState.PAUSED: 'paused'> is <SessionState.STARTING: 'starting'>)
+E            +  where <SessionState.PAUSED: 'paused'> = <forgem.ui.debug_session.DebugSession(0x1f1a4a40) at 0x7fa10ef0cec0>.lifecycle
+E            +  and   <SessionState.STARTING: 'starting'> = S.STARTING
+
+tests/test_external_attach.py:189: AssertionError
+________ test_attach_waits_for_connection_breakpoints_and_frames[True] _________
+
+app = <PySide6.QtWidgets.QApplication(0x1f003750) at 0x7fa10f08de40>
+rig = Project(name='attach', groups=[Group(name='Startup', files=['startup/startup_stm32f103c8.c']), Group(name='Source', fi...arget='Debug', path='$TMP/test_attach_waits_for_connecti1/attach/attach.forgem', notes=[])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa10f1f0fc0>
+frame_error = True
+
+    @pytest.mark.parametrize("frame_error", [False, True])
+    def test_attach_waits_for_connection_breakpoints_and_frames(app, rig, monkeypatch, frame_error):
+        project = configure(rig, 3333)
+        s, record = session(project)
+        path = project.abspath("src/main.c")
+        monkeypatch.setattr(s, "_start_gdb", lambda: s.ctl.connect_remote(
+            "127.0.0.1", 3333, s._connected, extended=False))
+        try:
+            assert s.start([(path, 12)])
+            assert spin(app, lambda: bool(s.ctl.sent))
+            s.ctl.feed('*stopped,frame={func="Reset_Handler"},thread-id="1",stopped-threads="all"')
+>           assert s.lifecycle is S.STARTING and not record["stops"]
+E           AssertionError: assert (<SessionState.PAUSED: 'paused'> is <SessionState.STARTING: 'starting'>)
+E            +  where <SessionState.PAUSED: 'paused'> = <forgem.ui.debug_session.DebugSession(0x1f046130) at 0x7fa10f420e00>.lifecycle
+E            +  and   <SessionState.STARTING: 'starting'> = S.STARTING
+
+tests/test_external_attach.py:189: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_external_attach.py::test_attach_waits_for_connection_breakpoints_and_frames[False]
+FAILED tests/test_external_attach.py::test_attach_waits_for_connection_breakpoints_and_frames[True]
+2 failed in 0.19s

@@ -1,0 +1,30 @@
+import os, time, re, json
+import pytest
+from forgem.debug.gdb_controller import GdbController
+from forgem.ui.debug_session import DebugSession
+
+@pytest.fixture(autouse=True)
+def observe_attach(monkeypatch):
+    start = time.monotonic_ns()
+    def log(kind, value):
+        text = str(value).replace(os.path.expanduser('~'), '$HOME')
+        text = re.sub(r'/tmp/(?:pytest[^ /\"\']*|forgem-attach-investigation\.[^ /\"\']+)', '$TMP', text)
+        print(f'{(time.monotonic_ns()-start)/1e6:.3f} {kind} {text}', flush=True)
+    original_feed = GdbController.feed
+    original_send = GdbController.send
+    original_init = DebugSession.__init__
+    def feed(self, line):
+        log('MI <-', line)
+        return original_feed(self, line)
+    def send(self, command, callback=None):
+        log('MI ->', f'{self._token+1}{command}')
+        return original_send(self, command, callback)
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        log('TOOLS', f'GCC={self.tc.gcc} GDB={self.tc.gdb} QEMU={self.tc.qemu}')
+        self.machine.subscribe(lambda old,new,reason: log('LIFECYCLE', f'{old.name}->{new.name} {reason}'))
+        self.stopped.connect(lambda result: log('PUBLISHED STOP', result))
+        self.gdb.finished.connect(lambda code,status: log('GDB EXIT', f'{code} {status}'))
+    monkeypatch.setattr(GdbController, 'feed', feed)
+    monkeypatch.setattr(GdbController, 'send', send)
+    monkeypatch.setattr(DebugSession, '__init__', init)

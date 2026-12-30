@@ -18,6 +18,12 @@ DEV-01 is VERIFIED on `60b3d1f` in run `48904745194`.
 Hosted records identify the SHA tested by each workflow; evidence-only commits
 are separate.
 
+M4.1 accepted on `c9b9971` (run `52757385220`, 8/8). Evidence commit run
+`52761580185` (7/8) revealed a real attach synchronization defect; the
+investigation and correction evidence is in
+`.forgem/development/evidence/m4-1/attach-regression/`. The relevant freshness
+bindings remain STALE until full hosted revalidation.
+
 Last reviewed: **2026-12-03**. Older acceptance rows retain their original dates.
 This queue is an acceptance register, not a
 claim that the entire programme has been completed. Earlier rows are superseded by

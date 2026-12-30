@@ -1,0 +1,5 @@
+arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+xPack QEMU emulator version 9.2.4
+$TMP/baseline/forgem/__init__.py
+$HOME/Documents/Craft Anything/build-an-original-open-source-mit/app/forgem/__init__.py

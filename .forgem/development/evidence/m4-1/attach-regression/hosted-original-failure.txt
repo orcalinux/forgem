@@ -1,0 +1,75 @@
+Original raw job log SHA-256: ce1c1a1ace8c9e4c505d57397f65cf2086e905119f2bf60a6cd5957d6d438c1f
+Sanitized excerpt (original lines 450–522; timestamps retained):
+2026-12-30T13:39:15.7085137Z arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+2026-12-30T13:39:15.7164154Z GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+2026-12-30T13:39:15.7546279Z Renode v1.17.1
+2026-12-30T13:39:15.7546705Z   build: 1.17.1+20261123gite91f8232b
+2026-12-30T13:39:15.7547193Z   build type: Release
+2026-12-30T13:39:15.7547508Z   runtime: .NET 10.0.15
+2026-12-30T13:39:15.7636448Z xPack QEMU emulator version 9.2.4
+2026-12-30T13:41:31.2669200Z ..............sssss......s......................................F....... [ 71%]
+2026-12-30T13:44:12.9852181Z .............................                                            [100%]
+2026-12-30T13:44:12.9852925Z =================================== FAILURES ===================================
+2026-12-30T13:44:12.9853823Z _______ test_real_gdb_attaches_to_an_external_qemu_and_leaves_it_running _______
+2026-12-30T13:44:12.9854145Z 
+2026-12-30T13:44:12.9854371Z app = <PySide6.QtWidgets.QApplication(0x55ec86a45090) at 0x7fc9322bef00>
+2026-12-30T13:44:12.9854992Z tmp_path = PosixPath('$TMP/test_real_gdb_attaches_to_an_e0')
+2026-12-30T13:44:12.9855338Z 
+2026-12-30T13:44:12.9855585Z     def test_real_gdb_attaches_to_an_external_qemu_and_leaves_it_running(app, tmp_path):
+2026-12-30T13:44:12.9856270Z         """The real GDB attaches twice to a QEMU the test started; QEMU survives both sessions."""
+2026-12-30T13:44:12.9856887Z         from test_real_simulation import HAS_GCC_GDB, QEMU, STEPPED_COUNTER, toolchain, write_main
+2026-12-30T13:44:12.9857310Z         if not (QEMU and HAS_GCC_GDB):
+2026-12-30T13:44:12.9857734Z             pytest.skip("QEMU, Arm GCC or GDB not installed")
+2026-12-30T13:44:12.9858188Z         from forgem.core import builder
+2026-12-30T13:44:12.9859086Z         from forgem.core.simulator import plan_simulation
+2026-12-30T13:44:12.9859475Z         from forgem.engines.debugger import VariableInspection
+2026-12-30T13:44:12.9859826Z         from forgem.ui.debug_session import DebugSession
+2026-12-30T13:44:12.9860182Z     
+2026-12-30T13:44:12.9860640Z         project = create_project(str(tmp_path / "p"), "attach", "STM32F103C8", with_release=False, probe="simulator")
+2026-12-30T13:44:12.9861069Z         write_main(project, STEPPED_COUNTER)
+2026-12-30T13:44:12.9861489Z         loop_line = next(i for i, text in enumerate(STEPPED_COUNTER.splitlines(), 1) if "pause_a_little();" in text)
+2026-12-30T13:44:12.9861940Z         tc = toolchain(renode=False, qemu=True)
+2026-12-30T13:44:12.9862294Z         assert builder.build(project, tc, lambda k, t: None).success
+2026-12-30T13:44:12.9862650Z         plan = plan_simulation(project, project.target(), tc)
+2026-12-30T13:44:12.9862958Z         assert plan.backend == "qemu"
+2026-12-30T13:44:12.9863350Z         qemu = subprocess.Popen(plan.argv, cwd=plan.workdir or project.directory,
+2026-12-30T13:44:12.9863745Z                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+2026-12-30T13:44:12.9864126Z         try:
+2026-12-30T13:44:12.9864452Z             deadline = time.monotonic() + 30
+2026-12-30T13:44:12.9864770Z             while True:
+2026-12-30T13:44:12.9864996Z                 try:
+2026-12-30T13:44:12.9865311Z                     socket.create_connection(("127.0.0.1", plan.gdb_port), timeout=1).close()
+2026-12-30T13:44:12.9865727Z                     break
+2026-12-30T13:44:12.9866003Z                 except OSError:
+2026-12-30T13:44:12.9866570Z                     assert qemu.poll() is None and time.monotonic() < deadline, "QEMU did not open its GDB port"
+2026-12-30T13:44:12.9866950Z                     time.sleep(0.1)
+2026-12-30T13:44:12.9867222Z             debug = project.target().debug
+2026-12-30T13:44:12.9867680Z             debug.attach, debug.gdb_host, debug.gdb_port, debug.attach_load = True, "127.0.0.1", plan.gdb_port, False
+2026-12-30T13:44:12.9868097Z             main_c = project.abspath("src/main.c")
+2026-12-30T13:44:12.9868379Z             values = []
+2026-12-30T13:44:12.9868660Z             for _round in range(2):
+2026-12-30T13:44:12.9868964Z                 s = DebugSession(project, project.target(), tc, Settings())
+2026-12-30T13:44:12.9869287Z                 stops, messages = [], []
+2026-12-30T13:44:12.9869563Z                 s.stopped.connect(stops.append)
+2026-12-30T13:44:12.9869935Z                 s.message.connect(lambda text, kind: messages.append(text))
+2026-12-30T13:44:12.9870256Z                 try:
+2026-12-30T13:44:12.9870963Z                     assert s.start([(main_c, loop_line)])
+2026-12-30T13:44:12.9871330Z                     assert spin(app, lambda: s.state == "stopped", 60), messages
+2026-12-30T13:44:12.9871730Z                     assert s.server is None and not ports.is_reserved(plan.gdb_port)
+2026-12-30T13:44:12.9872217Z                     n = len(stops)
+2026-12-30T13:44:12.9872473Z                     s.run()
+2026-12-30T13:44:12.9872829Z                     assert spin(app, lambda: len(stops) > n and s.state == "stopped", 30), messages
+2026-12-30T13:44:12.9873263Z >                   assert stops[-1].get("reason") == "breakpoint-hit", stops[-1]
+2026-12-30T13:44:12.9873614Z E                   AssertionError: {'frame': {}, 'reason': 'signal-received'}
+2026-12-30T13:44:12.9873994Z E                   assert 'signal-received' == 'breakpoint-hit'
+2026-12-30T13:44:12.9874308Z E                     
+2026-12-30T13:44:12.9874573Z E                     - breakpoint-hit
+2026-12-30T13:44:12.9874837Z E                     + signal-received
+2026-12-30T13:44:12.9875011Z 
+2026-12-30T13:44:12.9875114Z tests/test_external_attach.py:469: AssertionError
+2026-12-30T13:44:12.9875510Z =========================== short test summary info ============================
+2026-12-30T13:44:12.9875898Z SKIPPED [3] tests/test_real_simulation.py:111: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-30T13:44:12.9876661Z SKIPPED [2] tests/test_real_simulation.py:121: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-30T13:44:12.9877137Z SKIPPED [1] tests/test_real_simulation.py:374: ARM.CMSIS-FreeRTOS pack not installed
+2026-12-30T13:44:12.9877525Z 1 failed, 94 passed, 6 skipped in 296.44s (0:04:56)
+2026-12-30T13:44:13.0626686Z ##[error]Process completed with exit code 1.

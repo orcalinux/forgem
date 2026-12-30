@@ -131,6 +131,7 @@ class DebugSession(QObject):
         #: (normpath, line) -> GDB breakpoint number
         self.bp_numbers: dict[tuple[str, int], str] = {}
         self._initial_breakpoints: list[tuple[str, int]] = []
+        self._attach_initial_stop: dict = {}
         self.breakpoint_manager = None
         self._serial_timer: QTimer | None = None
         self._serial_pos: dict[str, int] = {}
@@ -451,7 +452,21 @@ class DebugSession(QObject):
         if self.machine.state not in ACTIVE:
             return
         self.ctl.state = "stopped"
-        self.ctl.list_frames(self._emit_initial_stop)
+        self.ctl.list_frames(self._emit_attach_stop)
+
+    def _emit_attach_stop(self, rec: MiRecord) -> None:
+        if self.machine.state is not S.STARTING:
+            return
+        if rec.is_error:
+            self._fail(f"Could not inspect the attached target: {rec.error_message}")
+            return
+        frames = rec.results.get("stack", [])
+        results, self._attach_initial_stop = self._attach_initial_stop, {}
+        results.setdefault("reason", "attached")
+        if frames:
+            results["frame"] = frames[0]
+        self._mark_halted("attached")
+        self.stopped.emit(results)
 
     def _loaded(self, rec: MiRecord) -> None:
         if self.machine.state not in ACTIVE:
@@ -514,6 +529,9 @@ class DebugSession(QObject):
         if self.ctl.state == "exited":
             self.message.emit("The program exited; ending the debug session.", "info")
             self.stop()
+            return
+        if self.attached and not self.target.debug.attach_load and self.machine.state is S.STARTING:
+            self._attach_initial_stop = results.copy()
             return
         self._mark_halted(results.get("reason", "") or "stopped")
         pending, self._pending_breaks = self._pending_breaks, []
