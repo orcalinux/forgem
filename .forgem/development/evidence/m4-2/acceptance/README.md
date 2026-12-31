@@ -4,7 +4,9 @@ Status: local engineering gates passed on the initial revision, but hosted
 run 52988880686 failed both Windows retention stress tests. The narrow
 pacing correction passed 184 focused tests and the full pinned suite
 (1,875 passed, three environmental skips). See
-`windows-pacing-investigation.md`. Corrected hosted acceptance remains open.
+`windows-pacing-investigation.md`. The corrected revision `ef37536` passed
+all eight jobs in run `52993793697`, attempt 3 (`../../ci-52993793697/`).
+The sections below record the review as it stood before commit.
 The implementation base is `bdc12e7571859717ec32f16511a3e4266034ce6d`.
 The original local M4.2 snapshot and its evidence remain in the parent directory.
 
@@ -284,6 +286,5 @@ implementation is authorized by this review.
 | AC28 | Size and record bounds, malformed formats, confined SHA-256 handles and metadata/grant change detection | M4.3 index security |
 | AC29–AC33 | Existing consent, platform limits, local pinned evidence and documentation | M4.3–M4.5 final integrity, hosted and acceptance mapping |
 
-The final hosted verdict and exact source binding must be recorded before
-considering the M4.2 portions accepted. The original-directive qualification
+The hosted verdict and source binding are in `../../ci-52993793697/`. The original-directive qualification
 and all downstream task dependencies remain unchanged.

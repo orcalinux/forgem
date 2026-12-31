@@ -14,40 +14,18 @@ failure and local before/after MI evidence are retained under
 recorded under `.forgem/development/evidence/ci-52772176040/`. This does not
 establish native Windows/macOS engines, physical hardware or a package release.
 
-M4.2's entry run `52778968564` on `bdc12e7` passed all eight jobs after only the
-two cancelled macOS jobs were retried. Its local changes are uncommitted and
-not yet hosted-accepted. The original pinned Linux regression passed 1,855 tests
-with three environmental skips on the 13-file source/test hash inventory.
-The 20 producer tests, including exact binary import and malformed-input
-coverage, passed. See `.forgem/development/evidence/m4-2/README.md` for the
-local review and limitations; affected source bindings remain STALE. No release or
-M4.3 authorization follows from this local checkpoint.
-
-The next owner-authorized M4.2 hardening snapshot passed 1,872 tests with
-three environmental skips on pinned local Linux. Its 19 changed source/test
-hashes, budget model and separate review evidence are recorded under
-`.forgem/development/evidence/m4-2/acceptance/`. Hosted acceptance and
-task-specific freshness restoration are still pending. A paired real simulator
-benchmark then revealed a pre-existing Monitor reconnect failure, reproduced
-on both sampler implementations and corrected in the shared client. The
-final 21-file snapshot passed 1,874 tests with three environmental skips,
-with nine separate official-reader/golden/capture tests passing using
-already installed system pyelftools. All 21 source/test digests match;
-the original 1,872-pass result remains separate evidence. The 3,149-case
-Checker parity, budget stress, direct reset, export-worker, UI contracts,
-strict docs and 404-check Help rendering gates passed. Local acceptance
-does not establish hosted, native non-Linux engine, or hardware verification.
-
-The implementation revision `9c06359` passed six of eight hosted jobs
-in run `52988880686`. Both Windows interpreters failed the identical new
-retention stress test's ten-second join assertion. The original evidence is
-in `.forgem/development/evidence/ci-52988880686/`. A deterministic regression
-reproduced an unnecessary wait when the observation clock did not advance
-during a completed round; the correction uses high-resolution elapsed
-duration for pacing and reports the actual observation-clock resolution.
-The unchanged 3,000-round workload and timeout pass locally; the corrected
-full suite passed 1,875 with three environmental skips. Hosted re-verification
-of the correction is still required.
+M4.2's entry run `52778968564` on `bdc12e7` passed on attempt 2.
+M4.2 passed hosted acceptance on `ef37536`, run `52993793697`, attempt 3 (8/8),
+after two macOS Python 3.10 runner-capacity cancellations; only that job was
+retried. Ubuntu 1807/71, macOS 1795/83 and Windows 1660/218 per interpreter
+(passed/skipped), docs 12 passed, pinned Ubuntu engines 100 passed with six
+FreeRTOS skips. The local pinned Linux suite passed 1,875 with three
+environmental skips. The earlier run `52988880686` on `9c06359` failed both
+Windows jobs on the new retention stress test; the pacing correction and both
+records are retained. Evidence: `.forgem/development/evidence/ci-52993793697/`
+and `.forgem/development/evidence/m4-2/`. Record import and recording are
+unavailable on Windows, and no native Windows/macOS engine, physical hardware
+or package release is claimed. M4.3 is not authorized.
 
 Phase 02C correction `5441643` passed all seven hosted jobs in run
 `48669715436`. The portable fixture revision `349fb47` passed all seven jobs in

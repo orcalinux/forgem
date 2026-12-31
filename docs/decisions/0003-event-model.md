@@ -3,7 +3,7 @@
 **Status:** Proposed (task EVT-01; revised at M4.0, 29 December 2026; approved in principle on
 30 December 2026, decision D2; R1–R10 owner-approved and R11 deferred to M4.3 on 30 December
 2026; M4.1 in-memory core accepted in hosted run 52757385220 on c9b9971;
-M4.2 producer adapters in uncommitted local engineering review) ·
+M4.2 producers and importers accepted in hosted run 52993793697 on ef37536) ·
 **Checked by:** `tests/test_events_model.py`, `tests/test_events_clocks.py`,
 `tests/test_events_streams.py`, `tests/test_events_resources.py` and
 `tests/test_events_architecture.py` (in-memory core only)

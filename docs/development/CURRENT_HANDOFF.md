@@ -1,56 +1,35 @@
 # Current engineering handoff
 
-Last updated: 31 December 2026. **Phase 04 / M4.2 local engineering acceptance review.** M4.1
-is accepted, including the external attach regression correction. Final evidence revision
-`bdc12e7` passed all eight jobs in run `52778968564`, attempt 2 (both macOS jobs initially
-cancelled before execution because hosted runner capacity was unavailable).
-M4.2 was authorized by that entry gate. Its uncommitted work and verification record are in
-`.forgem/development/evidence/m4-2/README.md`. M4.3 is not authorized.
+Last updated: 31 December 2026. **Phase 04 / M4.2 passed engineering and hosted acceptance.**
+**M4.3 is not authorized.**
 
-- M4.2 adds sampled event publication, explicit retention and delivery accounting, versioned
-  observation export, retained-window RTOS statistics and marks, and bounded read-only imports of
-  schema-1 UART, semihosting, ReTrace v5, peripheral and GDB artifacts. No persistent event store
-  or new CLI or GUI timeline exists. Import and recording remain unavailable on unsupported
-  Windows confinement configurations.
-- EVT-01 remains IMPLEMENTING, ADR 0003 Proposed, and R11 deferred. USER-08, ENG-01, ENG-02,
-  REN-01, REN-07 and VS-01 have STALE source bindings because M4.2 changes their bound files.
-  Earlier acceptance evidence remains historical; do not restore CURRENT without new evidence.
-- The original local M4.2 pinned Linux regression passed **1,855 with three environmental skips**
-  (native Windows Job Objects and two optional trace-reader dependency checks).
-  All 13 modified/new source and test hashes match the completed run. The original
-  initial run, focused failure and final transcript are preserved separately. The pinned
-  run demonstrates real Renode Monitor GPIO, QMP and FreeRTOS sampling, plus every
-  scoped artifact importer. See the M4.2 evidence record for exact results.
-- Owner-authorized hardening adds a shared 384 MiB conservative session retention
-  budget, compact windows, faster validated scalar payload handling, direct reset
-  and export-worker coverage, Qt teardown fixes and artifact modification/grant
-  checks. The new focused run passed 162; the full pinned run passed **1,872**
-  with three environmental skips. All 19 changed source/test hashes match its
-  snapshot. See `.forgem/development/evidence/m4-2/acceptance/README.md`.
-  DEV-01, CORE-02 and FND-07 also have STALE source bindings after the MainWindow
-  correction, and TRK-01 after the capability-matrix update. Real transport
-  benchmarks also uncovered a prompt-less Renode reconnect on both the accepted
-  and hardened samplers. The narrowly scoped shared Monitor correction passed
-  72 focused tests and eight repeated real sampler acquisitions. The final
-  21-file source/test snapshot passed 1,874 pinned local tests with three
-  environmental skips; all source/test hashes match. Nine separate real
-  golden/capture tests passed with the existing system pyelftools, including
-  both official-reader skips. The final transcript no longer contains the
-  previous teardown diagnostics. Budget stress, retained-window and GUI export
-  tests passed, as did strict docs, UI contracts, 404 Help rendering checks
-  and the registry. The repeated real-transport comparisons show no sustained
-  sampler-caused slowdown, but Renode acquisition remains transport-limited
-  and variable, and deterministic processing costs remain higher. The local
-  gates passed on `9c063596a4fafaf17ff3f70c7f542e7ad6d2af77`; hosted CI
-  `52988880686` passed six jobs and exposed the same Windows Python 3.10
-  and 3.12 timeout in the new 3,000-round
-  aggregate-budget stress test. The coarse-clock pacing reproduction and
-  narrow correction are documented in the M4.2 acceptance evidence. The
-  unchanged stress workload and timeout, and the new pacing regression,
-  passed locally (184 focused tests). Full corrected-source pinned Linux
-  regression: 1,875 passed, three environmental skips. The previous
-  revision's failed hosted evidence is in `ci-52988880686/`. The correction
-  awaits hosted acceptance; M4.3 is not authorized.
+- **Revision and run.** `ef37536ff78997bbd352c8c004b17a461e8ea786` passed all eight jobs in
+  run `52993793697`, attempt 3. macOS Python 3.10 was cancelled twice before any step ran
+  (no hosted runner); only that job was retried. Ubuntu 1807/71, macOS 1795/83, Windows
+  1660/218 per interpreter (passed/skipped), docs 12 passed, pinned Ubuntu engines 100/6.
+  Record: `.forgem/development/evidence/ci-52993793697/`.
+- **What M4.2 adds.** Sampled event publication, a shared 384 MiB accounted retention budget,
+  retention and delivery accounting, Observations v1 export, retained-window RTOS statistics,
+  and bounded read-only imports of schema-1 UART, semihosting, ReTrace v5, peripheral and GDB
+  artifacts. There is no persistent event store, new CLI command or timeline.
+- **Failed attempt kept.** Run `52988880686` on `9c06359` passed six jobs and failed both
+  Windows jobs: sampler pacing waited when a coarse clock had not advanced. `ef37536` corrects
+  it with the same stress workload and time bound. Records:
+  `.forgem/development/evidence/ci-52988880686/` and
+  `.forgem/development/evidence/m4-2/acceptance/windows-pacing-investigation.md`.
+- **Local verification.** 1,875 passed, three environmental skips on the pinned Linux suite.
+  Real-engine demonstrations, budget stress, benchmarks and the review are in
+  `.forgem/development/evidence/m4-2/acceptance/README.md`.
+- **Registry.** 82 tasks. EVT-01 stays IMPLEMENTING, ADR 0003 Proposed, ADR 0011 Accepted, R11
+  deferred to M4.3. FND-07, USER-08, TRK-01, ENG-01, ENG-02, REN-01, REN-07, DEV-01, VS-01 and
+  CORE-02 are CURRENT on `ci-52993793697`. The STALE `audit-20261202` bindings predate this
+  work.
+- **Open limitations.** Sampling costs about twice the pre-M4.2 untraced time in the
+  16-channel hot loop. Source-side loss is unknown. ReTrace import covers uncompressed v5
+  PC and PCAndOpcode only. Record import and recording are unavailable on Windows. Hosted
+  FreeRTOS cases are skipped. No native Windows or macOS engines and no physical hardware.
+- **Next.** Owner authorization for M4.3. Its entry requirements are in
+  `.forgem/development/evidence/m4-2/README.md`.
 
 - **M4.1 regression follow-up:** evidence revision `07d7a33`, run `52761580185`,
   finished 7/8 after the macOS runner-capacity retry. The real-engine external
@@ -112,7 +91,7 @@ M4.2 was authorized by that entry gate. Its uncommitted work and verification re
   `.forgem/development/evidence/ci-52757385220/`. The six portable jobs each added the 116 event
   tests with unchanged skip totals. This is M4.1 acceptance only, not EVT-01 completion.
 
-**M4.2 requirement checklist (see the local evidence record for results):**
+**M4.2 requirement checklist (delivered; results are in the M4.2 evidence records):**
 
 1. **Live sampler (`forgem/debug/live.py`):**
    - Count eviction from the 200,000-sample `Trace` ring per signal.

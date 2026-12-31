@@ -2879,13 +2879,83 @@
         "Recording fails closed on Windows. Renode temporary-directory containment is verified on Linux for supported path lengths.",
         "The intermittent Windows event-loop stall remains open. No timing bounds were changed."
       ]
+    },
+    "ci-52993793697": {
+      "date": "2026-12-31",
+      "revision": "ef37536ff78997bbd352c8c004b17a461e8ea786",
+      "identity_kind": "commit",
+      "manifest": ".forgem/development/evidence/ci-52993793697/manifest.json",
+      "platform": "GitHub Actions: Ubuntu, macOS, Windows; Ubuntu real-engine job",
+      "environment": {
+        "python": "3.10 and 3.12 (matrix), 3.13 (docs, real engines)",
+        "tools": "Arm GNU Toolchain 14.2.Rel1 with bundled GDB 15.2.90.20241130-git, Renode 1.17.1, xPack QEMU 9.2.4-1; unchanged pinned workflow",
+        "url": "https://github.com/orcalinux/forgem/actions/runs/52993793697"
+      },
+      "commands": [
+        "forgem --help",
+        "pytest -q -rs -p no:cacheprovider",
+        "python scripts/check_ui_contracts.py",
+        "python -m mkdocs build --strict",
+        "pytest -q tests/test_docs_site.py tests/test_docs_controls.py",
+        "pytest -q -rs -p no:cacheprovider tests/test_real_toolchain.py tests/test_real_simulation.py tests/test_real_records.py tests/test_breakpoints_real.py tests/test_external_attach.py tests/test_renode_monitor.py tests/test_real_renode_lifecycle.py tests/test_real_renode_capture.py tests/test_real_golden.py"
+      ],
+      "results": {
+        "conclusion": "success (attempt 3)",
+        "docs": "12 passed in 51.37s",
+        "macos-py3.10": "1795 passed, 83 skipped in 717.89s (0:11:57)",
+        "macos-py3.12": "1795 passed, 83 skipped in 654.14s (0:10:54)",
+        "real-engines": "100 passed, 6 skipped in 311.96s (0:05:11)",
+        "ubuntu-py3.10": "1807 passed, 71 skipped in 706.10s (0:11:46)",
+        "ubuntu-py3.12": "1807 passed, 71 skipped in 538.58s (0:08:58)",
+        "windows-py3.10": "1660 passed, 218 skipped in 550.01s (0:09:10)",
+        "windows-py3.12": "1660 passed, 218 skipped in 1048.72s (0:17:28)",
+        "attempts-1-and-2": "macOS Python 3.10 cancelled before acquiring a runner (jobs 164082726603 and 164092067019); seven jobs passed on attempt 1",
+        "attempt-3": "only macOS Python 3.10 reran (job 164100932010) and passed"
+      },
+      "evidence_types": [
+        "hosted_ci",
+        "unit_tests",
+        "real_engine",
+        "gui_widget",
+        "documentation",
+        "real_process"
+      ],
+      "evidence_files": [
+        ".forgem/development/evidence/ci-52993793697/POST_RECORD.md",
+        ".forgem/development/evidence/ci-52993793697/README.md",
+        ".forgem/development/evidence/ci-52993793697/attempt1-jobs.json",
+        ".forgem/development/evidence/ci-52993793697/attempt1-run.json",
+        ".forgem/development/evidence/ci-52993793697/attempt2-jobs.json",
+        ".forgem/development/evidence/ci-52993793697/attempt2-run.json",
+        ".forgem/development/evidence/ci-52993793697/docs.txt",
+        ".forgem/development/evidence/ci-52993793697/jobs.json",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.10-attempt1-cancellation.json",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.10-attempt1-job.json",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.10-attempt2-cancellation.json",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.10-attempt2-job.json",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.10.txt",
+        ".forgem/development/evidence/ci-52993793697/macos-py3.12.txt",
+        ".forgem/development/evidence/ci-52993793697/manifest.json",
+        ".forgem/development/evidence/ci-52993793697/real-engines.txt",
+        ".forgem/development/evidence/ci-52993793697/run.json",
+        ".forgem/development/evidence/ci-52993793697/ubuntu-py3.10.txt",
+        ".forgem/development/evidence/ci-52993793697/ubuntu-py3.12.txt",
+        ".forgem/development/evidence/ci-52993793697/windows-py3.10.txt",
+        ".forgem/development/evidence/ci-52993793697/windows-py3.12.txt"
+      ],
+      "limitations": [
+        "Real engines ran on Ubuntu only. Native Windows/macOS engines and physical hardware were not verified.",
+        "Six FreeRTOS cases skipped in the hosted engine job (CMSIS-FreeRTOS pack absent); M4.2 FreeRTOS evidence is local Linux.",
+        "Windows recording fails closed; eight record-import tests skip on Windows because confined record reads are unavailable.",
+        "EVT-01 stays IMPLEMENTING, ADR 0003 Proposed, R11 deferred to M4.3."
+      ]
     }
   },
   "verifications": {
     "DEV-01": {
-      "run": "ci-52757385220",
-      "state": "STALE",
-      "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
+      "scope": "Device support and board-package workflows on the hosted matrix at ef37536 after the M4.2 MainWindow changes.",
       "sources": [
         "forgem/cli.py",
         "forgem/core/boards.py",
@@ -2924,13 +2994,14 @@
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
         "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
         "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source.",
-        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8)."
+        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8).",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "CORE-02": {
-      "run": "ci-49251023736",
-      "state": "STALE",
-      "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
+      "scope": "Workspace/session services on the hosted matrix at ef37536 after the M4.2 MainWindow and workspace UI test changes.",
       "sources": [
         "forgem/core/workspace.py",
         "forgem/core/builder.py",
@@ -2962,7 +3033,8 @@
         "M3.5 changed forgem/cli.py, forgem/core/commands.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "FND-03": {
@@ -3012,9 +3084,9 @@
       ]
     },
     "USER-08": {
-      "run": "ci-52772176040",
-      "state": "STALE",
-      "scope": "Full hosted matrix on 38f7e94, all eight jobs passed after the macOS runner-capacity retry; external attach startup synchronization correction.",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
+      "scope": "Full hosted matrix on ef37536, all eight jobs passed after two macOS runner-capacity retries; M4.2 event producers and acceptance corrections.",
       "sources": [
         ".github/workflows/ci.yml",
         "forgem/cli.py",
@@ -3098,13 +3170,14 @@
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
         "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
         "STALE since 2026-12-29: M4.0 (design only) added two PAGE_ICONS entries to forgem/docs_site.py for the new Phase 04 specification and maintenance pages; no behaviour changed. Re-record on the next hosted run that verifies this source.",
-        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8)."
+        "Re-recorded CURRENT on c9b9971 in ci-52757385220 (M4.0/M4.1 hosted run, 8/8).",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "FND-07": {
-      "run": "ci-49251023736",
-      "state": "STALE",
-      "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
+      "scope": "Clean/rebuild safety on the hosted matrix at ef37536 after the M4.2 MainWindow changes.",
       "sources": [
         "forgem/core/builder.py",
         "forgem/cli.py",
@@ -3129,7 +3202,8 @@
         "M3.5 changed forgem/cli.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "FND-01": {
@@ -3294,8 +3368,8 @@
       ]
     },
     "TRK-01": {
-      "run": "phase02c",
-      "state": "STALE",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
       "scope": "Registry validation: dependencies/cycles, statuses, acceptance, evidence paths, verification runs and source fingerprints, requirement/phase/capability mappings, generated roadmap",
       "sources": [
         "scripts/task_queue.py",
@@ -3307,7 +3381,8 @@
       "limitations": [
         "Fingerprints bind sources and tests, not the behaviour of untouched modules they depend on.",
         "Phase 02C adds an installed-version note to the existing matrices; pinned capability/task mappings remain unchanged. Queue tests pass locally; hosted verification remains separate.",
-        "STALE after the M4.2 capability-matrix documentation update; rebind after registry and hosted evidence review."
+        "STALE after the M4.2 capability-matrix documentation update; rebind after registry and hosted evidence review.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "ARCH-01": {
@@ -3325,8 +3400,8 @@
       ]
     },
     "ENG-02": {
-      "run": "ci-52772176040",
-      "state": "STALE",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -3350,12 +3425,13 @@
         "STALE since the M3.1 hard staging ceiling changed forgem/engines/session.py (SimulationSession.serial skips non-regular files); local full suite 1,598 passed, 1 skipped and real engines 95 passed on the working tree (.forgem/development/evidence/m3-1/ceiling/README.md). Restored to CURRENT only by a hosted run on the implementation commit.",
         "Re-recorded CURRENT on 526cbe3 in ci-49214437288 (M3.1 staging ceiling and M3.3b monitor close fix, hosted 8/8).",
         "M3.3c changed forgem/engines/session.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "REN-07": {
-      "run": "ci-52772176040",
-      "state": "STALE",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -3371,13 +3447,14 @@
         "Marked STALE after the M3.3a real-engine CI correction changed tests/test_real_simulation.py; re-record on the verified M3.3a revision.",
         "Re-recorded CURRENT on 0aafbc2 in ci-49195959181: the hosted Ubuntu real-engine job ran tests/test_real_simulation.py against pinned Renode 1.17.1, xPack QEMU 9.2.4-1 and Arm GCC/GDB 14.2.Rel1. Six FreeRTOS cases skipped (pack not installed).",
         "M3.3c changed forgem/core/simulator.py; current source evidence awaits hosted verification.",
-        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed."
+        "Source bindings rechecked on 03fbf82 in ci-49220944541: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "ENG-01": {
-      "run": "ci-52772176040",
-      "state": "STALE",
-      "scope": "All eleven ENG-01 criteria, rechecked on 38f7e94 in the full hosted matrix and pinned Ubuntu real-engine job; external QEMU attach startup synchronization regression corrected.",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
+      "scope": "All eleven ENG-01 criteria, rechecked on ef37536 in the full hosted matrix and pinned Ubuntu real-engine job after the M4.2 sampler, debugger-view and Renode Monitor changes.",
       "sources": [
         "forgem/engines/session.py",
         "forgem/engines/guardian.py",
@@ -3450,7 +3527,9 @@
         "M3.5 changed forgem/core/project.py, forgem/ui/main_window.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3).",
+        "The M4.2 event-core and importer modules that sampling now uses are not ENG-01 bound sources; their tests ran in the same hosted matrix."
       ]
     },
     "CMD-01": {
@@ -3531,8 +3610,8 @@
       ]
     },
     "REN-01": {
-      "run": "ci-49251023736",
-      "state": "STALE",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
       "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -3563,12 +3642,13 @@
         "M3.5 changed .github/workflows/ci.yml, forgem/cli.py, forgem/core/recorder.py, forgem/core/records.py; current source evidence awaits hosted verification.",
         "Source bindings rechecked on d20f260 in ci-49243788588: all eight hosted jobs passed.",
         "Source bindings rechecked on 7a81332 in ci-49247372562: all eight hosted jobs passed.",
-        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed."
+        "Source bindings rechecked on e193931 in ci-49251023736: all eight hosted jobs passed.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3)."
       ]
     },
     "VS-01": {
-      "run": "ci-49251023736",
-      "state": "STALE",
+      "run": "ci-52993793697",
+      "state": "CURRENT",
       "scope": "VS-01 AC1-AC14 and the QEMU criteria QAC1-QAC9 on the hosted matrix and the pinned Ubuntu engine job (Renode 1.17.1, xPack QEMU 9.2.4-1, Arm GNU Toolchain 14.2.Rel1 with its GDB): session records, lossless UART, trace and peripheral capture, assertions with offline reproduction, the forgem records commands and the Session Records view. Recording is verified on POSIX; Windows refuses it.",
       "sources": [
         "forgem/core/records.py",
@@ -3600,7 +3680,9 @@
         "The hosted engine job skips the FreeRTOS cases because the ARM.CMSIS-FreeRTOS pack is not installed.",
         "When the owned temporary path exceeds the socket-length allowance, Renode keeps the system temporary folder.",
         "ADR 0003 (cross-source event model) stays Proposed; clock domains are kept separate and never converted.",
-        "Acceptance criteria are proposed, owner-approved and derived from PRODUCT_VISION.md; the original directive is unavailable."
+        "Acceptance criteria are proposed, owner-approved and derived from PRODUCT_VISION.md; the original directive is unavailable.",
+        "Source bindings rechecked on ef37536 in ci-52993793697 after M4.2: all eight hosted jobs passed (attempt 3).",
+        "M4.2 changed records, assertions and fsafe; record-import adapters belong to EVT-01, not to this verification."
       ]
     }
   },
@@ -5124,9 +5206,10 @@
         ".forgem/development/evidence/m4-2/README.md",
         ".forgem/development/evidence/m4-2/acceptance/README.md",
         ".forgem/development/evidence/ci-52988880686/README.md",
-        ".forgem/development/evidence/m4-2/acceptance/windows-pacing-investigation.md"
+        ".forgem/development/evidence/m4-2/acceptance/windows-pacing-investigation.md",
+        ".forgem/development/evidence/ci-52993793697/README.md"
       ],
-      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): Qt-free, filesystem-free in-memory event core, focused buffer ownership, memory accounting and shutdown tests; owner approved R1-R10, deferred R11. Local Linux: 1832 passed, three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry passed. All eight hosted jobs passed on c9b9971 in run 52757385220. AC1, AC3-AC7, AC9 and AC13 have M4.1-scope evidence; AC2, AC8, AC10, AC11 and AC12 have in-memory evidence. USER-08, DEV-01 and CMD-01 were restored to CURRENT at that checkpoint. The external attach correction 38f7e94 passed all eight jobs in run 52772176040, and the evidence commit bdc12e7 passed all eight jobs in run 52778968564 (attempt 2). M4.2 is authorized: sampled event publication, retention and delivery counters, read windows, retained-window RTOS statistics, Observations v1 export, and read-only import of schema-1 UART, semihosting, ReTrace v5, Renode peripheral logs and GDB observations. The original local snapshot passed 1855 tests with three environmental skips. Owner-authorized hardening (2026-12-31): shared 384 MiB conservative retention budget, compact immutable round windows, validated payload fast path, importer change detection, direct reset/export-worker and teardown regressions, bounded Renode Monitor reconnect correction. Final pinned local suite: 1874 passed, three environmental skips; all 21 changed source/test hashes match. Nine separate real golden/capture tests passed including the two optional official-reader checks. Checker parity 3149/3149, budget stress, transport comparisons, UI contracts, strict docs and 404 Help checks passed. See m4-2/README.md and m4-2/acceptance/README.md for evidence, limits and review gates. Hosted acceptance remains pending. Affected source bindings are STALE until justified re-verification. EVT-01 remains IMPLEMENTING; ADR 0003 remains Proposed; M4.3 is not authorized."
+      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): Qt-free, filesystem-free in-memory event core, focused buffer ownership, memory accounting and shutdown tests; owner approved R1-R10, deferred R11. Local Linux: 1832 passed, three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry passed. All eight hosted jobs passed on c9b9971 in run 52757385220. AC1, AC3-AC7, AC9 and AC13 have M4.1-scope evidence; AC2, AC8, AC10, AC11 and AC12 have in-memory evidence. USER-08, DEV-01 and CMD-01 were restored to CURRENT at that checkpoint. The external attach correction 38f7e94 passed all eight jobs in run 52772176040, and the evidence commit bdc12e7 passed all eight jobs in run 52778968564 (attempt 2). M4.2 is authorized: sampled event publication, retention and delivery counters, read windows, retained-window RTOS statistics, Observations v1 export, and read-only import of schema-1 UART, semihosting, ReTrace v5, Renode peripheral logs and GDB observations. The original local snapshot passed 1855 tests with three environmental skips. Owner-authorized hardening (2026-12-31): shared 384 MiB conservative retention budget, compact immutable round windows, validated payload fast path, importer change detection, direct reset/export-worker and teardown regressions, bounded Renode Monitor reconnect correction. Pinned local suite on the hardened tree: 1874 passed, three environmental skips. Nine separate real golden/capture tests passed including the two optional official-reader checks. Checker parity 3149/3149, budget stress, transport comparisons, UI contracts, strict docs and 404 Help checks passed. See m4-2/README.md and m4-2/acceptance/README.md for evidence, limits and review gates. Committed as 9c06359; hosted run 52988880686 passed six jobs and failed both Windows jobs on the budget stress test (coarse-clock pacing). Correction ef37536 (final local suite 1875 passed, three environmental skips) passed all eight jobs in run 52993793697, attempt 3, after two macOS runner-capacity cancellations. M4.2 hosted acceptance is complete. Affected source bindings were restored to CURRENT from that run. AC17 and AC28 have M4.2-scope evidence; criteria needing persistence, indexing, GUI consumers or final process verification stay partial. EVT-01 remains IMPLEMENTING; ADR 0003 remains Proposed; M4.3 is not authorized."
     },
     {
       "id": "UX-01",

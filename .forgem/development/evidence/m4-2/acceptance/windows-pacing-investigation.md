@@ -60,3 +60,7 @@ Windows acquisition or storage performance.
 
 The original hosted outcome and corrected hosted outcome are recorded
 separately.
+
+Corrected hosted outcome: revision `ef37536ff78997bbd352c8c004b17a461e8ea786`
+passed all eight jobs, including both Windows interpreters, in run
+`52993793697`, attempt 3. See `../../ci-52993793697/`.

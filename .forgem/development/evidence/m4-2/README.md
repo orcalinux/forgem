@@ -1,5 +1,9 @@
 # M4.2 local engineering record
 
+**Hosted outcome (31 December 2026):** `ef37536` passed all eight jobs in run
+`52993793697`, attempt 3. See `../ci-52993793697/`. The initial run
+`52988880686` failed both Windows jobs and is kept in `../ci-52988880686/`.
+
 The subsequent owner-authorized hardening review is in
 `acceptance/README.md`. The measurements, test counts and source inventory
 below describe the preceding local implementation snapshot, not the hardened
@@ -207,10 +211,10 @@ re-open the M4.0 review or invalidate historic M4.1 acceptance.
 | AC1, AC3–AC7, AC9, AC13 | Accepted at M4.1, core unchanged; focused local regressions |
 | AC2 | M4.1 in-memory version; import format versions checked; persisted schema/query in M4.3 |
 | AC8 | M4.1 provenance model; M4.2 sampled and imported producers and retained-window widgets, no future scheduler or CPU-utilization claim; further UI in M4.4 |
-| AC10–AC11 | M4.1 queue invariants; M4.2 live publication, bounded overflow, known/unknown losses and truncation; slow-consumer and cancelled import tests; full real-engine hosted evidence still pending |
+| AC10–AC11 | M4.1 queue invariants; M4.2 live publication, bounded overflow, known/unknown losses and truncation; slow-consumer and cancelled import tests; hosted run `52993793697` passed (Linux engines) |
 | AC12 | M4.1 shutdown accepted, local bounded producer cancellation/stop; M4.5 final process verification |
-| AC14 | Five format adapters + deterministic malformed-input tests, exact UART/semihosting and trace counts, independent actual Renode oracle; final review/hosted evidence pending |
-| AC15 | Round windows, explicit eviction, legacy CSV byte comparison, versioned export, clear/reset epochs and screenshot/heartbeat evidence; local review pending |
+| AC14 | Five format adapters + deterministic malformed-input tests, exact UART/semihosting and trace counts, independent actual Renode oracle; hosted run `52993793697` passed |
+| AC15 | Round windows, explicit eviction, legacy CSV byte comparison, versioned export, clear/reset epochs and screenshot/heartbeat evidence; hosted run `52993793697` passed |
 | AC16 | Retained task statistics, exact sample stream and tick/counter segment tests; actual engine evidence recorded separately, not scheduler tracing |
 | AC17 | Schema-1 byte-for-byte fixture comparisons, real integrity checks, legacy Checker compatibility tests; M4.3 index parity remains |
 | AC18–AC23 | M4.3 not started (AC23 replay UI also M4.4) |
@@ -222,9 +226,8 @@ re-open the M4.0 review or invalidate historic M4.1 acceptance.
 
 The owner authorized scoped M4.2 corrections, commit and hosted acceptance
 on 31 December 2026. The separate acceptance record documents the local
-hardening gates. Preserve STALE verification bindings until covered by new
-task-specific source evidence, and require successful hosted acceptance.
-Resolve any M4.2 gaps before downstream work. Then obtain separate M4.3
+hardening gates. Run `52993793697` passed and the affected task bindings were
+restored to CURRENT from it. Before M4.3 work, obtain separate M4.3
 implementation authorization, resolve R11's denominator, use the representative
 W1–W3 benchmark workloads and evaluate SQLite versus chunked binary with measured
 ingest/query/space/recovery behavior. Only introduce schema 2 for a demonstrated
