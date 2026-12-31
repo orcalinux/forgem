@@ -64,7 +64,10 @@ pickle. `tests/test_events_architecture.py` checks all three, reusing the import
 
 `debug.live.Sampler` owns an `EventSession` for each acquisition context, without
 opening a second transport. A round is a sampled `Event` with a request time and a
-read window in integer host-monotonic nanoseconds. Variable acquisition intervals
+read window in integer host-monotonic nanoseconds, with the host clock's
+reported resolution rounded up to whole nanoseconds. Pacing measures elapsed
+round duration with the high-resolution performance counter, independently of
+the stored observation clock. Variable acquisition intervals
 make a fixed-period `SampledSeries` inappropriate. Sequential reads are not
 simultaneous. Retention eviction and subscriber delivery loss have separate counters,
 neither measures source loss. The session shares a conservative 384 MiB retained-data

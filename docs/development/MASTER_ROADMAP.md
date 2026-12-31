@@ -55,7 +55,7 @@ Quality, security, documentation and licensing apply in every phase.
 | REN-05 | P1 | DISCOVERED | Renode Monitor console and RESC/REPL editing | §7.5 | — |
 | REN-08 | P1 | DISCOVERED | Renode execution tracing, profiling and coverage | §7.8 | — |
 | DBG-01 | P1 | IMPLEMENTING | Debugger maturity: variable/memory editing, fault analysis, SWO/RTT, core dumps | §17 | — |
-| EVT-01 | P1 | IMPLEMENTING | Unified event and trace infrastructure | §27 | .forgem/development/evidence/m4-1/README.md; .forgem/development/evidence/m4-2/README.md; .forgem/development/evidence/m4-2/acceptance/README.md |
+| EVT-01 | P1 | IMPLEMENTING | Unified event and trace infrastructure | §27 | .forgem/development/evidence/m4-1/README.md; .forgem/development/evidence/m4-2/README.md; .forgem/development/evidence/m4-2/acceptance/README.md; .forgem/development/evidence/ci-52988880686/README.md; .forgem/development/evidence/m4-2/acceptance/windows-pacing-investigation.md |
 | PKG-01 | P1 | IMPLEMENTING | Engine and package manager: manifests, checksums, multiple versions, pinning, repair | §10 | forgem/core/simulator.py RENODE_SHA256 pins renode-1.17.1.linux-portable.tar.gz (ac941776…8d9c): GitHub asset digest and an independent download hash agree; tests/test_simulator.py::test_renode_download_must_match_its_pinned_checksum (mismatch refused, nothing left installed; unpinned version never downloaded); 2026-12-02: real 1.17.1 archive went through install_renode into an isolated config folder; 'renode --version' printed v1.17.1 |
 | QA-01 | P1 | IMPLEMENTING | Testing architecture and golden end-to-end workflows | §34 | — |
 | AUD-04 | P2 | DISCOVERED | Open-source ecosystem evaluation registry | §9, §37 | — |

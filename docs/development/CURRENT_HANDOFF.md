@@ -41,7 +41,16 @@ M4.2 was authorized by that entry gate. Its uncommitted work and verification re
   and the registry. The repeated real-transport comparisons show no sustained
   sampler-caused slowdown, but Renode acquisition remains transport-limited
   and variable, and deterministic processing costs remain higher. The local
-  gates passed; hosted acceptance and task-specific freshness remain pending.
+  gates passed on `9c063596a4fafaf17ff3f70c7f542e7ad6d2af77`; hosted CI
+  `52988880686` passed six jobs and exposed the same Windows Python 3.10
+  and 3.12 timeout in the new 3,000-round
+  aggregate-budget stress test. The coarse-clock pacing reproduction and
+  narrow correction are documented in the M4.2 acceptance evidence. The
+  unchanged stress workload and timeout, and the new pacing regression,
+  passed locally (184 focused tests). Full corrected-source pinned Linux
+  regression: 1,875 passed, three environmental skips. The previous
+  revision's failed hosted evidence is in `ci-52988880686/`. The correction
+  awaits hosted acceptance; M4.3 is not authorized.
 
 - **M4.1 regression follow-up:** evidence revision `07d7a33`, run `52761580185`,
   finished 7/8 after the macOS runner-capacity retry. The real-engine external

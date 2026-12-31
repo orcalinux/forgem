@@ -476,7 +476,8 @@ class Sampler:
         self._disposed = False
         self._observation_begin = self._observation_end = None
         self.events = EventSession("live-" + uuid.uuid4().hex)
-        self.clock = Clock("host-monotonic", self.events.session_id, "ns")
+        self.clock = Clock("host-monotonic", self.events.session_id, "ns",
+                           resolution=max(1, math.ceil(time.get_clock_info("monotonic").resolution * 1e9)))
         self._writer = _sample_writer(self.events, "sampler-rounds", "signal", self.clock,
                                       "sequential target memory reads")
 
@@ -688,6 +689,7 @@ class Sampler:
                 self.backend = mem.name
                 self._active_since = time.monotonic()
             while not stop.is_set():
+                pace_start_ns = time.perf_counter_ns()
                 t0 = time.monotonic()
                 request_ns = time.monotonic_ns()
                 with self._lock:
@@ -791,7 +793,7 @@ class Sampler:
                                               (read_start, read_end), reader_generation)
                     if stop.is_set():
                         return
-                left = 1.0 / max(1.0, self.rate_hz) - (time.monotonic() - t0)
+                left = 1.0 / max(1.0, self.rate_hz) - (time.perf_counter_ns() - pace_start_ns) / 1e9
                 if left > 0:
                     stop.wait(left)
         except Exception as exc:  # noqa: BLE001 - the session ended or the target went away
@@ -878,7 +880,7 @@ class Sampler:
                   "session_id": self.events.session_id, "stream_id": "sampler-rounds",
                   "source": {"kind": "sampler", "instance": "sequential-memory-reads"},
                   "clock": {"domain": "host-monotonic", "scope": self.clock.scope, "unit": "ns",
-                            "resolution": 1},
+                            "resolution": int(self.clock.resolution)},
                   "provenance": "sampled", "assumptions": ["sequential reads", "no exact sample instant",
                                                            "changes between reads are unknown"],
                   "shape": "event", "completeness": "retained-window-only",

@@ -1,6 +1,10 @@
 # M4.2 engineering acceptance review (31 December 2026)
 
-Status: local engineering gates passed; hosted acceptance remains open.
+Status: local engineering gates passed on the initial revision, but hosted
+run 52988880686 failed both Windows retention stress tests. The narrow
+pacing correction passed 184 focused tests and the full pinned suite
+(1,875 passed, three environmental skips). See
+`windows-pacing-investigation.md`. Corrected hosted acceptance remains open.
 The implementation base is `bdc12e7571859717ec32f16511a3e4266034ce6d`.
 The original local M4.2 snapshot and its evidence remain in the parent directory.
 

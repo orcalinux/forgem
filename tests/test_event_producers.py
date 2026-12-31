@@ -6,6 +6,7 @@ import os
 import random
 import struct
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -461,6 +462,42 @@ def test_aggregate_retention_budget_covers_rounds_channels_and_rtos():
     assert sampler.accounting()["retention_bytes"] == 0
     sampler.dispose()
     subscriber.close()
+
+
+def test_sampler_pacing_uses_elapsed_duration_not_coarse_timestamp(monkeypatch, tmp_path):
+    durations = iter(range(0, 10_000_000, 1_000_000))
+    clock = SimpleNamespace(monotonic=lambda: 1.0, monotonic_ns=lambda: 1_000_000_000,
+                            perf_counter_ns=lambda: next(durations),
+                            get_clock_info=lambda name: SimpleNamespace(resolution=0.015625))
+    monkeypatch.setattr(live, "time", clock)
+    sampler = live.Sampler(lambda: Memory(10), rate_hz=2000)
+    sampler.add(live.Signal("a", 1))
+    observed = []
+
+    def checkpoint(memory, stamp):
+        observed.append(stamp)
+        if len(observed) == 1:
+            def unexpected_wait(timeout):
+                raise AssertionError(f"elapsed round asked for an additional wait of {timeout}")
+
+            monkeypatch.setattr(sampler._stop, "wait", unexpected_wait)
+        if len(observed) == 3:
+            sampler.request_stop()
+
+    sampler.extra_reads.append(checkpoint)
+    try:
+        sampler.start()
+        assert sampler.wait_closed(3) and not sampler.error, sampler.error
+        assert len(observed) == 3
+        assert sampler.accounting()["accepted"] == 2
+        assert sampler.clock.resolution == 15_625_000
+        target = tmp_path / "observations.jsonl"
+        sampler.export_observations(str(target))
+        header = json.loads(target.read_text().splitlines()[0])
+        assert header["clock"]["resolution"] == 15_625_000
+    finally:
+        sampler.dispose()
+        sampler.wait_closed(3)
 
 
 def test_oversized_round_and_channel_admission_do_not_bypass_budget():

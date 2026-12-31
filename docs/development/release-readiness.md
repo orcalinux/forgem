@@ -38,6 +38,17 @@ Checker parity, budget stress, direct reset, export-worker, UI contracts,
 strict docs and 404-check Help rendering gates passed. Local acceptance
 does not establish hosted, native non-Linux engine, or hardware verification.
 
+The implementation revision `9c06359` passed six of eight hosted jobs
+in run `52988880686`. Both Windows interpreters failed the identical new
+retention stress test's ten-second join assertion. The original evidence is
+in `.forgem/development/evidence/ci-52988880686/`. A deterministic regression
+reproduced an unnecessary wait when the observation clock did not advance
+during a completed round; the correction uses high-resolution elapsed
+duration for pacing and reports the actual observation-clock resolution.
+The unchanged 3,000-round workload and timeout pass locally; the corrected
+full suite passed 1,875 with three environmental skips. Hosted re-verification
+of the correction is still required.
+
 Phase 02C correction `5441643` passed all seven hosted jobs in run
 `48669715436`. The portable fixture revision `349fb47` passed all seven jobs in
 run `48675407640`, including all 29 lifecycle cases on Linux, macOS and both

@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_sampler_pacing_uses_elapsed_duration_not_coarse_timestamp ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at $OBJECT_ADDRESS>
+tmp_path = PosixPath('$PYTEST_TMP/test_sampler_pacing_uses_elaps0')
+
+    def test_sampler_pacing_uses_elapsed_duration_not_coarse_timestamp(monkeypatch, tmp_path):
+        durations = iter(range(0, 10_000_000, 1_000_000))
+        clock = SimpleNamespace(monotonic=lambda: 1.0, monotonic_ns=lambda: 1_000_000_000,
+                                perf_counter_ns=lambda: next(durations),
+                                get_clock_info=lambda name: SimpleNamespace(resolution=0.015625))
+        monkeypatch.setattr(live, "time", clock)
+        sampler = live.Sampler(lambda: Memory(10), rate_hz=2000)
+        sampler.add(live.Signal("a", 1))
+        observed = []
+    
+        def checkpoint(memory, stamp):
+            observed.append(stamp)
+            if len(observed) == 1:
+                def unexpected_wait(timeout):
+                    raise AssertionError(f"elapsed round asked for an additional wait of {timeout}")
+    
+                monkeypatch.setattr(sampler._stop, "wait", unexpected_wait)
+            if len(observed) == 3:
+                sampler.request_stop()
+    
+        sampler.extra_reads.append(checkpoint)
+        try:
+            sampler.start()
+>           assert sampler.wait_closed(3) and not sampler.error, sampler.error
+E           AssertionError: elapsed round asked for an additional wait of 0.0005
+E           assert (True and not 'elapsed round asked for an additional wait of 0.0005')
+E            +  where True = wait_closed(3)
+E            +    where wait_closed = <forgem.debug.live.Sampler object at $OBJECT_ADDRESS>.wait_closed
+E            +  and   'elapsed round asked for an additional wait of 0.0005' = <forgem.debug.live.Sampler object at $OBJECT_ADDRESS>.error
+
+tests/test_event_producers.py:490: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_event_producers.py::test_sampler_pacing_uses_elapsed_duration_not_coarse_timestamp
+1 failed in 0.06s

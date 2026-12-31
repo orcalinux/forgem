@@ -1,0 +1,3273 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+..........................................................s............. [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+.....................................s...........s...................... [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+==================================== PASSES ====================================
+________ test_new_project_catalog_load_is_responsive_and_reject_cancels ________
+----------------------------- Captured stdout call -----------------------------
+New Project catalog maximum Qt event-loop gap: 11.6 ms
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+__________ test_panel_checkbox_and_gutter_use_the_same_logical_owner ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+________________________________ test_cli_check ________________________________
+----------------------------- Captured stdout call -----------------------------
+[1/1] $PYTEST_TMP/test_cli_check0/p/p.forgem
+== p / Debug ==
+Building target 'Debug' of project 'p' for STM32F103C8
+External build output is user-managed; Clean/Rebuild will refuse to delete it.
+
+FAIL  $PYTEST_TMP/test_cli_check0/p/p.forgem  [forgem]
+    FAIL  target 'Debug'
+        PASS  Project setup          2 file(s) to build
+        FAIL  Build                  1 error(s) (main.c:1): x
+
+1 project(s): 0 passed, 0 with warnings, 1 failed
+
+Work folder (build output): $PYTEST_TMP/test_cli_check0/w2
+
+
+0 project(s): 0 passed, 0 with warnings, 0 failed
+
+Work folder (build output): $PYTEST_TMP/systmp0/forgem-check-bgop5nd0
+----------------------------- Captured stderr call -----------------------------
+error: Compiling src/main.c failed (exit code 1)
+error: Build FAILED: 1 error(s), 0 warning(s), 0.0 s
+error: no .forgem or .uvprojx files found
+_______________________ test_new_build_flash_round_trip ________________________
+----------------------------- Captured stdout call -----------------------------
+    $ $PYTEST_TMP/test_new_build_flash_round_tri0/fakebin/openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c program $PYTEST_TMP/test_new_build_flash_round_tri0/blinky/build/Debug/blinky.elf verify reset exit
+    fake openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c program $PYTEST_TMP/test_new_build_flash_round_tri0/blinky/build/Debug/blinky.elf verify reset exit
+Download finished
+    $ $PYTEST_TMP/test_new_build_flash_round_tri0/fakebin/pyocd flash -t stm32f103c8 --erase chip $PYTEST_TMP/test_new_build_flash_round_tri0/blinky/build/Debug/blinky.elf
+    fake pyocd flash -t stm32f103c8 --erase chip $PYTEST_TMP/test_new_build_flash_round_tri0/blinky/build/Debug/blinky.elf
+Download finished
+Makefile written to $PYTEST_TMP/test_new_build_flash_round_tri0/Makefile
+Removed $PYTEST_TMP/test_new_build_flash_round_tri0/blinky/build/Debug
+_________________ test_flash_without_build_and_missing_project _________________
+----------------------------- Captured stderr call -----------------------------
+error: project file not found: $PYTEST_TMP/test_flash_without_build_and_m0/missing.forgem
+_____________________________ test_import_command ______________________________
+----------------------------- Captured stderr call -----------------------------
+error: [Errno 2] No such file or directory: '$PYTEST_TMP/test_import_command0/nope.uvprojx'
+_______________________ test_devices_and_unknown_device ________________________
+----------------------------- Captured stdout call -----------------------------
+gcc      $PINNED_ARM/bin/arm-none-eabi-gcc
+gxx      $PINNED_ARM/bin/arm-none-eabi-g++
+objcopy  $PINNED_ARM/bin/arm-none-eabi-objcopy
+size     $PINNED_ARM/bin/arm-none-eabi-size
+objdump  $PINNED_ARM/bin/arm-none-eabi-objdump
+gdb      $PINNED_ARM/bin/arm-none-eabi-gdb
+openocd  /usr/bin/openocd
+pyocd    /usr/bin/pyocd
+qemu     not found
+renode   not found
+make     /usr/bin/make
+
+health (a version answer is not proof that a board, probe or firmware works):
+  arm-gcc       Available 14.2.1; tested version; features not negotiated
+  arm-binutils  Available 2.43.1.20241119; untested version; features not negotiated
+  arm-gxx       Available 14.2.1; untested version; features not negotiated
+  gdb           Available 15.2.90.20241130-git; untested version; features negotiated
+  openocd       Available 0.12.0; untested version; features not negotiated
+  pyocd         Available 0.13.1; untested version; features not negotiated
+  renode        Not found; features not negotiated (Not found on PATH, in the configured folders or in ForgeM's tools folder.)
+  qemu          Not found; features not negotiated (Not found on PATH, in the configured folders or in ForgeM's tools folder.)
+  make          Available 4.4.1; untested version; features not negotiated
+----------------------------- Captured stderr call -----------------------------
+error: unknown device 'NOPE'
+_______________________________ test_hover_texts _______________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+___________________ test_ctrl_click_target_and_f12_and_back ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+___________________ test_completion_popup_and_parameter_hint ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+__________________ test_simulator_manager_progress_and_cancel __________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_locals_come_first_and_members_of_the_right_type _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_the_palette_finds_a_command_by_its_command_line_and_shows_it _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________________ test_automatic_and_mouse_focus_show_no_ring __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_keyboard_navigation_shows_the_ring_until_the_pointer_is_used _______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+__________ test_menu_item_under_the_pointer_is_clearly_visible[dark] ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+__________ test_menu_item_under_the_pointer_is_clearly_visible[light] __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+_______________ test_stepper_stops_at_its_limits_and_never_moves _______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_______ test_stepper_value_is_drawn_with_room_for_its_widest_text[dark] ________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_stepper_value_is_drawn_with_room_for_its_widest_text[light] _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+--------------------------- Captured stderr teardown ---------------------------
+QProcess: Destroyed while process ("$APP/.venv/bin/python") is still running.
+______________ test_window_stop_button_is_disabled_while_stopping ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_window_close_waits_for_the_session_without_blocking[halted] _______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_window_close_waits_for_the_session_without_blocking[starting] ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_window_close_waits_for_the_session_without_blocking[stopping] ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_window_close_gives_up_waiting_but_still_cleans_up ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________ test_section_notes_span_the_row_instead_of_the_value_column __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_rtos_panel_does_not_widen_the_dock_and_leaves_room_for_tasks _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_rtos_facts_wrap_onto_extra_lines_instead_of_being_cut __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________ test_without_a_session_the_view_explains_itself ________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_a_halt_shows_the_function_with_source_lines_and_marks_the_pc _______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+___________ test_stepping_inside_the_function_only_moves_the_marker ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_code_without_a_function_falls_back_to_raw_instructions __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______________ test_a_failure_says_why_and_shows_no_instructions _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_running_clears_the_marker_and_labels_the_listing_as_last_halt ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+________________ test_an_answer_for_an_ended_session_is_dropped ________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_an_outer_frame_marks_its_return_address_and_cannot_step _________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_________________ test_a_hidden_panel_waits_until_it_is_shown __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_______ test_real_gdb_disassembles_steps_instructions_and_follows_calls ________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_______ test_help_opened_from_a_modal_dialog_is_usable_and_returns_home ________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_tool_manager_lists_every_registered_tool_and_fits_the_screen _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____ test_only_the_fold_lane_toggles_a_fold_and_the_gutter_does_not_move ______
+----------------------------- Captured stderr call -----------------------------
+Mouse event "MouseRelease" not accepted by receiving widget
+Mouse event "MouseRelease" not accepted by receiving widget
+Mouse event "MouseRelease" not accepted by receiving widget
+_____________ test_commands_are_registered_scoped_and_in_the_menus _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________ test_shortcut_runs_in_the_editor_but_not_in_a_dropdown ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+____________ test_wrap_and_whitespace_persist_and_reach_new_editors ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________ test_view_menu_and_preference_switch_every_open_editor ____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_basic_find_counts_and_highlights_without_dirtying ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_case_and_whole_word_options _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________ test_regex_and_invalid_regex_are_reported ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________________ test_empty_query_and_no_match _________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_forward_backward_navigation_wraps ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_unicode_and_astral_characters_keep_match_positions ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___ test_selection_scope_uses_the_original_selection_even_after_astral_text ____
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_multiline_toggle_recomputes _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_replace_current_and_all_are_single_undo_steps ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________________ test_capture_group_replacement ________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+QTextCursor::setPosition: Position '19' out of range
+________________ test_zero_length_regex_replacement_terminates _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________ test_replace_in_selection_leaves_the_rest ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_switching_tabs_rebinds_and_clears_old_highlights _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_escape_closes_and_clears_highlights ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_typing_is_debounced_on_large_files ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_open_with_selection_seeds_the_query ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_zoom_in_out_reset_change_only_effective_font _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_______________________ test_zoom_clamps_to_safe_limits ________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_____________ test_zoom_does_not_dirty_undo_breakpoints_or_cursor ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+________________ test_ctrl_wheel_zooms_and_plain_wheel_scrolls _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_______ test_main_window_exposes_conflict_free_zoom_actions_and_persists _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_cli_new_example_simulator_and_tools ___________________
+----------------------------- Captured stderr call -----------------------------
+error: unknown tool 'nonsense' (qemu or renode)
+___________________ test_start_page_cards_search_and_remove ____________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_rtos_view_renders_snapshot ________________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+--------------------------- Captured stderr teardown ---------------------------
+QProcess: Destroyed while process ("$APP/.venv/bin/python") is still running.
+_______ test_real_gdb_attaches_to_an_external_qemu_and_leaves_it_running _______
+----------------------------- Captured stdout call -----------------------------
+external QEMU pid 3205097 on 127.0.0.1:3333 survived 2 attach sessions; GDB $PINNED_ARM/bin/arm-none-eabi-gdb; g_count at the breakpoint per session: [1, 2]
+________ test_disposal_survives_macos_eperm_for_a_real_all_zombie_group ________
+----------------------------- Captured stdout call -----------------------------
+READY
+__ test_open_editors_share_digits_and_fixed_lanes_without_shrinking_on_switch __
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________ test_markers_and_diagnostics_never_shift_source_or_number_lane ________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_line_number_click_selects_text_and_only_breakpoint_lane_toggles _____
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_zoom_and_font_changes_keep_all_editors_aligned ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_live_graphs_toolbar_is_inset_and_help_opens_the_real_route[320] _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____ test_live_graphs_toolbar_is_inset_and_help_opens_the_real_route[420] _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____ test_live_graphs_toolbar_is_inset_and_help_opens_the_real_route[800] _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+__________________ test_toolchain_check_exit_codes[healthy-0] __________________
+----------------------------- Captured stdout call -----------------------------
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code0/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code0/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code0/arm-none-eabi-gdb",
+      "source": "",
+      "version": "16.3",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "",
+      "banner": "GNU gdb (Arm GNU Toolchain 14.2.Rel1) 16.3",
+      "compat": "tested",
+      "reason": "16.3 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [
+        "pending-breakpoints",
+        "data-read-memory-bytes",
+        "python"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "required_missing": [],
+  "required_unusable": [],
+  "exit_code": 0
+}
+__________________ test_toolchain_check_exit_codes[missing-3] __________________
+----------------------------- Captured stdout call -----------------------------
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code1/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code1/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "required_missing": [
+    "gdb"
+  ],
+  "required_unusable": [],
+  "exit_code": 0
+}
+__________________ test_toolchain_check_exit_codes[hanging-4] __________________
+----------------------------- Captured stdout call -----------------------------
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code2/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code2/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "unresponsive",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code2/arm-none-eabi-gdb",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "arm-none-eabi-gdb did not answer within 0.2 s and was stopped.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "timeout",
+        "exit_code": null,
+        "seconds": 0.2
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "required_missing": [],
+  "required_unusable": [
+    "gdb"
+  ],
+  "exit_code": 0
+}
+_______________ test_toolchain_check_exit_codes[incompatible-4] ________________
+----------------------------- Captured stdout call -----------------------------
+{
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code3/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code3/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "incompatible",
+      "path": "$PYTEST_TMP/test_toolchain_check_exit_code3/arm-none-eabi-gdb",
+      "source": "",
+      "version": "16.3",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "",
+      "banner": "GNU gdb (Arm GNU Toolchain 14.2.Rel1) 16.3",
+      "compat": "incompatible",
+      "reason": "This GDB cannot debug Arm targets (use gdb-multiarch or arm-none-eabi-gdb).",
+      "restrictions": {},
+      "features": [
+        "pending-breakpoints"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "required_missing": [],
+  "required_unusable": [
+    "gdb"
+  ],
+  "exit_code": 0
+}
+______ test_doctor_shares_the_toolchain_policy_and_exit_codes[healthy-0] _______
+----------------------------- Captured stdout call -----------------------------
+{
+  "forgem": "0.4.0",
+  "python": "3.13.5",
+  "platform": "linux",
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha0/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha0/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha0/arm-none-eabi-gdb",
+      "source": "",
+      "version": "16.3",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "",
+      "banner": "GNU gdb (Arm GNU Toolchain 14.2.Rel1) 16.3",
+      "compat": "tested",
+      "reason": "16.3 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [
+        "pending-breakpoints",
+        "data-read-memory-bytes",
+        "python"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "engines": [
+    {
+      "id": "renode",
+      "name": "Renode",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    },
+    {
+      "id": "qemu",
+      "name": "QEMU",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    }
+  ],
+  "devices": 6,
+  "packs": 0,
+  "required_missing": [],
+  "required_unusable": [],
+  "verdict": "required tools usable",
+  "exit_code": 0
+}
+______ test_doctor_shares_the_toolchain_policy_and_exit_codes[missing-3] _______
+----------------------------- Captured stdout call -----------------------------
+{
+  "forgem": "0.4.0",
+  "python": "3.13.5",
+  "platform": "linux",
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha1/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha1/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "engines": [
+    {
+      "id": "renode",
+      "name": "Renode",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    },
+    {
+      "id": "qemu",
+      "name": "QEMU",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    }
+  ],
+  "devices": 6,
+  "packs": 0,
+  "required_missing": [
+    "gdb"
+  ],
+  "required_unusable": [],
+  "verdict": "required tools missing: gdb",
+  "exit_code": 0
+}
+____ test_doctor_shares_the_toolchain_policy_and_exit_codes[incompatible-4] ____
+----------------------------- Captured stdout call -----------------------------
+{
+  "forgem": "0.4.0",
+  "python": "3.13.5",
+  "platform": "linux",
+  "tools": [
+    {
+      "tool": "arm-gcc",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha2/arm-none-eabi-gcc",
+      "source": "",
+      "version": "14.2.1",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "20241119",
+      "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1) 14.2.1 20241119",
+      "compat": "tested",
+      "reason": "14.2.1 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-binutils",
+      "state": "available",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha2/arm-none-eabi-objcopy",
+      "source": "",
+      "version": "2.44",
+      "vendor": "",
+      "build": "",
+      "banner": "GNU objcopy (Arm GNU Toolchain 14.2.Rel1) 2.44",
+      "compat": "tested",
+      "reason": "2.44 is a release ForgeM's real-engine tests ran against (Linux x86-64; not a guarantee for every workflow).",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "arm-gxx",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "gdb",
+      "state": "incompatible",
+      "path": "$PYTEST_TMP/test_doctor_shares_the_toolcha2/arm-none-eabi-gdb",
+      "source": "",
+      "version": "16.3",
+      "vendor": "Arm GNU Toolchain 14.2.Rel1",
+      "build": "",
+      "banner": "GNU gdb (Arm GNU Toolchain 14.2.Rel1) 16.3",
+      "compat": "incompatible",
+      "reason": "This GDB cannot debug Arm targets (use gdb-multiarch or arm-none-eabi-gdb).",
+      "restrictions": {},
+      "features": [
+        "pending-breakpoints"
+      ],
+      "negotiated": true,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "ok",
+        "exit_code": 0,
+        "seconds": 0.01
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "openocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "pyocd",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "renode",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "qemu",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    },
+    {
+      "tool": "make",
+      "state": "missing",
+      "path": "",
+      "source": "",
+      "version": "",
+      "vendor": "",
+      "build": "",
+      "banner": "",
+      "compat": "unknown",
+      "reason": "Not found on PATH, in the configured folders or in ForgeM's tools folder.",
+      "restrictions": {},
+      "features": [],
+      "negotiated": false,
+      "diagnostics": [],
+      "probe": {
+        "outcome": "",
+        "exit_code": null,
+        "seconds": 0.0
+      },
+      "alternatives": []
+    }
+  ],
+  "notes": [],
+  "engines": [
+    {
+      "id": "renode",
+      "name": "Renode",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    },
+    {
+      "id": "qemu",
+      "name": "QEMU",
+      "executable": "",
+      "discovery": true,
+      "state": "missing",
+      "state_text": "Not found",
+      "version": ""
+    }
+  ],
+  "devices": 6,
+  "packs": 0,
+  "required_missing": [],
+  "required_unusable": [
+    "gdb"
+  ],
+  "verdict": "required tools not usable: gdb",
+  "exit_code": 0
+}
+____________________ test_logic_analyzer_with_fake_session _____________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________________ test_modern_tabs _______________________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_ test_hub_stop_keeps_the_event_loop_running_while_the_side_channel_closes[release] _
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+__ test_no_panel_request_reaches_gdb_when_the_installed_gdb_cannot_debug_arm ___
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________ test_registered_commands_share_actions_and_have_icons _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_shortcut_defaults_are_unambiguous ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_shortcut_customization_rejects_conflicts_and_persists __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________ test_palette_uses_real_enabled_actions_and_supports_keyboard _________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_edit_enable_state_and_history_navigation _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______________ test_editor_context_reuses_commands_and_emits_plot ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+_____________ test_about_diagnostics_omit_paths_and_close_workers ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_firmware_analysis_worker_render_sort_and_export_data ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_resuming_invalidates_pending_snapshots_and_labels_cached_values _____
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_project_session_restores_visualization_and_close_clears_it ________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__ test_analyzer_stops_with_disabled_signals_and_fit_refreshes_paused_history __
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_ test_float_profile_cannot_silently_truncate_to_hex_and_scope_handles_nonfinite _
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_help_menu_icons_are_distinct_and_match_the_documentation_pages ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_create_file_registers_persists_reveals_and_opens _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______________ test_create_file_never_overwrites_existing_content ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_________________ test_create_file_makes_new_folder_and_group __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_______________________ test_new_file_through_the_dialog _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_______________ test_add_existing_files_uses_the_selected_group ________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+__________________ test_missing_recent_project_can_be_removed __________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_enter_in_the_new_file_dialog_creates_the_file_and_never_browses _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_replace_preview_highlights_and_reveals_the_change_on_long_lines _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+___________________ test_renode_record_keeps_every_uart_byte ___________________
+----------------------------- Captured stdout call -----------------------------
+{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 550 41f8536f8582cd52bd960036010f364c0f98a6fe056285906f93f951799df14d
+____________________ test_qemu_record_keeps_every_uart_byte ____________________
+----------------------------- Captured stdout call -----------------------------
+{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 550 41f8536f8582cd52bd960036010f364c0f98a6fe056285906f93f951799df14d
+_____ test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics[True] ______
+----------------------------- Captured stdout call -----------------------------
+{"kind": "semihosting-bytes", "format": "semihosting", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 23 aaafd5a4907d1ce06e2ce3ecb8e0e888f3d70912882c4992c69fa6017210524d
+{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 21 3341675e0a567f9dbb5650799abb1b0aa6cffad0be72a0b8562e9f854f18fcdd
+_____ test_real_renode_event_imports_without_optional_reader_dependencies ______
+----------------------------- Captured stdout call -----------------------------
+{"kind": "execution-trace", "format": "trace.execution", "clock": "instruction-order", "shape": "bulk-block", "provenance": "executed", "parsed_records": 1785, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+{"kind": "peripheral-log", "format": "peripheral", "clock": "renode-virtual", "shape": "event", "provenance": "observed", "parsed_records": 18, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+{"kind": "gdb-observations", "format": "gdb", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 3, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+____________________ test_gpio_blink_on_simulated_stm32f103 ____________________
+----------------------------- Captured stdout call -----------------------------
+real Renode Monitor sampled observations: 51 {'observed': 52, 'accepted': 51, 'retained': 51, 'evicted': 0, 'rejected': 0, 'aborted': 1, 'in_flight': 0, 'event_rejected': 0, 'delivery_dropped': {}, 'unrouted': 0, 'source_loss': None, 'retention_bytes': 86764, 'retention_limit_bytes': 402653184, 'budget_evicted_rounds': 0, 'queue_limit_bytes': 67108864, 'observation_window_ns': (73104911223404, 73105514363937), 'retained_window_ns': (73104911223404, 73105509453660)}
+____________________ test_live_memory_through_real_qemu_qmp ____________________
+----------------------------- Captured stdout call -----------------------------
+real QMP sampled observations: 195 {'observed': 195, 'accepted': 195, 'retained': 195, 'evicted': 0, 'rejected': 0, 'aborted': 0, 'in_flight': 0, 'event_rejected': 0, 'delivery_dropped': {}, 'unrouted': 0, 'source_loss': None, 'retention_bytes': 97136, 'retention_limit_bytes': 402653184, 'budget_evicted_rounds': 0, 'queue_limit_bytes': 67108864, 'observation_window_ns': (73106291635730, 73107289344544), 'retained_window_ns': (73106291635730, 73107289344544)}
+______________ test_gui_debug_session_in_simulator_with_rtos_view ______________
+----------------------------- Captured stdout call -----------------------------
+real RTOS task and tick observations: 53 53 {'observed': 53, 'retained': 53, 'evicted': 0, 'missing': 0, 'source_loss': None, 'provenance': 'sampled', 'retention_bytes': 103832, 'retention_limit_bytes': 402653184, 'budget_evicted_tasks': 0, 'budget_evicted_ticks': 0, 'observation_window_s': (0.0, 1.077252841), 'observation_window_ns': (73122349682889, 73123466619533), 'retained_window_s': (0.0, 1.077252841), 'retained_window_ns': (73122349682889, 73123466619533), 'tick_window_s': (0.0, 1.077252841), 'tick_retained': 53, 'tick_evicted': 0, 'tick_discarded_at_discontinuity': 0, 'tick_unretained_missing_task': 0, 'tick_discontinuities': 0}
+__________________ test_records_commands_and_their_exit_codes __________________
+----------------------------- Captured stdout call -----------------------------
+record 20261231T154006Z-58d1da: finalized, ran-to-limit, verdict not-evaluated, 1025 bytes
+  target: Debug   created: 2026-12-31T15:40:06Z
+  engine: ?
+  finalized by: recorder at 2026-12-31T15:40:06Z
+  complete means the record was finalized, not that the run passed
+  captured: nothing
+  artifact uart-usart1 [uart, clock host-monotonic]: 6 byte(s) stored, complete
+  integrity: FAILED
+    problem: uart-usart1.bin: 7 bytes, the manifest says 6
+    problem: uart-usart1.bin: SHA-256 does not match the manifest
+    problem: uart-usart1: 1 unindexed bytes, the manifest says 0
+  assertions: not evaluated: the integrity check failed
+record 20261231T154006Z-58d1da deleted
+----------------------------- Captured stderr call -----------------------------
+error: no record 20261231T154006Z-58d1da
+error: '../../etc' is not a record id
+error: 'records show' needs a record id (see 'forgem records list')
+error: 'records list' takes no record id
+_____________________ test_typing_the_id_confirms_a_delete _____________________
+----------------------------- Captured stdout call -----------------------------
+record 20261231T154006Z-57dee8 deleted
+----------------------------- Captured stderr call -----------------------------
+error: the id did not match; nothing was deleted
+________ test_dialog_preparation_is_complete_before_show_or_first_paint ________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_______________________ test_cli_packs_install_and_list ________________________
+----------------------------- Captured stderr call -----------------------------
+error: name at least one pack: Vendor.Name[.version], a URL or a .pack file
+error: not-a-spec: 'not-a-spec' is not Vendor.Name[.version]
+________________ test_export_worker_success_repeat_and_failure _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_cancel_export_during_write_preserves_destination[session-CSV] ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_cancel_export_during_write_preserves_destination[session-Observations v1] _
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_cancel_export_during_write_preserves_destination[widget-CSV] _______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_cancel_export_during_write_preserves_destination[widget-Observations v1] _
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_sidebar_shows_every_category_title_and_the_whole_search_hint _______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_category_rows_keep_their_height_when_opened_on_a_page __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_keymap_never_lists_two_commands_with_one_name ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_keymap_search_matches_shortcuts_and_main_search_reaches_it ________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_assigning_a_taken_key_moves_it_after_confirmation ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_apply_keymap_refuses_a_conflict_and_changes_nothing ___________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________________ test_keymap_export_import_round_trip _____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_apply_preferences_keeps_layout_and_recent_projects ____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________________ test_close_others_left_right _________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_close_saved_keeps_unsaved_without_asking _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_cancel_protects_every_bulk_close[close_others-0] _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_cancel_protects_every_bulk_close[close_all-None] _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_cancel_protects_every_bulk_close[close_right-0] _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_cancel_protects_every_bulk_close[close_left-3] ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_save_answer_writes_before_closing ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_reopen_closed_tab_restores_most_recent_first _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_reopen_skips_deleted_files ________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________________ test_next_previous_tab_wraps _________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________________ test_copy_paths_and_reveal __________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_command_enablement_follows_position ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________ test_tabs_are_never_narrower_than_their_hint _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_busy_row_swaps_detail_for_progress_without_moving ____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+___________________ test_hover_card_lives_inside_the_window ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________ test_minimize_dismisses_and_hover_works_after_restore _____________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_application_switch_dismisses _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_window_deactivation_dismisses ______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________________ test_tab_switch_dismisses ___________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_closing_the_editor_dismisses _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________________________ test_escape_dismisses _____________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_stale_response_cannot_reopen _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_rapid_hovers_reuse_one_card _______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_real_hover_event_shows_symbol_help ____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_completion_popup_is_an_overlay_and_dismissed _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________________ test_debug_end_and_project_close_dismiss ___________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________________ test_empty_states _______________________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________ test_slow_svd_load_keeps_event_loop_running_and_clear_cancels _________
+----------------------------- Captured stdout call -----------------------------
+SVD parsing maximum Qt event-loop gap: 14.5 ms
+________________________ test_layout_is_saved_on_close _________________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_long_filename_and_translated_button_labels_fit[1.0] ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+___________ test_long_filename_and_translated_button_labels_fit[1.5] ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_standard_dialog_box_buttons_are_content_sized ______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+________________ test_save_completes_before_the_tab_is_removed _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_failed_save_keeps_the_tab_and_its_changes ________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_cancel_after_discard_keeps_all_tabs_and_prompts_again __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_discard_requires_explicit_selection_and_leaves_disk_unchanged ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_cancelled_application_exit_keeps_services_alive _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____________ test_cancelled_project_close_keeps_the_debug_session _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+___________ test_dropdown_keeps_keyboard_selection_and_escape[False] ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+___________ test_dropdown_keeps_keyboard_selection_and_escape[True] ____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+_______________ test_popup_is_bounded_by_the_screen_and_restyles _______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+__________ test_numeric_control_preserves_suffix_validation_and_steps __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____ test_analyzer_keeps_the_value_column_visible_in_a_narrow_signal_list _____
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____________ test_reset_layout_restores_everything_but_keeps_work _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_reset_is_reachable_and_view_menu_has_sections ______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_layout_persists_across_restart_and_reset_sticks _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________ test_damaged_saved_layout_falls_back_to_default ________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_floating_panel_off_every_screen_is_docked_again _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_view_menu_follows_dock_visibility ____________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_combo_box_keyboard_and_popup _______________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+_______________ test_spin_box_steps_validates_and_has_inset_text _______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________ test_about_dialog_close_is_neutral_and_escape_rejects _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____________ test_unsaved_file_is_protected_when_closing_its_tab ______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____________ test_tab_close_button_hover_is_destructive_and_local _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_showcase_builds_with_real_components_in_both_themes ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__ test_default_split_gives_the_inspector_lists_the_room_once_a_project_opens __
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________ test_icon_button_keeps_geometry_and_focus_during_interactions _________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+______ test_overflow_menu_does_not_add_an_arrow_or_squeeze_the_three_dots ______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_instrument_groups_wrap_without_clipping_or_overlap[320] _________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_instrument_groups_wrap_without_clipping_or_overlap[600] _________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+________ test_instrument_groups_wrap_without_clipping_or_overlap[1000] _________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_memory_bar_never_clips_the_address_or_read_button[300] __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_memory_bar_never_clips_the_address_or_read_button[400] __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_________ test_memory_bar_never_clips_the_address_or_read_button[700] __________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_peripheral_bar_shows_the_whole_filter_hint_and_spaces_its_actions[300] __
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_peripheral_bar_shows_the_whole_filter_hint_and_spaces_its_actions[400] __
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_signal_entry_shows_a_whole_placeholder_instead_of_cutting_an_example[320] _
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_signal_entry_shows_a_whole_placeholder_instead_of_cutting_an_example[600] _
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_ test_signal_entry_shows_a_whole_placeholder_instead_of_cutting_an_example[1000] _
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_______________ test_debug_and_release_popup_uses_content_width ________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+_____________ test_long_item_expands_popup_and_short_item_does_not _____________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+________________ test_popup_tooltip_only_when_the_row_is_elided ________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+_________ test_editor_tab_and_close_geometry_never_moves_on_activation _________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________ test_editor_tab_hover_and_close_hover_do_not_change_geometry _________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_inserting_a_file_does_not_move_existing_close_buttons __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________ test_closing_tabs_never_leaves_a_ghost_close_button ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________ test_moving_tabs_keeps_close_controls_with_their_files[0-2] __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________ test_moving_tabs_keeps_close_controls_with_their_files[2-0] __________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____ test_closed_dropdown_gives_its_label_all_the_room_up_to_the_chevron ______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+_____ test_find_and_replace_fields_line_up_and_results_do_not_resize_them ______
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_dock_tab_labels_are_never_elided _____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___________ test_checkable_commands_show_their_checkmark_not_an_icon ___________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_view_menu_checks_stay_truthful_after_toggles_and_theme_change ______
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________ test_tab_list_button_lists_every_open_file __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________ test_click_switches_and_close_button_closes __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________ test_close_button_never_changes_tab_width ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________________ test_escape_key_closes_hover _________________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_tab_change_by_keyboard_shortcut_closes_hover _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________ test_debugger_value_hover_and_stale_answers __________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_debug_word_follows_member_chains _____________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________ test_repeated_theme_switching_keeps_everything_consistent ___________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+____________________ test_repeated_window_and_editor_churn _____________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______ test_tabbed_panels_hide_their_header_and_get_it_back_when_alone ________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+________ test_target_combo_sits_in_the_toolbar_and_switches_the_target _________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+__________________ test_toolbar_groups_label_the_key_actions ___________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_problems_list_appears_only_with_problems _________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_tab_and_close_hover_never_change_tab_geometry ______________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________________ test_showcase_writes_both_themes _______________________
+----------------------------- Captured stdout call -----------------------------
+saved $PYTEST_TMP/test_showcase_writes_both_them0/showcase-dark.png
+saved $PYTEST_TMP/test_showcase_writes_both_them0/showcase-light.png
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support setting window masks
+This plugin does not support grabbing the keyboard
+This plugin does not support propagateSizeHints()
+________________ test_workflow_groups_share_their_columns[1000] ________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_workflow_groups_share_their_columns[1400] ________________
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______ test_cli_session_leaves_a_corrupt_file_and_reports_project_errors _______
+----------------------------- Captured stderr call -----------------------------
+error: project file not found: $PYTEST_TMP/test_cli_session_leaves_a_corr0/missing.forgem
+error: no target named 'NoSuchTarget'
+_____________ test_cli_build_finds_a_project_folder_that_has_state _____________
+----------------------------- Captured stdout call -----------------------------
+Makefile written to $PYTEST_TMP/test_cli_build_finds_a_project0/demo project ü/Makefile
+_______________ test_reopen_restores_state_written_as_schema_one _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________ test_legacy_state_reopens_and_unknown_keys_survive ______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_______________ test_corrupt_state_is_kept_reported_and_replaced _______________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_____________________ test_newer_state_is_not_overwritten ______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+________________ test_missing_saved_file_is_reported_on_reopen _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+______________________ test_save_failure_is_reported_once ______________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+___ test_slow_workspace_restore_remains_responsive_and_drops_closed_project ____
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stdout call -----------------------------
+Workspace restore maximum Qt event-loop gap: 24.7 ms
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_ test_workspace_restore_keeps_edits_and_active_tab_while_loading_editor_text __
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+_________________ test_debug_start_waits_for_saved_breakpoints _________________
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_foundation_safety.py:580: requires native Windows Job Objects
+SKIPPED [1] tests/test_real_golden.py:149: the official Renode trace reader's test dependency is absent
+SKIPPED [1] tests/test_real_renode_capture.py:80: the official Renode trace reader's test dependency is absent
+1875 passed, 3 skipped in 998.84s (0:16:38)
