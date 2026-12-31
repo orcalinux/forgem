@@ -1,0 +1,5 @@
+system Python 3.13.5 pyelftools 0.32 Renode reader 1.17.1
+raw SHA256: 40030bc7a64dbed32ac898812a32d241ad78d8d482acd438f59e8e9b7ba7cec8
+official reader: 1782 ForgeM: 1782 all PC, opcode, model fields matched
+raw SHA256: 40030bc7a64dbed32ac898812a32d241ad78d8d482acd438f59e8e9b7ba7cec8
+official reader: 1782 ForgeM: 1782 all PC, opcode, model fields matched

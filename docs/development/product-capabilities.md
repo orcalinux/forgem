@@ -91,9 +91,10 @@ person. Nothing here was run against physical hardware.
 
 | Feature | Status | Access | Evidence | Limits / next action |
 |---|---|---|---|---|
-| Logic Analyzer (sampled variables, Pause View, export) | Verified | Debug › Logic Analyzer (Ctrl+Shift+L) | unit `test_live.py`, `test_gutter_graphs.py`, `test_live_stop.py` (non-blocking stop, restart, GUI responsiveness), visual; sim: live memory read and reconnect through real QEMU QMP (`test_live_memory_through_real_qemu_qmp`) | Sampled, not traced: short pulses can be missed; Stop no longer blocks the GUI thread |
+| Logic Analyzer (sampled variables, Pause View, export) | Verified (prior checkpoint) | Debug › Logic Analyzer (Ctrl+Shift+L) | unit `test_live.py`, `test_gutter_graphs.py`, `test_live_stop.py` (non-blocking stop, restart, GUI responsiveness), visual; sim: live memory read and reconnect through real QEMU QMP (`test_live_memory_through_real_qemu_qmp`); M4.2 local review adds read windows, loss accounting and Observations v1 export | Sampled, not traced: short pulses can be missed; Stop no longer blocks the GUI thread |
 | FreeRTOS task inspector | Verified | Debug › RTOS Tasks | sim `test_real_simulation.py::test_gui_debug_session_in_simulator_with_rtos_view`, unit `test_freertos_reader.py` | FreeRTOS only |
-| RTOS live graphs | Verified | Debug › RTOS Live Graphs | unit `test_gutter_graphs.py`, `test_live.py`, visual | Sampled observations, not a scheduling trace |
+| RTOS live graphs | Verified (prior checkpoint) | Debug › RTOS Live Graphs | unit `test_gutter_graphs.py`, `test_live.py`, visual; M4.2 retained-window correction awaits acceptance | Sampled observations, not a scheduling trace |
+| Unified event producers and read-only artifact import | Partial (M4.2 engineering review) | Developer API; Observations v1 export in Logic Analyzer | `test_event_producers.py`, `test_sampler_acceptance_ui.py`, real-engine producer tests; `.forgem/development/evidence/m4-2/acceptance/README.md` | Shared accounted retention budget and separate subscriber bounds; no persistent index, shared query CLI or unified timeline. POSIX confined artifact reads only; no hardware or native Windows/macOS engines claimed |
 
 ## Preferences, tools and help
 

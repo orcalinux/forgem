@@ -1,0 +1,71 @@
+{
+  "fixture": "10000 rounds, two signals, three alternating task identities",
+  "sampler": {
+    "observed": 10000,
+    "accepted": 9999,
+    "retained": 5000,
+    "evicted": 4999,
+    "rejected": 0,
+    "aborted": 1,
+    "in_flight": 0,
+    "event_rejected": 0,
+    "delivery_dropped": {},
+    "unrouted": 9999,
+    "source_loss": null,
+    "observation_window_ns": [
+      14913017801422,
+      14913627889722
+    ],
+    "retained_window_ns": [
+      14913318031882,
+      14913627822145
+    ]
+  },
+  "rtos": {
+    "observed": 9999,
+    "retained": 5000,
+    "evicted": 4999,
+    "missing": 0,
+    "source_loss": null,
+    "provenance": "sampled",
+    "observation_window_s": [
+      0.0,
+      0.609999264
+    ],
+    "observation_window_ns": [
+      14913017820798,
+      14913627821698
+    ],
+    "retained_window_s": [
+      0.300213701,
+      0.609999264
+    ],
+    "retained_window_ns": [
+      14913318034499,
+      14913627821698
+    ],
+    "tick_window_s": [
+      0.0,
+      0.609999264
+    ],
+    "tick_retained": 9999,
+    "tick_evicted": 0,
+    "tick_discarded_at_discontinuity": 0,
+    "tick_unretained_missing_task": 0,
+    "tick_discontinuities": 0
+  },
+  "export": {
+    "csv": {
+      "bytes": 192271,
+      "seconds": 0.02382346400008828,
+      "max_event_loop_gap_s": 0.02021028099989053,
+      "timer_ticks": 1
+    },
+    "jsonl": {
+      "bytes": 1423291,
+      "seconds": 0.04057890500007488,
+      "max_event_loop_gap_s": 0.010769925000204239,
+      "timer_ticks": 4
+    }
+  }
+}

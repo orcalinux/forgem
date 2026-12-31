@@ -1,0 +1,6 @@
+renode 1 200 0 baseline
+{"engine": "renode", "implementation": "baseline", "repeat": 0, "channels": 1, "requested_hz": 200, "actual_hz": 173.2385039957501, "wall_s": 1.0001296690024901, "rounds": 175, "median_interval_s": 0.005535203497856855, "max_interval_s": 0.013373651003348641, "intervals_over_110_percent_period": 98, "median_read_window_ns": null, "max_read_window_ns": null, "stop_ms": 2.332310992642306, "accounting": null}
+renode 1 200 1 baseline
+renode 1 200 0 hardened
+{"engine": "renode", "implementation": "hardened", "repeat": 0, "channels": 1, "requested_hz": 200, "actual_hz": 140.25455447790992, "wall_s": 1.0000908820074983, "rounds": 142, "median_interval_s": 0.006871854013297707, "max_interval_s": 0.015641288991901092, "intervals_over_110_percent_period": 141, "median_read_window_ns": 6759455.5, "max_read_window_ns": 15456252, "stop_ms": 3.0046969914110377, "accounting": {"observed": 143, "accepted": 142, "retained": 142, "evicted": 0, "rejected": 0, "aborted": 1, "in_flight": 0, "event_rejected": 0, "delivery_dropped": {}, "unrouted": 142, "source_loss": null, "retention_bytes": 79754, "retention_limit_bytes": 402653184, "budget_evicted_rounds": 0, "queue_limit_bytes": 67108864, "observation_window_ns": [69962084805100, 69963103482618], "retained_window_ns": [69962084805100, 69963096784113]}}
+renode 1 200 1 hardened

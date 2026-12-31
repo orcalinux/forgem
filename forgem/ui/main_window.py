@@ -289,7 +289,7 @@ class MainWindow(QMainWindow):
     def _schedule_header_sync(self, *_args) -> None:
         if not getattr(self, "_header_sync_pending", False):
             self._header_sync_pending = True
-            QTimer.singleShot(0, self._sync_dock_headers)
+            QTimer.singleShot(0, self, self._sync_dock_headers)
 
     def _sync_dock_headers(self) -> None:
         """A panel in a tab group uses the tab strip as its header; one on its own (or floating)
@@ -2380,6 +2380,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.intel.shutdown()
+        self.analyzer.cancel_export(closing=True)
         self.live_hub.stop_all()
         self.discovery.close()
         self.session_loader.close()

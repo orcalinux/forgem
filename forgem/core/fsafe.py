@@ -174,7 +174,8 @@ class SafeDir:
         """Open an existing regular file without following a link."""
         portable_component(name)
         try:
-            fd = os.open(name, flags | _O_NOFOLLOW | _O_CLOEXEC | O_BINARY, dir_fd=self.fd)
+            fd = os.open(name, flags | _O_NOFOLLOW | _O_CLOEXEC | O_BINARY | getattr(os, "O_NONBLOCK", 0),
+                         dir_fd=self.fd)
         except OSError as exc:
             if exc.errno == errno.ELOOP:
                 raise UnsafeStorage(exc.errno, f"{self.label}/{name} is a link; ForgeM does not follow it") from exc

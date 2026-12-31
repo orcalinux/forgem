@@ -7,8 +7,8 @@ debug server's memory side channel (see :mod:`forgem.debug.live`) and one
 * the signals added to the **Logic Analyzer** - variables, SVD registers,
   addresses; analog values or single bits;
 * ``pxCurrentTCB`` / ``xTickCount`` for the **RTOS live graphs** - which task
-  runs (timeline), each task's share of the CPU, the tick rate and context
-  switches.
+  is observed, each task's share of observations, the tick rate and observed
+  task changes.
 
 :class:`ScopeView` draws lanes with QPainter: analog curves auto-scaled per
 lane (min/max per pixel column, so long captures stay fast), digital signals
@@ -24,6 +24,7 @@ import functools
 import math
 import os
 import json
+import threading
 
 from PySide6.QtCore import QObject, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
@@ -127,7 +128,11 @@ class LiveHub(QObject):
 
     def set_session(self, session, project=None, target=None) -> None:
         previous = self.sampler
+        if self.session is not None and previous is not None and hasattr(self.session, "samplingDiscontinuity"):
+            self.session.samplingDiscontinuity.disconnect(self._sampling_discontinuity)
         self.stop_all()
+        if previous is not None:
+            previous.dispose()
         if session is None and previous is not None and previous.has_samples():
             self.recorded = previous          # disconnecting keeps the waveform to inspect and export
         elif session is not None:
@@ -137,7 +142,13 @@ class LiveHub(QObject):
         self.channel = session.live_channel() if session is not None else None
         self.sampler = live.Sampler(functools.partial(live.connect, *self.channel), self.rate_hz,
                                     on_finished=self._worker_finished) if self.channel else None
+        if session is not None and self.sampler is not None and hasattr(session, "samplingDiscontinuity"):
+            session.samplingDiscontinuity.connect(self._sampling_discontinuity)
         self.stateChanged.emit()
+
+    def _sampling_discontinuity(self, reason):
+        if self.sender() is self.session and self.sampler is not None:
+            self.sampler.discontinuity(reason)
 
     def _worker_finished(self) -> None:
         """Called on a sampler thread once its connection is closed."""
@@ -515,7 +526,7 @@ class LogicAnalyzer(QWidget):
         self._controls = None
         self.clear_btn = clear = icon_button("clear", "Clear recording: delete every sample recorded so far")
         clear.clicked.connect(self.clear)
-        self.export_btn = export = icon_button("export", "Export CSV…: save recorded samples (time, signal, value)")
+        self.export_btn = export = icon_button("export", "Export samples: legacy CSV or versioned observations")
         export.clicked.connect(self.export)
         self.window = QComboBox()
         for label, secs in WINDOWS:
@@ -659,9 +670,13 @@ class LogicAnalyzer(QWidget):
             return
         sig.color = sig.color or f"@{len(self.signals)}"
         sig.expression = sig.expression or sig.label
-        self.signals.append(sig)
         if self.hub.sampler:
-            self.hub.sampler.add(sig)
+            try:
+                self.hub.sampler.add(sig)
+            except live.LiveError as exc:
+                message.info(self, "Signal not added", str(exc), window_title="Logic Analyzer")
+                return
+        self.signals.append(sig)
         it = QTreeWidgetItem([sig.label, f"0x{sig.address:08X}",
                               f"bit {sig.bit}" if sig.digital else f"{sig.kind} {8 * sig.size}-bit", ""])
         it.setForeground(0, QColor(series_color(sig.color)))
@@ -877,7 +892,11 @@ class LogicAnalyzer(QWidget):
             self._rebuild_list()
             for s in self.signals:
                 if not any(t.signal.label == s.label for t in self.hub.sampler.traces):
-                    self.hub.sampler.add(s)
+                    try:
+                        self.hub.sampler.add(s)
+                    except live.LiveError as exc:
+                        self._say(str(exc))
+                        return
             self.follow_latest()
             self.hub.acquire("analyzer")
 
@@ -894,15 +913,52 @@ class LogicAnalyzer(QWidget):
 
     def export(self) -> None:
         data = self.hub.data
-        if not data:
+        if not data or (hasattr(self, "_export_loader") and self._export_loader.pending):
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Export samples", "analyzer.csv", "CSV (*.csv)")
+        path, selected = QFileDialog.getSaveFileName(self, "Export samples", "analyzer.csv",
+                                                   "CSV (*.csv);;Observations v1 (*.jsonl)")
         if path:
-            try:
-                n = data.export_csv(path)
-                self._say(f"{n} samples written to {path}")
-            except OSError as exc:
-                message.error(self, "Samples not exported", str(exc))
+            from forgem.ui.health_model import LatestLoad
+            if not hasattr(self, "_export_loader"):
+                def write(snapshot):
+                    sampler, destination, versioned, cancel = snapshot
+                    count = (sampler.export_observations(destination, cancel) if versioned
+                             else sampler.export_csv(destination, cancel))
+                    return count, destination
+                self._export_loader = LatestLoad(self, write, "forgem-sample-export")
+                self._export_loader.found.connect(self._export_finished)
+                self._export_loader.failed.connect(self._export_failed)
+                self._export_cancel_slot = [None]
+                self.destroyed.connect(lambda *_args, slot=self._export_cancel_slot: slot[0].set()
+                                       if slot[0] is not None else None)
+            self._export_cancel = threading.Event()
+            self._export_cancel_slot[0] = self._export_cancel
+            self._export_session = self.hub.session
+            self._export_loader.request((data, path, selected.startswith("Observations"), self._export_cancel))
+            self.export_btn.setEnabled(False)
+            self._say("Exporting samples…")
+
+    def _export_finished(self, result):
+        self._apply_controls()
+        self._say(f"{result[0]} samples written to {result[1]}")
+
+    def _export_failed(self, exc):
+        self._apply_controls()
+        message.error(self, "Samples not exported", str(exc))
+
+    def cancel_export(self, closing=False):
+        if hasattr(self, "_export_loader"):
+            self._export_cancel.set()
+            if closing:
+                self._export_loader.close()
+            else:
+                self._export_loader.cancel()
+                self._apply_controls()
+                self._say("Sample export cancelled")
+
+    def closeEvent(self, event):
+        self.cancel_export()
+        super().closeEvent(event)
 
     def _say(self, text: str) -> None:
         """The one-line status under the plot; the line goes away when there is nothing to say."""
@@ -953,25 +1009,33 @@ class LogicAnalyzer(QWidget):
         self.pause_btn.setIcon(icon(c.pause_icon))
         self.pause_btn.setToolTip(c.pause_tooltip)
         self.clear_btn.setEnabled(c.clear_enabled)
-        self.export_btn.setEnabled(c.export_enabled)
+        self.export_btn.setEnabled(c.export_enabled and not
+                                   (hasattr(self, "_export_loader") and self._export_loader.pending))
         self.scope.empty_title, self.scope.empty_text = c.empty_title, c.empty_text
         self._acquisition = state.acquisition
         self._controls = c
         return c
 
     def _update_state(self) -> None:
+        if (hasattr(self, "_export_loader") and self._export_loader.pending and
+                self._export_session is not self.hub.session):
+            self.cancel_export()
         c = self._apply_controls()
         if self._acquisition is Acquisition.ACTIVE:
             self.timer.start()
         else:
             self.timer.stop()
             self._tick()
-            self._say(c.status)
+            self._say(c.status + self._retention_note(self.hub.data))
         self.scope.update()
         if self.hub.sampler is not None:
             for s in self.signals:     # a new session: keep the same signals
                 if not any(t.signal.label == s.label for t in self.hub.sampler.traces):
-                    self.hub.sampler.add(s)
+                    try:
+                        self.hub.sampler.add(s)
+                    except live.LiveError as exc:
+                        self._say(str(exc))
+                        break
 
     def _tick(self, force: bool = False) -> None:
         smp = self.hub.data
@@ -1004,7 +1068,22 @@ class LogicAnalyzer(QWidget):
             if self.paused:
                 note += " · view paused"
             self._say(f"● Live via {smp.backend or self.hub.channel[0]} · {smp.actual_rate:.0f} "
-                                f"effective rounds/s · requested {self.hub.rate_hz} Hz · {smp.samples:,} rounds{note}")
+                                f"effective rounds/s · requested {self.hub.rate_hz} Hz · {smp.samples:,} rounds"
+                                f"{note}{self._retention_note(smp)}")
+
+    @staticmethod
+    def _retention_note(sampler) -> str:
+        if sampler is None:
+            return ""
+        facts = sampler.accounting()
+        window = facts["retained_window_ns"]
+        if window is None:
+            duration = 0
+        else:
+            duration = (window[1] - window[0]) / 1e9
+        budget = f" ({facts['budget_evicted_rounds']:,} budget)" if facts["budget_evicted_rounds"] else ""
+        return (f" · retained {facts['retained']:,} rounds / {duration:.2f} s"
+                f" · {facts['evicted']:,} evicted{budget} · source loss unknown")
 
 
 # ============================================================== RTOS graphs
@@ -1077,6 +1156,8 @@ class RtosGraphs(QWidget):
 
     def toggle(self) -> None:
         if "rtos" in self.hub.users and self.hub.running:
+            if self.rt is not None:
+                self.rt.discontinuity("RTOS sampling stopped")
             if self.hub.sampler:
                 self.hub.sampler.extra_reads = [reader for reader in self.hub.sampler.extra_reads if reader is not self.rt]
             self.hub.release("rtos")
@@ -1134,7 +1215,7 @@ class RtosGraphs(QWidget):
             self._name_offset_value = None
         self._resolve_names()
         elf = self.hub.elf()
-        recorded = bool(self.rt and self.rt.data()[1])
+        recorded = bool(self.rt and self.rt.retained_task_count())
         state = GraphState(connected=self.hub.session is not None, available=self.hub.available,
                            kernel=bool(elf and "pxCurrentTCB" in elf.symbols), target=self.hub.session_state,
                            requested="rtos" in self.hub.users, running=self.hub.running, recorded=recorded,
@@ -1153,7 +1234,7 @@ class RtosGraphs(QWidget):
             self.timer.start()
         else:
             self.timer.stop()
-            self.rate.setText("Recorded observations retained." if recorded else "")
+            self.rate.setText(self._retention_text() if recorded else "")
         self.canvas.refresh_geometry()
         self.canvas.update()
 
@@ -1162,10 +1243,10 @@ class RtosGraphs(QWidget):
             self._state()
             return
         if self.rt:
-            count = sum(self.rt.data()[1].values())
+            count = self.rt.accounting()["retained"]
             self.clear_btn.setEnabled(count > 0)
             sampler = self.hub.sampler
-            self.rate.setText(f"{count:,} task observations · {sampler.actual_rate:.0f} effective rounds/s · "
+            self.rate.setText(f"{self._retention_text()} · {sampler.actual_rate:.0f} effective rounds/s · "
                               f"{self.hub.rate_hz} Hz requested")
         self.canvas.refresh_geometry()
         self.canvas.update()
@@ -1174,6 +1255,16 @@ class RtosGraphs(QWidget):
         if self.rt:
             self.rt.reset()
         self._state()
+
+    def _retention_text(self) -> str:
+        facts = self.rt.accounting()
+        window = facts["retained_window_s"]
+        duration = window[1] - window[0] if window else 0
+        budget = facts["budget_evicted_tasks"] + facts["budget_evicted_ticks"]
+        budget_text = f" · {budget:,} budget evictions (task/tick)" if budget else ""
+        return (f"{facts['retained']:,} retained task observations / {duration:.2f} s · "
+                f"{facts['evicted']:,} evicted · {facts['observed']:,} total reads"
+                f"{budget_text} · source loss unknown")
 
 
 class _RtosCanvas(QWidget):
@@ -1185,7 +1276,7 @@ class _RtosCanvas(QWidget):
         self._task_rows = []
 
     def refresh_geometry(self) -> None:
-        count = len(self.owner.rt.data()[1]) if self.owner.rt else 0
+        count = self.owner.rt.retained_task_count() if self.owner.rt else 0
         lane = max(24, self.fontMetrics().height() + SPACE["xs"])
         height = 6 * lane + 2 * lane * max(1, count) + 130
         if height != self.minimumHeight():
@@ -1212,12 +1303,11 @@ class _RtosCanvas(QWidget):
                        Qt.AlignCenter | Qt.TextWordWrap,
                        title.status + "\n" + title.explanation if title else "No observations yet")
             return
-        timeline, counts, ticks, names, switches = rt.data()
+        timeline, counts, ticks, names, switches = rt.sampled_data()
         smp = self.owner.hub.data
         now = max(timeline[-1][0] if timeline else 0, ticks[-1][0] if ticks else 0)
         if smp and smp.running and smp.started and self.owner._recording_session is self.owner.hub.session:
-            import time as _t
-            now = _t.monotonic() - smp.started
+            now = rt.display_time()
         tasks = sorted(counts, key=lambda k: names.get(k, ""))
         colors = {k: series_color(i) for i, k in enumerate(tasks)}
         W, H = self.width(), self.height()
@@ -1244,17 +1334,14 @@ class _RtosCanvas(QWidget):
                                     f"{name} · TCB {k:#x} · {counts[k]:,} observations"))
             p.setPen(QPen(grid, 1))
             p.drawLine(QPointF(plot.left(), ly + lane_h - 1), QPointF(plot.right(), ly + lane_h - 1))
-        # bars: each change starts a run of that task until the next change
-        for n, (tt, k) in enumerate(timeline):
-            t_end = timeline[n + 1][0] if n + 1 < len(timeline) else now
-            if t_end < start or k not in tasks:
-                continue
-            x0 = plot.left() + max(0.0, (tt - start) / self.owner.window_s) * plot.width()
-            x1 = plot.left() + min(1.0, (t_end - start) / self.owner.window_s) * plot.width()
-            i = tasks.index(k)
-            c = QColor(colors[k])
-            c.setAlpha(210)
-            p.fillRect(QRectF(x0, y + i * lane_h + 3, max(1.0, x1 - x0), lane_h - 7), c)
+        lanes = {task: index for index, task in enumerate(tasks)}
+        for tt, task in reversed(timeline):
+            if tt < start:
+                break
+            xpos = plot.left() + min(1.0, (tt - start) / self.owner.window_s) * plot.width()
+            p.setPen(QColor(colors[task]))
+            p.drawLine(QPointF(xpos, y + lanes[task] * lane_h + 3),
+                       QPointF(xpos, y + (lanes[task] + 1) * lane_h - 3))
         p.setPen(QColor(t.dim_text))
         for index in range(3):
             axis_x = plot.left() + index * plot.width() / 2

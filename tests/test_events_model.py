@@ -92,6 +92,22 @@ def test_payload_depth_and_size_caps():
     assert frozen == (1, "a", b"b") and elements == 4 and nbytes > 0
 
 
+@pytest.mark.parametrize("scalar", [-(2 ** 63), 2 ** 64 - 1, 0, -0.5, 1.0])
+def test_immutable_sample_pair_uses_the_same_accounting_as_recursive_validation(scalar):
+    pair = ("channel-µ", scalar)
+    frozen, elements, nbytes = freeze_payload(pair)
+    assert frozen is pair and elements == 3
+    assert nbytes == sum(sys.getsizeof(value) for value in (pair, *pair))
+    assert freeze_payload(pair, max_elements=3, max_bytes=nbytes) == (frozen, elements, nbytes)
+    assert _reason(lambda: freeze_payload(pair, max_elements=2)) is RejectReason.SIZE
+    assert _reason(lambda: freeze_payload(pair, max_bytes=nbytes - 1)) is RejectReason.SIZE
+
+
+@pytest.mark.parametrize("pair", [("\ud800", 1), ("channel", float("nan")), ("channel", 2 ** 64)])
+def test_immutable_sample_pair_rejects_invalid_values(pair):
+    assert _reason(lambda: freeze_payload(pair)) is RejectReason.PAYLOAD
+
+
 @pytest.mark.parametrize("t", [-1, 2 ** 64, True, 1.0, "5"])
 def test_timestamps_must_be_u64_ints(t):
     assert _reason(lambda: Event(0, "test.tick", t=t)) is RejectReason.CLOCK

@@ -52,12 +52,38 @@ See [documentation architecture](documentation.md) for the isolated Help rendere
 ## Event model
 
 `forgem.core.events` is the shared event core from EVT-01 ([ADR 0003](../decisions/0003-event-model.md),
-still Proposed). M4.1 delivers only the in-memory core. Importers, persistence, indexes, queries and
-GUI consumers belong to M4.2–M4.4 ([Phase 04 specification](phase-04-specification.md)).
+still Proposed). M4.1 delivers the in-memory core; M4.2 adds producer adapters and
+read-only artifact importers. Persistence, indexes, queries and unified
+GUI consumers belong to M4.3–M4.4 ([Phase 04 specification](phase-04-specification.md)).
 
 The package imports only itself and `forgem.core.records`. It uses no Qt, no filesystem and no
 pickle. `tests/test_events_architecture.py` checks all three, reusing the import scanner of
 `tests/test_architecture.py`.
+
+### Producer adapters (M4.2 local review)
+
+`debug.live.Sampler` owns an `EventSession` for each acquisition context, without
+opening a second transport. A round is a sampled `Event` with a request time and a
+read window in integer host-monotonic nanoseconds. Variable acquisition intervals
+make a fixed-period `SampledSeries` inappropriate. Sequential reads are not
+simultaneous. Retention eviction and subscriber delivery loss have separate counters,
+neither measures source loss. The session shares a conservative 384 MiB retained-data
+reservation between signal and RTOS histories, in addition to the event-core
+queue budget and the original per-ring limits. Packed immutable read windows
+are shared by all participating traces. The bound is not a process RSS limit;
+consumer/view/export snapshots have independent lifetimes. The RTOS adapter publishes task identity samples, tick
+samples and derived observed changes, never scheduler events. `request_stop()` stays
+non-blocking; `dispose()` closes the event session without waiting for a transport.
+
+`core.event_import.ArtifactImporter` registers one pausable producer on a caller's
+session. Subscribe before running it on a caller-owned worker; it creates no thread.
+For finalized schema-1 records `RecordStore.open_verified_artifact()` opens confined
+regular files, verifies lengths and hashes in bounded chunks, and checks for modification
+during the read. Import emits immutable items with raw artifact references and distinct
+clock scopes. Check the import report before treating delivered data as complete;
+already delivered items may precede an integrity failure or cancellation.
+See the M4.2 evidence record for supported format variants and limitations. There is no
+event index or new record format.
 
 ### Shapes
 

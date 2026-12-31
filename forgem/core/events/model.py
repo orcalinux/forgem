@@ -213,8 +213,8 @@ class _Budget:
         self.nbytes = 0
         self.max_elements, self.max_bytes = max_elements, max_bytes
 
-    def charge(self, size: int) -> None:
-        self.elements += 1
+    def charge(self, size: int, elements: int = 1) -> None:
+        self.elements += elements
         self.nbytes += size
         if self.elements > self.max_elements:
             raise _bad(RejectReason.SIZE, f"payload has more than {self.max_elements} elements")
@@ -225,6 +225,20 @@ class _Budget:
 def _freeze(value: Any, budget: _Budget, depth: int) -> Any:
     if depth > MAX_DEPTH:
         raise _bad(RejectReason.PAYLOAD, f"payload is nested deeper than {MAX_DEPTH}")
+    if type(value) is tuple and len(value) == 2 and type(value[0]) is str and depth < MAX_DEPTH:
+        label, scalar = value
+        scalar_type = type(scalar)
+        if (scalar_type is int and I64_MIN <= scalar < U64_END or
+                scalar_type is float and math.isfinite(scalar)):
+            size = sys.getsizeof(value) + sys.getsizeof(label) + sys.getsizeof(scalar)
+            if budget.elements + 3 <= budget.max_elements and budget.nbytes + size <= budget.max_bytes:
+                try:
+                    label.encode("utf-8")
+                except UnicodeEncodeError:
+                    pass
+                else:
+                    budget.charge(size, 3)
+                    return value
     if value is None or isinstance(value, bool):
         budget.charge(sys.getsizeof(value))
         return value

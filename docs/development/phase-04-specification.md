@@ -4,7 +4,9 @@
 criteria coverage in principle on 30 December 2026 (decision D2). The final criterion-by-criterion
 review found no material gap. The owner approved R1–R10 on 30 December 2026; R11 is deferred to
 M4.3. M4.1 (the in-memory core) passed hosted acceptance on `c9b9971` in run `52757385220`
-(all eight jobs). M4.2 has not started and is not authorized.
+(all eight jobs). M4.2 entry passed on `bdc12e7` in run `52778968564` (attempt 2, both
+macOS capacity cancellations retried). Local engineering review is in progress; see
+`.forgem/development/evidence/m4-2/README.md`. M4.3 is not authorized.
 **Decision record:** [ADR 0003](../decisions/0003-event-model.md) (revised, still Proposed).
 **Task:** EVT-01 in `.forgem/development/tasks.json`. This page adds no task ID.
 **Base:** `main` at `3d5b742`, which passed all eight jobs in hosted run `52614001023` (attempt 2,
@@ -447,9 +449,19 @@ Each producer keeps its existing semantics.
 | Renode trace importer | ReTrace v5 | `bulk-block` stream on `instruction-order`. Item counts agree with `scan_trace`. The PC index is derived. The parser is shared with `assertions.scan_trace` without changing the Checker's API |
 | Peripheral log importer | Renode 1.17.1 log | `event` on `renode-virtual`. The time of day goes in `observed_times`. Unparseable lines are rejected and counted |
 | GDB observations importer | Format 1 | Stop events (`host-monotonic`). Values only under the `gdb-values` category, which is already consented |
-| Live sampler adapter | `Sampler` rounds | `sampled-series` blocks with round windows and an `evicted` counter |
+| Live sampler adapter | `Sampler` rounds | Sampled `event` with a round read window and an `evicted` counter (M4.2 implementation clarification below) |
 | RTOS sampler adapter | `RtosSampler` | `rtos.current-task.sample`, `rtos.tick.sample`, and a derived `change-observed` stream |
 | Fixture producer | Tests | `fixture` provenance (test-authored data); never shown as real |
+
+M4.2 implementation clarification for review: the core's `SampledSeries` requires a
+fixed-period sample position, which the existing sequential, variable-latency reads
+cannot honestly supply. A sampled event per round carries its `t_window`, request time,
+sequence and epoch; individual channel values share that acquisition window without
+claiming simultaneity. This does not replace the columnar shapes for future periodic
+acquisition. A round interrupted by a stop, reset or read failure is counted and not
+committed as if all reads completed. The legacy CSV serialization is unchanged for
+equivalent committed inputs. RTOS tick counters that decrease start another sampled tick
+epoch rather than assuming a wrap or computing a rate across an unknown discontinuity.
 
 Not in Phase 04:
 
@@ -662,7 +674,7 @@ and shutdown, in addition to the model, clock, stream and architecture suites:
 
 #### Per-criterion traceability
 
-| ID | Recovered requirement | Milestone | Verification | M4.1 status |
+| ID | Recovered requirement | Milestone | Verification | Checkpoint status |
 |---|---|---|---|---|
 | EVT-AC1 | Unified schemas; future high-volume trace and waveform workloads | M4.1 | unit_tests; source_inspection | Local evidence |
 | EVT-AC2 | Versioned formats | M4.1, M4.3 | unit_tests | In-memory part done; persisted part in M4.3 |
@@ -671,16 +683,16 @@ and shutdown, in addition to the model, clock, stream and architecture suites:
 | EVT-AC5 | Multiple clock domains (wraparound, resets, discontinuities) | M4.1 | unit_tests | Local evidence |
 | EVT-AC6 | Cross-source correlation (explicit alignment and uncertainty) | M4.1 | unit_tests; documentation | Local evidence |
 | EVT-AC7 | Sequence numbers and ordering | M4.1 | unit_tests | Local evidence |
-| EVT-AC8 | Provenance | M4.1, M4.2, M4.4 | unit_tests; gui_widget; documentation | Model part done; producers in M4.2, UI in M4.4 |
+| EVT-AC8 | Provenance | M4.1, M4.2, M4.4 | unit_tests; gui_widget; documentation | Model accepted; M4.2 producer evidence under local review; final UI in M4.4 |
 | EVT-AC9 | Bounded queues; resource management | M4.1 | unit_tests; performance | Local evidence |
-| EVT-AC10 | Streaming ingestion (backpressure, overflow policy) | M4.1, M4.2 | unit_tests; real_engine | Core done; real engine in M4.2 |
-| EVT-AC11 | Loss accounting; truncation reporting | M4.1, M4.2 | unit_tests | Core done; producer counters in M4.2 |
+| EVT-AC10 | Streaming ingestion (backpressure, overflow policy) | M4.1, M4.2 | unit_tests; real_engine | Core accepted; local producer and engine evidence under review |
+| EVT-AC11 | Loss accounting; truncation reporting | M4.1, M4.2 | unit_tests | Core accepted; local producer accounting evidence under review |
 | EVT-AC12 | Cancellation; resource management | M4.1, M4.5 | unit_tests; real_process | Core done; process evidence in M4.5 |
 | EVT-AC13 | Extensible producers and consumers | M4.1 | unit_tests; documentation | Local evidence |
-| EVT-AC14 | Provenance; streaming ingestion (importers) | M4.2 | unit_tests; real_engine | Not started |
-| EVT-AC15 | Loss accounting (sampler eviction, windows) | M4.2 | unit_tests; gui_widget | Not started |
-| EVT-AC16 | Provenance (RTOS semantics) | M4.2 | unit_tests; documentation | Not started |
-| EVT-AC17 | Versioned formats (backward compatibility) | M4.2, M4.3 | unit_tests; real_engine | Not started |
+| EVT-AC14 | Provenance; streaming ingestion (importers) | M4.2 | unit_tests; real_engine | Five read-only importers; local evidence under review |
+| EVT-AC15 | Loss accounting (sampler eviction, windows) | M4.2 | unit_tests; gui_widget | Local publication, read-window, export and UI evidence under review |
+| EVT-AC16 | Provenance (RTOS semantics) | M4.2 | unit_tests; documentation | Local retained-window and sampled-provenance evidence under review |
+| EVT-AC17 | Versioned formats (backward compatibility) | M4.2, M4.3 | unit_tests; real_engine | Local raw-artifact and Checker parity; indexing remains in M4.3 |
 | EVT-AC18 | Indexing; high-volume workloads | M4.3 | performance; hosted_ci; documentation | Not started |
 | EVT-AC19 | Resource management (persistence under ADR 0011) | M4.3 | unit_tests; hosted_ci | Not started |
 | EVT-AC20 | Indexing (derived, rebuildable) | M4.3 | unit_tests | Not started |
@@ -691,7 +703,7 @@ and shutdown, in addition to the model, clock, stream and architecture suites:
 | EVT-AC25 | Cross-source correlation (timeline per clock) | M4.4 | gui_widget; screenshot_capture | Not started |
 | EVT-AC26 | Cancellation; high-volume workloads (decimation) | M4.4 | gui_widget; performance | Not started |
 | EVT-AC27 | Extensible consumers (design system) | M4.4 | gui_widget; screenshot_capture | Not started |
-| EVT-AC28 | Unified schemas (untrusted input) | M4.2, M4.3 | unit_tests | Not started |
+| EVT-AC28 | Unified schemas (untrusted input) | M4.2, M4.3 | unit_tests | Local confined-reader and malformed-input evidence under review; index security in M4.3 |
 | EVT-AC29 | Resource management (consent, privacy) | M4.3, M4.5 | unit_tests; hosted_ci | Not started |
 | EVT-AC30 | Streaming ingestion (real engines) | M4.5 | real_engine; hosted_ci | Not started |
 | EVT-AC31 | Versioned formats (portability) | M4.5 | hosted_ci | Not started |

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 135, in <module>
+    main()
+    ~~~~^^
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 128, in main
+    trials.extend(engine_trials(engine, baseline, folder))
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 106, in engine_trials
+    facts = measure(module, plan.live, address, channels, rate)
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 41, in measure
+    assert first.wait(20), sampler.error
+           ~~~~~~~~~~^^^^
+AssertionError: the Renode Monitor did not show its prompt

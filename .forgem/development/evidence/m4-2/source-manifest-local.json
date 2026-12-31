@@ -1,0 +1,19 @@
+{
+  "base_revision": "bdc12e7571859717ec32f16511a3e4266034ce6d",
+  "scope": "uncommitted M4.2 production and test changes; original audit changes excluded",
+  "files": {
+    "forgem/core/assertions.py": "0845b881e3dff570ae4e1fbc67898bfa00af557d312376d786e30c8ffe0dd439",
+    "forgem/core/event_import.py": "74a1007addcf447172a70c1fe4cd1dc320eba364e8be9ee0e863efad99c4052f",
+    "forgem/core/fsafe.py": "25296ffb8d5e43a87ff14f88dcb87cb1da2010f59136f8a5ecb8134adaf02a94",
+    "forgem/core/records.py": "ea88da43b587787683a55e6f88c73348b36285fd49dc1423f76d8c314249c680",
+    "forgem/core/retrace.py": "4dcc773f7619a54a05bf404fad81578da4ace1fee57f650a1515144d1e8a6683",
+    "forgem/debug/live.py": "def2a48ceda55435c413ba096d52b4229def565c5f0298049374a21e1cd38701",
+    "forgem/ui/analyzer.py": "6a541c45f437a0f015aa36cdd319a1d5162348b89b3dfb2082e98cb392d0729c",
+    "forgem/ui/debug_session.py": "c09b5d4c332c2dbc7e0c61f3ade9111e818953372088f95690c04f95f8d68fa0",
+    "tests/event_import_checks.py": "fe62892279d5af5f4f4a0835856e1344487dbdfbf0a9df9ce2257916eb55533a",
+    "tests/test_event_producers.py": "e78bcda6f5c7c6b4dc9433737dca5da17cd3033c86f2db1365264510a988c897",
+    "tests/test_real_records.py": "56c68cc25bd9bfbdafbd7b0242d14f0de94e3b0373bf539bfa983e4b1db61853",
+    "tests/test_real_renode_capture.py": "93ca640b2c36c31a28cf355e143504266920d70f204ebc76f3781a2ee26056ef",
+    "tests/test_real_simulation.py": "dd1c13f0ed76ff37f642c7c1ddab3c071096409248687cd6b0c924ba3adb585a"
+  }
+}

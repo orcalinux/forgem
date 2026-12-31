@@ -17,12 +17,14 @@ The evidence rules come from the Phase 03 specification:
 from __future__ import annotations
 
 import copy
+import io
 import json
 import re
 from typing import Any, Callable
 
 from forgem.core.elfinfo import STT_FUNC, STT_OBJECT
 from forgem.core.uartstore import read_uart
+from forgem.core.retrace import TRACE_SIGNATURE, TRACE_VERSION, TraceFormatError, TraceReader
 
 FORMAT = 1
 UART_KINDS = ("uart.contains", "uart.absent", "uart.count")
@@ -41,9 +43,6 @@ FAULT_FUNCTIONS = ("HardFault_Handler", "Default_Handler", "MemManage_Handler", 
 OBSERVATIONS_KIND = "gdb-observations"
 OBSERVATIONS_FILE = "gdb-observations.json"
 OBSERVATIONS_LIMIT = 256 * 1024
-
-TRACE_SIGNATURE = b"ReTrace"
-TRACE_VERSION = 5
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}")
 _SYMBOL = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]{0,127}")
@@ -198,63 +197,15 @@ def scan_trace(data: bytes, addresses: set[int]) -> TraceScan:
     additional per-instruction data. Anything else is reported as a problem rather than guessed at.
     A trailing entry cut short is counted in ``partial_bytes``."""
     scan = TraceScan()
-    if data[:len(TRACE_SIGNATURE)] != TRACE_SIGNATURE or len(data) < 10:
-        scan.problem = "the file is not a Renode execution trace"
-        return scan
-    if data[7] != TRACE_VERSION:
-        scan.problem = f"trace format version {data[7]} is not {TRACE_VERSION}"
-        return scan
-    pc_length, has_opcodes = data[8], data[9]
-    if pc_length not in (4, 8) or has_opcodes not in (0, 1):
-        scan.problem = "the trace header does not describe program counters ForgeM can read"
-        return scan
-    pos, models = 10, 0
-    if has_opcodes:
-        if len(data) < 11:
-            scan.problem = "the trace header is cut short"
-            return scan
-        models, pos = data[10], 11
-        for _ in range(models):
-            if pos >= len(data) or pos + 1 + data[pos] > len(data):
-                scan.problem = "the trace header is cut short"
-                return scan
-            pos += 1 + data[pos]
-    multiple = models > 1
-    left = 0
-    end = len(data)
-    from_bytes = int.from_bytes
-    while pos < end:
-        start = pos
-        if multiple and left == 0:
-            if pos + 9 > end:
-                scan.partial_bytes = end - start
-                break
-            if data[pos] >= models:
-                scan.problem = f"a trace block names model {data[pos]} of {models}"
-                return scan
-            left = from_bytes(data[pos + 1:pos + 9], "little")
-            pos += 9
-            if left == 0:
-                continue
-        if pos + pc_length + has_opcodes > end:
-            scan.partial_bytes = end - start
-            break
-        pc = from_bytes(data[pos:pos + pc_length], "little")
-        pos += pc_length
-        if has_opcodes:
-            pos += 1 + data[pos]
-        if pos >= end:
-            scan.partial_bytes = end - start
-            break
-        if data[pos] != 0:
-            scan.problem = "the trace holds per-instruction data ForgeM does not read"
-            return scan
-        pos += 1
-        if multiple:
-            left -= 1
-        scan.instructions += 1
-        if pc in addresses:
-            scan.found.add(pc)
+    try:
+        for instruction in TraceReader(io.BytesIO(data), checker_compat=True).instructions():
+            scan.instructions += 1
+            if instruction.pc in addresses:
+                scan.found.add(instruction.pc)
+    except TraceFormatError as error:
+        scan.partial_bytes = error.partial_bytes
+        if not scan.partial_bytes:
+            scan.problem = str(error)
     return scan
 
 

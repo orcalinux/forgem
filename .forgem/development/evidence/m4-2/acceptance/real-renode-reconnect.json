@@ -1,0 +1,13 @@
+{
+  "reconnect_failures": [
+    {
+      "implementation": "baseline",
+      "failure": "the Renode Monitor did not show its prompt"
+    },
+    {
+      "implementation": "hardened",
+      "failure": "the Renode Monitor did not show its prompt"
+    }
+  ],
+  "completed_groups": []
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "phases": [
     {
       "id": "01",
@@ -2884,7 +2884,7 @@
   "verifications": {
     "DEV-01": {
       "run": "ci-52757385220",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Device support and board-package workflows on the hosted matrix at 4bfd6dc after the M3.2 UI changes (New Project catalog and MainWindow paths).",
       "sources": [
         "forgem/cli.py",
@@ -2929,7 +2929,7 @@
     },
     "CORE-02": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Workspace/session services on the hosted matrix at 4bfd6dc after the M3.2 asynchronous restore changes to main_window and dialogs.",
       "sources": [
         "forgem/core/workspace.py",
@@ -3013,7 +3013,7 @@
     },
     "USER-08": {
       "run": "ci-52772176040",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Full hosted matrix on 38f7e94, all eight jobs passed after the macOS runner-capacity retry; external attach startup synchronization correction.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -3103,7 +3103,7 @@
     },
     "FND-07": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Clean/rebuild safety on the hosted matrix at 4bfd6dc after the M3.2 MainWindow restore path changes.",
       "sources": [
         "forgem/core/builder.py",
@@ -3295,7 +3295,7 @@
     },
     "TRK-01": {
       "run": "phase02c",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Registry validation: dependencies/cycles, statuses, acceptance, evidence paths, verification runs and source fingerprints, requirement/phase/capability mappings, generated roadmap",
       "sources": [
         "scripts/task_queue.py",
@@ -3306,7 +3306,8 @@
       ],
       "limitations": [
         "Fingerprints bind sources and tests, not the behaviour of untouched modules they depend on.",
-        "Phase 02C adds an installed-version note to the existing matrices; pinned capability/task mappings remain unchanged. Queue tests pass locally; hosted verification remains separate."
+        "Phase 02C adds an installed-version note to the existing matrices; pinned capability/task mappings remain unchanged. Queue tests pass locally; hosted verification remains separate.",
+        "STALE after the M4.2 capability-matrix documentation update; rebind after registry and hosted evidence review."
       ]
     },
     "ARCH-01": {
@@ -3325,7 +3326,7 @@
     },
     "ENG-02": {
       "run": "ci-52772176040",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "Local Renode/QEMU and SimulationSession regression: firmware, debug, variable, typed memory/live transport, restart and cleanup workflows",
       "sources": [
         "forgem/engines/renode.py",
@@ -3354,7 +3355,7 @@
     },
     "REN-07": {
       "run": "ci-52772176040",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "GDB debugging, typed variable/memory/live Monitor reads and repeated GUI lifecycle on mapped Cortex-M platforms",
       "sources": [
         "forgem/engines/renode.py",
@@ -3375,7 +3376,7 @@
     },
     "ENG-01": {
       "run": "ci-52772176040",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "All eleven ENG-01 criteria, rechecked on 38f7e94 in the full hosted matrix and pinned Ubuntu real-engine job; external QEMU attach startup synchronization regression corrected.",
       "sources": [
         "forgem/engines/session.py",
@@ -3531,7 +3532,7 @@
     },
     "REN-01": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "REN-01 original criteria and R1–R7, with pinned Linux Renode 1.17.1 concurrency, crash and temporary-folder tests.",
       "sources": [
         ".github/workflows/ci.yml",
@@ -3567,7 +3568,7 @@
     },
     "VS-01": {
       "run": "ci-49251023736",
-      "state": "CURRENT",
+      "state": "STALE",
       "scope": "VS-01 AC1-AC14 and the QEMU criteria QAC1-QAC9 on the hosted matrix and the pinned Ubuntu engine job (Renode 1.17.1, xPack QEMU 9.2.4-1, Arm GNU Toolchain 14.2.Rel1 with its GDB): session records, lossless UART, trace and peripheral capture, assertions with offline reproduction, the forgem records commands and the Session Records view. Recording is verified on POSIX; Windows refuses it.",
       "sources": [
         "forgem/core/records.py",
@@ -5119,9 +5120,11 @@
         "EVT-AC33 (M4.5) Limitations stated: no hardware, no native Windows or macOS engines, no Windows recording, no production clock mapping"
       ],
       "evidence": [
-        ".forgem/development/evidence/m4-1/README.md"
+        ".forgem/development/evidence/m4-1/README.md",
+        ".forgem/development/evidence/m4-2/README.md",
+        ".forgem/development/evidence/m4-2/acceptance/README.md"
       ],
-      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): the Qt-free, filesystem-free in-memory core is implemented in forgem/core/events/ (model.py, clocks.py, streams.py), with tests in tests/test_events_model.py, tests/test_events_clocks.py, tests/test_events_streams.py, tests/test_events_resources.py and tests/test_events_architecture.py, and preliminary in-memory measurements in .forgem/development/evidence/m4-1/bench-event-core.json. Owner approval of R1-R10 and deferral of R11 to M4.3 are recorded. Buffer ownership, memory accounting and shutdown have focused acceptance tests. Local Linux validation: 1832 passed and three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry checks passed. M4.1 hosted acceptance passed on c9b9971 in run 52757385220: all eight jobs succeeded, including all six portable jobs, offline docs and the pinned Ubuntu real-engine regression. AC1, AC3-AC7, AC9 and AC13 have M4.1-scope evidence; the in-memory parts of AC2, AC8, AC10, AC11 and AC12 are covered, and their persistence, producer, GUI and real-process parts remain for M4.2-M4.5. EVT-01 stays IMPLEMENTING, not VERIFIED; ADR 0003 stays Proposed. The samplers, records, CLI and GUI are unchanged. USER-08, DEV-01 and CMD-01 were restored to CURRENT on this run because their bound sources and tests are covered by its manifest."
+      "notes": "M4.0 (2026-12-29): design only, no code. At that checkpoint DESIGNED recorded that a proposed design existed; it was not yet owner-approved and nothing was implemented or verified. Owner decisions D1-D5 are listed in the Phase 04 specification. Local M4.0 checks: .forgem/development/evidence/m4-0/README.md. M4.1 (2026-12-30): Qt-free, filesystem-free in-memory event core, focused buffer ownership, memory accounting and shutdown tests; owner approved R1-R10, deferred R11. Local Linux: 1832 passed, three environment skips; 116 event tests passed 20 consecutive repetitions; Python 3.10 smoke, strict docs, UI contracts and registry passed. All eight hosted jobs passed on c9b9971 in run 52757385220. AC1, AC3-AC7, AC9 and AC13 have M4.1-scope evidence; AC2, AC8, AC10, AC11 and AC12 have in-memory evidence. USER-08, DEV-01 and CMD-01 were restored to CURRENT at that checkpoint. The external attach correction 38f7e94 passed all eight jobs in run 52772176040, and the evidence commit bdc12e7 passed all eight jobs in run 52778968564 (attempt 2). M4.2 is authorized: sampled event publication, retention and delivery counters, read windows, retained-window RTOS statistics, Observations v1 export, and read-only import of schema-1 UART, semihosting, ReTrace v5, Renode peripheral logs and GDB observations. The original local snapshot passed 1855 tests with three environmental skips. Owner-authorized hardening (2026-12-31): shared 384 MiB conservative retention budget, compact immutable round windows, validated payload fast path, importer change detection, direct reset/export-worker and teardown regressions, bounded Renode Monitor reconnect correction. Final pinned local suite: 1874 passed, three environmental skips; all 21 changed source/test hashes match. Nine separate real golden/capture tests passed including the two optional official-reader checks. Checker parity 3149/3149, budget stress, transport comparisons, UI contracts, strict docs and 404 Help checks passed. See m4-2/README.md and m4-2/acceptance/README.md for evidence, limits and review gates. Hosted acceptance remains pending. Affected source bindings are STALE until justified re-verification. EVT-01 remains IMPLEMENTING; ADR 0003 remains Proposed; M4.3 is not authorized."
     },
     {
       "id": "UX-01",

@@ -27,6 +27,13 @@ negotiated, only mapped boards that build offers are listed, and a build offerin
 incompatible. This is installation evidence, not firmware validation. These declarations add no QMP commands, device discovery,
 tracing, snapshots or replay. GDB/MI owns CPU operations separately from QEMU.
 
+Phase 04 M4.2 adds in-memory sampled events from the existing QMP reader
+and read-only import of finalized binary UART, semihosting and GDB observation
+artifacts. The 31 December local hardening record is
+`.forgem/development/evidence/m4-2/acceptance/`. The event producer is
+not a QEMU trace backend and does not own another debugger or simulator.
+Engine verification remains Linux-only.
+
 | Status | Meaning |
 |---|---|
 | **Verified** | ForgeM uses it, and a test runs it against the real QEMU (marked *sim*) |

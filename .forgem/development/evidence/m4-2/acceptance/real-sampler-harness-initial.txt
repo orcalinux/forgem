@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 135, in <module>
+    main()
+    ~~~~^^
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 128, in main
+    trials.extend(engine_trials(engine, baseline, folder))
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$APP/.forgem/development/evidence/m4-2/acceptance/measure_real_sampler.py", line 78, in engine_trials
+    process = subprocess.Popen(plan.argv, cwd=plan.workdir,
+                               stdout=subprocess.PIPE if engine == "renode" else subprocess.DEVNULL,
+                               stderr=subprocess.STDOUT, text=True)
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: ''

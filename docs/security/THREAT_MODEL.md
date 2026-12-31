@@ -72,7 +72,17 @@ Decision record: [0004 Workspace trust](../decisions/0004-workspace-trust.md).
 * **EVT-01 event ingestion and import (Phase 04).** Threats include malformed or oversized
   imported traces, untrusted extension producers, index tampering and unbounded queues. The M4.1
   in-memory core now has fail-closed validation, immutable payload ownership and bounded queues.
-  Importers, persistence and indexes do not exist yet. The remaining planned controls are in
+  M4.2 local importers use finalized schema-1 manifests, confined regular-file handles,
+  SHA-256 and size verification, bounded parsing, explicit format checks and cancellation.
+  The same opened handles are used for verification and parsing; handle and
+  confined-path identity, size, modification/change times and artifact metadata
+  (including recording grants) are checked before and after parsing. A changed
+  artifact fails the import. Already delivered items are not rolled back; consumers
+  must inspect its terminal report. This detects ordinary concurrent modification,
+  not every attack by a privileged or concurrently hostile filesystem.
+  Raw artifacts are not modified, GDB values require recorded authorization, and
+  Windows confinement refusal is unchanged. An incomplete import report is not a trusted
+  complete stream. Event persistence and indexes do not exist yet. The remaining planned controls are in
   [Phase 04 specification §11](../development/phase-04-specification.md): confinement, bounded
   indexes, and derived indexes that never replace raw artifacts. A row will be added to the table
   above when those controls are implemented and tested.

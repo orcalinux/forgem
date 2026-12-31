@@ -1,0 +1,183 @@
+{
+  "python": "3.13.5",
+  "os": "Linux-6.12.116+deb13-amd64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "workload": "16 deterministic integer channels, 20000 requested rounds, tracemalloc enabled",
+  "trials": [
+    {
+      "requested_rounds": 20000,
+      "retention_rounds": 200000,
+      "slow_consumer": false,
+      "seconds": 8.837094746999355,
+      "rounds_per_second": 2263.074072708192,
+      "current_bytes": 13059109,
+      "peak_bytes": 13064117,
+      "accounting": {
+        "observed": 20000,
+        "accepted": 19999,
+        "retained": 19999,
+        "evicted": 0,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {},
+        "unrouted": 19999,
+        "source_loss": null,
+        "observation_window_ns": [
+          14632346898407,
+          14641183439563
+        ],
+        "retained_window_ns": [
+          14632346898407,
+          14641182984551
+        ]
+      },
+      "queue_items_bytes_peak_items_peak_bytes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stop_to_join_ms": 0.15588599853799678,
+      "dispose_ms": 0.13242900058685336
+    },
+    {
+      "requested_rounds": 20000,
+      "retention_rounds": 200000,
+      "slow_consumer": false,
+      "seconds": 8.862488855000265,
+      "rounds_per_second": 2256.589579654755,
+      "current_bytes": 13054104,
+      "peak_bytes": 13059128,
+      "accounting": {
+        "observed": 20000,
+        "accepted": 19999,
+        "retained": 19999,
+        "evicted": 0,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {},
+        "unrouted": 19999,
+        "source_loss": null,
+        "observation_window_ns": [
+          14641206559858,
+          14650068586868
+        ],
+        "retained_window_ns": [
+          14641206559858,
+          14650068131422
+        ]
+      },
+      "queue_items_bytes_peak_items_peak_bytes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stop_to_join_ms": 0.09401900024386123,
+      "dispose_ms": 0.12795300062862225
+    },
+    {
+      "requested_rounds": 20000,
+      "retention_rounds": 200000,
+      "slow_consumer": false,
+      "seconds": 8.830343055999037,
+      "rounds_per_second": 2264.8044218863447,
+      "current_bytes": 13053488,
+      "peak_bytes": 13058504,
+      "accounting": {
+        "observed": 20000,
+        "accepted": 19999,
+        "retained": 19999,
+        "evicted": 0,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {},
+        "unrouted": 19999,
+        "source_loss": null,
+        "observation_window_ns": [
+          14650095762719,
+          14658925713987
+        ],
+        "retained_window_ns": [
+          14650095762719,
+          14658925269846
+        ]
+      },
+      "queue_items_bytes_peak_items_peak_bytes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stop_to_join_ms": 0.08725999941816553,
+      "dispose_ms": 0.19139999858452938
+    }
+  ],
+  "overflow_trial": {
+    "requested_rounds": 20000,
+    "retention_rounds": 1000,
+    "slow_consumer": true,
+    "seconds": 9.646107045000463,
+    "rounds_per_second": 2073.271622085658,
+    "current_bytes": 1202918,
+    "peak_bytes": 1207950,
+    "accounting": {
+      "observed": 20000,
+      "accepted": 19999,
+      "retained": 1000,
+      "evicted": 18999,
+      "rejected": 0,
+      "aborted": 1,
+      "in_flight": 0,
+      "event_rejected": 0,
+      "delivery_dropped": {
+        "consumer": 19967
+      },
+      "unrouted": 0,
+      "source_loss": null,
+      "observation_window_ns": [
+        14658950735818,
+        14668596417834
+      ],
+      "retained_window_ns": [
+        14668119658213,
+        14668595930679
+      ]
+    },
+    "queue_items_bytes_peak_items_peak_bytes": [
+      32,
+      106144,
+      32,
+      106144
+    ],
+    "stop_to_join_ms": 0.10170700079470407,
+    "dispose_ms": 0.25848400036920793
+  },
+  "trace_parser": {
+    "source": "test-authored ReTrace v5 PCAndOpcode",
+    "bytes": 4000021,
+    "instructions": 500000,
+    "seconds": 3.164083860001483,
+    "instructions_per_second": 158023.62456972478,
+    "peak_parser_bytes_excluding_preallocated_input": 2565,
+    "verified_import_seconds": 4.101690638999571,
+    "verified_import_instructions_per_second": 121900.95353508992,
+    "verified_import_peak_bytes": 149335,
+    "import_queue_items_bytes_peak_items_peak_bytes": [
+      123,
+      69372,
+      123,
+      69372
+    ]
+  },
+  "threads_before_after": [
+    1,
+    1
+  ]
+}

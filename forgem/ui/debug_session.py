@@ -101,6 +101,7 @@ class DebugSession(QObject):
     message = Signal(str, str)
     #: the server is planned: :attr:`server_argv`, :attr:`sim_plan` and :meth:`live_channel` are known
     channelsReady = Signal()
+    samplingDiscontinuity = Signal(str)
     #: every resource the session owned is released
     ended = Signal()
 
@@ -623,6 +624,7 @@ class DebugSession(QObject):
         if self.state == "running":
             self.ctl.exec_interrupt()
         cmd = provider.reset_command()
+        self.samplingDiscontinuity.emit("target reset requested")
         self.ctl.monitor(cmd, self._reset_done)
 
     def _reset_done(self, record: MiRecord) -> None:
@@ -631,6 +633,7 @@ class DebugSession(QObject):
         if record.is_error:
             self.message.emit(f"Reset failed: {record.error_message}", "error")
             return
+        self.samplingDiscontinuity.emit("target reset acknowledged")
         self.ctl.list_frames(self._emit_initial_stop)
 
     def console_command(self, text: str) -> None:

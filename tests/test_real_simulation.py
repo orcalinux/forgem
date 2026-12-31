@@ -230,6 +230,8 @@ def test_gpio_blink_on_simulated_stm32f103(tmp_path):
             smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=400)
             smp.add(live.resolve_signal("0x4001100C.13", elf))
             smp.add(live.resolve_signal("g_toggles", elf))
+            from forgem.core.events import Budget, Delivery
+            subscription = smp.events.subscribe(capacity=Budget(10000, 16 << 20))
             smp.start()
             sample_deadline = time.monotonic() + 20
             while time.monotonic() < sample_deadline:
@@ -244,6 +246,12 @@ def test_gpio_blink_on_simulated_stm32f103(tmp_path):
             _t, count = smp.snapshot("g_toggles")
             assert len(pin) > 50 and set(pin) == {0.0, 1.0}
             assert count[-1] > count[0]
+            events = [entry.item for entry in subscription.get_batch(10000, timeout=0)
+                      if isinstance(entry, Delivery)]
+            assert [event.payload["samples"][0][1] for event in events] == pin
+            assert [event.payload["samples"][1][1] for event in events] == count
+            print("real Renode Monitor sampled observations:", len(events), smp.accounting())
+            smp.dispose()
     finally:
         proc.terminate()
         proc.wait(10)
@@ -295,12 +303,19 @@ def test_live_memory_through_real_qemu_qmp(tmp_path):
             g.ctl.exec_continue()
             smp = live.Sampler(lambda: live.connect(*plan.live), rate_hz=200)
             smp.add(live.resolve_signal("g_count", elf))
+            from forgem.core.events import Delivery
+            subscription = smp.events.subscribe()
             smp.start()
             time.sleep(1.0)
             smp.stop()
             assert not smp.error, smp.error
             _t, count = smp.snapshot("g_count")
             assert len(count) > 20 and count[-1] > count[0] > 0
+            events = [item.item for item in subscription.get_batch(10000, timeout=0) if isinstance(item, Delivery)]
+            assert [event.payload["samples"][0][1] for event in events] == count
+            assert all(event.t is None and event.t_window[0] <= event.t_window[1] for event in events)
+            print("real QMP sampled observations:", len(events), smp.accounting())
+            smp.dispose()
     finally:
         proc.terminate()
         proc.wait(10)
@@ -428,6 +443,8 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         rt = live.RtosSampler(elf.symbols["pxCurrentTCB"].value, elf.symbols["xTickCount"].value,
                               name_offset=name_offset)
         smp.extra_reads.append(rt)
+        from forgem.core.events import Budget, Delivery
+        subscription = smp.events.subscribe(capacity=Budget(12000, 16 << 20))
         smp.start()
         # CPU share is statistical (tasks run for microseconds): sample until a task other than
         # IDLE has been caught running, rather than for a fixed time that a busy machine can miss.
@@ -439,6 +456,16 @@ def test_gui_debug_session_in_simulator_with_rtos_view(tmp_path, packs):
         share = rt.cpu_share()
         assert "IDLE" in share and len(share) >= 2, share
         assert rt.switches > 0 and rt.tick_rate() > 0
+        events = [entry.item for entry in subscription.get_batch(12000, timeout=0)
+                  if isinstance(entry, Delivery)]
+        task_events = [event for event in events if event.type == "rtos.current-task.sample"]
+        tick_events = [event for event in events if event.type == "rtos.tick.sample"]
+        task_values = [event.payload["tcb"] for event in task_events if event.payload["tcb"] is not None]
+        assert task_values == [task for _, task in rt.sampled_data()[0]]
+        assert len(tick_events) == len(task_events) == rt.accounting()["observed"]
+        assert all(event.t is None and event.t_window is not None for event in task_events + tick_events)
+        print("real RTOS task and tick observations:", len(task_events), len(tick_events), rt.accounting())
+        smp.dispose()
         s.halt()
         assert spin(lambda: len(stops) > n and s.state == "stopped", 20)
         view.refresh()

@@ -1,0 +1,1 @@
+Seed 42017; accepted bdc12e7 versus shared parser compatibility mode: 3149 inputs; instructions, found PCs, partial_bytes and problem all matched

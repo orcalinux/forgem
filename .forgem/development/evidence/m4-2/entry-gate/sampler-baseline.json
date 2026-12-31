@@ -1,0 +1,39 @@
+{
+  "revision": "bdc12e7571859717ec32f16511a3e4266034ce6d",
+  "python": "3.13.5",
+  "os": "Linux-6.12.116+deb13-amd64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "workload": "16 deterministic in-memory integer signals, 20000 rounds, unconstrained rate, tracemalloc enabled, stop triggered in extra-read callback",
+  "trials": [
+    {
+      "requested_rounds": 20000,
+      "completed_rounds": 19999,
+      "observed_rounds": 20000,
+      "seconds": 1.474027529999148,
+      "current_bytes": 5759330,
+      "peak_bytes": 5761159,
+      "finished": true,
+      "joined": true
+    },
+    {
+      "requested_rounds": 20000,
+      "completed_rounds": 19999,
+      "observed_rounds": 20000,
+      "seconds": 1.4536223670002073,
+      "current_bytes": 5753228,
+      "peak_bytes": 5755073,
+      "finished": true,
+      "joined": true
+    },
+    {
+      "requested_rounds": 20000,
+      "completed_rounds": 19999,
+      "observed_rounds": 20000,
+      "seconds": 1.4577105879998271,
+      "current_bytes": 5753092,
+      "peak_bytes": 5754929,
+      "finished": true,
+      "joined": true
+    }
+  ]
+}

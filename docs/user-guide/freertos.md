@@ -60,9 +60,17 @@ The same production controls follow the light theme:
 ![RTOS Live Graphs in the light theme](../assets/screenshots/rtos-live-graphs-light.png)
 
 The toolbar reports effective sampling rounds and requested frequency. These are
-host acquisition rates, not measured RTOS tick frequency. The task bars show
-**observed sample share**, not CPU utilization. Repeated samples of a halted
-task are not scheduling activity. Short tasks may be absent from the observations.
+host acquisition rates, not measured RTOS tick frequency. The task marks show
+individual observations, not inferred execution intervals. The share bars and observed
+change count use the retained task observations; the status names that window and
+the total and evicted counts. The task and tick histories share the session's
+retained-data budget with the Logic Analyzer; the status reports budget evictions.
+Tick rate uses its own recent tick-observation window
+with a known task identity; a decreasing counter starts a new segment because a
+wrap and a reset cannot be distinguished by polling alone.
+**Observed sample share is not CPU utilization.** Repeated samples of a halted
+task are not scheduling activity. Short tasks may be absent from the observations;
+source-side loss is unknown.
 
 !!! warning "Snapshot, sample and trace are different"
     A task list describes one stopped state. A graph describes observations.

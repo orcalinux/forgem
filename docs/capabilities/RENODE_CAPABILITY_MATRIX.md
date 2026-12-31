@@ -29,6 +29,18 @@ without running a planner or isolation probe on the GUI thread.
 The existing capability-to-task mappings below are unchanged. Phase 02B does not
 add Monitor scripting, sensors, tracing, networks or HDL support.
 
+Phase 04 M4.2 adds in-memory sampled events from the existing Monitor reader
+and bounded read-only import of finalized Renode 1.17.1 peripheral-access
+logs and uncompressed ReTrace v5 PC/PCAndOpcode artifacts. The 31 December
+local hardening record is `.forgem/development/evidence/m4-2/acceptance/`.
+Sampling uses host-monotonic read windows; trace instruction order is not
+elapsed time. The shared Monitor reader also handles a prompt-less reconnect
+on pinned Renode 1.17.1 through a bounded, validated version probe, with
+deterministic and real repeat-acquisition regression evidence. Transport
+throughput is variable and does not guarantee the requested sampling rate.
+This does not broaden platform support, add native recorder
+formats, or implement a trace studio.
+
 | Status | Meaning |
 |---|---|
 | **Verified** | ForgeM uses it, and a test runs it against the real Renode (marked *sim*) |

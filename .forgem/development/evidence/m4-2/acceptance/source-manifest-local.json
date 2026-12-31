@@ -1,0 +1,27 @@
+{
+  "base_revision": "bdc12e7571859717ec32f16511a3e4266034ce6d",
+  "scope": "M4.2 hardening including Monitor reconnect correction; original audit changes excluded",
+  "files": {
+    "forgem/core/assertions.py": "0845b881e3dff570ae4e1fbc67898bfa00af557d312376d786e30c8ffe0dd439",
+    "forgem/core/event_import.py": "a2f12d0ae2263e79c02f08c2a21f4c23325d077399eefdf8aa973dd3dc56a38f",
+    "forgem/core/events/model.py": "c6ded7f58f64159cc23ce2cc7addf4d63220dcadce90a6c902ac064aa0510ccd",
+    "forgem/core/events/streams.py": "8303382ad1f2b631f3e052c9b8527be9c52fe2c593325dd998a60b64de4a197f",
+    "forgem/core/fsafe.py": "25296ffb8d5e43a87ff14f88dcb87cb1da2010f59136f8a5ecb8134adaf02a94",
+    "forgem/core/records.py": "a684573ca0b00ded1527726d8af1aead4fbe2067b08d0639c4b7e592f2bb9c63",
+    "forgem/core/retrace.py": "4dcc773f7619a54a05bf404fad81578da4ace1fee57f650a1515144d1e8a6683",
+    "forgem/debug/live.py": "f2615131dc05f12e3c204eaf88ff0422d38c1785003a94b6ac645e1a01bdf005",
+    "forgem/debug/renode_monitor.py": "cddbbdd2f9c8517efcd35a8f04f18867a7c0e524b4f32ffdf0a3a4abad92a927",
+    "forgem/ui/analyzer.py": "d2208f6e71b6f4cc742e4eff360707b997d7a9ae5c1aeea6cfb9aaddc03787c9",
+    "forgem/ui/debug_session.py": "c09b5d4c332c2dbc7e0c61f3ade9111e818953372088f95690c04f95f8d68fa0",
+    "forgem/ui/main_window.py": "5e353b4e612e59f4e7aa1b87e35c41b585bdf15c6cd8cde34354821d7f8d6555",
+    "tests/event_import_checks.py": "fe62892279d5af5f4f4a0835856e1344487dbdfbf0a9df9ce2257916eb55533a",
+    "tests/test_event_producers.py": "d229cc63d7b38121dab518c322daca28e80edd4b14643fb316c5323f822760b8",
+    "tests/test_events_model.py": "82c1b5ab76769df967148ef5e3fa70d38e8504fbbf0fbad1de89c402605f2ba4",
+    "tests/test_real_records.py": "56c68cc25bd9bfbdafbd7b0242d14f0de94e3b0373bf539bfa983e4b1db61853",
+    "tests/test_real_renode_capture.py": "93ca640b2c36c31a28cf355e143504266920d70f204ebc76f3781a2ee26056ef",
+    "tests/test_real_simulation.py": "dd1c13f0ed76ff37f642c7c1ddab3c071096409248687cd6b0c924ba3adb585a",
+    "tests/test_renode_monitor.py": "1fe36b43f3a9f2e866177476bd8d7525af6c770d7db9c00e16d8a88b5ed72373",
+    "tests/test_sampler_acceptance_ui.py": "4f484e5dceb5c7774d7285af54ba65ce1219130321a1ea288fdf8bbee503cffc",
+    "tests/test_workspace_ui.py": "e5fc7df7814c277de7e02137512e056e4edf7c3a1616cf6dd2bf92ad2905ec04"
+  }
+}

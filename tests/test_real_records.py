@@ -121,6 +121,9 @@ def _assert_exact(project, record_id, checks, report, expected_backend):
     assert artifact["dropped_bytes"] == 0
     assert info.verdict == "not-evaluated"
     assert checks["Session record"].status == checker.PASS, checker.render_text([report])
+    from event_import_checks import verify_binary_import
+    with records.RecordStore(project.directory) as store:
+        verify_binary_import(store, info, artifact, EXPECTED)
 
 
 @needs_renode
@@ -219,6 +222,10 @@ def test_qemu_semihosting_is_kept_apart_from_uart_and_diagnostics(tmp_path, gran
         assert capture_state["effective"]["semihosting"] is True
         kinds = {a["kind"]: a for a in info.manifest["artifacts"]}
         assert kinds["semihosting-bytes"]["clock"] == "host-monotonic" and kinds["semihosting-bytes"]["complete"]
+        from event_import_checks import verify_binary_import
+        with records.RecordStore(project.directory) as store:
+            verify_binary_import(store, info, kinds["semihosting-bytes"], semi[0])
+            verify_binary_import(store, info, kinds["uart"], uart[0])
     else:
         assert semi == []
         assert capture_state["effective"]["semihosting"] is False

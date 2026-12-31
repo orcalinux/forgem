@@ -95,7 +95,29 @@ def test_raw_trace_and_named_peripheral_log_keep_their_clocks(tmp_path, monkeypa
     with (folder / "execution-trace.trace").open("rb") as stream:
         assert stream.read(8) == renode_capture.TRACE_HEADER
         stream.seek(0)
-        assert sum(1 for _instruction in read_file(stream, disassemble=False, llvm_disas_path=None)) > 0
+        count = sum(1 for _instruction in read_file(stream, disassemble=False, llvm_disas_path=None))
+        assert count > 0
+        assert count == assertions.scan_trace((folder / "execution-trace.trace").read_bytes(), set()).instructions
+
+
+def test_real_renode_event_imports_without_optional_reader_dependencies(tmp_path, monkeypatch):
+    from event_import_checks import import_and_collect
+    tools, info, folder = _run(tmp_path, monkeypatch, ("trace", "peripheral-logs"))
+    by_kind = {item["kind"]: item for item in info.manifest["artifacts"]}
+    with records.RecordStore(str(folder.parents[2])) as store:
+        trace, blocks = import_and_collect(store, info, by_kind["execution-trace"])
+        scan = assertions.scan_trace((folder / "execution-trace.trace").read_bytes(), set())
+        assert trace.complete and not scan.problem and scan.instructions > 0
+        assert sum(block.item_count for block in blocks) == scan.instructions
+        log, events = import_and_collect(store, info, by_kind["peripheral-log"])
+        lines = (folder / "peripheral-log.log").read_bytes().splitlines()
+        assert log.complete and len(events) == len(lines) > 0
+        assert any(event.payload["direction"] == "write" and event.payload["value"] == 0x2000 for event in events)
+        observations, stops = import_and_collect(store, info, by_kind["gdb-observations"])
+        raw = json.loads((folder / assertions.OBSERVATIONS_FILE).read_bytes())
+        assert observations.complete and len(stops) == len(raw["stops"]) > 0
+        assert [event.payload["reason"] for event in stops] == [stop["reason"] for stop in raw["stops"]]
+        assert store.check(info.record_id).ok
 
 
 def test_native_trace_that_hits_the_staging_ceiling_is_incomplete(tmp_path, monkeypatch):

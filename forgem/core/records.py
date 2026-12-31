@@ -33,6 +33,7 @@ import os
 import re
 import secrets
 import time
+from contextlib import contextmanager, ExitStack
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -479,6 +480,67 @@ class RecordStore:
     def info(self, record_id: str) -> RecordInfo:
         with self._open_record(record_id) as folder:
             return self._info(record_id, folder)
+
+    @contextmanager
+    def open_verified_artifact(self, record_id: str, artifact_id: str, max_bytes: int,
+                               check_cancel=lambda: None, expected_effective=None):
+        """Yield the finalized artifact metadata and confined, hash-checked binary handles.
+
+        The caller owns no descriptors and must finish reading within this context.
+        Interrupted or active artifacts without final hashes are refused, not guessed.
+        """
+        with self._open_record(record_id) as folder, ExitStack() as stack:
+            info = self._info(record_id, folder)
+            if info.state != "finalized" or info.manifest is None:
+                raise RecordError("artifact import requires a finalized schema-1 record")
+            matches = [a for a in info.manifest["artifacts"] if a["id"] == artifact_id]
+            if len(matches) != 1:
+                raise RecordError("artifact identity is absent or ambiguous")
+            artifact = matches[0]
+            effective = info.manifest.get("effective", {})
+            if expected_effective is not None and effective != expected_effective:
+                raise RecordError("recording permissions changed before import")
+            if sum(entry["bytes"] for entry in artifact["files"]) > max_bytes:
+                raise RecordError("artifact exceeds the import byte limit")
+            handles, signatures = {}, {}
+            for entry in artifact["files"]:
+                check_cancel()
+                name = entry["path"]
+                fd = folder.open_regular(name, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+                handle = stack.enter_context(os.fdopen(fd, "rb"))
+                stat = os.fstat(fd)
+                if stat.st_size != entry["bytes"]:
+                    raise RecordError("artifact size differs from its manifest")
+                digest = hashlib.sha256()
+                remaining = entry["bytes"]
+                while remaining:
+                    check_cancel()
+                    chunk = handle.read(min(remaining, 65536))
+                    if not chunk:
+                        raise RecordError("artifact ended during integrity verification")
+                    digest.update(chunk)
+                    remaining -= len(chunk)
+                if handle.read(1) or digest.hexdigest() != entry.get("sha256"):
+                    raise RecordError("artifact hash differs from its manifest")
+                handle.seek(0)
+                handles[name] = handle
+                signatures[name] = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+            def check_unchanged():
+                check_cancel()
+                for name, handle in handles.items():
+                    for stat in (os.fstat(handle.fileno()), folder.lstat(name)):
+                        if signatures[name] != (stat.st_dev, stat.st_ino, stat.st_size,
+                                                stat.st_mtime_ns, stat.st_ctime_ns):
+                            raise RecordError("artifact changed during import")
+                current = self._info(record_id, folder)
+                if (current.state != "finalized" or current.manifest.get("effective", {}) != effective or
+                        [entry for entry in current.manifest["artifacts"] if entry["id"] == artifact_id] != matches):
+                    raise RecordError("artifact metadata changed during import")
+
+            check_unchanged()
+            yield artifact, handles
+            check_unchanged()
 
     def _info(self, record_id: str, folder: fsafe.SafeDir) -> RecordInfo:
         size = self._folder_size(folder)

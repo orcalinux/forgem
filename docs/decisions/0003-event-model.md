@@ -2,7 +2,8 @@
 
 **Status:** Proposed (task EVT-01; revised at M4.0, 29 December 2026; approved in principle on
 30 December 2026, decision D2; R1–R10 owner-approved and R11 deferred to M4.3 on 30 December
-2026; M4.1 in-memory core accepted in hosted run 52757385220 on c9b9971) ·
+2026; M4.1 in-memory core accepted in hosted run 52757385220 on c9b9971;
+M4.2 producer adapters in uncommitted local engineering review) ·
 **Checked by:** `tests/test_events_model.py`, `tests/test_events_clocks.py`,
 `tests/test_events_streams.py`, `tests/test_events_resources.py` and
 `tests/test_events_architecture.py` (in-memory core only)
@@ -13,7 +14,8 @@ decisions only.
 
 ## Context
 
-Two parts of ForgeM already produce time-related data, and they handle it differently:
+At the M4.0 design baseline, two parts of ForgeM already produced time-related data
+and handled it differently:
 
 - **The Logic Analyzer and RTOS graphs** share one sampler (`LiveHub`). They keep bounded in-memory series of sampled values: host-monotonic float seconds, rings that evict silently, and no loss counter.
 - **Session records** (ADR 0011, Accepted) store lossless UART and semihosting bytes with a binary index, raw Renode traces (`instruction-order`), Renode peripheral logs (`renode-virtual`) and GDB observations. Each artifact names one clock.
@@ -27,6 +29,17 @@ could be shown as if it were a complete trace.
 The original directive section for this task (§27) is unavailable. The requirements come from
 [PRODUCT_VISION.md](../development/PRODUCT_VISION.md) and from a recovered requirements
 supplement that is not verbatim directive text.
+
+M4.2 locally integrates the existing samplers and finalized schema-1 artifacts.
+Round events carry variable-duration read windows instead of inventing fixed-period
+sample positions. Imported trace blocks reference the original bytes. Sampler
+retention has a separate conservative
+session-wide reservation shared by signals and RTOS history (384 MiB by default);
+event-core queue bounds still apply separately. Retention eviction is not source
+capture loss or subscriber delivery loss. See the M4.2 acceptance review for
+the accounting model and limitations. There are no
+production clock alignments, persistent event storage or new record schemas; the
+backend decision and R11 remain deferred to M4.3.
 
 ## Decision (proposed)
 

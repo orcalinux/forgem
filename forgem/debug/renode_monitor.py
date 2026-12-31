@@ -32,6 +32,7 @@ _ANSI_ESCAPE = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]")
 _PROMPT = re.compile(rb"\(([\w-]+)\)\s*$")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _WORD = re.compile(r"^\s*0x([0-9A-Fa-f]+)\s*$", re.M)
+_VERSION_REPLY = re.compile(r"^[\r \t]*Renode, version \d+\.\d+\.\d+", re.M)
 
 
 class MonitorError(Exception):
@@ -70,7 +71,8 @@ class RenodeMonitor:
             raise
 
     def _drain_startup(self, settle: float, limit: float) -> None:
-        end = time.monotonic() + limit
+        began = time.monotonic()
+        end = began + limit
         tail = b""
         while True:
             left = end - time.monotonic()
@@ -82,6 +84,14 @@ class RenodeMonitor:
             except socket.timeout:
                 if _PROMPT.search(clean(tail)):
                     return
+                if (_TELNET_NEGOTIATION.search(tail) and not clean(tail) and
+                        time.monotonic() - began >= min(1.0, limit / 2)):
+                    remaining = end - time.monotonic()
+                    if remaining > 0:
+                        reply = self.execute("version", timeout=remaining)
+                        if _VERSION_REPLY.search(reply):
+                            return
+                        raise MonitorError("the Renode Monitor did not confirm its version prompt")
                 continue
             except OSError as exc:
                 raise MonitorError(f"the Renode Monitor connection failed: {exc}") from None

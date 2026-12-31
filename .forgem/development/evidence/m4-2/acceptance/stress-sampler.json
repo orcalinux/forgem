@@ -1,0 +1,317 @@
+{
+  "external_cancellation": [
+    {
+      "before": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 0,
+        "in_flight": 1,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71215785469707,
+          71216069283103
+        ],
+        "retained_window_ns": [
+          71216048570257,
+          71216069283103
+        ]
+      },
+      "after": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71215785469707,
+          71216069651248
+        ],
+        "retained_window_ns": [
+          71216048570257,
+          71216069283103
+        ]
+      },
+      "request_stop_ms": 0.009827999747358263,
+      "request_to_join_ms": 0.19924200023524463,
+      "queue": [
+        8,
+        26408,
+        8,
+        26408
+      ]
+    },
+    {
+      "before": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 0,
+        "in_flight": 1,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71216070527140,
+          71216354283600
+        ],
+        "retained_window_ns": [
+          71216333375959,
+          71216354283600
+        ]
+      },
+      "after": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71216070527140,
+          71216354555489
+        ],
+        "retained_window_ns": [
+          71216333375959,
+          71216354283600
+        ]
+      },
+      "request_stop_ms": 0.0054109987104311585,
+      "request_to_join_ms": 0.15199599147308618,
+      "queue": [
+        8,
+        26408,
+        8,
+        26408
+      ]
+    },
+    {
+      "before": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 0,
+        "in_flight": 1,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71216355308687,
+          71216638693951
+        ],
+        "retained_window_ns": [
+          71216617800753,
+          71216638693951
+        ]
+      },
+      "after": {
+        "observed": 5000,
+        "accepted": 4999,
+        "retained": 367,
+        "evicted": 4632,
+        "rejected": 0,
+        "aborted": 1,
+        "in_flight": 0,
+        "event_rejected": 0,
+        "delivery_dropped": {
+          "consumer": 4991
+        },
+        "unrouted": 0,
+        "source_loss": null,
+        "retention_bytes": 1047574,
+        "retention_limit_bytes": 1048576,
+        "budget_evicted_rounds": 4632,
+        "queue_limit_bytes": 67108864,
+        "observation_window_ns": [
+          71216355308687,
+          71216638965504
+        ],
+        "retained_window_ns": [
+          71216617800753,
+          71216638693951
+        ]
+      },
+      "request_stop_ms": 0.0039560109144076705,
+      "request_to_join_ms": 0.10696600656956434,
+      "queue": [
+        8,
+        26408,
+        8,
+        26408
+      ]
+    }
+  ],
+  "channel_changes": {
+    "before": {
+      "observed": 2000,
+      "accepted": 1999,
+      "retained": 311,
+      "evicted": 1688,
+      "rejected": 0,
+      "aborted": 1,
+      "in_flight": 0,
+      "event_rejected": 0,
+      "delivery_dropped": {},
+      "unrouted": 1999,
+      "source_loss": null,
+      "retention_bytes": 524168,
+      "retention_limit_bytes": 524288,
+      "budget_evicted_rounds": 1688,
+      "queue_limit_bytes": 67108864,
+      "observation_window_ns": [
+        71216639388116,
+        71216735997583
+      ],
+      "retained_window_ns": [
+        71216723214240,
+        71216735951545
+      ]
+    },
+    "after_removal": {
+      "observed": 2000,
+      "accepted": 1999,
+      "retained": 311,
+      "evicted": 1688,
+      "rejected": 0,
+      "aborted": 1,
+      "in_flight": 0,
+      "event_rejected": 0,
+      "delivery_dropped": {},
+      "unrouted": 1999,
+      "source_loss": null,
+      "retention_bytes": 391460,
+      "retention_limit_bytes": 524288,
+      "budget_evicted_rounds": 1688,
+      "queue_limit_bytes": 67108864,
+      "observation_window_ns": [
+        71216639388116,
+        71216735997583
+      ],
+      "retained_window_ns": [
+        71216723214240,
+        71216735951545
+      ]
+    },
+    "after_reconfiguration": {
+      "observed": 4000,
+      "accepted": 3998,
+      "retained": 311,
+      "evicted": 3687,
+      "rejected": 0,
+      "aborted": 2,
+      "in_flight": 0,
+      "event_rejected": 0,
+      "delivery_dropped": {},
+      "unrouted": 3998,
+      "source_loss": null,
+      "retention_bytes": 524170,
+      "retention_limit_bytes": 524288,
+      "budget_evicted_rounds": 3687,
+      "queue_limit_bytes": 67108864,
+      "observation_window_ns": [
+        71216639388116,
+        71216824657938
+      ],
+      "retained_window_ns": [
+        71216811649588,
+        71216824611626
+      ]
+    },
+    "after_clear": {
+      "observed": 0,
+      "accepted": 0,
+      "retained": 0,
+      "evicted": 0,
+      "rejected": 0,
+      "aborted": 0,
+      "in_flight": 0,
+      "event_rejected": 0,
+      "delivery_dropped": {},
+      "unrouted": 3998,
+      "source_loss": null,
+      "retention_bytes": 0,
+      "retention_limit_bytes": 524288,
+      "budget_evicted_rounds": 0,
+      "queue_limit_bytes": 67108864,
+      "observation_window_ns": [
+        null,
+        null
+      ],
+      "retained_window_ns": null
+    }
+  },
+  "oversized_round": {
+    "observed": 10,
+    "accepted": 9,
+    "retained": 0,
+    "evicted": 9,
+    "rejected": 0,
+    "aborted": 1,
+    "in_flight": 0,
+    "event_rejected": 0,
+    "delivery_dropped": {},
+    "unrouted": 9,
+    "source_loss": null,
+    "retention_bytes": 33172,
+    "retention_limit_bytes": 33173,
+    "budget_evicted_rounds": 9,
+    "queue_limit_bytes": 67108864,
+    "observation_window_ns": [
+      71216825099009,
+      71216825549093
+    ],
+    "retained_window_ns": null
+  }
+}

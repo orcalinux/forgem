@@ -1,0 +1,44 @@
+count 20000 error 
+         17579266 function calls (15619364 primitive calls) in 5.123 seconds
+
+   Ordered by: cumulative time
+   List reduced from 74 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.940    0.940    5.188    5.188 $APP/forgem/debug/live.py:572(_acquire)
+    19999    0.033    0.000    2.853    0.000 $APP/forgem/core/events/streams.py:833(write_fields)
+    19999    0.008    0.000    2.486    0.000 $APP/forgem/core/events/model.py:142(guarded)
+    19999    0.101    0.000    2.478    0.000 $APP/forgem/core/events/model.py:436(__post_init__)
+    19999    0.017    0.000    2.169    0.000 $APP/forgem/core/events/model.py:407(_payload)
+    19999    0.025    0.000    2.151    0.000 $APP/forgem/core/events/model.py:290(freeze_payload)
+1019949/19999    1.230    0.000    2.117    0.000 $APP/forgem/core/events/model.py:225(_freeze)
+1299935/339983    0.290    0.000    1.866    0.000 $APP/forgem/core/events/model.py:256(<genexpr>)
+  2399880    0.443    0.000    0.666    0.000 <string>:11(__eq__)
+   320000    0.206    0.000    0.294    0.000 $APP/forgem/debug/live.py:227(decode)
+    19999    0.068    0.000    0.292    0.000 $APP/forgem/core/events/streams.py:778(write)
+  2399880    0.223    0.000    0.223    0.000 <string>:17(__eq__)
+  2199891    0.220    0.000    0.220    0.000 {built-in method builtins.isinstance}
+  1179941    0.198    0.000    0.198    0.000 {built-in method sys.getsizeof}
+    19999    0.046    0.000    0.188    0.000 $APP/forgem/core/events/streams.py:737(_check)
+  1059947    0.158    0.000    0.158    0.000 $APP/forgem/core/events/model.py:216(charge)
+    19999    0.060    0.000    0.128    0.000 $APP/forgem/core/events/model.py:371(_common)
+   320000    0.066    0.000    0.105    0.000 <stdin>:4(read)
+    19999    0.032    0.000    0.099    0.000 $APP/forgem/core/events/streams.py:380(_clock_problem)
+   979951    0.088    0.000    0.088    0.000 {method 'append' of 'collections.deque' objects}
+   319984    0.056    0.000    0.082    0.000 $APP/forgem/debug/live.py:354(_portable_value)
+   819960    0.081    0.000    0.081    0.000 {built-in method builtins.len}
+   320000    0.050    0.000    0.050    0.000 {built-in method _struct.unpack}
+   319984    0.042    0.000    0.042    0.000 {method 'encode' of 'str' objects}
+   320000    0.039    0.000    0.039    0.000 {method 'to_bytes' of 'int' objects}
+   320000    0.039    0.000    0.039    0.000 {method 'upper' of 'str' objects}
+    19999    0.021    0.000    0.036    0.000 $APP/forgem/core/events/model.py:393(_metadata)
+   320000    0.036    0.000    0.036    0.000 {method 'append' of 'list' objects}
+    19999    0.012    0.000    0.032    0.000 $APP/forgem/core/events/model.py:840(semantic_violation)
+    19999    0.023    0.000    0.032    0.000 $APP/forgem/core/events/model.py:473(times)
+    19999    0.011    0.000    0.031    0.000 $APP/forgem/core/events/model.py:188(_match)
+    39998    0.018    0.000    0.029    0.000 $APP/forgem/core/events/clocks.py:209(check)
+   400001    0.027    0.000    0.027    0.000 /usr/lib/python3.13/threading.py:605(is_set)
+    59997    0.018    0.000    0.020    0.000 {built-in method builtins.sum}
+    19999    0.018    0.000    0.018    0.000 {method 'match' of 're.Pattern' objects}
+
+

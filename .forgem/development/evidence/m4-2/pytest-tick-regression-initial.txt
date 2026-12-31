@@ -1,0 +1,28 @@
+.........................F............................                   [100%]
+=================================== FAILURES ===================================
+________________ test_rtos_sampler_timeline_share_and_tick_rate ________________
+
+    def test_rtos_sampler_timeline_share_and_tick_rate():
+        words = {0x100: 0, 0x104: 0}
+        words.update(_name_words(0x2000 + 52, "IDLE"))
+        words.update(_name_words(0x3000 + 52, "Blink"))
+        mem = _Mem(words)
+        rt = live.RtosSampler(0x100, 0x104, name_offset=52)
+        rt(mem, 0.0)                         # no task yet: ignored
+        seq = [0x2000] * 6 + [0x3000] * 2 + [0x2000] * 2
+        for i, tcb in enumerate(seq):
+            words[0x100] = tcb
+            words[0x104] = 10 * i
+            rt(mem, 0.1 * (i + 1))
+        share = rt.cpu_share()
+        assert share == {"IDLE": 0.8, "Blink": 0.2}
+        timeline, counts, ticks, names, switches = rt.data()
+        assert [names[t] for _, t in timeline] == ["IDLE", "Blink", "IDLE"] and switches == 2
+>       assert abs(rt.tick_rate(window=10) - 100.0) < 1e-6
+E       assert 10.0 < 1e-06
+E        +  where 10.0 = abs((90.0 - 100.0))
+E        +    where 90.0 = tick_rate(window=10)
+E        +      where tick_rate = <forgem.debug.live.RtosSampler object at 0x7f0b25a02350>.tick_rate
+
+tests/test_live.py:283: AssertionError
+1 failed, 53 passed in 8.99s

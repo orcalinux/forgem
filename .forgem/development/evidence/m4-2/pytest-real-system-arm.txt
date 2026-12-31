@@ -1,0 +1,17 @@
+{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 550 41f8536f8582cd52bd960036010f364c0f98a6fe056285906f93f951799df14d
+.{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 550 41f8536f8582cd52bd960036010f364c0f98a6fe056285906f93f951799df14d
+....{"kind": "semihosting-bytes", "format": "semihosting", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 23 aaafd5a4907d1ce06e2ce3ecb8e0e888f3d70912882c4992c69fa6017210524d
+{"kind": "uart", "format": "uart", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 1, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+byte-exact independent reference: 21 3341675e0a567f9dbb5650799abb1b0aa6cffad0be72a0b8562e9f854f18fcdd
+...s{"kind": "execution-trace", "format": "trace.execution", "clock": "instruction-order", "shape": "bulk-block", "provenance": "executed", "parsed_records": 1782, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+{"kind": "peripheral-log", "format": "peripheral", "clock": "renode-virtual", "shape": "event", "provenance": "observed", "parsed_records": 18, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+{"kind": "gdb-observations", "format": "gdb", "clock": "host-monotonic", "shape": "event", "provenance": "observed", "parsed_records": 3, "source_dropped_bytes": 0, "source_loss": null, "complete": true, "issues": []}
+...real QMP sampled observations: 195 {'observed': 195, 'accepted': 195, 'retained': 195, 'evicted': 0, 'rejected': 0, 'aborted': 0, 'in_flight': 0, 'event_rejected': 0, 'delivery_dropped': {}, 'unrouted': 0, 'source_loss': None, 'observation_window_ns': (14436523713827, 14437520542481), 'retained_window_ns': (14436523713827, 14437520542481)}
+.external QEMU pid 622436 on 127.0.0.1:3333 survived 2 attach sessions; GDB /usr/bin/gdb-multiarch; g_count at the breakpoint per session: [1, 2]
+.
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_real_renode_capture.py:80: the official Renode trace reader's test dependency is absent
+13 passed, 1 skipped in 236.18s (0:03:56)

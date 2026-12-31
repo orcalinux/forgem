@@ -1,0 +1,16 @@
+qemu 1 200 0 baseline
+qemu 1 200 0 hardened
+qemu 1 200 1 hardened
+qemu 1 200 1 baseline
+qemu 1 2000 0 baseline
+qemu 1 2000 0 hardened
+qemu 1 2000 1 hardened
+qemu 1 2000 1 baseline
+qemu 16 200 0 baseline
+qemu 16 200 0 hardened
+qemu 16 200 1 hardened
+qemu 16 200 1 baseline
+qemu 16 2000 0 baseline
+qemu 16 2000 0 hardened
+qemu 16 2000 1 hardened
+qemu 16 2000 1 baseline

@@ -24,6 +24,7 @@ from forgem.debug.renode_monitor import MonitorError, RenodeMonitor, clean
 
 BANNER = (b"\xff\xfd\x00\xff\xfd\x1f\xff\xfb\x01\xff\xfb\x03\xff\xfc\"\x1b[33mRenode, version 1.17.1"
           b"\x1b[0m\n\r\n\r(monitor) i @/tmp/forgem-renode-x/forgem.resc\n\r(forgem) ")
+RECONNECT_NEGOTIATION = b"\xff\xfd\x00\xff\xfd\x1f\xff\xfb\x01\xff\xfb\x03\xff\xfc\""
 
 
 class FakeMonitor:
@@ -130,6 +131,22 @@ def test_a_banner_that_arrives_late_is_not_taken_for_an_answer(fake):
         answer = monitor.execute("version")
     assert answer.startswith("\n\rRenode, version 1.17.1"), answer
     assert "(monitor)" not in answer
+
+
+def test_negotiation_only_reconnect_requires_a_version_reply_and_prompt(fake):
+    server = fake(banner=RECONNECT_NEGOTIATION,
+                  answers={"version": "Renode, version 1.17.1",
+                           "sysbus ReadDoubleWord 0x0": "0x0000002a"})
+    with RenodeMonitor(server.port, settle=0.05, startup_limit=2) as monitor:
+        assert monitor.read_double_word(0) == 42
+    assert server.received == [b"version", b"sysbus ReadDoubleWord 0x0"]
+
+
+def test_negotiation_without_a_valid_version_reply_is_not_ready(fake):
+    server = fake(banner=RECONNECT_NEGOTIATION, answers={"version": "unexpected reply"})
+    with pytest.raises(MonitorError, match="version prompt"):
+        RenodeMonitor(server.port, settle=0.05, startup_limit=2)
+    assert server.received == [b"version"]
 
 
 def test_a_prompt_space_that_arrives_late_does_not_hide_the_next_echo(fake):
@@ -387,6 +404,9 @@ def test_a_real_renode_monitor_answers(tmp_path):
             assert re.search(r"Renode, version \d+\.\d+\.\d+", monitor.execute("version"))
             assert "No such command" in monitor.execute("nosuchcommand")
             assert monitor.read_double_word(0x40011000) == monitor.read_double_word(0x40011000)
+        for _ in range(2):
+            with RenodeMonitor(port) as reconnected:
+                assert reconnected.read_double_word(0x40011000) == reconnected.read_double_word(0x40011000)
     finally:
         proc.terminate()
         try:

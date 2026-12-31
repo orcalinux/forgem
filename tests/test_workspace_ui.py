@@ -253,6 +253,10 @@ def test_debug_start_waits_for_saved_breakpoints(app, window, project, monkeypat
         def stop(self):
             pass
 
+        def capability_status(self, capability):
+            from forgem.engines.capabilities import CapabilityCatalog, CapabilityContext
+            return CapabilityCatalog((), CapabilityContext()).status(capability)
+
     monkeypatch.setattr(main_window, "DebugSession", FakeDebug)
     try:
         assert window.open_project(project.path)

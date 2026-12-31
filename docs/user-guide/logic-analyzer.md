@@ -80,7 +80,19 @@ colors, formats, enabled state, requested rate and time window. Project sessions
 restore these settings. Invalid/unavailable expressions are reported before
 replacing the current configuration.
 
-CSV contains actual recorded measurements as `time_s,signal,value`. Bounded ring
-buffers limit history. Profiles do not contain recorded measurements.
+CSV contains actual recorded measurements as `time_s,signal,value` and remains
+compatible with existing scripts. The **Observations v1** (`.jsonl`) export includes
+stream and clock identity, integer nanosecond read windows, round sequence and epoch,
+sampled provenance, per-signal retention and loss metadata. It contains only retained
+observations, not every value since acquisition started. The read window describes
+sequential memory reads, not simultaneous measurements. Export is an explicit operation
+and does not enable session recording. Bounded ring buffers limit history to at most
+200,000 rounds, subject to a shared 384 MiB conservative retained-data budget for
+the session's signals and RTOS observations. This is not an operating-system memory
+limit. More channels can shorten the retained window. Old observations are
+evicted from their rings when space is needed, and the status distinguishes budget evictions.
+Source-side loss is unknown. Cancelling an export does not replace a previously
+completed file. Profiles do not
+contain recorded measurements.
 See the [tutorial](../tutorials/visualize-variables.md) and
 [troubleshooting](../troubleshooting/index.md).

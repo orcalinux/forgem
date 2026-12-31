@@ -1,0 +1,14 @@
+Python 3.13.5
+Linux 6.12.116+deb13-amd64 x86_64 GNU/Linux
+CPU(s):                                  20
+Model name:                              13th Gen Intel(R) Core(TM) i7-13650HX
+arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119
+GNU gdb (Debian 16.3-1) 16.3
+arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+GNU gdb (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 15.2.90.20241130-git
+xPack QEMU emulator version 9.2.4
+Copyright (c) 2003-2024 Fabrice Bellard and the QEMU Project developers
+Renode v1.17.1
+  build: 1.17.1+20261123gite91f8232b
+  build type: Release
+  runtime: .NET 10.0.15

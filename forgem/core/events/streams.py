@@ -819,6 +819,7 @@ class StreamWriter:
                 stream.artifact_bytes += item.length
             if not targets:
                 stream.unrouted += 1
+                return WriteResult(Outcome.ACCEPTED, ingest_seq=session._ingest)
             delivery = Delivery(stream.id, session._ingest, item)
             for sub in targets:
                 if sub.closed:

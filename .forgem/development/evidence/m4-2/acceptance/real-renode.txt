@@ -1,0 +1,16 @@
+renode 1 200 0 baseline
+renode 1 200 0 hardened
+renode 1 200 1 hardened
+renode 1 200 1 baseline
+renode 1 2000 0 baseline
+renode 1 2000 0 hardened
+renode 1 2000 1 hardened
+renode 1 2000 1 baseline
+renode 16 200 0 baseline
+renode 16 200 0 hardened
+renode 16 200 1 hardened
+renode 16 200 1 baseline
+renode 16 2000 0 baseline
+renode 16 2000 0 hardened
+renode 16 2000 1 hardened
+renode 16 2000 1 baseline
